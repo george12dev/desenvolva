@@ -64,7 +64,7 @@ test("árvore de habilidades: um ponto desbloqueia uma técnica real", async ({ 
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
-  await page.goto("/evolucao/?tab=personagem");
+  await page.goto("/evolucao/?tab=personagem&win=habilidades");
   await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
   await page.getByRole("button", { name: /Varredura Corporal/ }).click();
   const dlg = page.getByRole("dialog");
@@ -84,14 +84,14 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   await dlg.getByLabel("O que você fez mesmo assim").fill("Mandei a mensagem e fui dormir sem reler.");
   await dlg.getByRole("button", { name: "Registrar" }).click();
   await expect(page.locator(".toast")).toContainText(/Remoedor/);
-  await page.goto("/evolucao/?tab=personagem");
+  await page.goto("/evolucao/?tab=personagem&win=bestiario");
   await page.getByRole("button", { name: /Remoedor/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Mandei a mensagem"); // na carta (ou entre as respostas, se a carta já existia)
 });
 
 test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page }) => {
   await enter(page);
-  await page.goto("/evolucao/?tab=personagem");
+  await page.goto("/evolucao/?tab=personagem&win=equipamento");
   await page.getByText("Itens", { exact: true }).click();
   await page.getByRole("button", { name: /Bastão de Aprendiz/ }).last().click();
   const dlg = page.getByRole("dialog");
@@ -103,7 +103,7 @@ test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page 
 
 test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar um mentor", async ({ page }) => {
   await enter(page);
-  await page.goto("/evolucao/?tab=personagem");
+  await page.goto("/evolucao/?tab=personagem&win=missoes");
   await page.getByRole("button", { name: "Escolher um chefe" }).click();
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("radio", { name: "Jardim da Autovalorização" }).click();
@@ -127,6 +127,24 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await expect(dlg).toContainText("No fim: Colar");
 });
 
+test("mochila: abas com o que foi ganho e lembranças de práticas reais; janelas por atalho", async ({ page }) => {
+  await enter(page);
+  await page.getByRole("button", { name: /^(Começar|Continuar)$/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
+  await page.getByRole("button", { name: "Registrar participação" }).click();
+  await expect(page.locator(".toast")).toContainText("XP");
+  await page.goto("/evolucao/?tab=personagem");
+  await expect(page.getByRole("tab", { name: /Mochila/ })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Equip", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Bastão de Aprendiz/ })).toBeVisible();
+  await page.getByRole("tab", { name: "Diversos" }).click();
+  await page.getByRole("button", { name: /Pegada de Viajante, quantidade \d+/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Cai sempre que você concluir uma missão");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Alt+KeyS");
+  await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
+});
+
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {
   await enter(page);
   await page.goto("/treinar/");
@@ -142,7 +160,7 @@ test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) =>
   await expect(start).toBeFocused();
 });
 
-for (const path of ["/", "/treinar/", "/treinar/?tab=laboratorio", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/biblioteca/", "/evolucao/", "/evolucao/?tab=personagem", "/perfil/"]) {
+for (const path of ["/", "/treinar/", "/treinar/?tab=laboratorio", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/biblioteca/", "/evolucao/", "/evolucao/?tab=personagem", "/evolucao/?tab=personagem&win=missoes", "/perfil/"]) {
   test(`acessibilidade sem violações: ${path}`, async ({ page }) => {
     await enter(page);
     await page.goto(path);

@@ -54,7 +54,7 @@ export function SkillTree() {
   );
 }
 
-function practiceAction(v: SkillView, open: (node: React.ReactNode) => void, go: (href: string) => void) {
+export function practiceAction(v: Pick<SkillView, "skill">, open: (node: React.ReactNode) => void, go: (href: string) => void) {
   const p = v.skill.practice;
   switch (p.kind) {
     case "activity": return () => open(<ActivitySheet id={p.id!} />);

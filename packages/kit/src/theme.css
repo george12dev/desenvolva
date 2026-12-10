@@ -323,6 +323,24 @@ details.more:not([open]){padding-bottom:4px}
 .itemb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:inherit;font:inherit;cursor:pointer;text-align:center}
 .itemb.off span{color:var(--mut)}
 .itembox{flex:none;border-radius:14px;padding:6px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+/* janelas do personagem e mochila */
+.winbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 4px;padding:6px;border-radius:16px;background:linear-gradient(180deg,rgba(231,198,126,.08),rgba(255,255,255,.02));border:1px solid rgba(217,181,106,.28)}
+@media(min-width:720px){.winbar{grid-template-columns:repeat(6,1fr)}}
+.winbar button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:6px 4px;border:1px solid transparent;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
+.winbar button.on{background:var(--card2);color:var(--ink);border-color:rgba(217,181,106,.45);box-shadow:inset 0 -2px 0 var(--gold2)}
+.winbar button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.winbar kbd{display:none;font:inherit;font-size:10px;color:var(--dim)}
+@media(hover:hover) and (pointer:fine){.winbar kbd{display:block}}
+.winbody>.sec-t:first-child,.winbody>.row:first-child{margin-top:14px!important}
+.win{margin-top:14px;border-color:rgba(217,181,106,.3)}
+.win-t{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}
+.win .tabs{margin-bottom:12px}
+.bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.bagc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border-radius:10px;border:1px solid var(--line2);background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px rgba(255,255,255,.02);color:inherit;font:inherit;cursor:pointer;text-align:center;min-height:84px}
+.bagc:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.bagc .qty{position:absolute;top:3px;right:5px;font-size:11px;font-weight:600;color:var(--gold2)}
+.bagc .eq{position:absolute;top:3px;left:5px;font-size:10px;font-weight:700;color:#0d0f1a;background:var(--gold2);border-radius:4px;padding:0 3px}
+.bagc .nm{font-size:11px;line-height:1.2;color:var(--mut)}
 .geartips{display:grid;gap:8px;margin:12px 0;padding:10px;border-radius:14px;background:rgba(217,181,106,.07);border:1px solid rgba(217,181,106,.25)}
 .geartips .gt{display:flex;gap:10px;align-items:flex-start}
 .geartips p{margin:2px 0 0}

@@ -9,7 +9,7 @@ const STEPS: { sel?: string; title: string; text: string }[] = [
   { sel: "[data-tour=level]", title: "Nível e XP", text: "Você ganha XP por participar e refletir, nunca por sentir menos ansiedade. Dias sem prática não tiram nada." },
   { sel: "[data-tour=nav-praticar]", title: "Praticar", text: "Missões, o Laboratório de experimentos, mindfulness com timer e o diário de autoestima." },
   { sel: "[data-tour=nav-evolucao]", title: "Biblioteca e Evolução", text: "Leituras curtas e estoicismo na Biblioteca. Em Evolução, seus gráficos, o mapa da jornada e as conquistas." },
-  { sel: "[data-tour=profile]", title: "Perfil", text: "Prioridades, dificuldade, seus dados e este tour de novo, se quiser." }
+  { sel: "[data-tour=profile]", title: "Perfil", text: "Prioridades, lembretes, seus dados e este tour de novo, se quiser." }
 ];
 
 export function Tour() {

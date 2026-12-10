@@ -124,9 +124,23 @@ Alternativa sem Cloudflare: `pnpm --filter @desenvolva/api start:node` roda a me
 3. Inclua a URL do admin em `WEB_ORIGIN` na API e em **Authentication → URL Configuration → Redirect URLs** no Supabase.
 4. Entre com uma conta cujo e-mail esteja em `ADMIN_EMAILS`. A conta é criada pelo app normal; o admin não tem cadastro.
 
+### Lembretes (opcional)
+
+Os lembretes usam Web Push, que é grátis e funciona com o app fechado. Para ligar:
+
+1. Gere as chaves VAPID: `npx @pushforge/builder vapid`.
+2. Na API, defina `VAPID_PUBLIC_KEY` e `VAPID_CONTACT` em `wrangler.toml` e o segredo `VAPID_PRIVATE_JWK` (o JSON da chave privada) com `npx wrangler secret put VAPID_PRIVATE_JWK`.
+3. O cron do `wrangler.toml` roda a cada 15 minutos e envia no máximo um lembrete por dia, no horário que a pessoa escolheu, e só se ela ainda não praticou no dia.
+
+No iPhone, as notificações só funcionam com o app adicionado à Tela de Início (iOS 16.4 ou mais novo).
+
 ### 5. Trazer os dados da versão anterior
 
 Na versão anterior (artifact), abra **Perfil → Copiar JSON** ou **Baixar JSON**. No novo app, vá em **Perfil → Importar da versão anterior**, ou use o link da tela de boas-vindas. Dados de demonstração ficam de fora, e importar de novo não duplica nada.
+
+## Sem internet
+
+O app abre sem conexão com a última cópia dos seus dados. O que você registrar fica guardado no aparelho e é enviado quando a internet volta, com a hora em que aconteceu. Cada envio leva uma chave única, então reenviar não duplica nada.
 
 ## Princípios de produto
 

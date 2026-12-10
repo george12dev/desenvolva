@@ -8,17 +8,18 @@ import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
   experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
-  questInput, readingLogInput, dayKey, type ContentType
+  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
-import { deleteUserData, ensureProfile, finalize, getContent, invalidateContent, loadState, newId, ownRow, runAction } from "./services/game";
+import { deleteUserData, ensureProfile, finalize, getContent, invalidateContent, loadState, newId, ownRow, runAction, type ActionCtx } from "./services/game";
+import { pushEnabled, pushToUser, type PushEnv } from "./services/push";
 
 export interface AppDeps {
   /** Banco para esta requisição (e função para fechar a conexão, se houver). */
   db: (c: Context) => { db: Db; close?: () => Promise<void> };
   verify: Verifier;
-  env: (c: Context) => { WEB_ORIGIN?: string; ADMIN_EMAILS?: string; SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string };
+  env: (c: Context) => { WEB_ORIGIN?: string; ADMIN_EMAILS?: string; SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string } & PushEnv;
   /** Registra trabalho em segundo plano (Workers: executionCtx.waitUntil). */
   defer?: (c: Context, p: Promise<unknown>) => void;
 }
@@ -37,7 +38,7 @@ export function createApp(deps: AppDeps) {
 
   app.use("*", async (c, next) => {
     const origins = (deps.env(c).WEB_ORIGIN || "http://localhost:3000").split(",").map(s => s.trim());
-    return cors({ origin: o => (origins.includes(o) || origins.includes("*") ? o : origins[0]), allowHeaders: ["Authorization", "Content-Type"], allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], maxAge: 600 })(c, next);
+    return cors({ origin: o => (origins.includes(o) || origins.includes("*") ? o : origins[0]), allowHeaders: ["Authorization", "Content-Type", "X-Client-Time", "Idempotency-Key"], allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], maxAge: 600 })(c, next);
   });
 
   app.onError((err, c) => {
@@ -70,6 +71,23 @@ export function createApp(deps: AppDeps) {
   });
 
   const uid = (c: Context<{ Variables: Vars }>) => c.var.user.id;
+
+  /* Fila offline: o app reenvia ações feitas sem internet com a hora original (X-Client-Time)
+     e uma chave única (Idempotency-Key). A hora vale se for dos últimos 7 dias; a chave evita duplicar. */
+  const clientNow = (c: Context): Date | null => {
+    const t = Number(c.req.header("X-Client-Time"));
+    const now = Date.now();
+    return Number.isFinite(t) && t > now - 7 * 864e5 && t <= now + 60_000 ? new Date(Math.min(t, now)) : null;
+  };
+  app.use("/v1/*", async (c, next) => {
+    const key = c.req.header("Idempotency-Key");
+    if (!key || c.req.method === "GET" || key.length > 100) return next();
+    const k = `${uid(c)}:${key}`;
+    const [seen] = await c.var.db.select({ key: schema.appliedRequests.key }).from(schema.appliedRequests).where(eq(schema.appliedRequests.key, k));
+    if (seen) return c.json({ xp: 0, achievements: [], levelUp: null, duplicate: true });
+    await next();
+    if (c.res.ok) await c.var.db.insert(schema.appliedRequests).values({ key: k, userId: uid(c) }).onConflictDoNothing();
+  });
 
   /* ---------- estado e perfil ---------- */
   app.get("/v1/state", async c => c.json(await loadState(c.var.db, uid(c))));
@@ -141,7 +159,7 @@ export function createApp(deps: AppDeps) {
   /* ---------- missões ---------- */
   app.post("/v1/activities/:id/complete", async c => {
     const input = await body(c, completeInput);
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const a = x.content.activities.find(a => a.id === c.req.param("id"));
       if (!a) throw new HTTPException(404, { message: "Atividade não encontrada" });
       await x.grant(a.type, a.name, "act", a.id, a.skills);
@@ -167,7 +185,7 @@ export function createApp(deps: AppDeps) {
   });
 
   /* ---------- laboratório ---------- */
-  const finishExp = async (x: Parameters<Parameters<typeof runAction>[2]>[0], id: string, situation: string, r: { learning: string; safetyDropped: boolean }) => {
+  const finishExp = async (x: ActionCtx, id: string, situation: string, r: { learning: string; safetyDropped: boolean }) => {
     await x.grant("experimento", "Experimento: " + situation, "exp", id, ["confianca", "coragem", "autonomia"]);
     if (r.learning) await x.grant("aprendizado", "Aprendizado do experimento", "exp", id, ["autonomia", "mindful"]);
     if (r.safetyDropped) await x.grant("seguranca", "Comportamento de segurança reduzido", "exp", id, ["atencao", "coragem"]);
@@ -175,7 +193,7 @@ export function createApp(deps: AppDeps) {
 
   app.post("/v1/experiments", async c => {
     const e = await body(c, experimentPlanInput);
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const id = newId();
       await x.db.insert(schema.experiments).values({ ...e, beliefBefore: e.useBelief ? e.beliefBefore : null, id, userId: x.userId, ts: x.now, status: "planejado" });
       await x.grant("reflexao", "Experimento planejado", "exp", id, ["autonomia", "confianca"]);
@@ -186,7 +204,7 @@ export function createApp(deps: AppDeps) {
   /** Planeja e conclui de uma vez (fluxo "já fiz, registrar agora"). */
   app.post("/v1/experiments/complete", async c => {
     const e = await body(c, experimentFullInput);
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const id = newId();
       await x.db.insert(schema.experiments).values({ ...e, beliefBefore: e.useBelief ? e.beliefBefore : null, beliefAfter: e.useBelief ? e.beliefAfter : null, id, userId: x.userId, ts: x.now, status: "concluido", doneAt: x.now });
       await x.grant("reflexao", "Experimento planejado", "exp", id, ["autonomia", "confianca"]);
@@ -198,7 +216,7 @@ export function createApp(deps: AppDeps) {
   app.post("/v1/experiments/:id/result", async c => {
     const r = await body(c, experimentResultInput);
     const id = c.req.param("id");
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const e = x.state.experiments.find(e => e.id === id);
       if (!e) throw new HTTPException(404, { message: "Experimento não encontrado" });
       if (e.status === "concluido") throw new HTTPException(409, { message: "Este experimento já foi concluído" });
@@ -216,7 +234,7 @@ export function createApp(deps: AppDeps) {
   /* ---------- mindfulness, diário, inventário, leituras ---------- */
   app.post("/v1/mindfulness", async c => {
     const m = await body(c, mindInput);
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const p = x.content.practices.find(p => p.id === m.practiceId);
       if (!p) throw new HTTPException(404, { message: "Prática não encontrada" });
       const id = newId();
@@ -228,7 +246,7 @@ export function createApp(deps: AppDeps) {
 
   app.post("/v1/journal", async c => {
     const j = await body(c, journalInput);
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const id = newId();
       const capped = x.capped("journal");
       await x.db.insert(schema.journal).values({ ...j, kind: j.prompt ? "reflexao" : "diario", id, userId: x.userId, ts: x.now });
@@ -240,7 +258,7 @@ export function createApp(deps: AppDeps) {
 
   app.post("/v1/inventory", async c => {
     const i = await body(c, inventoryInput);
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const id = newId();
       const capped = x.capped("inv");
       await x.db.insert(schema.inventory).values({ ...i, id, userId: x.userId, ts: x.now });
@@ -255,7 +273,7 @@ export function createApp(deps: AppDeps) {
 
   app.post("/v1/reads/:id", async c => {
     const id = c.req.param("id");
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       if (x.state.reads[id]) return;
       const l = x.content.lessons.find(l => l.id === id), s = x.content.stoic.find(s => s.id === id);
       if (!l && !s) throw new HTTPException(404, { message: "Conteúdo não encontrado" });
@@ -284,7 +302,7 @@ export function createApp(deps: AppDeps) {
   app.post("/v1/books/:id/logs", async c => {
     const r = await body(c, readingLogInput);
     const bookId = c.req.param("id");
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const b = x.state.books.find(b => b.id === bookId);
       if (!b) throw new HTTPException(404, { message: "Livro não encontrado" });
       const total = r.total ?? b.total;
@@ -301,7 +319,7 @@ export function createApp(deps: AppDeps) {
   app.post("/v1/books/:id/notes", async c => {
     const n = await body(c, noteInput);
     const bookId = c.req.param("id");
-    return c.json(await runAction(c.var.db, uid(c), async x => {
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       if (!x.state.books.some(b => b.id === bookId)) throw new HTTPException(404, { message: "Livro não encontrado" });
       const id = newId();
       const capped = x.capped("note");
@@ -309,6 +327,25 @@ export function createApp(deps: AppDeps) {
       if (!capped) await x.grant("reflexao", n.kind === "reflexao" ? "Reflexão sobre leitura" : "Anotação de leitura", "note", bookId, ["autonomia", "estima"]);
       return id;
     }));
+  });
+
+  /* ---------- notificações (lembretes) ---------- */
+  app.get("/v1/push/key", c => c.json({ key: pushEnabled(deps.env(c)) ? deps.env(c).VAPID_PUBLIC_KEY : null }));
+  app.put("/v1/push", async c => {
+    const s = await body(c, pushSubInput);
+    await c.var.db.insert(schema.pushSubscriptions).values({ endpoint: s.endpoint, userId: uid(c), p256dh: s.keys.p256dh, auth: s.keys.auth })
+      .onConflictDoUpdate({ target: schema.pushSubscriptions.endpoint, set: { userId: uid(c), p256dh: s.keys.p256dh, auth: s.keys.auth } });
+    return c.json({ ok: true });
+  });
+  app.delete("/v1/push", async c => {
+    const s = await body(c, pushUnsubInput);
+    await c.var.db.delete(schema.pushSubscriptions).where(and(eq(schema.pushSubscriptions.endpoint, s.endpoint), eq(schema.pushSubscriptions.userId, uid(c))));
+    return c.json({ ok: true });
+  });
+  app.post("/v1/push/test", async c => {
+    const n = await pushToUser(c.var.db, deps.env(c), uid(c), { title: "DESENVOLVA", body: "Assim vai aparecer o seu lembrete.", url: "/", tag: "teste" });
+    if (!n) throw new HTTPException(409, { message: "Nenhum aparelho recebeu. Ative as notificações neste aparelho e tente de novo." });
+    return c.json({ ok: true, sent: n });
   });
 
   /* ---------- administração de conteúdo ---------- */

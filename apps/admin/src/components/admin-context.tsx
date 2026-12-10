@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { Content } from "@desenvolva/shared";
-import { Icon, useDialogFocus } from "@desenvolva/kit";
+import { Icon, installErrorReporting, useDialogFocus } from "@desenvolva/kit";
 import { api, ApiError } from "@/lib/api";
 import { onAuthChange, signOut } from "@/lib/auth";
 
@@ -31,7 +31,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const sheetRef = useRef<HTMLDivElement>(null);
   useDialogFocus(sheetRef, !!sheetNode);
 
-  useEffect(() => onAuthChange(s => setSession(s)), []);
+  useEffect(() => { installErrorReporting(process.env.NEXT_PUBLIC_API_URL, "admin"); return onAuthChange(s => setSession(s)); }, []);
   useEffect(() => {
     if (session === undefined || isAuthPage) return;
     if (!session) { router.replace("/entrar/"); return; }

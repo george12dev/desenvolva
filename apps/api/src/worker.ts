@@ -3,6 +3,7 @@ import { createApp } from "./app";
 import { supabaseVerifier } from "./auth";
 import { createPgDb } from "./db/postgres";
 import { sendDueReminders } from "./services/reminders";
+import { bindingLimiter, memoryLimiter, type RateLimitBinding } from "./services/limits";
 
 export interface Env {
   DATABASE_URL: string;
@@ -15,11 +16,18 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_JWK?: string;
   VAPID_CONTACT?: string;
+  /** Opcional: Sentry para erros (DSN do projeto). Sem ele, os erros ficam no Workers Logs. */
+  SENTRY_DSN?: string;
+  SENTRY_ENVIRONMENT?: string;
+  /** Opcional: bindings de Rate Limiting (wrangler.toml). Sem eles, limite em memória por isolate. */
+  RATE_WRITES?: RateLimitBinding;
+  RATE_IP?: RateLimitBinding;
   /** Opcional: binding do Hyperdrive, que acelera conexões ao Postgres. */
   HYPERDRIVE?: { connectionString: string };
 }
 
 let verifier: ReturnType<typeof supabaseVerifier> | null = null;
+const memWrites = memoryLimiter(60, 60_000), memIp = memoryLimiter(30, 60_000);
 
 const app = createApp({
   db: c => {
@@ -28,6 +36,10 @@ const app = createApp({
   },
   verify: token => { if (!verifier) throw new Error("verifier não inicializado"); return verifier(token); },
   env: c => c.env as Env,
+  limits: c => {
+    const env = c.env as Env;
+    return { writes: env.RATE_WRITES ? bindingLimiter(env.RATE_WRITES) : memWrites, ip: env.RATE_IP ? bindingLimiter(env.RATE_IP) : memIp };
+  },
   defer: (c, p) => c.executionCtx.waitUntil(p)
 });
 

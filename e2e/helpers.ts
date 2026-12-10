@@ -1,0 +1,17 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Entra no modo local e passa pela tela de boas-vindas, se aparecer. */
+export async function enter(page: Page) {
+  await page.goto("/");
+  const local = page.getByRole("button", { name: "Entrar no modo local" });
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  // a primeira compilação do Next em modo dev pode demorar
+  await expect(nav.or(local)).toBeVisible({ timeout: 40_000 });
+  if (await local.isVisible()) await local.click();
+  await expect(nav).toBeVisible({ timeout: 20_000 });
+  const skip = page.getByRole("button", { name: "Pular e começar" });
+  if (await skip.isVisible({ timeout: 1500 }).catch(() => false)) await skip.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+export const xpOnHome = async (page: Page) => Number(await page.locator(".lvstrip .gold").innerText());

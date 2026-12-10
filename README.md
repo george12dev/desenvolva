@@ -62,7 +62,10 @@ O PGlite continua sendo o padrão do `pnpm dev:local` porque não precisa de nad
 ```bash
 pnpm test        # regras do jogo + API com Postgres em memória
 pnpm typecheck
+pnpm e2e         # interface no navegador (Playwright): fluxos, fila offline, teclado e acessibilidade (axe)
 ```
+
+Na primeira vez, instale o navegador dos testes com `pnpm exec playwright install chromium`. O CI roda tudo isso a cada PR.
 
 ## Colocar no ar (tudo no plano gratuito)
 
@@ -137,6 +140,12 @@ No iPhone, as notificações só funcionam com o app adicionado à Tela de Iníc
 ### 5. Trazer os dados da versão anterior
 
 Na versão anterior (artifact), abra **Perfil → Copiar JSON** ou **Baixar JSON**. No novo app, vá em **Perfil → Importar da versão anterior**, ou use o link da tela de boas-vindas. Dados de demonstração ficam de fora, e importar de novo não duplica nada.
+
+## Erros e limites
+
+- **Erros**: a API registra erros em JSON no log (no Cloudflare, aparecem em **Workers Logs**, ligado no `wrangler.toml`). Erros do navegador, do app e do admin, chegam pela rota `/v1/client-errors`. Para receber tudo no [Sentry](https://sentry.io) (plano grátis), defina o segredo `SENTRY_DSN`.
+- **Limite de pedidos**: 60 ações por minuto por pessoa e 30 relatórios de erro por minuto por IP, usando o Rate Limiting do Cloudflare (grátis). Uso normal fica muito abaixo disso; quem passar recebe uma mensagem pedindo para tentar de novo em um minuto.
+- **Conteúdo editado no admin** chega a todos em poucos segundos: a API confere uma versão do conteúdo no banco e o navegador revalida com ETag.
 
 ## Sem internet
 

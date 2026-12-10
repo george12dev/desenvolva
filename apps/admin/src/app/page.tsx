@@ -114,7 +114,7 @@ function Admin() {
       </header>
       <main>
       {LOCAL_MODE && <div className="banner">Modo local: usuário de desenvolvimento.</div>}
-      <div className="page-h"><h1>Conteúdo</h1><p>Edite missões, práticas, lições, estoicismo, livros e reflexões. As mudanças aparecem para todos em até um minuto.</p></div>
+      <div className="page-h"><h1>Conteúdo</h1><p>Edite missões, práticas, lições, estoicismo, livros e reflexões. As mudanças aparecem para todos em poucos segundos.</p></div>
       <Tabs value={type} onChange={setType} items={CONTENT_TYPES.map(t => [t, LABEL[t]])} label="Tipos de conteúdo" />
       <TabPanel key={type} tab={type} label={LABEL[type]}>
       <div className="hd"><h3 style={{ fontSize: 18 }}>{list.length} itens</h3><button className="btn pri sm" onClick={() => sheet(<Editor type={type} row={null} onSaved={saved} />)}><Icon n="plus" />Novo</button></div>

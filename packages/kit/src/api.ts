@@ -23,3 +23,17 @@ export function createApi(baseUrl: string | undefined, getToken: () => Promise<s
     return data as T;
   };
 }
+
+/** Envia erros do navegador para a API (/v1/client-errors), no máximo 5 por carregamento de página. */
+export function installErrorReporting(baseUrl: string | undefined, source: "web" | "admin") {
+  if (typeof window === "undefined" || (window as { __errRep?: boolean }).__errRep) return;
+  (window as { __errRep?: boolean }).__errRep = true;
+  const url = (baseUrl || "http://localhost:8787").replace(/\/$/, "") + "/v1/client-errors";
+  let n = 0;
+  const send = (message: string, stack?: string) => {
+    if (n++ >= 5 || !message) return;
+    fetch(url, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: message.slice(0, 1000), stack: stack?.slice(0, 4000), url: location.pathname, source }) }).catch(() => {});
+  };
+  window.addEventListener("error", e => send(e.message, e.error?.stack));
+  window.addEventListener("unhandledrejection", e => { const r = e.reason; send(r instanceof Error ? r.message : String(r), r instanceof Error ? r.stack : undefined); });
+}

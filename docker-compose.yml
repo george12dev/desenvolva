@@ -1,0 +1,22 @@
+# Postgres local para desenvolvimento (mesma versão principal do Supabase).
+# Uso: pnpm dev:docker  (sobe o banco, espera ficar pronto e roda API + web)
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: desenvolva-db
+    environment:
+      POSTGRES_USER: desenvolva
+      POSTGRES_PASSWORD: desenvolva
+      POSTGRES_DB: desenvolva
+    ports:
+      - "54329:5432"
+    volumes:
+      - desenvolva-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U desenvolva -d desenvolva"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  desenvolva-db:

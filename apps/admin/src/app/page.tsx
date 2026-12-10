@@ -2,7 +2,7 @@
 /* Administração de conteúdo: cria, edita, ordena, desativa e remove itens sem mexer em código. */
 import { useEffect, useState, type ReactNode } from "react";
 import { CONTENT_TYPES, type ContentType } from "@desenvolva/shared";
-import { Icon, Tabs } from "@desenvolva/kit";
+import { Icon, TabPanel, Tabs } from "@desenvolva/kit";
 import { api } from "@/lib/api";
 import { useAdmin } from "@/components/admin-context";
 import { LOCAL_MODE } from "@/lib/auth";
@@ -112,22 +112,26 @@ function Admin() {
         <span className="sp" />
         <button className="iconbtn" onClick={logout} aria-label="Sair"><Icon n="logout" /></button>
       </header>
+      <main>
       {LOCAL_MODE && <div className="banner">Modo local: usuário de desenvolvimento.</div>}
       <div className="page-h"><h1>Conteúdo</h1><p>Edite missões, práticas, lições, estoicismo, livros e reflexões. As mudanças aparecem para todos em até um minuto.</p></div>
-      <Tabs value={type} onChange={setType} items={CONTENT_TYPES.map(t => [t, LABEL[t]])} />
-      <div className="hd"><h2 style={{ fontSize: 18 }}>{list.length} itens</h2><button className="btn pri sm" onClick={() => sheet(<Editor type={type} row={null} onSaved={saved} />)}><Icon n="plus" />Novo</button></div>
+      <Tabs value={type} onChange={setType} items={CONTENT_TYPES.map(t => [t, LABEL[t]])} label="Tipos de conteúdo" />
+      <TabPanel key={type} tab={type} label={LABEL[type]}>
+      <div className="hd"><h3 style={{ fontSize: 18 }}>{list.length} itens</h3><button className="btn pri sm" onClick={() => sheet(<Editor type={type} row={null} onSaved={saved} />)}><Icon n="plus" />Novo</button></div>
       {rows === null ? <div className="loading" style={{ minHeight: 200 }}><div className="spinner" /></div> : list.length ? (
         <div className="card">{list.map((r, i) => (
           <div key={r.id} className="admin-row" style={r.active ? undefined : { opacity: 0.5 }}>
             <button className="li" style={{ border: 0, padding: 0 }} onClick={() => sheet(<Editor type={type} row={r} onSaved={saved} />)}><div className="tx"><b>{titleOf(r)}</b><span>{r.id}{r.active ? "" : " · inativo"}</span></div></button>
             <div className="row" style={{ gap: 4 }}>
-              <button className="iconbtn" style={{ width: 36, height: 36 }} aria-label="Subir" onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
-              <button className="iconbtn" style={{ width: 36, height: 36 }} aria-label="Descer" onClick={() => move(i, 1)} disabled={i === list.length - 1}>↓</button>
-              <button className="iconbtn" style={{ width: 36, height: 36 }} aria-label="Remover" onClick={() => sheet(<Confirm title="Remover este item?" text="Ele some do app para todos. Registros antigos dos usuários continuam guardados. Para só esconder, desmarque Ativo." yes="Remover" onYes={async () => { await api(`/admin/content/${type}/${encodeURIComponent(r.id)}`, { method: "DELETE" }); closeSheet(); saved(); }} />)}><Icon n="trash" /></button>
+              <button className="iconbtn" style={{ width: 44, height: 44 }} aria-label={`Subir ${titleOf(r)}`} onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
+              <button className="iconbtn" style={{ width: 44, height: 44 }} aria-label={`Descer ${titleOf(r)}`} onClick={() => move(i, 1)} disabled={i === list.length - 1}>↓</button>
+              <button className="iconbtn" style={{ width: 44, height: 44 }} aria-label={`Remover ${titleOf(r)}`} onClick={() => sheet(<Confirm title="Remover este item?" text="Ele some do app para todos. Registros antigos dos usuários continuam guardados. Para só esconder, desmarque Ativo." yes="Remover" onYes={async () => { await api(`/admin/content/${type}/${encodeURIComponent(r.id)}`, { method: "DELETE" }); closeSheet(); saved(); }} />)}><Icon n="trash" /></button>
             </div>
           </div>
         ))}</div>
       ) : <Empty>Nenhum item deste tipo no banco. Rode o seed (pnpm db:seed) ou crie um novo.</Empty>}
+      </TabPanel>
+      </main>
     </div>
   );
 }

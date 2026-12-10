@@ -49,7 +49,7 @@ export function JourneyMap({ regions, open, onSelect }: { regions: Region[]; ope
   };
   return (
     <div className="map fade-in" onClick={pick} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") pick(e); }}>
-      <svg viewBox="0 0 400 540" role="img" aria-label="Mapa da jornada com seis regiões" dangerouslySetInnerHTML={{ __html: svg(regions, open) }} />
+      <svg viewBox="0 0 400 540" role="group" aria-label="Mapa da jornada com seis regiões" dangerouslySetInnerHTML={{ __html: svg(regions, open) }} />
     </div>
   );
 }

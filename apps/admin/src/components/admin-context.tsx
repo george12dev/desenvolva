@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { Content } from "@desenvolva/shared";
-import { Icon } from "@desenvolva/kit";
+import { Icon, useDialogFocus } from "@desenvolva/kit";
 import { api, ApiError } from "@/lib/api";
 import { onAuthChange, signOut } from "@/lib/auth";
 
@@ -28,6 +28,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [sheetNode, setSheetNode] = useState<ReactNode>(null);
   const [toastNode, setToastNode] = useState<{ id: number; node: ReactNode; icon: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(sheetRef, !!sheetNode);
 
   useEffect(() => onAuthChange(s => setSession(s)), []);
   useEffect(() => {
@@ -58,11 +60,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   if (isAuthPage) return <>{children}</>;
   if (gate === "forbidden") return (
-    <div className="auth"><div className="card stack">
+    <main className="auth"><div className="card stack">
       <h1 style={{ fontSize: 24 }}>Acesso restrito</h1>
       <p className="mut">Esta conta não é administradora. Para liberar, adicione o e-mail em <code>ADMIN_EMAILS</code> na API e entre de novo.</p>
       <button className="btn" onClick={logout}>Sair</button>
-    </div></div>
+    </div></main>
   );
   if (typeof gate === "object") return <div className="loading"><div style={{ textAlign: "center", maxWidth: 360 }}><p style={{ marginBottom: 14 }}>{gate.error}</p><button className="btn pri" onClick={() => location.reload()}>Tentar de novo</button></div></div>;
   if (!content) return <div className="loading"><div className="spinner" aria-label="Carregando" /></div>;
@@ -71,8 +73,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     <C.Provider value={{ content, sheet: setSheetNode, closeSheet, toast, logout }}>
       {children}
       {sheetNode && (
-        <div className="scrim" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) setSheetNode(null); }}>
-          <div className="sheet">
+        <div className="scrim" onClick={e => { if (e.target === e.currentTarget) setSheetNode(null); }}>
+          <div className="sheet" ref={sheetRef} tabIndex={-1} role="dialog" aria-modal="true">
             <button className="iconbtn x" onClick={closeSheet} aria-label="Fechar"><Icon n="x" /></button>
             {sheetNode}
           </div>

@@ -37,6 +37,7 @@ function Profile() {
   return (
     <>
       <PageHead title="Perfil e ajustes" sub="Personalize a jornada e cuide dos seus dados." />
+      <h2 className="sr-only">Ajustes</h2>
       <div className="grid2" style={{ alignItems: "start" }}>
         <div className="card stack">
           <form className="row" style={{ alignItems: "flex-end" }} onSubmit={saveName}>

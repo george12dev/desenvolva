@@ -12,7 +12,7 @@ export function SkillIcon({ skill, size = 38 }: { skill?: Skill; size?: number }
 
 export const DIFF: Record<number, string> = { 1: "Leve", 2: "Moderada", 3: "Intensa" };
 export function Diff({ d }: { d: number }) {
-  return <span className="diff" aria-label={`Dificuldade ${DIFF[d]}`}>{[1, 2, 3].map(i => <i key={i} className={i <= d ? "on" : ""} />)}</span>;
+  return <span className="diff" role="img" aria-label={`Dificuldade ${DIFF[d]}`}>{[1, 2, 3].map(i => <i key={i} className={i <= d ? "on" : ""} />)}</span>;
 }
 
 export function SkillChips({ ids, skills }: { ids: SkillId[]; skills: Record<string, Skill> }) {

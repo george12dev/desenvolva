@@ -1,1 +1,1 @@
-export { Tabs } from "@desenvolva/kit";
+export { Tabs, TabPanel } from "@desenvolva/kit";

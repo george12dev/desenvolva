@@ -5,7 +5,7 @@ import { Shell } from "@/components/shell";
 import { PredictionChart, RatingsChart } from "@/components/charts";
 import { HAPPENED } from "@/components/lab";
 import { ago, Empty, fmtD, Icon, localKey, PageHead, startOfDay } from "@/components/ui";
-import { Tabs } from "@/components/tabs";
+import { TabPanel, Tabs } from "@/components/tabs";
 import { useTab } from "@/lib/use-tab";
 import { JourneyView } from "@/components/journey-view";
 
@@ -91,8 +91,8 @@ function Evolution() {
   return (
     <>
       <PageHead title="Evolução" sub="Um retrato do que você tem praticado e do caminho até aqui." />
-      <Tabs value={tab} onChange={setTab} items={[["resumo", "Resumo"], ["jornada", "Jornada e níveis"]]} />
-      <div className="fade-in" key={tab}>{tab === "resumo" ? <Summary /> : <JourneyView />}</div>
+      <Tabs value={tab} onChange={setTab} items={[["resumo", "Resumo"], ["jornada", "Jornada e níveis"]]} label="Visões da evolução" />
+      <TabPanel key={tab} tab={tab} label={tab === "resumo" ? "Resumo" : "Jornada e níveis"}>{tab === "resumo" ? <Summary /> : <JourneyView />}</TabPanel>
     </>
   );
 }

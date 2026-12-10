@@ -6,6 +6,7 @@ const config: NextConfig = {
   output: "export",
   trailingSlash: true,
   transpilePackages: ["@desenvolva/shared", "@desenvolva/kit"],
-  images: { unoptimized: true }
+  images: { unoptimized: true },
+  devIndicators: false
 };
 export default config;

@@ -42,17 +42,17 @@ export default function Login() {
   };
 
   if (LOCAL_MODE) return (
-    <div className="auth"><div className="card stack">
+    <main className="auth"><div className="card stack">
       <div className="brand"><b><Icon n="compass" /></b>DESENVOLVA</div>
       <h1 style={{ fontSize: 26 }}>Modo local</h1>
       <p className="mut sm">O Supabase não está configurado (NEXT_PUBLIC_SUPABASE_URL vazio). Você entra com um usuário de desenvolvimento, e a API precisa estar rodando com <code>pnpm dev:local</code>.</p>
       <button className="btn pri" onClick={() => { localSignIn(); location.href = "/"; }}>Entrar no modo local</button>
-    </div></div>
+    </div></main>
   );
 
   const titles: Record<Mode, string> = { entrar: "Entrar no admin", esqueci: "Recuperar senha", nova: "Nova senha" };
   return (
-    <div className="auth"><div className="card stack">
+    <main className="auth"><div className="card stack">
       <div className="brand"><b><Icon n="compass" /></b>DESENVOLVA</div>
       <div><h1 style={{ fontSize: 26 }}>{titles[mode]}</h1><p className="mut sm" style={{ marginTop: 6 }}>Área de administração de conteúdo.</p></div>
       {mode === "entrar" && <>
@@ -71,6 +71,6 @@ export default function Login() {
           : <button className="link" onClick={() => setMode("entrar")}>Já tenho conta</button>}
       </div>
       <p className="xs dim">Só contas listadas em ADMIN_EMAILS na API conseguem editar.</p>
-    </div></div>
+    </div></main>
   );
 }

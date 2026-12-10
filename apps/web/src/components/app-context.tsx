@@ -6,6 +6,7 @@ import { byId, type ActionResult, type Activity, type Content, type Lesson, type
 import { api, apiDirect, ApiError, flushQueue, getContent, getState } from "@/lib/api";
 import { isQueued, onPending } from "@/lib/offline";
 import { onAuthChange } from "@/lib/auth";
+import { useDialogFocus } from "@desenvolva/kit";
 import { Icon } from "./ui";
 
 interface Maps { SK: Record<string, Skill>; ACT: Record<string, Activity>; MP: Record<string, Practice>; LS: Record<string, Lesson>; ST: Record<string, Stoic> }
@@ -45,6 +46,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [tourOn, setTourOn] = useState(false);
   const [offline, setOffline] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(sheetRef, !!sheetNode);
   const toastQ = useRef<{ node: ReactNode; icon: string; ms: number }[]>([]);
   const toastBusy = useRef(false);
   const isAuthPage = path?.startsWith("/entrar");
@@ -167,8 +170,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <C.Provider value={value}>
       {children}
       {sheetNode && (
-        <div className="scrim" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget && !document.querySelector("[data-timer-running]")) setSheetNode(null); }}>
-          <div className="sheet">
+        <div className="scrim" onClick={e => { if (e.target === e.currentTarget && !document.querySelector("[data-timer-running]")) setSheetNode(null); }}>
+          <div className="sheet" ref={sheetRef} tabIndex={-1} role="dialog" aria-modal="true">
             <button className="iconbtn x" onClick={() => setSheetNode(null)} aria-label="Fechar"><Icon n="x" /></button>
             {sheetNode}
           </div>

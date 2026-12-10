@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { enter, xpOnHome } from "./helpers";
+import { enter, suggestedMission, xpOnHome } from "./helpers";
 
 test("Início mostra um único próximo passo e 4 abas", async ({ page }) => {
   await enter(page);
   await expect(page.getByText("Seu próximo passo")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^(Começar|Continuar)$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
+  await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
   await expect(nav).toHaveText(["Início", "Praticar", "Biblioteca", "Evolução"]);
   await expect(page.getByText("Seus seis caminhos")).toBeHidden();
@@ -16,7 +17,7 @@ test("Início mostra um único próximo passo e 4 abas", async ({ page }) => {
 test("concluir a missão sugerida concede XP", async ({ page }) => {
   await enter(page);
   const before = await xpOnHome(page);
-  await page.getByRole("button", { name: /^(Começar|Continuar)$/ }).click();
+  await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
@@ -26,8 +27,9 @@ test("concluir a missão sugerida concede XP", async ({ page }) => {
 test("sem internet, a ação fica na fila e é enviada quando a conexão volta", async ({ page, context }) => {
   await enter(page);
   const before = await xpOnHome(page);
+  const mission = await suggestedMission(page);
   await context.route("http://localhost:8787/**", r => r.abort("internetdisconnected"));
-  await page.getByRole("button", { name: /^(Começar|Continuar)$/ }).click();
+  await mission.click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("Guardado neste aparelho");
@@ -60,7 +62,7 @@ test("personagem aparece no Início e em Evolução, e o RPG discreto esconde tu
 
 test("árvore de habilidades: um ponto desbloqueia uma técnica real", async ({ page }) => {
   await enter(page);
-  await page.getByRole("button", { name: /^(Começar|Continuar)$/ }).click();
+  await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
@@ -129,7 +131,7 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
 
 test("mochila: abas com o que foi ganho e lembranças de práticas reais; janelas por atalho", async ({ page }) => {
   await enter(page);
-  await page.getByRole("button", { name: /^(Começar|Continuar)$/ }).click();
+  await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
@@ -163,7 +165,7 @@ test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) =>
   await expect(page.locator("#tab-laboratorio")).toBeFocused();
   await expect(page.getByRole("tabpanel")).toContainText("Novo experimento");
   await page.goto("/");
-  const start = page.getByRole("button", { name: /^(Começar|Continuar)$/ });
+  const start = await suggestedMission(page);
   await start.focus(); await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toBeFocused();
   await page.keyboard.press("Escape");

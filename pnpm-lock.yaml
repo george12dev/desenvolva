@@ -15,6 +15,37 @@ importers:
         specifier: 7.0.3
         version: 7.0.3
 
+  apps/admin:
+    dependencies:
+      '@desenvolva/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
+      '@desenvolva/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@types/node@22.20.7)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      react:
+        specifier: 19.2.9
+        version: 19.2.9
+      react-dom:
+        specifier: 19.2.9
+        version: 19.2.9(react@19.2.9)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.3)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   apps/api:
     dependencies:
       '@desenvolva/shared':
@@ -69,6 +100,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@desenvolva/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
       '@desenvolva/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -94,6 +128,22 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.0
         version: 19.3.0(@types/react@19.3.3)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/kit:
+    dependencies:
+      '@supabase/supabase-js':
+        specifier: 2.120.0
+        version: 2.120.0
+      react:
+        specifier: ^19
+        version: 19.2.9
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.3
       typescript:
         specifier: 5.9.3
         version: 5.9.3

@@ -31,7 +31,6 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="top">
         <Link className="brand" href="/" style={{ textDecoration: "none", color: "inherit" }}><b><Icon n="compass" /></b>DESENVOLVA</Link>
         <span className="sp" />
-        {state.profile.isAdmin && <Link className="iconbtn" href="/admin/" aria-label="Administração de conteúdo"><Icon n="settings" /></Link>}
         <Link className="iconbtn" href="/perfil/" aria-label="Perfil e ajustes" data-tour="profile"><Icon n="user" /></Link>
       </header>
       <nav className="nav" aria-label="Navegação principal">

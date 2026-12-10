@@ -1,0 +1,14 @@
+{
+  "name": "@desenvolva/kit",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Peças compartilhadas entre o app e o admin: login, cliente da API, ícones, abas e o tema visual.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts", "./theme.css": "./src/theme.css" },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "peerDependencies": { "react": "^19" },
+  "dependencies": { "@supabase/supabase-js": "2.120.0" },
+  "devDependencies": { "@types/react": "^19.2.0", "typescript": "5.9.3" }
+}

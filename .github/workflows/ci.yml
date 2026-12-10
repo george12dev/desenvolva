@@ -16,4 +16,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm --filter @desenvolva/web build
+      - run: pnpm --filter @desenvolva/web --filter @desenvolva/admin build

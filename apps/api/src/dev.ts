@@ -40,7 +40,7 @@ await db.insert(schema.contentItems).values(seedItems().map(r => ({ ...r, data: 
 const app = createApp({
   db: () => ({ db }),
   verify: async token => (token === "dev-token" ? DEV_USER : null),
-  env: () => ({ WEB_ORIGIN: "http://localhost:3000", ADMIN_EMAILS: DEV_USER.email })
+  env: () => ({ WEB_ORIGIN: "http://localhost:3000,http://localhost:3001", ADMIN_EMAILS: DEV_USER.email })
 });
 const port = Number(process.env.PORT || 8787);
 serve({ fetch: app.fetch, port }, () => console.log(`API local (${label}) em http://localhost:${port}`));

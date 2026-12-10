@@ -69,6 +69,8 @@ Na primeira vez, instale o navegador dos testes com `pnpm exec playwright instal
 
 ## Colocar no ar (tudo no plano gratuito)
 
+> Caminho automático: o GitHub Actions publica API, app e admin no Cloudflare e cuida de migrações, Hyperdrive, backup diário e do ping que evita a pausa do Supabase. Veja [docs/DEPLOY.md](docs/DEPLOY.md). Os passos abaixo são o caminho manual.
+
 ### 1. Supabase (banco e login)
 
 1. Crie um projeto em [supabase.com](https://supabase.com), de preferência na região São Paulo.

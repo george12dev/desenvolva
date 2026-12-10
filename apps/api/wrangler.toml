@@ -4,7 +4,7 @@ compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-WEB_ORIGIN = "http://localhost:3000"
+WEB_ORIGIN = "http://localhost:3000,http://localhost:3001"
 # SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
 # ADMIN_EMAILS = "voce@exemplo.com"
 

@@ -2,7 +2,8 @@
 /* Login: Google ou e-mail e senha (sem link mágico). Inclui cadastro e redefinição de senha. */
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { LOCAL_MODE, onAuthChange, supabase } from "@/lib/auth";
+import { traduzAuth as traduz } from "@desenvolva/kit";
+import { LOCAL_MODE, localSignIn, onAuthChange, supabase } from "@/lib/auth";
 import { Icon } from "@/components/ui";
 
 type Mode = "entrar" | "criar" | "esqueci" | "nova";
@@ -50,7 +51,7 @@ export default function Login() {
       <div className="brand"><b><Icon n="compass" /></b>DESENVOLVA</div>
       <h1 style={{ fontSize: 26 }}>Modo local</h1>
       <p className="mut sm">O Supabase não está configurado (NEXT_PUBLIC_SUPABASE_URL vazio). Você entra com um usuário de desenvolvimento, e a API precisa estar rodando com <code>pnpm dev:local</code>.</p>
-      <button className="btn pri" onClick={() => { localStorage.setItem("desenvolva.dev", "1"); location.href = "/"; }}>Entrar no modo local</button>
+      <button className="btn pri" onClick={() => { localSignIn(); location.href = "/"; }}>Entrar no modo local</button>
     </div></div>
   );
 
@@ -77,13 +78,4 @@ export default function Login() {
       <p className="xs dim">Seus registros são privados. Este app não substitui acompanhamento profissional.</p>
     </div></div>
   );
-}
-
-function traduz(m: string) {
-  if (/invalid login/i.test(m)) return "E-mail ou senha incorretos.";
-  if (/already registered/i.test(m)) return "Este e-mail já tem conta. Tente entrar.";
-  if (/email not confirmed/i.test(m)) return "Confirme seu e-mail antes de entrar.";
-  if (/password should be/i.test(m)) return "A senha precisa ter pelo menos 8 caracteres.";
-  if (/rate limit/i.test(m)) return "Muitas tentativas. Espere um pouco e tente de novo.";
-  return m;
 }

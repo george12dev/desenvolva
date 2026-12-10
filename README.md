@@ -25,7 +25,7 @@ Mais detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Rodar localmente (sem nenhuma conta)
 
-Requisitos: Node 22 e pnpm 10 (`corepack enable`).
+Requisitos: Node 20.9 ou mais novo (22 recomendado) e pnpm 10 (`corepack enable`).
 
 ```bash
 pnpm install
@@ -33,6 +33,27 @@ pnpm dev:local
 ```
 
 Isso sobe a API com um Postgres embutido (PGlite, salvo em `apps/api/.data/`) e o frontend em http://localhost:3000. Sem as variáveis do Supabase, o app entra em **modo local** com um usuário de desenvolvimento, que também é administrador. Para zerar os dados, apague `apps/api/.data/`.
+
+### Com um Postgres de verdade (Docker)
+
+Se quiser um banco igual ao de produção (Postgres 17, o mesmo do Supabase), com dados que você pode abrir em qualquer cliente SQL, use o Docker:
+
+```bash
+pnpm dev:docker
+```
+
+Isso sobe o Postgres pelo `docker-compose.yml`, espera ficar pronto e roda a API e o frontend. A API aplica as migrações e o conteúdo inicial sozinha. O login continua sendo o do modo local.
+
+| Comando | O que faz |
+| --- | --- |
+| `pnpm db:up` | Só sobe o banco |
+| `pnpm db:down` | Para o banco (os dados ficam guardados) |
+| `pnpm db:reset` | Apaga os dados e sobe o banco vazio |
+| `pnpm db:psql` | Abre o `psql` dentro do banco |
+
+Conexão para um cliente SQL (TablePlus, DBeaver, etc.): `postgres://desenvolva:desenvolva@localhost:54329/desenvolva`. A porta é 54329 para não brigar com outro Postgres que você já tenha na 5432.
+
+O PGlite continua sendo o padrão do `pnpm dev:local` porque não precisa de nada instalado. A API escolhe o banco assim: com `DATABASE_URL` definida usa esse Postgres, sem ela usa o PGlite.
 
 ## Testes
 

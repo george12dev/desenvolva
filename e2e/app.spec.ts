@@ -39,6 +39,25 @@ test("sem internet, a ação fica na fila e é enviada quando a conexão volta",
   await expect.poll(() => xpOnHome(page)).toBeGreaterThan(before);
 });
 
+test("personagem aparece no Início e em Evolução, e o RPG discreto esconde tudo", async ({ page }) => {
+  await enter(page);
+  await expect(page.locator(".charstrip")).toContainText(/Nv base \d+ · Aprendiz Nv \d+/);
+  await page.goto("/evolucao/?tab=jornada"); // endereço antigo
+  await expect(page.getByRole("tab", { name: "Personagem" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("heading", { name: "Aprendiz" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Personagem: Aprendiz" })).toBeVisible();
+  await page.goto("/perfil/");
+  const sw = page.getByRole("switch", { name: "RPG discreto" });
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await page.goto("/");
+  await expect(page.locator(".charstrip")).toHaveCount(0);
+  await expect(page.locator(".lvstrip")).toBeVisible();
+  await page.goto("/perfil/");
+  await page.getByRole("switch", { name: "RPG discreto" }).click();
+  await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "false");
+});
+
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {
   await enter(page);
   await page.goto("/treinar/");
@@ -54,7 +73,7 @@ test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) =>
   await expect(start).toBeFocused();
 });
 
-for (const path of ["/", "/treinar/", "/treinar/?tab=laboratorio", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/biblioteca/", "/evolucao/", "/evolucao/?tab=jornada", "/perfil/"]) {
+for (const path of ["/", "/treinar/", "/treinar/?tab=laboratorio", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/biblioteca/", "/evolucao/", "/evolucao/?tab=personagem", "/perfil/"]) {
   test(`acessibilidade sem violações: ${path}`, async ({ page }) => {
     await enter(page);
     await page.goto(path);

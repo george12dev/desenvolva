@@ -1,4 +1,5 @@
 /* Tipos compartilhados entre API e web. Datas trafegam como epoch em milissegundos. */
+import type { RpgState } from "./rpg";
 
 export type SkillId = "atencao" | "mindful" | "estima" | "confianca" | "coragem" | "autonomia";
 export type XpType = "mindfulness" | "reflexao" | "leitura" | "experimento" | "seguranca" | "aprendizado" | "pratica";
@@ -52,6 +53,8 @@ export interface Profile {
   timezone: string; onboarded: boolean; tourDone: boolean; isAdmin: boolean;
   maxLevel: number; reroll: { day: string; n: number }; createdAt: number;
   reminder: Reminder;
+  /** Esconde a camada de jogo (classe, níveis de RPG) e deixa só a prática. */
+  rpgHidden: boolean;
 }
 /** Lembrete opcional e gentil. days: 0 = domingo … 6 = sábado. time: "HH:MM" no fuso do usuário. */
 export interface Reminder { enabled: boolean; time: string; days: number[] }
@@ -89,7 +92,12 @@ export interface UserState {
   readingLogs: ReadingLog[];
   readingNotes: ReadingNote[];
   achievements: Record<string, number>;
+  rpg: RpgState;
 }
 
 /** Resposta de toda ação que pode render XP. */
-export interface ActionResult { xp: number; achievements: Achievement[]; levelUp: number | null; id?: string }
+export interface ActionResult {
+  xp: number; achievements: Achievement[]; levelUp: number | null; id?: string;
+  /** Subidas de nível de base e de classe nesta ação, e se uma nova classe ficou disponível. */
+  rpg?: { base: number | null; job: number | null; advance: boolean };
+}

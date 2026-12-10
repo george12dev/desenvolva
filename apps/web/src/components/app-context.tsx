@@ -8,6 +8,7 @@ import { isQueued, onPending } from "@/lib/offline";
 import { onAuthChange } from "@/lib/auth";
 import { useDialogFocus } from "@desenvolva/kit";
 import { Icon } from "./ui";
+import { ClassChoice } from "./character";
 
 interface Maps { SK: Record<string, Skill>; ACT: Record<string, Activity>; MP: Record<string, Practice>; LS: Record<string, Lesson>; ST: Record<string, Stoic> }
 interface Ctx extends Maps {
@@ -131,11 +132,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setTimeout(() => {
         toast(<span>{msg} {r.xp > 0 && <b>+{r.xp} XP</b>}</span>);
         for (const a of r.achievements) toast(<span>Conquista: <b>{a.name}</b></span>, "trophy", 3000);
+        const rpgOn = !state?.profile.rpgHidden;
+        if (rpgOn && r.rpg?.base) toast(<span>Nível de base <b>{r.rpg.base}</b></span>, "spark", 2600);
+        if (rpgOn && r.rpg?.job) toast(<span>Nível de classe <b>{r.rpg.job}</b></span>, "spark", 2600);
+        // uma tela de recompensa por vez: título novo tem prioridade; a escolha de classe espera a próxima
         if (r.levelUp && content) setTimeout(() => setSheetNode(<LevelUp n={r.levelUp!} content={content} close={() => setSheetNode(null)} />), 1200);
+        else if (rpgOn && r.rpg?.advance) setTimeout(() => setSheetNode(<ClassChoice />), 1200);
       }, r.xp > 0 ? 500 : 0);
       return r;
     } catch (e) { fail(e); return null; }
-  }, [refresh, toast, content, fail]);
+  }, [refresh, toast, content, fail, state?.profile.rpgHidden]);
 
   const run = useCallback(async (p: Promise<unknown>, msg?: string) => {
     try {
@@ -198,7 +204,7 @@ function LevelUp({ n, content, close }: { n: number; content: Content; close: ()
   return (
     <div style={{ textAlign: "center", padding: "10px 0 4px" }}>
       <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><span className="lvl" style={{ border: 0, display: "block", padding: 0 }}><span className="n" style={{ width: 72, height: 72, fontSize: 30, borderColor: L.color, color: L.color, margin: "0 auto" }}>{n}</span></span></div>
-      <p className="mut sm">Novo nível na jornada</p>
+      <p className="mut sm">Novo título na jornada</p>
       <h2 style={{ fontSize: 28, margin: "6px 0 10px" }}>{L.name}</h2>
       <p className="mut">{L.desc}</p>
       <button className="btn pri full" style={{ marginTop: 20 }} onClick={close}>Seguir</button>

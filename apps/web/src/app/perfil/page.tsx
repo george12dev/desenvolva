@@ -52,6 +52,10 @@ function Profile() {
             <p className="xs dim" style={{ marginTop: 6 }}>Só ajusta quantas sugestões aparecem. Não vira cobrança.</p></div>
           <div><p className="sm mut" style={{ marginBottom: 8 }}>Dificuldade das sugestões</p>
             <div className="chips">{[1, 2, 3].map(n => <button key={n} type="button" className={`chip ${p.difficulty === n ? "sel" : ""}`} onClick={() => savePrefs({ difficulty: n })}>{DIFF[n]}</button>)}</div></div>
+          <div className="row between" style={{ gap: 12 }}>
+            <div><p className="sm">RPG discreto</p><p className="xs dim">Esconde classe, níveis de RPG e personagem. A prática e o XP continuam iguais.</p></div>
+            <button type="button" role="switch" aria-checked={p.rpgHidden} className={`switch ${p.rpgHidden ? "on" : ""}`} onClick={() => savePrefs({ rpgHidden: !p.rpgHidden })} aria-label="RPG discreto"><i /></button>
+          </div>
           <div className="row wrap"><button className="btn blue" onClick={startTour}><Icon n="help" />Rever o tour</button><button className="btn ghost" onClick={async () => { await signOut(); router.replace("/entrar/"); }}><Icon n="logout" />Sair</button></div>
         </div>
         <form className="card stack" onSubmit={saveXp}><h3>Valores de XP</h3>

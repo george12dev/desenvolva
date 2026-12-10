@@ -8,7 +8,7 @@ import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
   experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
-  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, type ContentType
+  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
@@ -189,8 +189,36 @@ export function createApp(deps: AppDeps) {
     }
     await ins(S.readingLogs, p.readingLogs.map(x => ({ ...x, bookId: idMap[x.bookId] ?? x.bookId, userId, ts: d(x.ts) })));
     await ins(S.readingNotes, p.readingNotes.map(x => ({ ...x, bookId: idMap[x.bookId] ?? x.bookId, userId, ts: d(x.ts) })));
-    const res = await finalize(db, userId, content);
+    const { state: _after, ...res } = await finalize(db, userId, content);
     return c.json({ ok: true, imported: { xp: p.xp.length, experiments: p.experiments.length, journal: p.journal.length }, ...res });
+  });
+
+  /* ---------- personagem (RPG) ---------- */
+  /** Avança de classe: Aprendiz → primeira classe (nível 10), primeira → segunda (nível 40).
+      O XP de classe recomeça, mas nada do que foi aprendido se perde. */
+  app.post("/v1/rpg/class", async c => {
+    const { classId } = await body(c, classInput);
+    const st = await loadState(c.var.db, uid(c));
+    const info = charInfo(st);
+    const target = CLASS_BY_ID[classId];
+    if (!target || target.parent !== info.cls.id) throw new HTTPException(422, { message: "Esta classe não está disponível a partir da sua." });
+    if (!info.canAdvance) throw new HTTPException(409, { message: `Continue praticando: a próxima classe abre no nível de classe ${info.cls.tier === 0 ? 10 : 40}.` });
+    const now = new Date();
+    await c.var.db.update(schema.characters).set({
+      classId: target.id, classXpBase: info.total, classAt: now,
+      ...(info.cls.tier === 1 ? { firstClassId: info.cls.id, firstClassLevel: info.job.n } : {})
+    }).where(eq(schema.characters.userId, uid(c)));
+    return c.json({ ok: true, classId: target.id });
+  });
+  /** Reescolha única da primeira classe, nos primeiros 7 dias. O XP de classe é mantido. */
+  app.post("/v1/rpg/class/repick", async c => {
+    const { classId } = await body(c, classInput);
+    const info = charInfo(await loadState(c.var.db, uid(c)));
+    const target = CLASS_BY_ID[classId];
+    if (!info.canRepick) throw new HTTPException(409, { message: "A reescolha só vale uma vez, nos primeiros 7 dias da primeira classe." });
+    if (!target || target.tier !== 1 || target.id === info.cls.id) throw new HTTPException(422, { message: "Escolha outra primeira classe." });
+    await c.var.db.update(schema.characters).set({ classId: target.id, repickUsed: true }).where(eq(schema.characters.userId, uid(c)));
+    return c.json({ ok: true, classId: target.id });
   });
 
   /* ---------- missões ---------- */

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildContent, counts, earnedAchievements, fromLegacy, levelInfo, recommend, skillPoints, xpTotal, isReturn, DAY, seedItems } from "../src";
+import { buildContent, counts, earnedAchievements, fromLegacy, levelInfo, recommend, skillPoints, xpTotal, isReturn, DAY, seedItems, NEW_CHARACTER } from "../src";
 import type { UserState } from "../src";
 
 const content = buildContent(null);
 const base = (): UserState => ({
-  profile: { id: "u", name: "", priorities: ["atencao"], frequency: 4, difficulty: 2, xpConfig: {} as never, favorites: [], timezone: "America/Sao_Paulo", onboarded: true, tourDone: false, isAdmin: false, maxLevel: 1, reroll: { day: "", n: 0 }, createdAt: 0 },
-  xp: [], completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, books: [], readingLogs: [], readingNotes: [], achievements: {}
+  profile: { id: "u", name: "", priorities: ["atencao"], frequency: 4, difficulty: 2, xpConfig: {} as never, favorites: [], timezone: "America/Sao_Paulo", onboarded: true, tourDone: false, isAdmin: false, maxLevel: 1, reroll: { day: "", n: 0 }, createdAt: 0, reminder: { enabled: false, time: "19:00", days: [] }, rpgHidden: false },
+  xp: [], completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, books: [], readingLogs: [], readingNotes: [], achievements: {}, rpg: { character: NEW_CHARACTER(0) }
 });
 
 describe("regras", () => {

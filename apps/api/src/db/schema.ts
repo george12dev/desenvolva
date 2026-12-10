@@ -24,7 +24,19 @@ export const profiles = pgTable("profiles", {
   reminder: jsonb("reminder").$type<{ enabled: boolean; time: string; days: number[] }>().notNull().default({ enabled: false, time: "19:00", days: [0, 1, 2, 3, 4, 5, 6] }),
   /** Dia (no fuso do usuário) do último lembrete enviado, para mandar no máximo um por dia. */
   reminderSent: text("reminder_sent").notNull().default(""),
+  rpgHidden: boolean("rpg_hidden").notNull().default(false),
   createdAt: ts("created_at")
+});
+
+/** Personagem da camada RPG (um por usuário). O XP de classe é o XP total menos class_xp_base. */
+export const characters = pgTable("characters", {
+  userId: uuid("user_id").primaryKey(),
+  classId: text("class_id").notNull().default("aprendiz"),
+  classXpBase: integer("class_xp_base").notNull().default(0),
+  classAt: ts("class_at"),
+  firstClassId: text("first_class_id"),
+  firstClassLevel: smallint("first_class_level"),
+  repickUsed: boolean("repick_used").notNull().default(false)
 });
 
 /** Inscrições de notificação (Web Push) de cada aparelho. */
@@ -177,4 +189,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;
+export const userTables = [characters, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;

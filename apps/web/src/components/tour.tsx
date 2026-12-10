@@ -4,15 +4,12 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useApp } from "./app-context";
 
 const STEPS: { sel?: string; title: string; text: string }[] = [
-  { title: "Boas-vindas à jornada", text: "Um tour rápido, em 9 passos, pelo que dá para fazer aqui. Você pode pular quando quiser." },
-  { sel: "[data-tour=level]", title: "Seu nível e seu XP", text: "Você ganha XP por participar, experimentar e refletir. Nunca por sentir menos ansiedade, e nada é perdido em dias sem prática." },
-  { sel: "[data-tour=mission]", title: "Missão sugerida", text: "Uma sugestão por vez, baseada nas suas prioridades. Fazer, trocar ou deixar para depois são escolhas igualmente válidas." },
-  { sel: "[data-tour=paths]", title: "Seus seis caminhos", text: "Os atributos mostram onde você tem praticado. São indicadores lúdicos, não medidas clínicas." },
-  { sel: "[data-tour=nav-treinar]", title: "Treinar", text: "Missões, desafios graduais, práticas de mindfulness com timer, o Inventário de Valor e o diário." },
-  { sel: "[data-tour=nav-laboratorio]", title: "Laboratório", text: "Transforme um medo numa pergunta e teste na vida real, separando o que você observou do que interpretou." },
-  { sel: "[data-tour=nav-jornada]", title: "Jornada", text: "O mapa com seis regiões, os níveis e as conquistas. Explore em qualquer ordem." },
-  { sel: "[data-tour=nav-biblioteca]", title: "Biblioteca e Evolução", text: "Conteúdos curtos, estoicismo prático e seus livros. Em Evolução, gráficos e o recurso Previsão x Realidade." },
-  { sel: "[data-tour=profile]", title: "Perfil", text: "Prioridades, dificuldade, valores de XP, exportar ou excluir dados e rever este tour." }
+  { title: "Boas-vindas", text: "Um tour rápido, em 6 passos. Você pode pular quando quiser." },
+  { sel: "[data-tour=mission]", title: "Seu próximo passo", text: "Uma sugestão por vez. Se não servir hoje, troque ou deixe para depois. Todas são escolhas válidas." },
+  { sel: "[data-tour=level]", title: "Nível e XP", text: "Você ganha XP por participar e refletir, nunca por sentir menos ansiedade. Dias sem prática não tiram nada." },
+  { sel: "[data-tour=nav-praticar]", title: "Praticar", text: "Missões, o Laboratório de experimentos, mindfulness com timer e o diário de autoestima." },
+  { sel: "[data-tour=nav-evolucao]", title: "Biblioteca e Evolução", text: "Leituras curtas e estoicismo na Biblioteca. Em Evolução, seus gráficos, o mapa da jornada e as conquistas." },
+  { sel: "[data-tour=profile]", title: "Perfil", text: "Prioridades, dificuldade, seus dados e este tour de novo, se quiser." }
 ];
 
 export function Tour() {

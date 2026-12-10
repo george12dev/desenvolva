@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 export function useTab<T extends string>(def: T, allowed: readonly T[]) {
   const [tab, setTab] = useState<T>(def);
   useEffect(() => {
-    const t = new URLSearchParams(location.search).get("tab") as T | null;
+    const raw = new URLSearchParams(location.search).get("tab");
+    const t = (raw === "desafios" ? "missoes" : raw) as T | null;
     if (t && allowed.includes(t)) setTab(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const change = (t: T) => {

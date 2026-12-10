@@ -8,9 +8,10 @@ import { Shell } from "@/components/shell";
 import { Tabs } from "@/components/tabs";
 import { ActCard, ActivitySheet, InventorySheet, JournalSheet, LessonSheet } from "@/components/sheets";
 import { MindPlayer } from "@/components/mind";
+import { LabView } from "@/components/lab-view";
 import { ago, DIFF, Empty, Icon, PageHead, SkillIcon, startOfDay } from "@/components/ui";
 
-const TABS = ["missoes", "mindfulness", "desafios", "autoestima"] as const;
+const TABS = ["missoes", "laboratorio", "mindfulness", "autoestima"] as const;
 
 function Missions() {
   const { state, content, ACT, SK, sheet, run } = useApp();
@@ -23,13 +24,19 @@ function Missions() {
     <>
       {active.length > 0 && <><h2 className="sec-t" style={{ marginTop: 0 }}>Em andamento</h2><div className="grid2">{active.map(q => <ActCard key={q.activityId} a={ACT[q.activityId]} />)}</div></>}
       <div className="hd" style={{ marginTop: active.length ? 26 : 0 }}><h2>Sugestões de hoje</h2><button className="link" onClick={reroll}><Icon n="shuffle" /> Trocar sugestões</button></div>
-      <div className="grid2">{recommend(state, content, "diaria", state.profile.frequency >= 5 ? 3 : 2).map((a, i) => <ActCard key={a.id} a={a} primary={i === 0} />)}</div>
+      <div className="grid2">{recommend(state, content, "diaria", 2).map((a, i) => <ActCard key={a.id} a={a} primary={i === 0} />)}</div>
       <h2 className="sec-t">Da semana</h2>
-      <div className="grid2">{recommend(state, content, "semanal", 2).map(a => <ActCard key={a.id} a={a} />)}</div>
+      <div className="grid2">{recommend(state, content, "semanal", 1).map(a => <ActCard key={a.id} a={a} />)}</div>
       {later.length > 0 && <><h2 className="sec-t">Para depois</h2><div className="card"><div className="list">{later.map(q => { const a = ACT[q.activityId]; return (
         <div key={a.id} className="li"><SkillIcon skill={SK[a.skills[0]]} size={36} /><div className="tx"><b>{a.name}</b><span>Guardada {ago(q.ts)}. Sem prazo.</span></div><button className="btn sm" onClick={() => run(api(`/quests/${a.id}`, { method: "PUT", body: { status: "active" } }), `Missão retomada: ${a.name}`)}>Retomar</button></div>
       ); })}</div></div></>}
-      <h2 className="sec-t">Todas as atividades</h2>
+      <details className="more" style={{ marginTop: 26 }}>
+        <summary>Desafios graduais, com filtro por dificuldade e lugar</summary>
+        <div style={{ marginTop: 14 }}><Challenges /></div>
+      </details>
+      <details className="more">
+        <summary>Todas as atividades ({content.activities.length})</summary>
+        <div style={{ marginTop: 14 }}>
       <div className="chips" style={{ marginBottom: 12 }}>
         <button className={`chip ${!fs ? "sel" : ""}`} onClick={() => setFs("")}>Todas</button>
         {content.skills.map(s => <button key={s.id} className={`chip ${fs === s.id ? "sel" : ""}`} onClick={() => setFs(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}
@@ -41,6 +48,8 @@ function Missions() {
           <span className="xp">+{state.profile.xpConfig[a.type]}</span>
         </button>
       ))}</div></div>
+        </div>
+      </details>
     </>
   );
 }
@@ -116,9 +125,9 @@ function Train() {
   const [tab, setTab] = useTab("missoes", TABS);
   return (
     <>
-      <PageHead title="Treinar" sub="Escolha o que fizer sentido hoje. Nada aqui é obrigatório." />
-      <Tabs value={tab} onChange={setTab} items={[["missoes", "Missões"], ["mindfulness", "Mindfulness"], ["desafios", "Desafios"], ["autoestima", "Autoestima"]]} />
-      <div className="fade-in" key={tab}>{tab === "missoes" ? <Missions /> : tab === "mindfulness" ? <Mind /> : tab === "desafios" ? <Challenges /> : <Esteem />}</div>
+      <PageHead title="Praticar" sub="Escolha uma coisa que fizer sentido hoje. Nada aqui é obrigatório." />
+      <Tabs value={tab} onChange={setTab} items={[["missoes", "Missões"], ["laboratorio", "Laboratório"], ["mindfulness", "Mindfulness"], ["autoestima", "Autoestima"]]} />
+      <div className="fade-in" key={tab}>{tab === "missoes" ? <Missions /> : tab === "laboratorio" ? <LabView /> : tab === "mindfulness" ? <Mind /> : <Esteem />}</div>
     </>
   );
 }

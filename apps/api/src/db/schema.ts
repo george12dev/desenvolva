@@ -66,6 +66,28 @@ export const cards = pgTable("cards", {
   ts: ts()
 }, t => [primaryKey({ columns: [t.userId, t.monsterId] })]);
 
+/** Itens ganhos. Ficam guardados para sempre, mesmo que a condição deixe de valer. */
+export const userItems = pgTable("user_items", {
+  userId: uuid("user_id").notNull(),
+  itemId: text("item_id").notNull(),
+  ts: ts()
+}, t => [primaryKey({ columns: [t.userId, t.itemId] })]);
+
+/** Itens equipados por espaço (cabeça, corpo, mão, pés, acessório 1 e 2). */
+export const equipment = pgTable("equipment", {
+  userId: uuid("user_id").notNull(),
+  slot: text("slot").notNull(),
+  itemId: text("item_id").notNull()
+}, t => [primaryKey({ columns: [t.userId, t.slot] })]);
+
+/** Cartas encaixadas em itens. */
+export const sockets = pgTable("item_sockets", {
+  userId: uuid("user_id").notNull(),
+  itemId: text("item_id").notNull(),
+  idx: smallint("idx").notNull(),
+  monsterId: text("monster_id").notNull()
+}, t => [primaryKey({ columns: [t.userId, t.itemId, t.idx] })]);
+
 /** Inscrições de notificação (Web Push) de cada aparelho. */
 export const pushSubscriptions = pgTable("push_subscriptions", {
   endpoint: text("endpoint").primaryKey(),
@@ -216,4 +238,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [characters, skillsLearned, thoughtRecords, cards, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;
+export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;

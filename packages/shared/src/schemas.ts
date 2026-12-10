@@ -64,6 +64,8 @@ export const noteInput = z.object({ kind: z.enum(["nota", "conceito", "reflexao"
 export const classInput = z.object({ classId: z.string().max(40) });
 export const thoughtInput = z.object({ monsterId: z.string().max(40), thought: text(500).default(""), response: text(1000).min(1), kind: z.enum(["visao", "acao"]).default("visao") });
 export const cardInput = z.object({ thoughtId: z.string().max(40) });
+export const equipInput = z.object({ slot: z.enum(["cabeca", "corpo", "mao", "pes", "acessorio1", "acessorio2"]), itemId: z.string().max(40).nullable() });
+export const socketInput = z.object({ itemId: z.string().max(40), index: z.number().int().min(0).max(1), monsterId: z.string().max(40).nullable() });
 
 /* ---------- conteúdo editável ---------- */
 const id = z.string().trim().min(1).max(40).regex(/^[a-z0-9_-]+$/i, "Use letras, números, - ou _");

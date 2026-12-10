@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { act } from "@/lib/api";
 import { useApp } from "./app-context";
 import { Icon } from "./ui";
+import { GearTips } from "./equipment";
 
 function bell(ctx: AudioContext | null) {
   if (!ctx) return;
@@ -46,6 +47,7 @@ export function MindPlayer({ id, mins }: { id: string; mins: number }) {
       <p className="xs mut">{mins} minutos</p>
       <h2>{m.name}</h2>
       <p className="mut sm">{m.goal}</p>
+      {el < 20 && <GearTips context="mind" />}
       <div className="timer">
         <div className={`breath ${run ? "go" : ""}`}><b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</b></div>
         <p className="cue" aria-live="polite">{cue}</p>

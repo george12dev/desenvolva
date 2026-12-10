@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { MonsterSprite } from "./pixel";
 import { Icon, ago } from "./ui";
+import { GearTips } from "./equipment";
 
 /** Carta: o monstro e a sua resposta a ele. */
 export function LearningCard({ monsterId, rec, small }: { monsterId: string; rec: ThoughtRecord; small?: boolean }) {
@@ -60,6 +61,7 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
       </div>
       <p className="mut sm">{m.desc}</p>
       {!monsterId && <button className="link sm" onClick={() => setMid("")}>Trocar de monstro</button>}
+      <GearTips context="thought" />
       <div className="stack" style={{ marginTop: 14 }}>
         <label className="f">O que ele disse? (opcional)<textarea value={thought} onChange={e => setThought(e.target.value)} maxLength={500} placeholder={m.says[0]} /></label>
         <div role="radiogroup" aria-label="Tipo de resposta" className="chips">

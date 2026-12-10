@@ -19,6 +19,8 @@ const STEPS = [
   { t: "O que você aprendeu?", h: "Uma frase que você quer levar com você." },
   { t: "Previsão x resultado", h: "Compare o que você previu com o que observou." }
 ];
+import { GearTips } from "./equipment";
+
 export const HAPPENED: Record<string, string> = { nao: "Não aconteceu", parcial: "Aconteceu em parte", sim: "Aconteceu", incerto: "Não sei dizer" };
 const QUICK = ["Caminhar no shopping", "Comer em restaurante", "Ir a um show", "Conversa no trabalho", "Fila do mercado", "Academia"];
 
@@ -55,6 +57,7 @@ export function NewExperiment({ existing }: { existing?: Experiment }) {
       <div className="wsteps">{STEPS.map((_, i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
       <h2>{st.t}</h2>
       <p className="mut sm" style={{ marginBottom: 14 }}>{st.h}</p>
+      {(step === 0 || step === 6) && <GearTips context="experiment" />}
 
       {step === 0 && <>
         <input type="text" value={w.situation} onChange={e => set("situation", e.target.value)} placeholder="Ex.: caminhar no shopping" aria-label="Situação" autoFocus />

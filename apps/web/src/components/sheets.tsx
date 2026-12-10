@@ -8,6 +8,8 @@ import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
 import { NewExperiment } from "./lab";
 
+import { GearTips } from "./equipment";
+
 export const MODULES: Record<string, string> = { A: "Atenção externa", B: "Mindfulness", C: "TCC e experimentos", D: "Autoestima", E: "Confiança e espontaneidade", F: "Autonomia e estoicismo" };
 
 /* ---------- cartão de missão ---------- */
@@ -53,6 +55,7 @@ export function ActivitySheet({ id }: { id: string }) {
       <div className="note" style={{ margin: "14px 0" }}><b style={{ color: "var(--ink)" }}>Objetivo:</b> {a.goal}</div>
       <h3 style={{ marginBottom: 8 }}>Como fazer</h3>
       <ol className="steps">{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+      <GearTips context={a.ctx === "casa" ? "any" : "social"} />
       <p className="xs dim" style={{ marginTop: 12 }}>Recompensa: +{x[a.type]} XP por participar{a.safety ? `, +${x.seguranca} se reduzir um comportamento de segurança` : ""}, +{x.aprendizado} ao registrar um aprendizado.{doneN ? ` Você já fez ${doneN}×.` : ""}</p>
       <div className="row wrap" style={{ marginTop: 18 }}>
         {a.lab && <button className="btn blue" onClick={() => sheet(<NewExperiment />)}>Abrir Laboratório</button>}

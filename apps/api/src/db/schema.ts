@@ -88,6 +88,25 @@ export const sockets = pgTable("item_sockets", {
   monsterId: text("monster_id").notNull()
 }, t => [primaryKey({ columns: [t.userId, t.itemId, t.idx] })]);
 
+/** Chefes: situações reais escolhidas pelo usuário, com escada de 3 a 5 degraus. */
+export const bosses = pgTable("bosses", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  region: text("region").notNull(),
+  title: text("title").notNull(),
+  steps: jsonb("steps").$type<{ text: string; doneTs: number | null; experimentId: string | null }[]>().notNull(),
+  defeatedAt: timestamp("defeated_at", { withTimezone: true, mode: "date" })
+}, t => [index("bosses_user_idx").on(t.userId)]);
+
+/** Missões de mentores aceitas (sem prazo). */
+export const questProgress = pgTable("quest_progress", {
+  userId: uuid("user_id").notNull(),
+  mentorId: text("mentor_id").notNull(),
+  startedAt: ts("started_at"),
+  doneAt: timestamp("done_at", { withTimezone: true, mode: "date" })
+}, t => [primaryKey({ columns: [t.userId, t.mentorId] })]);
+
 /** Inscrições de notificação (Web Push) de cada aparelho. */
 export const pushSubscriptions = pgTable("push_subscriptions", {
   endpoint: text("endpoint").primaryKey(),
@@ -238,4 +257,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;
+export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;

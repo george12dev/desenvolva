@@ -82,6 +82,11 @@ describe("personagem", () => {
   });
   it("avança para a segunda classe no nível 40 e guarda o nível final da primeira", async () => {
     await addXp(jobXp(42));
+    const blocked = await call("POST", "/v1/rpg/class", { classId: "paladino" });
+    expect(blocked.status).toBe(409);
+    expect(blocked.json.error).toMatch(/chefe/);
+    const b = await call("POST", "/v1/rpg/bosses", { region: "jardim", title: "Aceitar elogio", steps: ["um", "dois", "três"] });
+    for (const i of [0, 1, 2]) expect((await call("POST", `/v1/rpg/bosses/${b.json.id}/steps/${i}`, { prediction: "vai dar errado" })).status).toBe(200);
     const r = await call("POST", "/v1/rpg/class", { classId: "paladino" });
     expect(r.status).toBe(200);
     const s = await state();

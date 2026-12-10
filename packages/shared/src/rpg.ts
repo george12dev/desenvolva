@@ -7,6 +7,7 @@
 import { xpTotal } from "./rules";
 import type { UserState } from "./types";
 import type { ThoughtRecord } from "./rpg-monsters";
+import type { Boss, QuestProgress } from "./rpg-world";
 
 export type ClassTier = 0 | 1 | 2;
 /** Áreas da árvore de habilidades (todas as classes têm todas). */
@@ -148,6 +149,10 @@ export interface RpgState {
   equipment: Record<string, string>;
   /** "item:encaixe" → monstro cuja carta está encaixada. */
   sockets: Record<string, string>;
+  /** Chefes escolhidos (situações reais com escada de degraus). */
+  bosses: Boss[];
+  /** Missões de mentores aceitas: mentor → progresso. */
+  quests: Record<string, QuestProgress>;
 }
 
 export function charInfo(s: Pick<UserState, "xp"> & { rpg: RpgState }, now = Date.now()) {
@@ -163,10 +168,13 @@ export function charInfo(s: Pick<UserState, "xp"> & { rpg: RpgState }, now = Dat
   const spent = Object.values(s.rpg.skills ?? {}).reduce((a, b) => a + b, 0);
   const pointsFree = Math.max(0, skillPoints - spent);
   const options = CLASSES.filter(c => c.parent === cls.id);
-  const canAdvance = cls.tier < 2 && job.n >= ADVANCE_AT[cls.tier];
+  const bossDefeated = (s.rpg.bosses ?? []).some(b => b.defeatedTs);
+  /** A segunda classe pede nível 40 e um chefe vencido. */
+  const needsBoss = cls.tier === 1 && !bossDefeated;
+  const canAdvance = cls.tier < 2 && job.n >= ADVANCE_AT[cls.tier] && !needsBoss;
   const repickUntil = ch.classAt + REPICK_DAYS * 864e5;
   const canRepick = cls.tier === 1 && !ch.repickUsed && now < repickUntil;
-  return { cls, base, job, total, skillPoints, pointsFree, options, canAdvance, canRepick, repickUntil };
+  return { cls, base, job, total, skillPoints, pointsFree, options, canAdvance, needsBoss, canRepick, repickUntil };
 }
 
 /** Diferença de níveis entre dois momentos (para avisos de subida). */

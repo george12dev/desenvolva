@@ -9,7 +9,7 @@ const listeners = new Set<(n: number) => void>();
 
 /** Ações que não fazem sentido guardar para depois (dependem de resposta na hora). */
 // escolhas do personagem dependem do estado atual: precisam de conexão
-const NO_QUEUE = [/^\/import$/, /^\/me\/reroll$/, /^\/push/, /^\/export$/, /^\/rpg\/(class|skills|cards|equipment|sockets)/];
+const NO_QUEUE = [/^\/import$/, /^\/me\/reroll$/, /^\/push/, /^\/export$/, /^\/rpg\/(class|skills|cards|equipment|sockets|quests|bosses$|bosses\/[^/]+$)/];
 
 export function pending(): Pending[] {
   try { return JSON.parse(localStorage.getItem(KEY) || "[]") as Pending[]; } catch { return []; }

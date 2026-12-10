@@ -39,7 +39,17 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 ## Equipamento (fase 4)
 
 - Espaços: cabeça, corpo, mão, pés e dois acessórios. 17 itens em `packages/shared/src/rpg-items.ts`.
-- Origem sempre conhecida: conquistas, nível de base (10, 25, 50), terminar um livro, juntar cartas. Na fase 5 entram chefes e mentores.
+- Origem sempre conhecida: conquistas, nível de base (10, 25, 50), terminar um livro, juntar cartas. Chefes e mentores entregam mais 12 itens (fase 5).
 - Item ganho é gravado em `user_items` e nunca sai, mesmo que a condição deixe de valer (ex.: apagar um registro).
 - Itens não dão bônus de XP. Fazem três coisas: dica na hora da prática (contexto social, experimento, mindfulness, pensamento ou qualquer), atalho para uma prática e mudança no visual do personagem.
 - Cartas de Aprendizado encaixam em itens com encaixes; a resposta aparece junto com a dica do item.
+
+## Chefes e mentores (fase 5)
+
+- Chefe = uma situação real que a pessoa escolhe (nunca imposta), numa região, com uma escada de 3 a 5 degraus editáveis. Há sugestões em `BOSS_TEMPLATES` (`packages/shared/src/rpg-world.ts`).
+- A "vida" do chefe são os degraus que faltam. Nunca medimos ansiedade, e ir com ansiedade conta igual.
+- Enfrentar um degrau (`POST /v1/rpg/bosses/:id/steps/:i`) grava um experimento concluído no Laboratório, com o XP normal de experimento. Dá para repetir um degrau quando quiser. Vencer todos marca o chefe como vencido e entrega o item da região.
+- Deixar um chefe de lado (`DELETE`) não tira itens, experimentos nem XP.
+- A segunda classe pede nível 40 de classe **e** um chefe vencido (`charInfo().needsBoss`).
+- Mentores: 6 (Lia, Tomé, Rui, Sêneca, Epicteto, Marco Aurélio), um por região. Cada um tem três missões em sequência, sem prazo, contadas a partir do aceite (leituras contam sempre). O fim entrega um item. Missões cumpridas ficam marcadas para sempre (`quest_progress.done_at`).
+- Falas dos estoicos são resumos originais, nunca trechos de livros.

@@ -1,0 +1,202 @@
+"use client";
+/* Chefes e mentores. Um chefe é uma situação real que VOCÊ escolhe, dividida em degraus.
+   A "vida" do chefe são degraus, nunca o quanto de ansiedade você sentiu. Nada aqui tem prazo. */
+import { useState } from "react";
+import { BOSS_TEMPLATES, MENTORS, MENTOR_BY_ID, ITEM_BY_ID, bossHp, questStatus, type Boss } from "@desenvolva/shared";
+import { api } from "@/lib/api";
+import { useApp } from "./app-context";
+import { useChar } from "./character";
+import { GearTips } from "./equipment";
+import { ItemIcon, MentorSprite } from "./pixel";
+import { Bar, Icon } from "./ui";
+
+const REGION_IDS = ["floresta", "vale", "montanhas", "jardim", "templo", "horizonte"] as const;
+type RegionId = (typeof REGION_IDS)[number];
+
+function useRegionNames() {
+  const { content } = useApp();
+  return Object.fromEntries(content.regions.map(r => [r.id, r.name])) as Record<string, string>;
+}
+
+/* ---------- mentores ---------- */
+function MentorSheet({ id }: { id: string }) {
+  const { state, run } = useApp();
+  const m = MENTOR_BY_ID[id];
+  const st = questStatus(state, m, state.rpg.quests[m.id]);
+  const reward = ITEM_BY_ID[m.reward];
+  return (
+    <>
+      <div className="row" style={{ alignItems: "center", marginBottom: 8 }}>
+        <MentorSprite m={m} size={72} />
+        <div><p className="xs mut">{m.role}</p><h2>{m.name}</h2></div>
+      </div>
+      <p className="mut">“{st.done ? m.farewell : m.intro}”</p>
+      <h3 style={{ fontSize: 15, margin: "16px 0 6px" }}>Missões</h3>
+      <div className="list">{m.quests.map((q, i) => {
+        const done = st.started && (st.done || i < st.step), cur = st.started && !st.done && i === st.step;
+        const p = st.progress[i];
+        return (
+          <div key={i} className="li" style={{ alignItems: "flex-start", opacity: st.started && !done && !cur ? 0.55 : 1 }}>
+            <span className="ic"><Icon n={done ? "check" : cur ? "target" : "lock"} /></span>
+            <div className="tx"><b>{q.title}</b><span style={{ whiteSpace: "normal" }}>{q.text}</span>
+              {cur && p.need > 1 && <span className="xs">{Math.min(p.have, p.need)} de {p.need}</span>}</div>
+          </div>
+        );
+      })}</div>
+      <div className="note row" style={{ margin: "14px 0", alignItems: "center" }}>
+        <ItemIcon slot={reward.slot} color={reward.color} size={40} locked={!st.done} />
+        <span className="sm">{st.done ? <>Você ganhou <b>{reward.name}</b>. Está no seu equipamento.</> : <>No fim: <b>{reward.name}</b>.</>}</span>
+      </div>
+      {!st.started && <button className="btn pri full" onClick={() => run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missões de ${m.name} aceitas.`)}>Aceitar as missões</button>}
+      <p className="xs dim" style={{ marginTop: 10 }}>Sem prazo. Conta o que você fizer depois de aceitar (leituras contam sempre).</p>
+    </>
+  );
+}
+
+function Mentors() {
+  const { state, sheet } = useApp();
+  const c = useChar();
+  const mine = MENTORS.find(m => m.region === c.cls.region);
+  const list = mine ? [mine, ...MENTORS.filter(m => m !== mine)] : MENTORS;
+  return (
+    <div className="list">{list.map(m => {
+      const st = questStatus(state, m, state.rpg.quests[m.id]);
+      const label = st.done ? "Missões concluídas" : st.started ? `Missão ${st.step + 1} de ${m.quests.length}: ${m.quests[st.step].title}` : m.role;
+      return (
+        <button key={m.id} className="li" onClick={() => sheet(<MentorSheet id={m.id} />)}>
+          <MentorSprite m={m} size={44} />
+          <div className="tx"><b>{m.name} {m === mine && <span className="chip sel xs" style={{ marginLeft: 6, display: "inline-flex", verticalAlign: "middle", padding: "2px 8px" }}>Seu mentor</span>}</b><span>{label}</span></div>
+          {st.done ? <Icon n="check" /> : !st.started ? <span className="chip xs">Novo</span> : null}
+        </button>
+      );
+    })}</div>
+  );
+}
+
+/* ---------- chefes ---------- */
+function NewBossSheet() {
+  const { run, closeSheet } = useApp();
+  const names = useRegionNames();
+  const c = useChar();
+  const start = (REGION_IDS as readonly string[]).includes(c.cls.region) ? (c.cls.region as RegionId) : "vale";
+  const [region, setRegion] = useState<RegionId>(start);
+  const [title, setTitle] = useState(BOSS_TEMPLATES[start].title);
+  const [steps, setSteps] = useState<string[]>(BOSS_TEMPLATES[start].steps);
+  const [busy, setBusy] = useState(false);
+  const pickRegion = (r: RegionId) => { setRegion(r); setTitle(BOSS_TEMPLATES[r].title); setSteps(BOSS_TEMPLATES[r].steps); };
+  const ok = title.trim() && steps.length >= 3 && steps.every(s => s.trim());
+  const save = async () => {
+    setBusy(true);
+    const done = await run(api("/rpg/bosses", { method: "POST", body: { region, title, steps } }), "Chefe escolhido. Comece pelo primeiro degrau, quando quiser.");
+    setBusy(false);
+    if (done) closeSheet();
+  };
+  return (
+    <>
+      <p className="xs mut">Escolher um chefe</p>
+      <h2>Uma situação real sua</h2>
+      <p className="mut sm" style={{ margin: "6px 0 14px" }}>Pense numa situação que você evita e gostaria de conseguir viver. Divida em degraus pequenos, do mais fácil ao mais difícil. Você escolhe tudo e pode mudar os textos.</p>
+      <div className="chips" role="radiogroup" aria-label="Região">{REGION_IDS.map(r => (
+        <button key={r} type="button" role="radio" aria-checked={region === r} className={`chip ${region === r ? "sel" : ""}`} onClick={() => pickRegion(r)}>{names[r] ?? r}</button>
+      ))}</div>
+      <div className="stack" style={{ marginTop: 14 }}>
+        <label className="f">A situação (o chefe)<input value={title} onChange={e => setTitle(e.target.value)} maxLength={160} /></label>
+        {steps.map((s, i) => (
+          <div key={i} className="row" style={{ alignItems: "flex-end", gap: 8 }}>
+            <label className="f" style={{ flex: 1 }}>Degrau {i + 1}<input value={s} onChange={e => setSteps(steps.map((x, k) => k === i ? e.target.value : x))} maxLength={200} /></label>
+            {steps.length > 3 && <button type="button" className="btn sm" aria-label={`Tirar degrau ${i + 1}`} onClick={() => setSteps(steps.filter((_, k) => k !== i))}><Icon n="x" /></button>}
+          </div>
+        ))}
+        {steps.length < 5 && <button type="button" className="link sm" onClick={() => setSteps([...steps, ""])}><Icon n="plus" /> Adicionar degrau</button>}
+        <button className="btn pri full" disabled={busy || !ok} onClick={save}>{busy ? "Salvando…" : "Escolher este chefe"}</button>
+      </div>
+    </>
+  );
+}
+
+function StepSheet({ boss, index }: { boss: Boss; index: number }) {
+  const { reward } = useApp();
+  const step = boss.steps[index];
+  const [prediction, setPrediction] = useState("");
+  const [facts, setFacts] = useState("");
+  const [learning, setLearning] = useState("");
+  const [safetyDropped, setSafety] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const last = bossHp(boss) === 1 && !step.doneTs;
+  const save = async () => {
+    setBusy(true);
+    await reward(api(`/rpg/bosses/${boss.id}/steps/${index}`, { method: "POST", body: { prediction, facts, learning, safetyDropped } }), last ? `Chefe vencido: ${boss.title}!` : "Degrau enfrentado.");
+    setBusy(false);
+  };
+  return (
+    <>
+      <p className="xs mut">{boss.title} · degrau {index + 1}</p>
+      <h2>{step.text}</h2>
+      <p className="mut sm" style={{ margin: "6px 0 4px" }}>Vale ir com ansiedade. O que conta é tentar e olhar o que aconteceu de verdade. Se o degrau parecer grande demais, tudo bem escolher outro chefe com degraus menores.</p>
+      <GearTips context="experiment" />
+      <div className="stack" style={{ marginTop: 14 }}>
+        <label className="f">O que você previa que ia acontecer?<textarea value={prediction} onChange={e => setPrediction(e.target.value)} maxLength={1000} required /></label>
+        <label className="f">O que aconteceu de fato? (opcional)<textarea value={facts} onChange={e => setFacts(e.target.value)} maxLength={2000} /></label>
+        <label className="f">O que você aprendeu? (opcional)<textarea value={learning} onChange={e => setLearning(e.target.value)} maxLength={2000} /></label>
+        <label className="row sm" style={{ gap: 8, alignItems: "center" }}><input type="checkbox" checked={safetyDropped} onChange={e => setSafety(e.target.checked)} />Deixei de lado um comportamento de segurança</label>
+        <button className="btn pri full" disabled={busy || !prediction.trim()} onClick={save}>{busy ? "Salvando…" : "Registrar o degrau"}</button>
+        <p className="xs dim">Vira um experimento concluído no Laboratório, com o XP de sempre.</p>
+      </div>
+    </>
+  );
+}
+
+function BossSheet({ id }: { id: string }) {
+  const { state, sheet, run, closeSheet } = useApp();
+  const names = useRegionNames();
+  const [confirm, setConfirm] = useState(false);
+  const b = state.rpg.bosses.find(x => x.id === id);
+  if (!b) return <p className="mut">Este chefe não existe mais.</p>;
+  const hp = bossHp(b);
+  const drop = () => run(api(`/rpg/bosses/${b.id}`, { method: "DELETE" }), "Chefe deixado de lado. O que você ganhou fica.").then(ok => ok && closeSheet());
+  return (
+    <>
+      <p className="xs mut">Chefe · {names[b.region] ?? b.region}</p>
+      <h2>{b.title}</h2>
+      <div style={{ margin: "10px 0 4px" }}><Bar pct={(hp / b.steps.length) * 100} color="#d9707a" /></div>
+      <p className="xs mut">{b.defeatedTs ? "Vencido. Você pode enfrentar os degraus de novo quando quiser." : `Faltam ${hp} de ${b.steps.length} degraus.`}</p>
+      <div className="list" style={{ marginTop: 10 }}>{b.steps.map((s, i) => (
+        <button key={i} className="li" onClick={() => sheet(<StepSheet boss={b} index={i} />)}>
+          <span className="ic"><Icon n={s.doneTs ? "check" : "step"} /></span>
+          <div className="tx"><b style={{ whiteSpace: "normal" }}>{s.text}</b><span>{s.doneTs ? "Enfrentado · tentar de novo" : "Enfrentar"}</span></div>
+          <Icon n="arrow" />
+        </button>
+      ))}</div>
+      <div style={{ marginTop: 16 }}>{confirm
+        ? <div className="row" style={{ gap: 8 }}><button className="btn sm" onClick={drop}>Sim, deixar de lado</button><button className="btn sm" onClick={() => setConfirm(false)}>Manter</button></div>
+        : <button className="link xs" onClick={() => setConfirm(true)}>Deixar este chefe de lado</button>}</div>
+    </>
+  );
+}
+
+export function WorldPanel() {
+  const { state, sheet } = useApp();
+  const names = useRegionNames();
+  const c = useChar();
+  const bosses = state.rpg.bosses;
+  return (
+    <>
+      <h2 className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
+      <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem três missões curtas, sem prazo, que terminam num item.</p>
+      <Mentors />
+      <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
+        <h2 className="sec-t" style={{ margin: 0 }}>Chefes</h2>
+        <button className="btn sm" onClick={() => sheet(<NewBossSheet />)}><Icon n="plus" />Escolher um chefe</button>
+      </div>
+      <p className="mut sm" style={{ marginBottom: 12 }}>Um chefe é uma situação real que você escolhe, dividida em degraus. A vida dele são os degraus que faltam, não o que você sente.{c.needsBoss ? " Vencer um chefe libera a segunda classe." : ""}</p>
+      {bosses.length ? <div className="list">{bosses.map(b => (
+        <button key={b.id} className="li" onClick={() => sheet(<BossSheet id={b.id} />)}>
+          <span className="ic"><Icon n={b.defeatedTs ? "trophy" : "target"} /></span>
+          <div className="tx"><b>{b.title}</b><span>{names[b.region] ?? b.region} · {b.defeatedTs ? "vencido" : `${bossHp(b)} de ${b.steps.length} degraus`}</span>
+            {!b.defeatedTs && <div style={{ marginTop: 6 }}><Bar pct={(bossHp(b) / b.steps.length) * 100} color="#d9707a" /></div>}</div>
+        </button>
+      ))}</div> : <p className="sm dim">Nenhum chefe ainda. Quando se sentir pronto, escolha um. Tem sugestões prontas para cada região.</p>}
+    </>
+  );
+}
+

@@ -10,4 +10,5 @@ export * from "./rpg-items";
 export * from "./rpg-world";
 export * from "./rpg-bag";
 export * from "./next-step";
+export * from "./account-name";
 export { SEED } from "./seed";

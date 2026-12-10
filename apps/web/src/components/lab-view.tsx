@@ -2,6 +2,7 @@
 import { useApp } from "./app-context";
 import { ExperimentSheet, NewExperiment } from "./lab";
 import { ago, Empty, Icon } from "./ui";
+import { ThoughtSheet } from "./bestiary";
 
 export function LabView() {
   const { state, sheet } = useApp();
@@ -15,6 +16,7 @@ export function LabView() {
     <>
       <p className="mut sm" style={{ marginBottom: 14 }}>Transforme medos em perguntas e teste na vida real. O objetivo é aprender, não sentir menos ansiedade.</p>
       <div className="card glow"><div className="row wrap between"><div style={{ flex: 1, minWidth: 220 }}><h3>Novo experimento</h3><p className="mut sm" style={{ marginTop: 4 }}>Dez etapas curtas. Dá para planejar agora e registrar o resultado depois.</p></div><button className="btn pri" onClick={() => sheet(<NewExperiment />)}><Icon n="plus" />Começar</button></div></div>
+      <div className="card flat" style={{ marginTop: 12 }}><div className="row wrap between"><div style={{ flex: 1, minWidth: 220 }}><h3 style={{ fontSize: 16 }}>Um pensamento apareceu?</h3><p className="mut sm" style={{ marginTop: 4 }}>Dê nome ao padrão e responda em um minuto.</p></div><button className="btn" onClick={() => sheet(<ThoughtSheet />)}>Registrar pensamento</button></div></div>
       {planned.length > 0 && <><h2 className="sec-t">Planejados</h2><div className="grid2">{planned.map(e => (
         <div key={e.id} className="card mcard"><div className="row"><Icon n="flask" /><h3 style={{ flex: 1 }}>{e.situation}</h3></div><p className="mut sm">{e.plan}</p>
           <div className="row wrap"><button className="btn pri sm" onClick={() => sheet(<NewExperiment existing={e} />)}>Registrar resultado</button><button className="btn ghost sm" onClick={() => sheet(<ExperimentSheet id={e.id} />)}>Detalhes</button></div>

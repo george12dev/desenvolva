@@ -27,3 +27,11 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 - O nível sobe pelo uso: contamos registros que já existem (missões, práticas de mindfulness, leituras estoicas, experimentos, inventário, diário) ligados à técnica.
 - Cada nível libera uma variação mais profunda da mesma prática. Habilidades nunca mudam o XP.
 - Tabela `skills_learned` guarda só a etapa comprada; o resto é calculado.
+
+## Bestiário e cartas (fase 3)
+
+- 9 monstros = padrões de pensamento (`packages/shared/src/rpg-monsters.ts`): Holofote, Leitor de Mentes, Vidente do Desastre, Ensaiador, Crítico Interno, Remoedor, Tudo-ou-Nada, Deveria, Comparador. Nunca pessoas.
+- Vencer = registrar o pensamento (opcional), dar nome ao padrão e escrever outra visão ou uma ação feita mesmo assim. XP de reflexão, até 3 por dia (`DAILY_CAPS.thought`).
+- A primeira vitória sobre cada monstro dá a Carta de Aprendizado com a sua resposta. Dá para escolher outra resposta para a carta.
+- O bestiário mostra só "conhecido" e a carta. Sem gráfico de frequência.
+- "Registrar pensamento" fica no Laboratório e no bestiário (ação secundária; o Início continua com um passo).

@@ -57,6 +57,20 @@
       "when": 1796869048843,
       "tag": "0007_rls_habilidades",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796869323977,
+      "tag": "0008_rpg_bestiario",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796869324475,
+      "tag": "0009_rls_bestiario",
+      "breakpoints": true
     }
   ]
 }

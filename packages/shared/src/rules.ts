@@ -21,7 +21,8 @@ export const DAILY_CAPS: Record<string, { type: XpType; max: number }> = {
   journal: { type: "reflexao", max: 3 },
   inv: { type: "reflexao", max: 1 },
   book: { type: "leitura", max: 2 },
-  note: { type: "reflexao", max: 3 }
+  note: { type: "reflexao", max: 3 },
+  thought: { type: "reflexao", max: 3 }
 };
 
 export function xpAmount(state: Pick<UserState, "profile">, type: XpType, content: Pick<Content, "xpTypes">): number {

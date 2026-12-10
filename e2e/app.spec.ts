@@ -74,6 +74,21 @@ test("árvore de habilidades: um ponto desbloqueia uma técnica real", async ({ 
   await expect(dlg.getByText("Nível 1")).toBeVisible();
 });
 
+test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
+  await enter(page);
+  await page.goto("/treinar/?tab=laboratorio");
+  await page.getByRole("button", { name: "Registrar pensamento" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.getByRole("button", { name: /Remoedor/ }).click();
+  await dlg.getByRole("radio", { name: "Fiz mesmo assim" }).click();
+  await dlg.getByLabel("O que você fez mesmo assim").fill("Mandei a mensagem e fui dormir sem reler.");
+  await dlg.getByRole("button", { name: "Registrar" }).click();
+  await expect(page.locator(".toast")).toContainText(/Remoedor/);
+  await page.goto("/evolucao/?tab=personagem");
+  await page.getByRole("button", { name: /Remoedor/ }).click();
+  await expect(page.getByRole("dialog").locator(".lcard")).toContainText("Mandei a mensagem");
+});
+
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {
   await enter(page);
   await page.goto("/treinar/");

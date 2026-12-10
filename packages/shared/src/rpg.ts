@@ -6,6 +6,7 @@
    - não existe troca de classe (só uma reescolha nos primeiros 7 dias da primeira classe). */
 import { xpTotal } from "./rules";
 import type { UserState } from "./types";
+import type { ThoughtRecord } from "./rpg-monsters";
 
 export type ClassTier = 0 | 1 | 2;
 /** Áreas da árvore de habilidades (todas as classes têm todas). */
@@ -137,6 +138,10 @@ export interface RpgState {
   character: Character;
   /** Habilidades aprendidas: id → etapas compradas (1 a 3). */
   skills: Record<string, number>;
+  /** Pensamentos registrados (monstros vencidos). */
+  thoughts: ThoughtRecord[];
+  /** Cartas: monstro → registro cuja resposta está na carta. */
+  cards: Record<string, string>;
 }
 
 export function charInfo(s: Pick<UserState, "xp"> & { rpg: RpgState }, now = Date.now()) {

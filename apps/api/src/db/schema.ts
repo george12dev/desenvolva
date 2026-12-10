@@ -47,6 +47,25 @@ export const skillsLearned = pgTable("skills_learned", {
   ts: ts()
 }, t => [primaryKey({ columns: [t.userId, t.skillId] })]);
 
+/** Pensamentos registrados: o monstro (padrão), o pensamento e a resposta (outra visão ou ação feita mesmo assim). */
+export const thoughtRecords = pgTable("thought_records", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  monsterId: text("monster_id").notNull(),
+  thought: text("thought").notNull().default(""),
+  response: text("response").notNull(),
+  kind: text("kind").notNull().default("visao")
+}, t => [index("thoughts_user_idx").on(t.userId)]);
+
+/** Cartas de Aprendizado: uma por monstro, apontando para a resposta escolhida. */
+export const cards = pgTable("cards", {
+  userId: uuid("user_id").notNull(),
+  monsterId: text("monster_id").notNull(),
+  thoughtId: text("thought_id").notNull(),
+  ts: ts()
+}, t => [primaryKey({ columns: [t.userId, t.monsterId] })]);
+
 /** Inscrições de notificação (Web Push) de cada aparelho. */
 export const pushSubscriptions = pgTable("push_subscriptions", {
   endpoint: text("endpoint").primaryKey(),
@@ -197,4 +216,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [characters, skillsLearned, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;
+export const userTables = [characters, skillsLearned, thoughtRecords, cards, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;

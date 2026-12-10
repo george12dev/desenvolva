@@ -51,7 +51,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useDialogFocus(sheetRef, !!sheetNode);
   const toastQ = useRef<{ node: ReactNode; icon: string; ms: number }[]>([]);
   const toastBusy = useRef(false);
-  const isAuthPage = path?.startsWith("/entrar");
+  const isAuthPage = ["/entrar", "/sobre", "/privacidade"].some(p => path?.startsWith(p)); // páginas abertas sem login
 
   useEffect(() => onAuthChange(s => setSession(s)), []);
 

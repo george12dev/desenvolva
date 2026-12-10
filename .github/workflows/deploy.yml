@@ -2,7 +2,8 @@
 # Fica parado, sem erro, até os segredos existirem em Settings → Secrets and variables → Actions:
 #   segredos:  CLOUDFLARE_API_TOKEN, SUPABASE_DB_URL (Session pooler, porta 5432, com a senha),
 #              SUPABASE_SERVICE_ROLE_KEY (opcional: exclui o login junto com a conta)
-#   variáveis: CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_EMAILS
+#   variáveis: CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_EMAILS,
+#              CONTACT_EMAIL (opcional: e-mail de contato na página de privacidade)
 name: Deploy
 on:
   push:
@@ -82,6 +83,7 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ steps.prep.outputs.api_url }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
         run: pnpm --filter @desenvolva/web --filter @desenvolva/admin build
 
       - name: App e admin (arquivos estáticos)

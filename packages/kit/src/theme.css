@@ -263,3 +263,22 @@ details.more:not([open]){padding-bottom:4px}
 .skip:focus{top:12px}
 .sheet:focus{outline:none}
 @media(forced-colors:active){.btn,.chip,.card,.switch{border:1px solid CanvasText}.switch.on i{background:Highlight}}
+
+/* ---------- RPG: personagem em pixel art ---------- */
+.pixel{display:block;image-rendering:pixelated;overflow:visible}
+.pixel.bob{animation:bob 2.4s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-3%)}}
+@media(prefers-reduced-motion:reduce){.pixel.bob{animation:none}}
+.charstrip{flex-wrap:wrap}
+.charstrip .charlink{display:flex;align-items:center;gap:14px;flex:1 1 260px;min-width:0;text-decoration:none;color:inherit}
+.charstrip .mini{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,rgba(243,212,139,.14),transparent 70%)}
+.charsheet .charhead{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.charsheet .stage{flex:none;width:150px;height:150px;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle at 50% 78%,rgba(243,212,139,.18),transparent 62%),linear-gradient(180deg,rgba(122,162,247,.08),rgba(255,255,255,.02));border:1px solid var(--line)}
+.meter .bar{margin:6px 0 4px}
+.classgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.classopt{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.classopt .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.classopt .tx span{font-size:12px;color:var(--mut)}
+.classopt.sel{border-color:rgba(217,181,106,.6);background:rgba(217,181,106,.1)}
+.classopt:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.meter b{white-space:nowrap}

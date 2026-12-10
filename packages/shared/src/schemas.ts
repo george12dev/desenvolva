@@ -16,6 +16,7 @@ export const prefsInput = z.object({
   timezone: text(60).optional(),
   onboarded: z.boolean().optional(),
   tourDone: z.boolean().optional(),
+  rpgHidden: z.boolean().optional(),
   reminder: z.object({
     enabled: z.boolean(),
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
@@ -59,6 +60,8 @@ export const bookInput = z.object({ title: text(160).min(1), author: text(120).d
 export const bookPatchInput = z.object({ total: z.number().int().min(1).max(100000).optional(), title: text(160).optional(), author: text(120).optional() });
 export const readingLogInput = z.object({ to: z.number().int().min(0).max(100000), total: z.number().int().min(1).max(100000).optional() });
 export const noteInput = z.object({ kind: z.enum(["nota", "conceito", "reflexao"]), text: text(3000).min(1), activityId: z.string().max(40).nullable().default(null) });
+
+export const classInput = z.object({ classId: z.string().max(40) });
 
 /* ---------- conteúdo editável ---------- */
 const id = z.string().trim().min(1).max(40).regex(/^[a-z0-9_-]+$/i, "Use letras, números, - ou _");

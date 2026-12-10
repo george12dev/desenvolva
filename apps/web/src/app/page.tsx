@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
 import { NewExperiment } from "@/components/lab";
+import { CharStrip } from "@/components/character";
 import { ActivitySheet, LessonSheet, MODULES, StoicSheet } from "@/components/sheets";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon, startOfDay } from "@/components/ui";
 
@@ -63,14 +64,14 @@ function Home() {
     <div className="home">
       <div className="page-h fade-in"><h1>{greet}{state.profile.name ? `, ${state.profile.name}` : ""}.</h1><p>Uma coisa de cada vez.</p></div>
       <NextStep />
-      <Link className="card flat lvstrip" href="/evolucao/?tab=jornada" data-tour="level">
+      {!state.profile.rpgHidden ? <CharStrip /> : <Link className="card flat lvstrip" href="/evolucao/?tab=personagem" data-tour="level">
         <span className="lvn" style={{ borderColor: L.cur.color, color: L.cur.color }}>{L.n}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="row between"><b>{L.cur.name}</b><span className="sm"><b className="gold">{L.c.xp}</b> <span className="mut">XP</span></span></div>
           <Bar pct={L.pct} color={L.cur.color} />
         </div>
         <Icon n="arrow" />
-      </Link>
+      </Link>}
       <details className="more">
         <summary>Ver mais</summary>
         <h2 className="sec-t" style={{ marginTop: 14 }}>Seus seis caminhos</h2>

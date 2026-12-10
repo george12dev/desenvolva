@@ -2,8 +2,8 @@
    (auditoria). Nada aqui remove XP. */
 import { and, eq, sql } from "drizzle-orm";
 import {
-  buildContent, capReached, earnedAchievements, isReturn, levelInfo, newAchievements, xpAmount,
-  DEFAULT_REMINDER, type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
+  buildContent, capReached, charInfo, earnedAchievements, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
+  DEFAULT_REMINDER, NEW_CHARACTER, type Character, type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
 } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
 
@@ -51,6 +51,12 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     }
     await db.update(S.profiles).set({ booksSeeded: true }).where(eq(S.profiles.id, userId));
   }
+  let [ch] = await db.select().from(S.characters).where(eq(S.characters.userId, userId));
+  if (!ch) {
+    // personagem novo: começa como Aprendiz, e todo o XP já ganho conta como XP de Aprendiz
+    await db.insert(S.characters).values({ userId }).onConflictDoNothing();
+    [ch] = await db.select().from(S.characters).where(eq(S.characters.userId, userId));
+  }
   const by = <T extends { userId: unknown }>(t: T) => eq((t as unknown as { userId: typeof S.xpTransactions.userId }).userId, userId);
   const [xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach] = await Promise.all([
     db.select().from(S.xpTransactions).where(by(S.xpTransactions)),
@@ -71,7 +77,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
       id: p.id, name: p.name, email: p.email, priorities: p.priorities as SkillId[], frequency: p.frequency, difficulty: p.difficulty,
       xpConfig: { ...Object.fromEntries(Object.entries((await getContent(db)).xpTypes).map(([k, v]) => [k, v.xp])), ...p.xpConfig } as UserState["profile"]["xpConfig"], favorites: p.favorites, timezone: p.timezone, onboarded: p.onboarded,
       tourDone: p.tourDone, isAdmin: p.isAdmin, maxLevel: p.maxLevel, reroll: p.reroll, createdAt: p.createdAt.getTime(),
-      reminder: { ...DEFAULT_REMINDER, ...p.reminder }
+      reminder: { ...DEFAULT_REMINDER, ...p.reminder }, rpgHidden: p.rpgHidden
     },
     xp: xp.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(t => ({ id: t.id, ts: t.ts.getTime(), amount: t.amount, type: t.type as XpType, label: t.label, src: t.src, ref: t.ref, skills: t.skills as SkillId[] })),
     completions: comp.map(c => ({ id: c.id, ts: c.ts.getTime(), activityId: c.activityId, note: c.note, safety: c.safety, repeat: c.repeat })),
@@ -89,8 +95,14 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     books: bk.map(b => ({ id: b.id, catalogId: b.catalogId, title: b.title, author: b.author, unit: b.unit, total: b.total, current: b.current })),
     readingLogs: rl.map(r => ({ id: r.id, ts: r.ts.getTime(), bookId: r.bookId, from: r.from, to: r.to })),
     readingNotes: rn.map(r => ({ id: r.id, ts: r.ts.getTime(), bookId: r.bookId, kind: r.kind as "nota" | "conceito" | "reflexao", text: r.text, activityId: r.activityId })),
-    achievements: Object.fromEntries(ach.map(a => [a.achievementId, a.ts.getTime()]))
+    achievements: Object.fromEntries(ach.map(a => [a.achievementId, a.ts.getTime()])),
+    rpg: { character: toCharacter(ch) }
   };
+}
+
+function toCharacter(ch: typeof schema.characters.$inferSelect | undefined): Character {
+  if (!ch) return NEW_CHARACTER();
+  return { classId: ch.classId, classXpBase: ch.classXpBase, classAt: ch.classAt.getTime(), firstClassId: ch.firstClassId, firstClassLevel: ch.firstClassLevel, repickUsed: ch.repickUsed };
 }
 
 /* ---------- ações com XP ---------- */
@@ -107,6 +119,7 @@ export async function runAction(db: Db, userId: string, at: Date | null, fn: (ct
   const state = await loadState(db, userId);
   const now = at ?? new Date();
   const returning = isReturn(state, now.getTime());
+  const rpgBefore = charInfo(state);
   let xp = 0;
   const ctx: ActionCtx = {
     db, userId, state, content, now,
@@ -121,7 +134,8 @@ export async function runAction(db: Db, userId: string, at: Date | null, fn: (ct
     }
   };
   const id = (await fn(ctx)) || undefined;
-  return { ...(await finalize(db, userId, content, returning && xp > 0 ? ["return"] : [])), xp, id };
+  const { state: after, ...res } = await finalize(db, userId, content, returning && xp > 0 ? ["return"] : []);
+  return { ...res, xp, id, rpg: rpgDiff(rpgBefore, charInfo(after)) };
 }
 
 export async function finalize(db: Db, userId: string, content: Content, extra: string[] = []) {
@@ -135,7 +149,7 @@ export async function finalize(db: Db, userId: string, content: Content, extra: 
     await db.update(schema.profiles).set({ maxLevel: lv }).where(eq(schema.profiles.id, userId));
     levelUp = lv;
   }
-  return { achievements: fresh, levelUp };
+  return { achievements: fresh, levelUp, state: after };
 }
 
 export async function deleteUserData(db: Db, userId: string) {

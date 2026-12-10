@@ -29,6 +29,20 @@
       "when": 1796866444493,
       "tag": "0003_rls_novas",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796868610813,
+      "tag": "0004_rpg_personagem",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796868611258,
+      "tag": "0005_rls_rpg",
+      "breakpoints": true
     }
   ]
 }

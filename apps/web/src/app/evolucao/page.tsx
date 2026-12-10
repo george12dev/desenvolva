@@ -1,6 +1,5 @@
 "use client";
 import { counts, skillPoints } from "@desenvolva/shared";
-import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
 import { PredictionChart, RatingsChart } from "@/components/charts";
 import { HAPPENED } from "@/components/lab";
@@ -8,6 +7,8 @@ import { ago, Empty, fmtD, Icon, localKey, PageHead, startOfDay } from "@/compon
 import { TabPanel, Tabs } from "@/components/tabs";
 import { useTab } from "@/lib/use-tab";
 import { JourneyView } from "@/components/journey-view";
+import { CharacterPanel } from "@/components/character";
+import { useApp } from "@/components/app-context";
 
 function Summary() {
   const { state, content, ACT } = useApp();
@@ -85,14 +86,17 @@ function Summary() {
     </>
   );
 }
-const TABS = ["resumo", "jornada"] as const;
+const TABS = ["resumo", "personagem"] as const;
 function Evolution() {
+  const { state } = useApp();
   const [tab, setTab] = useTab("resumo", TABS);
+  const hidden = state.profile.rpgHidden;
+  const second = hidden ? "Jornada e títulos" : "Personagem";
   return (
     <>
       <PageHead title="Evolução" sub="Um retrato do que você tem praticado e do caminho até aqui." />
-      <Tabs value={tab} onChange={setTab} items={[["resumo", "Resumo"], ["jornada", "Jornada e níveis"]]} label="Visões da evolução" />
-      <TabPanel key={tab} tab={tab} label={tab === "resumo" ? "Resumo" : "Jornada e níveis"}>{tab === "resumo" ? <Summary /> : <JourneyView />}</TabPanel>
+      <Tabs value={tab} onChange={setTab} items={[["resumo", "Resumo"], ["personagem", second]]} label="Visões da evolução" />
+      <TabPanel key={tab} tab={tab} label={tab === "resumo" ? "Resumo" : second}>{tab === "resumo" ? <Summary /> : <>{!hidden && <CharacterPanel />}<JourneyView /></>}</TabPanel>
     </>
   );
 }

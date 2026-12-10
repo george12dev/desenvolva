@@ -5,8 +5,11 @@ import { Shell } from "@/components/shell";
 import { PredictionChart, RatingsChart } from "@/components/charts";
 import { HAPPENED } from "@/components/lab";
 import { ago, Empty, fmtD, Icon, localKey, PageHead, startOfDay } from "@/components/ui";
+import { Tabs } from "@/components/tabs";
+import { useTab } from "@/lib/use-tab";
+import { JourneyView } from "@/components/journey-view";
 
-function Evolution() {
+function Summary() {
   const { state, content, ACT } = useApp();
   const c = counts(state), pts = skillPoints(state), mxp = Math.max(1, ...Object.values(pts));
   const done = state.experiments.filter(e => e.status === "concluido").sort((a, b) => a.doneTs! - b.doneTs!);
@@ -29,7 +32,6 @@ function Evolution() {
   const rated = state.journal.filter(j => j.selfEsteem != null || j.confidence != null).length;
   return (
     <>
-      <PageHead title="Evolução" sub="Um retrato do que você tem praticado." />
       <div className="note" style={{ marginBottom: 16 }}>Estes registros são subjetivos e servem para você se observar com curiosidade. Não são avaliação clínica, não indicam gravidade nem “recuperação”.</div>
       <div className="stats">
         <div className="stat"><b>{c.experiments}</b><span>experimentos realizados</span></div>
@@ -80,6 +82,17 @@ function Evolution() {
         ))}</div>
         <p className="xs dim" style={{ marginTop: 8 }}>O XP só soma. Nada é retirado por pausas, dias difíceis ou atividades não feitas.</p>
       </details>
+    </>
+  );
+}
+const TABS = ["resumo", "jornada"] as const;
+function Evolution() {
+  const [tab, setTab] = useTab("resumo", TABS);
+  return (
+    <>
+      <PageHead title="Evolução" sub="Um retrato do que você tem praticado e do caminho até aqui." />
+      <Tabs value={tab} onChange={setTab} items={[["resumo", "Resumo"], ["jornada", "Jornada e níveis"]]} />
+      <div className="fade-in" key={tab}>{tab === "resumo" ? <Summary /> : <JourneyView />}</div>
     </>
   );
 }

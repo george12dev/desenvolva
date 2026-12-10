@@ -1,0 +1,41 @@
+# Backup diário do banco (dados do app e contas de login), guardado por 30 dias
+# em Actions → Backup do banco → (execução) → Artifacts.
+# Opcional: com o segredo BACKUP_PASSPHRASE, o arquivo é criptografado (gpg --symmetric).
+# Restaurar: docs/DEPLOY.md.
+name: Backup do banco
+on:
+  schedule:
+    - cron: "23 6 * * *"   # todo dia, 3h23 em Brasília
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: pg_dump
+        id: dump
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::notice::SUPABASE_DB_URL ainda não configurado"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          mkdir -p backup
+          stamp=$(date -u +%Y-%m-%d)
+          docker run --rm -e URL="$SUPABASE_DB_URL" -v "$PWD/backup:/b" postgres:17-alpine sh -ec '
+            pg_dump "$URL" --no-owner --no-privileges -n public -n drizzle -Fc -f /b/app.dump
+            pg_dump "$URL" --data-only --no-owner -t auth.users -t auth.identities -Fc -f /b/auth.dump
+          '
+          tar -czf "desenvolva-$stamp.tar.gz" -C backup .
+          f="desenvolva-$stamp.tar.gz"
+          if [ -n "$BACKUP_PASSPHRASE" ]; then
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "$f.gpg" "$f"
+            rm "$f"; f="$f.gpg"
+          fi
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+          ls -la "$f"
+      - if: steps.dump.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.dump.outputs.file }}
+          path: ${{ steps.dump.outputs.file }}
+          retention-days: 30
+          if-no-files-found: error

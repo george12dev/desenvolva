@@ -15,7 +15,7 @@ export interface Monster {
   regions: string[];
   /** Lembrança que cai sempre que você vence este monstro (aba Diversos da mochila). */
   drop: { name: string; desc: string };
-  look: { body: string; dark: string; accent: string; feature: "lamp" | "antennae" | "orb" | "script" | "horns" | "shell" | "split" | "finger" | "mirror" };
+  look: { body: string; dark: string; accent: string; feature: "lamp" | "antennae" | "orb" | "script" | "horns" | "shell" | "split" | "finger" | "mirror" | "tag" | "sieve" | "eraser" | "thermo" | "sack" };
 }
 
 export const MONSTERS: Monster[] = [
@@ -63,7 +63,32 @@ export const MONSTERS: Monster[] = [
     desc: "Mede você pela régua dos outros, sempre escolhendo o melhor momento deles.",
     says: ["Todo mundo conversa com facilidade, menos eu.", "Ele é muito mais seguro que eu."],
     question: "Estou comparando o meu bastidor com o palco do outro? Como eu estava há um mês?",
-    look: { body: "#c4ccdb", dark: "#8792ab", accent: "#9fd8ff", feature: "mirror" } }
+    look: { body: "#c4ccdb", dark: "#8792ab", accent: "#9fd8ff", feature: "mirror" } },
+  { id: "rotulador", drop: { name: "Etiqueta Descolada", desc: "Um momento não define a pessoa inteira." }, name: "Rotulador", pattern: "Rotulação", regions: ["jardim"],
+    desc: "Cola uma etiqueta em você inteiro a partir de um momento só.",
+    says: ["Sou um esquisito.", "Sou um fracasso social."],
+    question: "Isso descreve o que eu fiz, ou quem eu sou inteiro? Como eu descreveria só o fato?",
+    look: { body: "#e7d3a1", dark: "#b39e6b", accent: "#d96b6b", feature: "tag" } },
+  { id: "peneira", drop: { name: "Malha da Peneira", desc: "Agora deixa passar o resto da história também." }, name: "Peneira", pattern: "Filtro mental", regions: ["floresta", "vale"],
+    desc: "Deixa passar só o detalhe ruim e joga fora todo o resto.",
+    says: ["Foi tudo bem, mas gaguejei uma vez, então foi horrível.", "Só lembro da parte em que fiquei sem graça."],
+    question: "O que mais aconteceu além desse detalhe? O que uma pessoa de fora lembraria?",
+    look: { body: "#9fb8a0", dark: "#6b8a6c", accent: "#e7d3a1", feature: "sieve" } },
+  { id: "apagador", drop: { name: "Borracha Gasta", desc: "Algumas coisas boas ficaram escritas." }, name: "Apagador", pattern: "Desqualificar o positivo", regions: ["jardim", "montanhas"],
+    desc: "Apaga qualquer coisa boa: foi sorte, foi educação, não conta.",
+    says: ["Só me elogiaram por educação.", "Deu certo, mas foi sorte."],
+    question: "Se fosse com um amigo, eu também diria que foi sorte? O que eu fiz para isso dar certo?",
+    look: { body: "#f2a7c3", dark: "#c2728f", accent: "#f7f1e3", feature: "eraser" } },
+  { id: "termometro", drop: { name: "Bulbo Rachado", desc: "Sentir é real. Não é prova." }, name: "Termômetro", pattern: "Raciocínio emocional", regions: ["floresta", "montanhas"],
+    desc: "Usa o que você sente como prova: se estou nervoso, é porque está dando errado.",
+    says: ["Estou com vergonha, então fiz papel de bobo.", "Sinto que estão me julgando, então estão."],
+    question: "O que eu sinto é prova do que aconteceu? Que fatos eu tenho além da sensação?",
+    look: { body: "#e9ecf5", dark: "#aab4c8", accent: "#d96b6b", feature: "thermo" } },
+  { id: "culpa", drop: { name: "Saco Vazio", desc: "Nem tudo era seu para carregar." }, name: "Carregador de Culpa", pattern: "Personalização", regions: ["vale", "templo"],
+    desc: "Toma para si a culpa por tudo: o silêncio, a cara feia, o clima da sala.",
+    says: ["Ele está de mau humor por minha causa.", "A conversa acabou porque eu sou chato."],
+    question: "Quantas outras causas existem para isso? Qual parte realmente depende de mim?",
+    look: { body: "#a08a78", dark: "#6e5a4c", accent: "#e7c67e", feature: "sack" } }
 ];
 export const MONSTER_BY_ID: Record<string, Monster> = Object.fromEntries(MONSTERS.map(m => [m.id, m]));
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildContent, counts, earnedAchievements, fromLegacy, levelInfo, recommend, skillPoints, xpTotal, isReturn, DAY, seedItems, NEW_CHARACTER, bagDrops, bagScrolls, DROPS, MONSTERS } from "../src";
+import { buildContent, counts, earnedAchievements, fromLegacy, levelInfo, recommend, skillPoints, xpTotal, isReturn, DAY, seedItems, NEW_CHARACTER, bagDrops, bagScrolls, DROPS, MONSTERS, MENTORS, ITEM_BY_ID, CLASSES, mentorsFor } from "../src";
 import type { UserState } from "../src";
 
 const content = buildContent(null);
@@ -80,5 +80,15 @@ describe("mochila", () => {
   it("usáveis são as habilidades desbloqueadas", () => {
     expect(bagScrolls({})).toHaveLength(0);
     expect(bagScrolls({ cronista: 1 }).map(s => s.id)).toEqual(["cronista"]);
+  });
+});
+
+describe("mundo", () => {
+  it("toda primeira classe tem um mestre, e toda segunda classe vê o mestre da primeira", () => {
+    for (const c of CLASSES.filter(c => c.tier > 0)) expect(mentorsFor(c).master?.classId).toBe(c.tier === 1 ? c.id : c.parent);
+    expect(mentorsFor(CLASSES[0]).master).toBeNull();
+  });
+  it("todo mentor entrega um item que existe", () => {
+    for (const m of MENTORS) expect(ITEM_BY_ID[m.reward]?.source).toEqual({ k: "quest", mentor: m.id });
   });
 });

@@ -34,6 +34,9 @@ export type QuestCond =
 
 export interface Mentor {
   id: string; name: string; region: string; role: string;
+  /** "treino": Campo de Treino do Aprendiz (para todos). "classe": mestre de uma classe (aparece para quem é dela ou de uma segunda classe dela). Sem valor: mentor de região. */
+  kind?: "treino" | "classe";
+  classId?: string;
   intro: string;
   quests: { title: string; text: string; cond: QuestCond }[];
   farewell: string;
@@ -96,9 +99,82 @@ export const MENTORS: Mentor[] = [
       { title: "Um degrau real", text: "Enfrente um degrau de um chefe que você escolheu.", cond: { k: "bossStep", n: 1 } }
     ],
     farewell: "O horizonte não é um lugar de chegada. É o que aparece quando você continua andando. Leve este manto.",
-    look: { robe: "#5a3d6b", hair: "#b0a089", accent: "#e7c67e" } }
+    look: { robe: "#5a3d6b", hair: "#b0a089", accent: "#e7c67e" } },
+  { id: "nina", kind: "treino", name: "Instrutora Nina", region: "campo", role: "Instrutora do Campo de Treino", reward: "fita",
+    intro: "Bem-vindo ao Campo de Treino! Aqui ninguém precisa estar pronto. Três tarefas curtas e você conhece o básico de tudo.",
+    quests: [
+      { title: "Primeiro passo", text: "Conclua uma missão, qualquer uma.", cond: { k: "act", n: 1 } },
+      { title: "Respirar antes", text: "Faça uma prática de mindfulness, de qualquer duração.", cond: { k: "mind", n: 1 } },
+      { title: "Conhecer um monstro", text: "Quando um pensamento repetitivo aparecer, registre-o no Bestiário.", cond: { k: "thought", n: 1 } }
+    ],
+    farewell: "Pronto, você conhece o básico. Leve esta fita: ela lembra que todo mundo começou aqui.",
+    look: { robe: "#8fa3c7", hair: "#b5653a", accent: "#e7c67e" } },
+  { id: "iara", kind: "classe", classId: "andarilho", name: "Iara", region: "vale", role: "Mestra dos Andarilhos", reward: "bussola",
+    intro: "Andarilho não é quem anda muito. É quem repara no caminho. Vamos treinar o olhar para fora?",
+    quests: [
+      { title: "Estrada aberta", text: "Faça duas missões de atenção ao ambiente (Caminhada ou Três detalhes).", cond: { k: "act", n: 2, ids: ["a1", "a6"] } },
+      { title: "Mercado sem espelho", text: "Faça a missão Compras sem ajustar a postura.", cond: { k: "act", n: 1, ids: ["a2"] } },
+      { title: "O assunto, não eu", text: "Faça a missão Conversa com foco no assunto.", cond: { k: "act", n: 1, ids: ["a3"] } }
+    ],
+    farewell: "Você já sabe olhar para fora. A bússola não aponta o norte: aponta o mundo.",
+    look: { robe: "#6f8f5a", hair: "#3a2a1f", accent: "#c99a5b" } },
+  { id: "bento", kind: "classe", classId: "erudito", name: "Bento", region: "templo", role: "Mestre dos Eruditos", reward: "oculos",
+    intro: "Entender ajuda, mas só quando vira ação. Leia, pense e depois teste na vida.",
+    quests: [
+      { title: "Coisas e julgamentos", text: "Leia Não são as coisas, são os julgamentos, na Biblioteca.", cond: { k: "read", id: "s2" } },
+      { title: "Parecer iniciante", text: "Leia Aceitar parecer iniciante, na Biblioteca.", cond: { k: "read", id: "s3" } },
+      { title: "Revisão justa", text: "Faça a missão Revisão do dia, sem tribunal.", cond: { k: "act", n: 1, ids: ["f2"] } }
+    ],
+    farewell: "Você leu e agiu. Estes óculos não mostram mais coisas, mostram as coisas como são.",
+    look: { robe: "#5a6fb0", hair: "#cfcfcf", accent: "#e7c67e" } },
+  { id: "yara", kind: "classe", classId: "sentinela", name: "Yara", region: "floresta", role: "Mestra das Sentinelas", reward: "sino",
+    intro: "Sentinela não é quem nunca sente medo. É quem fica presente mesmo sentindo.",
+    quests: [
+      { title: "Ronda pelo corpo", text: "Pratique Consciência corporal.", cond: { k: "mind", n: 1, ids: ["m2"] } },
+      { title: "Deixar estar", text: "Pratique Aceitação de sensações.", cond: { k: "mind", n: 1, ids: ["m6"] } },
+      { title: "Três vigílias", text: "Faça mais três práticas de mindfulness, de qualquer tipo.", cond: { k: "mind", n: 3 } }
+    ],
+    farewell: "Sua vigília é firme. Toque o sino quando a mente fugir, e volte.",
+    look: { robe: "#a08ce6", hair: "#1f1f26", accent: "#f2f2f2" } },
+  { id: "otto", kind: "classe", classId: "alquimista", name: "Otto", region: "montanhas", role: "Mestre dos Alquimistas", reward: "frasco",
+    intro: "Toda previsão ansiosa é uma hipótese. E hipótese a gente testa, não obedece.",
+    quests: [
+      { title: "Escrever a fórmula", text: "Planeje um experimento no Laboratório.", cond: { k: "expPlanned", n: 1 } },
+      { title: "Duas reações", text: "Conclua dois experimentos e registre o que aconteceu.", cond: { k: "expDone", n: 2 } },
+      { title: "O vidente errou", text: "Registre um pensamento do Vidente do Desastre.", cond: { k: "thought", n: 1, ids: ["vidente"] } }
+    ],
+    farewell: "Você tem dados agora, não só medo. Guarde neste frasco as previsões que não se cumpriram.",
+    look: { robe: "#d9b56a", hair: "#8a4b2a", accent: "#6cc4b0" } },
+  { id: "cora", kind: "classe", classId: "menestrel", name: "Cora", region: "horizonte", role: "Mestra dos Menestréis", reward: "alaude",
+    intro: "Conversa boa é a que tem duas histórias. Vamos praticar a troca, não a apresentação.",
+    quests: [
+      { title: "Primeiro verso", text: "Faça a missão Iniciar uma conversa curta.", cond: { k: "act", n: 1, ids: ["e4"] } },
+      { title: "Entrar na roda", text: "Faça um Comentário espontâneo ou Uma fala na conversa em grupo.", cond: { k: "act", n: 1, ids: ["e2", "e5"] } },
+      { title: "Soltar a voz", text: "Cante junto ou dance uma música inteira.", cond: { k: "act", n: 1, ids: ["e6", "e7"] } }
+    ],
+    farewell: "Você já toca na roda. Leve este alaúde: a música é sempre de quem participa.",
+    look: { robe: "#f0a36b", hair: "#5b3a2c", accent: "#7aa2f7" } },
+  { id: "davi", kind: "classe", classId: "guardiao", name: "Davi", region: "jardim", role: "Mestre dos Guardiões", reward: "broquel",
+    intro: "O primeiro que um Guardião protege é a si mesmo. Do crítico de dentro, não das pessoas de fora.",
+    quests: [
+      { title: "Carta de escudo", text: "Faça a missão Carta de autocompaixão.", cond: { k: "act", n: 1, ids: ["d2"] } },
+      { title: "Três tesouros", text: "Adicione três itens ao Inventário de Valor.", cond: { k: "inv", n: 3 } },
+      { title: "Desarmar o crítico", text: "Registre um pensamento do Crítico Interno, do Comparador ou do Rotulador.", cond: { k: "thought", n: 1, ids: ["critico", "comparador", "rotulador"] } }
+    ],
+    farewell: "Seu jardim está protegido. Este broquel defende do crítico, nunca das pessoas.",
+    look: { robe: "#b8c2d6", hair: "#d8c07a", accent: "#e0a3b8" } }
 ];
 export const MENTOR_BY_ID: Record<string, Mentor> = Object.fromEntries(MENTORS.map(m => [m.id, m]));
+
+/** Mentores que aparecem para uma classe: os de região, o Campo de Treino e o mestre da própria linhagem. */
+export function mentorsFor(cls: { id: string; parent: string | null; tier: number }) {
+  const line = cls.tier === 2 ? cls.parent : cls.id;
+  return {
+    regional: MENTORS.filter(m => !m.kind),
+    training: MENTORS.find(m => m.kind === "treino")!,
+    master: MENTORS.find(m => m.kind === "classe" && m.classId === line) ?? null
+  };
+}
 
 export interface QuestProgress { startedTs: number; doneTs: number | null }
 

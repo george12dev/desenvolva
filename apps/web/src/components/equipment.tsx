@@ -1,7 +1,7 @@
 "use client";
 /* Equipamento: espaços do personagem, itens ganhos, encaixe de cartas e dicas na hora da prática. */
 import { useRouter } from "next/navigation";
-import { EQUIP_SLOTS, ITEMS, MENTORS, ITEM_BY_ID, MONSTER_BY_ID, gearTips, sourceLabel, type EquipSlot, type GearContext, type Item } from "@desenvolva/shared";
+import { EQUIP_SLOTS, ITEMS, MENTORS, charInfo, itemVisibleFor, mentorsFor, ITEM_BY_ID, MONSTER_BY_ID, gearTips, sourceLabel, type EquipSlot, type GearContext, type Item } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import type { Gear } from "./pixel";
@@ -73,7 +73,7 @@ export function ItemSheet({ id, slot }: { id: string; slot?: EquipSlot }) {
       </div>
       <p className="mut">{it.desc}</p>
       <div className="note" style={{ margin: "12px 0" }}><b style={{ color: "var(--ink)" }}>Dica na hora da prática:</b> {it.tip}</div>
-      {!owned ? <p className="sm"><Icon n="lock" /> Como ganhar: {sourceLabel(it.source, { achievements: achNames, regions: Object.fromEntries(content.regions.map(r => [r.id, r.name])), mentors: Object.fromEntries(MENTORS.map(m => [m.id, m.name])) })}.</p> : <>
+      {!owned ? <p className="sm"><Icon n="lock" /> Como ganhar: {sourceLabel(it.source, { achievements: achNames, regions: Object.fromEntries(content.regions.map(r => [r.id, r.name])), mentors: Object.fromEntries(MENTORS.map(m => [m.id, m.kind === "classe" ? `${m.name}, ${m.role}` : m.name])) })}.</p> : <>
         {it.sockets > 0 && <>
           <h3 style={{ fontSize: 15, margin: "14px 0 8px" }}>Encaixes</h3>
           {[0, 1].slice(0, it.sockets).map(i => {
@@ -120,6 +120,9 @@ function SlotSheet({ slot }: { slot: EquipSlot }) {
 
 export function EquipmentPanel() {
   const { state, sheet } = useApp();
+  const master = mentorsFor(charInfo(state).cls).master?.id ?? null;
+  const masters = MENTORS.filter(m => m.kind === "classe").map(m => m.id);
+  const visible = ITEMS.filter(i => state.rpg.items[i.id] || itemVisibleFor(i, master, masters));
   const owned = ITEMS.filter(i => state.rpg.items[i.id]);
   const short = useShortcut();
   const shortcuts = EQUIP_SLOTS.map(s => ITEM_BY_ID[state.rpg.equipment[s.id]]).filter((i): i is Item => !!i?.shortcut);
@@ -127,7 +130,7 @@ export function EquipmentPanel() {
     <>
       <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
         <h2 className="sec-t" style={{ margin: 0 }}>Equipamento</h2>
-        <span className="chip">{owned.length} de {ITEMS.length} itens</span>
+        <span className="chip">{owned.length} de {visible.length} itens</span>
       </div>
       <div className="slots">{EQUIP_SLOTS.map(s => {
         const it = ITEM_BY_ID[state.rpg.equipment[s.id]];
@@ -142,7 +145,7 @@ export function EquipmentPanel() {
       {shortcuts.length > 0 && <div className="row wrap" style={{ marginTop: 10, gap: 8 }}>{shortcuts.map(i => <button key={i.id} className="btn sm" onClick={() => short(i)}><Icon n="play" />{i.shortcut!.label}</button>)}</div>}
       <details className="card flat" style={{ marginTop: 12 }}>
         <summary style={{ cursor: "pointer", minHeight: 32 }}><b>Itens</b> <span className="mut sm">(todos têm origem conhecida, nada é sorteado)</span></summary>
-        <div className="items">{ITEMS.map(i => (
+        <div className="items">{visible.map(i => (
           <button key={i.id} className={`itemb ${state.rpg.items[i.id] ? "" : "off"}`} onClick={() => sheet(<ItemSheet id={i.id} />)}>
             <ItemIcon slot={i.slot} color={i.color} size={36} locked={!state.rpg.items[i.id]} />
             <span className="xs">{i.name}</span>

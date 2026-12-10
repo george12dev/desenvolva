@@ -145,6 +145,16 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
   await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
 });
 
+test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async ({ page }) => {
+  await enter(page);
+  await page.goto("/evolucao/?tab=personagem&win=missoes");
+  await page.getByRole("button", { name: /Instrutora Nina/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Fita de Aprendiz");
+  await page.keyboard.press("Escape");
+  await page.goto("/evolucao/?tab=personagem&win=bestiario");
+  await expect(page.getByRole("button", { name: /Termômetro/ })).toBeVisible();
+});
+
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {
   await enter(page);
   await page.goto("/treinar/");
@@ -160,7 +170,7 @@ test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) =>
   await expect(start).toBeFocused();
 });
 
-for (const path of ["/", "/treinar/", "/treinar/?tab=laboratorio", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/biblioteca/", "/evolucao/", "/evolucao/?tab=personagem", "/evolucao/?tab=personagem&win=missoes", "/perfil/"]) {
+for (const path of ["/", "/treinar/", "/treinar/?tab=laboratorio", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/biblioteca/", "/evolucao/", "/evolucao/?tab=personagem", "/evolucao/?tab=personagem&win=missoes", "/evolucao/?tab=personagem&win=bestiario", "/perfil/"]) {
   test(`acessibilidade sem violações: ${path}`, async ({ page }) => {
     await enter(page);
     await page.goto(path);

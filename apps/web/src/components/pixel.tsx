@@ -81,6 +81,11 @@ const FEATURES: Record<Monster["look"]["feature"], (l: Monster["look"]) => Px[]>
   shell: l => [{ x: 9, y: 2, w: 6, h: 6, c: l.accent }, { x: 11, y: 4, w: 2, h: 2, c: l.dark, o: false }, { x: 12, y: 4, w: 1, h: 1, c: l.accent, o: false }],
   split: l => [{ x: 8, y: 5, w: 5, h: 9, c: l.accent, o: false }, { x: 8, y: 6, w: 6, h: 6, c: l.accent, o: false }],
   finger: l => [{ x: 14, y: 6, w: 1, h: 4, c: l.accent }, { x: 13, y: 9, w: 2, h: 2, c: l.accent }, { x: 5, y: 6, w: 2, h: 1, c: l.dark, o: false }, { x: 10, y: 6, w: 2, h: 1, c: l.dark, o: false }],
+  tag: l => [{ x: 9, y: 4, w: 3, h: 1, c: l.dark }, { x: 11, y: 1, w: 5, h: 5, c: l.accent }, { x: 12, y: 2, w: 1, h: 1, c: l.dark, o: false }, { x: 13, y: 4, w: 2, h: 1, c: "#ffffff", o: false }],
+  sieve: l => [{ x: 3, y: 3, w: 11, h: 2, c: l.dark }, { x: 4, y: 3, w: 1, h: 1, c: l.accent, o: false }, { x: 7, y: 3, w: 1, h: 1, c: l.accent, o: false }, { x: 10, y: 3, w: 1, h: 1, c: l.accent, o: false }, { x: 13, y: 3, w: 1, h: 1, c: l.accent, o: false }, { x: 14, y: 2, w: 2, h: 1, c: l.dark }],
+  eraser: l => [{ x: 11, y: 1, w: 4, h: 3, c: l.accent }, { x: 11, y: 4, w: 4, h: 2, c: l.dark }],
+  thermo: l => [{ x: 7, y: 0, w: 3, h: 6, c: l.dark }, { x: 8, y: 2, w: 1, h: 4, c: l.accent, o: false }, { x: 8, y: 12, w: 1, h: 1, c: l.accent, o: false }],
+  sack: l => [{ x: 12, y: 2, w: 3, h: 1, c: l.dark }, { x: 11, y: 3, w: 5, h: 6, c: l.accent }, { x: 12, y: 5, w: 3, h: 1, c: l.dark, o: false }],
   mirror: l => [{ x: 11, y: 4, w: 4, h: 7, c: "#8792ab" }, { x: 12, y: 5, w: 2, h: 5, c: l.accent, o: false }, { x: 12, y: 5, w: 1, h: 2, c: "#ffffff", o: false }]
 };
 
@@ -105,7 +110,8 @@ export function MonsterSprite({ m, size = 64, known = true }: { m: Monster; size
 }
 
 /* ---------- mentores ---------- */
-const MENTOR_HAT: Record<string, RpgClass["hat"]> = { lia: "erudito", tome: "andarilho", rui: "sentinela", seneca: "aprendiz", epicteto: "aprendiz", marco: "guardiao" };
+const MENTOR_HAT: Record<string, RpgClass["hat"]> = { lia: "erudito", tome: "andarilho", rui: "sentinela", seneca: "aprendiz", epicteto: "aprendiz", marco: "guardiao",
+  nina: "aprendiz", iara: "andarilho", bento: "erudito", yara: "sentinela", otto: "alquimista", cora: "menestrel", davi: "guardiao" };
 /** Mentor: o mesmo corpo chibi, com manto (capa) e as cores de cada um. */
 export function MentorSprite({ m, size = 64 }: { m: { id: string; name: string; look: { robe: string; hair: string; accent: string } }; size?: number }) {
   const cls = { id: m.id, name: m.name, tier: 2, parent: null, hat: MENTOR_HAT[m.id] ?? "aprendiz", region: "", path: [], archetype: "", desc: "",

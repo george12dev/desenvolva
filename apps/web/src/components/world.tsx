@@ -2,7 +2,7 @@
 /* Chefes e mentores. Um chefe é uma situação real que VOCÊ escolhe, dividida em degraus.
    A "vida" do chefe são degraus, nunca o quanto de ansiedade você sentiu. Nada aqui tem prazo. */
 import { useState } from "react";
-import { BOSS_TEMPLATES, MENTORS, MENTOR_BY_ID, ITEM_BY_ID, bossHp, questStatus, type Boss } from "@desenvolva/shared";
+import { BOSS_TEMPLATES, CLASS_BY_ID, MENTOR_BY_ID, ITEM_BY_ID, bossHp, mentorsFor, questStatus, type Boss, type Mentor } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { useChar } from "./character";
@@ -53,23 +53,31 @@ function MentorSheet({ id }: { id: string }) {
   );
 }
 
-function Mentors() {
+function MentorRow({ m, tag }: { m: Mentor; tag?: string }) {
   const { state, sheet } = useApp();
-  const c = useChar();
-  const mine = MENTORS.find(m => m.region === c.cls.region);
-  const list = mine ? [mine, ...MENTORS.filter(m => m !== mine)] : MENTORS;
+  const st = questStatus(state, m, state.rpg.quests[m.id]);
+  const label = st.done ? "Missões concluídas" : st.started ? `Missão ${st.step + 1} de ${m.quests.length}: ${m.quests[st.step].title}` : m.role;
   return (
-    <div className="list">{list.map(m => {
-      const st = questStatus(state, m, state.rpg.quests[m.id]);
-      const label = st.done ? "Missões concluídas" : st.started ? `Missão ${st.step + 1} de ${m.quests.length}: ${m.quests[st.step].title}` : m.role;
-      return (
-        <button key={m.id} className="li" onClick={() => sheet(<MentorSheet id={m.id} />)}>
-          <MentorSprite m={m} size={44} />
-          <div className="tx"><b>{m.name} {m === mine && <span className="chip sel xs" style={{ marginLeft: 6, display: "inline-flex", verticalAlign: "middle", padding: "2px 8px" }}>Seu mentor</span>}</b><span>{label}</span></div>
-          {st.done ? <Icon n="check" /> : !st.started ? <span className="chip xs">Novo</span> : null}
-        </button>
-      );
-    })}</div>
+    <button className="li" onClick={() => sheet(<MentorSheet id={m.id} />)}>
+      <MentorSprite m={m} size={44} />
+      <div className="tx"><b>{m.name} {tag && <span className="chip sel xs" style={{ marginLeft: 6, display: "inline-flex", verticalAlign: "middle", padding: "2px 8px" }}>{tag}</span>}</b><span>{label}</span></div>
+      {st.done ? <Icon n="check" /> : !st.started ? <span className="chip xs">Novo</span> : null}
+    </button>
+  );
+}
+
+function Mentors() {
+  const c = useChar();
+  const { regional, training, master } = mentorsFor(c.cls);
+  const mine = regional.find(m => m.region === c.cls.region);
+  const list = mine ? [mine, ...regional.filter(m => m !== mine)] : regional;
+  return (
+    <div className="list">
+      <MentorRow m={training} tag="Campo de Treino" />
+      {master ? <MentorRow m={master} tag={`Mestre de ${CLASS_BY_ID[master.classId!]?.name ?? "classe"}`} />
+        : <div className="li" style={{ opacity: 0.7 }}><span className="ic"><Icon n="lock" /></span><div className="tx"><b>Mestre da classe</b><span style={{ whiteSpace: "normal" }}>Aparece quando você escolher sua classe, no nível 10 de Aprendiz.</span></div></div>}
+      {list.map(m => <MentorRow key={m.id} m={m} tag={m === mine ? "Seu mentor" : undefined} />)}
+    </div>
   );
 }
 
@@ -182,7 +190,7 @@ export function WorldPanel() {
   return (
     <>
       <h2 className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
-      <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem três missões curtas, sem prazo, que terminam num item.</p>
+      <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem três missões curtas, sem prazo, que terminam num item. Comece pelo Campo de Treino.</p>
       <Mentors />
       <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
         <h2 className="sec-t" style={{ margin: 0 }}>Chefes</h2>

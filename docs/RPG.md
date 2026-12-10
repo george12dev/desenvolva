@@ -63,3 +63,10 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
   - Cartas: as Cartas de Aprendizado.
   - Diversos: lembranças que caem sempre de um registro real (Folha Serena = mindfulness, Pegada de Viajante = missão, Fragmento de Coragem = experimento concluído, Pedra do Degrau = degrau de chefe, Gota de Tinta = diário, Semente de Valor = Inventário de Valor, Página Virada = leitura) e uma lembrança por monstro vencido (`Monster.drop`). Quantidade = número de registros; tocar mostra de onde veio.
 - Tudo é calculado do que já existe: sem tabela nova, sem sorteio, sem gasto, sem bônus de XP.
+
+## Campo de Treino, mestres de classe e mais monstros (fase 7)
+
+- Campo de Treino: a Instrutora Nina (`kind: "treino"`) aparece para todos, com três tarefas básicas (uma missão, um mindfulness, um pensamento registrado). Entrega a Fita de Aprendiz.
+- Mestres de classe (`kind: "classe"`): Iara (Andarilho), Bento (Erudito), Yara (Sentinela), Otto (Alquimista), Cora (Menestrel), Davi (Guardião). Cada um aparece só para quem é da classe ou de uma segunda classe dela (`mentorsFor`), com três missões ligadas ao estilo da classe e um item próprio. A API recusa (403) aceitar o mestre de outra classe. Itens de mestres de outras classes não aparecem na lista.
+- 5 monstros novos: Rotulador, Peneira, Apagador, Termômetro, Carregador de Culpa (14 no total), cada um com carta e lembrança.
+- Álbum de Cartas: acessório ganho ao juntar 10 cartas.

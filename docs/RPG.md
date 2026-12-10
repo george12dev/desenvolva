@@ -19,3 +19,11 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 - O XP de classe é derivado: `XP total − class_xp_base` (gravado na tabela `characters` quando a classe começa). Assim nenhuma rota de XP precisa saber da classe.
 - Pontos de habilidade: 1 por nível de classe acima do 1 (Aprendiz dá 9).
 - Catálogo e curvas: `packages/shared/src/rpg.ts`. Sprites em pixel art desenhados em código: `apps/web/src/components/pixel.tsx`.
+
+## Árvore de habilidades (fase 2)
+
+- 21 técnicas reais em 7 áreas (`packages/shared/src/rpg-skills.ts`). Toda classe vê a árvore inteira; a classe só ordena as áreas.
+- Desbloquear custa 1 ponto. Aprofundar custa 1 ponto no nível 3 (pede 8 usos) e outro no nível 5 (pede 25 usos).
+- O nível sobe pelo uso: contamos registros que já existem (missões, práticas de mindfulness, leituras estoicas, experimentos, inventário, diário) ligados à técnica.
+- Cada nível libera uma variação mais profunda da mesma prática. Habilidades nunca mudam o XP.
+- Tabela `skills_learned` guarda só a etapa comprada; o resto é calculado.

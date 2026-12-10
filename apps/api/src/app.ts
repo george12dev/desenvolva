@@ -8,7 +8,7 @@ import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
   experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
-  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, type ContentType
+  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
@@ -219,6 +219,21 @@ export function createApp(deps: AppDeps) {
     if (!target || target.tier !== 1 || target.id === info.cls.id) throw new HTTPException(422, { message: "Escolha outra primeira classe." });
     await c.var.db.update(schema.characters).set({ classId: target.id, repickUsed: true }).where(eq(schema.characters.userId, uid(c)));
     return c.json({ ok: true, classId: target.id });
+  });
+
+  /** Desbloqueia ou aprofunda uma habilidade com 1 ponto. Aprofundar pede uso real da técnica. */
+  app.post("/v1/rpg/skills/:id", async c => {
+    const id = c.req.param("id");
+    if (!SKILL_BY_ID[id]) throw new HTTPException(404, { message: "Habilidade não encontrada" });
+    const st = await loadState(c.var.db, uid(c));
+    const info = charInfo(st);
+    const v = skillTree(st, st.rpg.skills, info.pointsFree).find(x => x.skill.id === id)!;
+    if (v.tier >= 3) throw new HTTPException(409, { message: "Esta habilidade já está no máximo." });
+    if (!info.pointsFree) throw new HTTPException(409, { message: "Sem pontos livres agora. Cada nível de classe dá mais um." });
+    if (!v.canBuy) throw new HTTPException(409, { message: "Pratique esta técnica mais algumas vezes para aprofundar." });
+    await c.var.db.insert(schema.skillsLearned).values({ userId: uid(c), skillId: id, tier: v.tier + 1 })
+      .onConflictDoUpdate({ target: [schema.skillsLearned.userId, schema.skillsLearned.skillId], set: { tier: v.tier + 1, ts: new Date() } });
+    return c.json({ ok: true, tier: v.tier + 1 });
   });
 
   /* ---------- missões ---------- */

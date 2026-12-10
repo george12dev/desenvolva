@@ -282,3 +282,17 @@ details.more:not([open]){padding-bottom:4px}
 .classopt.sel{border-color:rgba(217,181,106,.6);background:rgba(217,181,106,.1)}
 .classopt:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .meter b{white-space:nowrap}
+/* árvore de habilidades */
+.tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:8px}
+.tree .area{border-top:3px solid var(--ac)}
+.tree .area h3{font-size:16px}
+.skill.locked .tx b{color:var(--mut)}
+.pips{display:inline-flex;gap:3px;flex:none}
+.pips i{width:9px;height:9px;border:1px solid var(--line2);background:transparent;transform:rotate(45deg)}
+.pips i.cap{border-color:rgba(243,212,139,.45)}
+.pips i.on{background:var(--gold2);border-color:var(--gold2)}
+.variants{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.variants li{font-size:14px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.variants li b{font-family:var(--fh);color:var(--gold2);font-weight:600;margin-right:4px}
+.variants li.off{color:var(--mut)}
+.variants li.off b{color:var(--dim)}

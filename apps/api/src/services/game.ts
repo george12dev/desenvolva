@@ -57,6 +57,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     await db.insert(S.characters).values({ userId }).onConflictDoNothing();
     [ch] = await db.select().from(S.characters).where(eq(S.characters.userId, userId));
   }
+  const learned = await db.select().from(S.skillsLearned).where(eq(S.skillsLearned.userId, userId));
   const by = <T extends { userId: unknown }>(t: T) => eq((t as unknown as { userId: typeof S.xpTransactions.userId }).userId, userId);
   const [xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach] = await Promise.all([
     db.select().from(S.xpTransactions).where(by(S.xpTransactions)),
@@ -96,7 +97,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     readingLogs: rl.map(r => ({ id: r.id, ts: r.ts.getTime(), bookId: r.bookId, from: r.from, to: r.to })),
     readingNotes: rn.map(r => ({ id: r.id, ts: r.ts.getTime(), bookId: r.bookId, kind: r.kind as "nota" | "conceito" | "reflexao", text: r.text, activityId: r.activityId })),
     achievements: Object.fromEntries(ach.map(a => [a.achievementId, a.ts.getTime()])),
-    rpg: { character: toCharacter(ch) }
+    rpg: { character: toCharacter(ch), skills: Object.fromEntries(learned.map(l => [l.skillId, l.tier])) }
   };
 }
 

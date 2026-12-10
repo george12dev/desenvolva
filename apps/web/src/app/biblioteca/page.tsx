@@ -2,7 +2,7 @@
 import { useTab } from "@/lib/use-tab";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
-import { Tabs } from "@/components/tabs";
+import { TabPanel, Tabs } from "@/components/tabs";
 import { AddBookSheet, BookSheet, LessonSheet, MODULES, StoicSheet } from "@/components/sheets";
 import { Bar, Icon, PageHead, SkillIcon } from "@/components/ui";
 
@@ -15,8 +15,8 @@ function Library() {
   return (
     <>
       <PageHead title="Biblioteca" sub="Conteúdos curtos, filosofia prática e seu registro de leitura." />
-      <Tabs value={tab} onChange={setTab} items={[["conteudos", "Conteúdos"], ["estoicismo", "Estoicismo"], ["livros", "Livros"]]} />
-      <div className="fade-in" key={tab}>
+      <Tabs value={tab} onChange={setTab} items={[["conteudos", "Conteúdos"], ["estoicismo", "Estoicismo"], ["livros", "Livros"]]} label="Seções da biblioteca" />
+      <TabPanel key={tab} tab={tab} label={{ conteudos: "Conteúdos", estoicismo: "Estoicismo", livros: "Livros" }[tab]}>
         {tab === "conteudos" && Object.entries(MODULES).filter(([m]) => content.lessons.some(l => l.module === m)).map(([m, name]) => (
           <div key={m}><h3 className="sec-t" style={{ fontSize: 16 }}>{m} · {name}</h3>
             <div className="card flat"><div className="list">{content.lessons.filter(l => l.module === m).map(l => (
@@ -39,7 +39,7 @@ function Library() {
           ); })}</div>
           <p className="xs dim" style={{ marginTop: 12 }}>Os resumos são escritos com palavras próprias. Nenhum trecho protegido dos livros é reproduzido aqui.</p>
         </>}
-      </div>
+      </TabPanel>
     </>
   );
 }

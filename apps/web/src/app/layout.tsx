@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "./globals.css";
+import "@desenvolva/kit/theme.css";
 import { AppProvider } from "@/components/app-context";
 import { SwRegister } from "@/components/sw-register";
 

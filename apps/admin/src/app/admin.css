@@ -1,0 +1,4 @@
+/* Ajustes do admin sobre o tema do app: sem navegação inferior, conteúdo mais largo. */
+.admin{max-width:960px;margin:0 auto;padding:0 20px 60px}
+.admin .top{padding-left:0;padding-right:0}
+.admin-badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--mut);margin-left:10px;font-family:var(--fb, inherit);letter-spacing:0}

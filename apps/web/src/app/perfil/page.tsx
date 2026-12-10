@@ -8,6 +8,7 @@ import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
 import { Confirm, ImportSheet } from "@/components/sheets";
 import { DIFF, Icon, PageHead } from "@/components/ui";
+import { RemindersCard } from "@/components/reminders";
 
 function Profile() {
   const { state, content, savePrefs, sheet, closeSheet, toast, startTour } = useApp();
@@ -36,6 +37,7 @@ function Profile() {
   return (
     <>
       <PageHead title="Perfil e ajustes" sub="Personalize a jornada e cuide dos seus dados." />
+      <h2 className="sr-only">Ajustes</h2>
       <div className="grid2" style={{ alignItems: "start" }}>
         <div className="card stack">
           <form className="row" style={{ alignItems: "flex-end" }} onSubmit={saveName}>
@@ -60,6 +62,8 @@ function Profile() {
           <p className="xs dim">Novos valores valem para as próximas atividades. O histórico fica como está.</p>
         </form>
       </div>
+      <h2 className="sec-t">Lembretes</h2>
+      <RemindersCard />
       <h2 className="sec-t">Seus dados</h2>
       <div className="card stack">
         <p className="sm mut">Seus registros ficam no servidor do DESENVOLVA, protegidos por login. Nada é compartilhado com terceiros nem usado para publicidade.{LOCAL_MODE && " No modo local, ficam só nesta máquina."}</p>

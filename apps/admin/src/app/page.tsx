@@ -1,13 +1,24 @@
 "use client";
 /* Administração de conteúdo: cria, edita, ordena, desativa e remove itens sem mexer em código. */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CONTENT_TYPES, type ContentType } from "@desenvolva/shared";
+import { Icon, TabPanel, Tabs } from "@desenvolva/kit";
 import { api } from "@/lib/api";
-import { useApp } from "@/components/app-context";
-import { Shell } from "@/components/shell";
-import { Tabs } from "@/components/tabs";
-import { Confirm } from "@/components/sheets";
-import { Empty, Icon, PageHead } from "@/components/ui";
+import { useAdmin } from "@/components/admin-context";
+import { LOCAL_MODE } from "@/lib/auth";
+
+const Empty = ({ children }: { children: ReactNode }) => <div className="empty">{children}</div>;
+
+function Confirm({ title, text, yes, onYes }: { title: string; text: string; yes: string; onYes: () => void }) {
+  const { closeSheet } = useAdmin();
+  return (
+    <>
+      <h2>{title}</h2>
+      <p className="mut" style={{ margin: "8px 0 18px" }}>{text}</p>
+      <div className="row wrap"><button className="btn" onClick={closeSheet}>Cancelar</button><button className="btn pri" onClick={onYes}>{yes}</button></div>
+    </>
+  );
+}
 
 interface Row { type: ContentType; id: string; data: Record<string, unknown>; sort: number; active: boolean }
 type F = { k: string; label: string; kind: "text" | "textarea" | "number" | "select" | "skills" | "list" | "bool"; opts?: [string, string][] };
@@ -37,7 +48,7 @@ function fields(type: ContentType, ctx: Record<string, string>, xp: Record<strin
 const titleOf = (r: Row) => String(r.data.name ?? r.data.title ?? r.data.concept ?? r.data.text ?? r.id);
 
 function Editor({ type, row, onSaved }: { type: ContentType; row: Row | null; onSaved: () => void }) {
-  const { content, toast, closeSheet } = useApp();
+  const { content, toast, closeSheet } = useAdmin();
   const fs = fields(type, content.contexts, content.xpTypes);
   const [d, setD] = useState<Record<string, unknown>>(() => row ? { ...row.data } : Object.fromEntries(fs.map(f => [f.k, f.kind === "list" || f.kind === "skills" ? [] : f.kind === "number" ? 1 : f.kind === "bool" ? false : f.kind === "select" ? f.opts?.[0]?.[0] ?? "" : ""])));
   const [active, setActive] = useState(row?.active ?? true);
@@ -82,37 +93,46 @@ function Editor({ type, row, onSaved }: { type: ContentType; row: Row | null; on
 }
 
 function Admin() {
-  const { state, sheet, closeSheet, toast, refresh } = useApp();
+  const { sheet, closeSheet, toast, logout } = useAdmin();
   const [type, setType] = useState<ContentType>("activity");
   const [rows, setRows] = useState<Row[] | null>(null);
   const load = () => api<Row[]>("/admin/content").then(setRows).catch(e => toast(e.message, "x"));
-  useEffect(() => { if (state.profile.isAdmin) load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!state.profile.isAdmin) return <Empty>Esta área é só para administradores. Para liberar, adicione seu e-mail em ADMIN_EMAILS na API.</Empty>;
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const list = (rows ?? []).filter(r => r.type === type).sort((a, b) => a.sort - b.sort);
-  const saved = () => { load(); refresh(); };
+  const saved = () => { load(); };
   const move = async (i: number, dir: -1 | 1) => {
     const ids = list.map(r => r.id); const j = i + dir; if (j < 0 || j >= ids.length) return;
     [ids[i], ids[j]] = [ids[j], ids[i]];
     await api("/admin/content/reorder", { method: "POST", body: { type, ids } }); saved();
   };
   return (
-    <>
-      <PageHead title="Conteúdo" sub="Edite missões, práticas, lições, estoicismo, livros e reflexões. As mudanças aparecem para todos em até um minuto." />
-      <Tabs value={type} onChange={setType} items={CONTENT_TYPES.map(t => [t, LABEL[t]])} />
-      <div className="hd"><h2 style={{ fontSize: 18 }}>{list.length} itens</h2><button className="btn pri sm" onClick={() => sheet(<Editor type={type} row={null} onSaved={saved} />)}><Icon n="plus" />Novo</button></div>
+    <div className="admin">
+      <header className="top">
+        <div className="brand"><b><Icon n="compass" /></b>DESENVOLVA<span className="admin-badge">admin</span></div>
+        <span className="sp" />
+        <button className="iconbtn" onClick={logout} aria-label="Sair"><Icon n="logout" /></button>
+      </header>
+      <main>
+      {LOCAL_MODE && <div className="banner">Modo local: usuário de desenvolvimento.</div>}
+      <div className="page-h"><h1>Conteúdo</h1><p>Edite missões, práticas, lições, estoicismo, livros e reflexões. As mudanças aparecem para todos em até um minuto.</p></div>
+      <Tabs value={type} onChange={setType} items={CONTENT_TYPES.map(t => [t, LABEL[t]])} label="Tipos de conteúdo" />
+      <TabPanel key={type} tab={type} label={LABEL[type]}>
+      <div className="hd"><h3 style={{ fontSize: 18 }}>{list.length} itens</h3><button className="btn pri sm" onClick={() => sheet(<Editor type={type} row={null} onSaved={saved} />)}><Icon n="plus" />Novo</button></div>
       {rows === null ? <div className="loading" style={{ minHeight: 200 }}><div className="spinner" /></div> : list.length ? (
         <div className="card">{list.map((r, i) => (
           <div key={r.id} className="admin-row" style={r.active ? undefined : { opacity: 0.5 }}>
             <button className="li" style={{ border: 0, padding: 0 }} onClick={() => sheet(<Editor type={type} row={r} onSaved={saved} />)}><div className="tx"><b>{titleOf(r)}</b><span>{r.id}{r.active ? "" : " · inativo"}</span></div></button>
             <div className="row" style={{ gap: 4 }}>
-              <button className="iconbtn" style={{ width: 36, height: 36 }} aria-label="Subir" onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
-              <button className="iconbtn" style={{ width: 36, height: 36 }} aria-label="Descer" onClick={() => move(i, 1)} disabled={i === list.length - 1}>↓</button>
-              <button className="iconbtn" style={{ width: 36, height: 36 }} aria-label="Remover" onClick={() => sheet(<Confirm title="Remover este item?" text="Ele some do app para todos. Registros antigos dos usuários continuam guardados. Para só esconder, desmarque Ativo." yes="Remover" onYes={async () => { await api(`/admin/content/${type}/${encodeURIComponent(r.id)}`, { method: "DELETE" }); closeSheet(); saved(); }} />)}><Icon n="trash" /></button>
+              <button className="iconbtn" style={{ width: 44, height: 44 }} aria-label={`Subir ${titleOf(r)}`} onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
+              <button className="iconbtn" style={{ width: 44, height: 44 }} aria-label={`Descer ${titleOf(r)}`} onClick={() => move(i, 1)} disabled={i === list.length - 1}>↓</button>
+              <button className="iconbtn" style={{ width: 44, height: 44 }} aria-label={`Remover ${titleOf(r)}`} onClick={() => sheet(<Confirm title="Remover este item?" text="Ele some do app para todos. Registros antigos dos usuários continuam guardados. Para só esconder, desmarque Ativo." yes="Remover" onYes={async () => { await api(`/admin/content/${type}/${encodeURIComponent(r.id)}`, { method: "DELETE" }); closeSheet(); saved(); }} />)}><Icon n="trash" /></button>
             </div>
           </div>
         ))}</div>
       ) : <Empty>Nenhum item deste tipo no banco. Rode o seed (pnpm db:seed) ou crie um novo.</Empty>}
-    </>
+      </TabPanel>
+      </main>
+    </div>
   );
 }
-export default function Page() { return <Shell><Admin /></Shell>; }
+export default Admin;

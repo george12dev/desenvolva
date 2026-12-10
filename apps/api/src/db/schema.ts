@@ -21,6 +21,25 @@ export const profiles = pgTable("profiles", {
   maxLevel: smallint("max_level").notNull().default(1),
   reroll: jsonb("reroll").$type<{ day: string; n: number }>().notNull().default({ day: "", n: 0 }),
   booksSeeded: boolean("books_seeded").notNull().default(false),
+  reminder: jsonb("reminder").$type<{ enabled: boolean; time: string; days: number[] }>().notNull().default({ enabled: false, time: "19:00", days: [0, 1, 2, 3, 4, 5, 6] }),
+  /** Dia (no fuso do usuário) do último lembrete enviado, para mandar no máximo um por dia. */
+  reminderSent: text("reminder_sent").notNull().default(""),
+  createdAt: ts("created_at")
+});
+
+/** Inscrições de notificação (Web Push) de cada aparelho. */
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  endpoint: text("endpoint").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: ts("created_at")
+}, t => [index("push_subscriptions_user_idx").on(t.userId)]);
+
+/** Pedidos já aplicados (chave enviada pelo app), para a fila offline não duplicar registros. */
+export const appliedRequests = pgTable("applied_requests", {
+  key: text("key").primaryKey(),
+  userId: uuid("user_id").notNull(),
   createdAt: ts("created_at")
 });
 
@@ -158,4 +177,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements] as const;
+export const userTables = [xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;

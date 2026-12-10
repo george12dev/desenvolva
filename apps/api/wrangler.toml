@@ -4,15 +4,22 @@ compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-WEB_ORIGIN = "http://localhost:3000"
+WEB_ORIGIN = "http://localhost:3000,http://localhost:3001"
 # SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
 # ADMIN_EMAILS = "voce@exemplo.com"
+# VAPID_PUBLIC_KEY = "chave pública gerada por npx @pushforge/builder vapid"
+# VAPID_CONTACT = "mailto:voce@exemplo.com"
 
 # Segredos (não versionar): defina com `wrangler secret put NOME`
 #   DATABASE_URL               conexão do pooler do Supabase (porta 6543)
 #   SUPABASE_URL
 #   SUPABASE_SERVICE_ROLE_KEY  opcional, para excluir a conta de login junto com os dados
 #   SUPABASE_JWT_SECRET        opcional, só se o projeto usar a chave JWT legada
+#   VAPID_PRIVATE_JWK          opcional, para lembretes (JSON gerado por `npx @pushforge/builder vapid`)
+
+# Lembretes: verifica a cada 15 minutos quem está no horário (cron grátis do Workers)
+[triggers]
+crons = ["*/15 * * * *"]
 
 # Opcional (recomendado): Hyperdrive para conexões mais rápidas
 # [[hyperdrive]]

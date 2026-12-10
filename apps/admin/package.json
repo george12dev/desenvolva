@@ -1,0 +1,25 @@
+{
+  "name": "@desenvolva/admin",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "npx serve out -l 3001",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"(admin) sem testes unitários\""
+  },
+  "dependencies": {
+    "@desenvolva/kit": "workspace:*",
+    "@desenvolva/shared": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "5.9.3"
+  }
+}

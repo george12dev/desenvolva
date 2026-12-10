@@ -10,6 +10,7 @@ import { seedItems } from "@desenvolva/shared";
 import { createApp } from "./app";
 import * as schema from "./db/schema";
 import type { Db } from "./db";
+import { sendDueReminders } from "./services/reminders";
 
 const DEV_USER = { id: "00000000-0000-4000-8000-000000000001", email: "dev@local" };
 const url = process.env.DATABASE_URL;
@@ -40,7 +41,9 @@ await db.insert(schema.contentItems).values(seedItems().map(r => ({ ...r, data: 
 const app = createApp({
   db: () => ({ db }),
   verify: async token => (token === "dev-token" ? DEV_USER : null),
-  env: () => ({ WEB_ORIGIN: "http://localhost:3000", ADMIN_EMAILS: DEV_USER.email })
+  env: () => ({ ...process.env, WEB_ORIGIN: "http://localhost:3000,http://localhost:3001", ADMIN_EMAILS: DEV_USER.email })
 });
+// lembretes: mesmo trabalho do cron do Workers, a cada minuto (só envia se houver chaves VAPID no .env)
+setInterval(() => { sendDueReminders(db, process.env).catch(e => console.error("lembretes", e)); }, 60_000);
 const port = Number(process.env.PORT || 8787);
 serve({ fetch: app.fetch, port }, () => console.log(`API local (${label}) em http://localhost:${port}`));

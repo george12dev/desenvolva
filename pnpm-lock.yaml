@@ -15,6 +15,37 @@ importers:
         specifier: 7.0.3
         version: 7.0.3
 
+  apps/admin:
+    dependencies:
+      '@desenvolva/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
+      '@desenvolva/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@types/node@22.20.7)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      react:
+        specifier: 19.2.9
+        version: 19.2.9
+      react-dom:
+        specifier: 19.2.9
+        version: 19.2.9(react@19.2.9)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.3)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   apps/api:
     dependencies:
       '@desenvolva/shared':
@@ -23,6 +54,9 @@ importers:
       '@hono/node-server':
         specifier: 1.19.19
         version: 1.19.19(hono@4.13.24)
+      '@pushforge/builder':
+        specifier: 2.0.5
+        version: 2.0.5
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@4.20260702.1)(@electric-sql/pglite@0.6.3)(postgres@3.4.11)
@@ -69,6 +103,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@desenvolva/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
       '@desenvolva/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -94,6 +131,22 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.0
         version: 19.3.0(@types/react@19.3.3)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/kit:
+    dependencies:
+      '@supabase/supabase-js':
+        specifier: 2.120.0
+        version: 2.120.0
+      react:
+        specifier: ^19
+        version: 19.2.9
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.3
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -856,6 +909,11 @@ packages:
 
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
+
+  '@pushforge/builder@2.0.5':
+    resolution: {integrity: sha512-9Q6lBFWUMKUL5vBknwAt+nlS7eWCrNuf1lCMAhC1Iypn8gtYJ0rdVHAnsGFMxPKhbtgkgpU3r6UVduDTQ8jgzw==}
+    engines: {node: '>=20.0.0'}
+    hasBin: true
 
   '@rollup/rollup-android-arm-eabi@4.70.2':
     resolution: {integrity: sha512-t2ZuK7AkeKqvSJFy2O48RnHVSCap7dx8B6F4WX31qNixIzjA5W/6y8biD/TYzQIUS1RGXULS9aN/QTladNYvBg==}
@@ -2326,6 +2384,8 @@ snapshots:
       supports-color: 10.2.2
 
   '@poppinss/exception@1.2.3': {}
+
+  '@pushforge/builder@2.0.5': {}
 
   '@rollup/rollup-android-arm-eabi@4.70.2':
     optional: true

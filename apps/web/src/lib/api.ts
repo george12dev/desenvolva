@@ -1,28 +1,16 @@
 "use client";
+import { createApi } from "@desenvolva/kit";
 import type { ActionResult, Content, UserState } from "@desenvolva/shared";
 import { getToken } from "./auth";
+import { flush, withOffline } from "./offline";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787").replace(/\/$/, "");
-
-export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
-
-export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const token = await getToken();
-  let r: Response;
-  try {
-    r = await fetch(API_URL + "/v1" + path, {
-      method: init.method || (init.body ? "POST" : "GET"),
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined
-    });
-  } catch {
-    throw new ApiError(0, "Sem conexão com o servidor. Verifique sua internet e tente de novo.");
-  }
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new ApiError(r.status, (data as { error?: string }).error || "Algo deu errado.");
-  return data as T;
-}
-
+export { ApiError } from "@desenvolva/kit";
+const base = createApi(process.env.NEXT_PUBLIC_API_URL, getToken);
+/** Cliente da API com fila offline para ações. */
+export const api = withOffline(base);
+/** Sem fila: para chamadas que só fazem sentido na hora (ex.: atualizar o fuso). */
+export const apiDirect = base;
+export const flushQueue = () => flush(base);
 export const getContent = () => api<Content>("/content");
 export const getState = () => api<UserState>("/state");
-export const act = (path: string, body?: unknown) => api<ActionResult>(path, { method: "POST", body: body ?? {} });
+export const act = (path: string, body?: unknown) => api<ActionResult & { queued?: boolean }>(path, { method: "POST", body: body ?? {} });

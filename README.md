@@ -10,16 +10,18 @@ Plataforma gamificada de desenvolvimento pessoal com foco em atenção externa, 
 
 ```
 apps/
-  web/      Next.js (exportação estática) + PWA  →  Vercel (grátis)
-  api/      Hono + Drizzle + Postgres            →  Cloudflare Workers (grátis)
+  web/      app de quem usa: Next.js (estático) + PWA  →  Vercel (grátis)
+  admin/    edição de conteúdo: Next.js (estático)     →  Vercel, projeto separado (grátis)
+  api/      Hono + Drizzle + Postgres                  →  Cloudflare Workers (grátis)
 packages/
   shared/   tipos, regras do jogo, validação, conteúdo inicial, importação do v1
+  kit/      login, cliente da API, ícones, abas e tema visual (usados por web e admin)
 ```
 
 - **Banco e login:** Supabase (Postgres + Auth com Google e e-mail/senha).
 - O frontend usa o Supabase **só para login**. Todos os dados passam pela API, que confere o token, filtra por usuário e grava cada XP como transação auditável.
 - **RLS** fica ligado em todas as tabelas, sem políticas: a chave anônima do Supabase não lê nenhum dado.
-- **Conteúdo dinâmico:** missões, práticas, lições, estoicismo, livros e reflexões ficam na tabela `content_items`, editáveis na área **/admin**. Atributos, níveis, regiões, tipos de XP e conquistas ficam no código (`packages/shared/src/seed.ts`), porque as regras dependem deles.
+- **Conteúdo dinâmico:** missões, práticas, lições, estoicismo, livros e reflexões ficam na tabela `content_items`, editáveis no app de administração (`apps/admin`), que fica separado do app de quem usa. Atributos, níveis, regiões, tipos de XP e conquistas ficam no código (`packages/shared/src/seed.ts`), porque as regras dependem deles.
 
 Mais detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
@@ -32,7 +34,7 @@ pnpm install
 pnpm dev:local
 ```
 
-Isso sobe a API com um Postgres embutido (PGlite, salvo em `apps/api/.data/`) e o frontend em http://localhost:3000. Sem as variáveis do Supabase, o app entra em **modo local** com um usuário de desenvolvimento, que também é administrador. Para zerar os dados, apague `apps/api/.data/`.
+Isso sobe a API com um Postgres embutido (PGlite, salvo em `apps/api/.data/`) o app em http://localhost:3000 e o admin em http://localhost:3001. Sem as variáveis do Supabase, os dois entram em **modo local** com um usuário de desenvolvimento, que também é administrador. Para zerar os dados, apague `apps/api/.data/`.
 
 ### Com um Postgres de verdade (Docker)
 
@@ -99,8 +101,8 @@ pnpm deploy
 
 Em `wrangler.toml` (ou no painel do Cloudflare), ajuste:
 
-- `WEB_ORIGIN`: a URL do frontend, como `https://desenvolva.vercel.app`. Para várias, separe por vírgula.
-- `ADMIN_EMAILS`: seu e-mail, para liberar a área /admin.
+- `WEB_ORIGIN`: as URLs do app e do admin, separadas por vírgula, como `https://desenvolva.vercel.app,https://desenvolva-admin.vercel.app`.
+- `ADMIN_EMAILS`: seu e-mail, para liberar o admin.
 
 Opcional e recomendado: crie um **Hyperdrive** apontando para o banco e descomente o bloco `[[hyperdrive]]`, para conexões mais rápidas.
 
@@ -115,9 +117,30 @@ Alternativa sem Cloudflare: `pnpm --filter @desenvolva/api start:node` roda a me
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 3. Faça o deploy. Como o frontend é estático, ele também roda no Cloudflare Pages ou no Netlify.
 
+### 4b. Admin no Vercel (projeto separado)
+
+1. No Vercel, importe o mesmo repositório de novo, agora com **Root Directory** `apps/admin`.
+2. Use as mesmas três variáveis do frontend.
+3. Inclua a URL do admin em `WEB_ORIGIN` na API e em **Authentication → URL Configuration → Redirect URLs** no Supabase.
+4. Entre com uma conta cujo e-mail esteja em `ADMIN_EMAILS`. A conta é criada pelo app normal; o admin não tem cadastro.
+
+### Lembretes (opcional)
+
+Os lembretes usam Web Push, que é grátis e funciona com o app fechado. Para ligar:
+
+1. Gere as chaves VAPID: `npx @pushforge/builder vapid`.
+2. Na API, defina `VAPID_PUBLIC_KEY` e `VAPID_CONTACT` em `wrangler.toml` e o segredo `VAPID_PRIVATE_JWK` (o JSON da chave privada) com `npx wrangler secret put VAPID_PRIVATE_JWK`.
+3. O cron do `wrangler.toml` roda a cada 15 minutos e envia no máximo um lembrete por dia, no horário que a pessoa escolheu, e só se ela ainda não praticou no dia.
+
+No iPhone, as notificações só funcionam com o app adicionado à Tela de Início (iOS 16.4 ou mais novo).
+
 ### 5. Trazer os dados da versão anterior
 
 Na versão anterior (artifact), abra **Perfil → Copiar JSON** ou **Baixar JSON**. No novo app, vá em **Perfil → Importar da versão anterior**, ou use o link da tela de boas-vindas. Dados de demonstração ficam de fora, e importar de novo não duplica nada.
+
+## Sem internet
+
+O app abre sem conexão com a última cópia dos seus dados. O que você registrar fica guardado no aparelho e é enviado quando a internet volta, com a hora em que aconteceu. Cada envio leva uma chave única, então reenviar não duplica nada.
 
 ## Princípios de produto
 

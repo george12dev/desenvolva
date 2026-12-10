@@ -17,7 +17,7 @@ export const NAV = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() || "/";
-  const { state, sheet, tourOn } = useApp();
+  const { state, sheet, tourOn, offline, pendingCount } = useApp();
   const norm = (p: string) => (p.endsWith("/") ? p : p + "/");
 
   useEffect(() => {
@@ -26,10 +26,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="app">
+      <a className="skip" href="#main">Pular para o conteúdo</a>
       <header className="top">
         <Link className="brand" href="/" style={{ textDecoration: "none", color: "inherit" }}><b><Icon n="compass" /></b>DESENVOLVA</Link>
         <span className="sp" />
-        {state.profile.isAdmin && <Link className="iconbtn" href="/admin/" aria-label="Administração de conteúdo"><Icon n="settings" /></Link>}
         <Link className="iconbtn" href="/perfil/" aria-label="Perfil e ajustes" data-tour="profile"><Icon n="user" /></Link>
       </header>
       <nav className="nav" aria-label="Navegação principal">
@@ -39,8 +39,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         {LOCAL_MODE && <div className="banner">Modo local: sem login real e dados só nesta máquina.</div>}
+        {(offline || pendingCount > 0) && <div className="banner soft" role="status">{offline ? "Sem internet. Você pode continuar usando; " : ""}{pendingCount > 0 ? `${pendingCount} ${pendingCount === 1 ? "registro aguarda" : "registros aguardam"} envio.` : "o que fizer fica guardado aqui."}</div>}
         {children}
       </main>
       {tourOn && <Tour />}

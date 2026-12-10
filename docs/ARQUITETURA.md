@@ -12,19 +12,17 @@ Navegação principal (barra inferior no celular, lateral no desktop), com 6 se�
 
 | Seção | O que contém |
 |---|---|
-| **Início** | Saudação, nível e XP, progresso para o próximo nível, missão sugerida, conceito do dia, atalhos para os 6 atributos, atividades recentes, resumo leve da semana |
-| **Jornada** | Mapa das 6 regiões, os 6 níveis narrativos, conquistas, detalhe de cada atributo (descrição, progresso, histórico, atividades e conteúdos relacionados) |
-| **Treinar** | Abas: *Missões* (diárias e semanais, aceitar, trocar, adiar), *Mindfulness* (6 práticas em 2, 5 ou 10 min com timer guiado), *Desafios* (coragem e espontaneidade, com dificuldade e contexto), *Autoestima* (Inventário de Valor, diário de autoestima e confiança, reflexões) |
-| **Laboratório** | Experimentos comportamentais de TCC em 10 etapas, experimentos planejados e concluídos, padrões (situações, comportamentos de segurança), aprendizados |
+| **Início** | Um único próximo passo (missão em andamento, resultado de experimento pendente ou sugestão), com botão grande para começar; faixa compacta de nível e XP; o resto (6 caminhos, ideia do dia, atividades recentes) recolhido em "Ver mais" |
+| **Praticar** | Abas: *Missões* (sugestões de hoje e da semana, para depois; desafios graduais e lista completa recolhidos), *Laboratório* (experimentos de TCC em 10 etapas, padrões, aprendizados), *Mindfulness* (6 práticas em 2, 5 ou 10 min com timer guiado), *Autoestima* (Inventário de Valor, diário, reflexões) |
 | **Biblioteca** | Conteúdos dos módulos A a F (resumos originais), Estoicismo (Epicteto, Marco Aurélio, Sêneca: conceito, explicação, aplicação, pergunta, ação), Livros (progresso, registros de leitura, anotações, conceitos favoritos, reflexões ligadas à vida real) |
-| **Evolução** | Indicadores, gráficos por área, frequência de mindfulness, registros de autoestima e confiança, comportamentos de segurança identificados x experimentados, **Previsão x Realidade**, histórico de XP (auditoria) |
+| **Evolução** | Abas *Resumo* e *Jornada e níveis* (mapa das 6 regiões, atributos, níveis, conquistas). Resumo: indicadores, gráficos por área, frequência de mindfulness, registros de autoestima e confiança, comportamentos de segurança identificados x experimentados, **Previsão x Realidade**, histórico de XP (auditoria) |
 | *Perfil* (ícone no topo) e *Admin* (só administradores) | Nome, áreas prioritárias, frequência desejada, dificuldade, valores de XP, exportar JSON, importar da versão anterior, rever o tour, sair, excluir conta, apoio profissional |
 
 ## 2. Fluxos principais
 
 1. **Fazer uma missão:** Início → missão sugerida → instruções → "Concluir" → registro opcional de aprendizado → +XP com microanimação. Alternativas sempre visíveis: *trocar sugestão* e *deixar para depois* (sem penalidade).
 2. **Experimento (fluxo central):** Laboratório → Novo → situação → previsão → crença (0–100, opcional) → comportamentos de segurança → comportamento a experimentar → experimento gradual → salvar como *planejado* → depois: *registrar resultado* → fatos observados vs. interpretações → aprendizado → comparação previsão x resultado. XP por realizar e por refletir, nunca pelo resultado emocional.
-3. **Mindfulness:** Treinar → prática → duração → timer com instruções que mudam com o tempo → encerrar quando quiser → registro opcional. Encerrar antes conta como prática.
+3. **Mindfulness:** Praticar → prática → duração → timer com instruções que mudam com o tempo → encerrar quando quiser → registro opcional. Encerrar antes conta como prática.
 4. **Autoestima:** Inventário de Valor (6 categorias) e diário com notas opcionais 0–10 de autoestima e confiança como *registro subjetivo*, sem XP ligado ao número.
 5. **Leitura:** Biblioteca → livro → registrar páginas/capítulos → nota, conceito favorito ou reflexão ligada a uma atividade.
 

@@ -71,6 +71,20 @@
       "when": 1796869324475,
       "tag": "0009_rls_bestiario",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796869642680,
+      "tag": "0010_rpg_equipamento",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796869643173,
+      "tag": "0011_rls_equipamento",
+      "breakpoints": true
     }
   ]
 }

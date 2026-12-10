@@ -86,7 +86,19 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   await expect(page.locator(".toast")).toContainText(/Remoedor/);
   await page.goto("/evolucao/?tab=personagem");
   await page.getByRole("button", { name: /Remoedor/ }).click();
-  await expect(page.getByRole("dialog").locator(".lcard")).toContainText("Mandei a mensagem");
+  await expect(page.getByRole("dialog")).toContainText("Mandei a mensagem"); // na carta (ou entre as respostas, se a carta já existia)
+});
+
+test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page }) => {
+  await enter(page);
+  await page.goto("/evolucao/?tab=personagem");
+  await page.getByText("Itens", { exact: true }).click();
+  await page.getByRole("button", { name: /Bastão de Aprendiz/ }).last().click();
+  const dlg = page.getByRole("dialog");
+  if (await dlg.getByRole("button", { name: "Guardar" }).isVisible()) await dlg.getByRole("button", { name: "Guardar" }).click();
+  await dlg.getByRole("button", { name: "Equipar" }).click();
+  await expect(page.locator(".toast")).toContainText("Bastão de Aprendiz equipado");
+  await expect(page.getByRole("button", { name: "Mão: Bastão de Aprendiz" })).toBeVisible();
 });
 
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {

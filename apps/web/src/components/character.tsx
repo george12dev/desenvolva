@@ -6,6 +6,7 @@ import { ADVANCE_AT, AREAS, CLASS_BY_ID, charInfo, levelInfo, type RpgClass } fr
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { CharacterSprite } from "./pixel";
+import { useGear } from "./equipment";
 import { Bar, Icon, fmtD } from "./ui";
 
 export function useChar() {
@@ -17,10 +18,11 @@ export function useChar() {
 export function CharStrip() {
   const { sheet } = useApp();
   const c = useChar();
+  const gear = useGear();
   return (
     <div className="card flat lvstrip charstrip" data-tour="level">
       <Link href="/evolucao/?tab=personagem" className="charlink" aria-label={`Ver personagem: ${c.cls.name}, nível de base ${c.base.n}, nível de classe ${c.job.n}`}>
-        <span className="mini"><CharacterSprite cls={c.cls} size={44} still /></span>
+        <span className="mini"><CharacterSprite cls={c.cls} size={44} still gear={gear} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="row between"><b>Nv base {c.base.n} · {c.cls.name} Nv {c.job.n}</b><span className="sm"><b className="gold">{c.total}</b> <span className="mut">XP</span></span></div>
           <Bar pct={c.job.pct} color={c.cls.palette.accent} />
@@ -47,11 +49,12 @@ function Meter({ label, lv, pct, toNext, color, cap }: { label: string; lv: numb
 export function CharacterPanel() {
   const { sheet } = useApp();
   const c = useChar();
+  const gear = useGear();
   const first = c.cls.tier === 2 && CLASS_BY_ID[c.cls.parent ?? ""];
   return (
     <div className="card charsheet">
       <div className="charhead">
-        <div className="stage"><CharacterSprite cls={c.cls} size={128} /></div>
+        <div className="stage"><CharacterSprite cls={c.cls} size={128} gear={gear} /></div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p className="xs mut">{c.cls.tier === 0 ? "Começo da jornada" : c.cls.tier === 1 ? "Primeira classe" : `Segunda classe${first ? `, depois de ${first.name}` : ""}`}</p>
           <h2 style={{ fontSize: 26 }}>{c.cls.name}</h2>

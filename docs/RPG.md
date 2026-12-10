@@ -35,3 +35,11 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 - A primeira vitória sobre cada monstro dá a Carta de Aprendizado com a sua resposta. Dá para escolher outra resposta para a carta.
 - O bestiário mostra só "conhecido" e a carta. Sem gráfico de frequência.
 - "Registrar pensamento" fica no Laboratório e no bestiário (ação secundária; o Início continua com um passo).
+
+## Equipamento (fase 4)
+
+- Espaços: cabeça, corpo, mão, pés e dois acessórios. 17 itens em `packages/shared/src/rpg-items.ts`.
+- Origem sempre conhecida: conquistas, nível de base (10, 25, 50), terminar um livro, juntar cartas. Na fase 5 entram chefes e mentores.
+- Item ganho é gravado em `user_items` e nunca sai, mesmo que a condição deixe de valer (ex.: apagar um registro).
+- Itens não dão bônus de XP. Fazem três coisas: dica na hora da prática (contexto social, experimento, mindfulness, pensamento ou qualquer), atalho para uma prática e mudança no visual do personagem.
+- Cartas de Aprendizado encaixam em itens com encaixes; a resposta aparece junto com a dica do item.

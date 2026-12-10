@@ -142,6 +142,12 @@ export interface RpgState {
   thoughts: ThoughtRecord[];
   /** Cartas: monstro → registro cuja resposta está na carta. */
   cards: Record<string, string>;
+  /** Itens ganhos (id → quando). Nunca são perdidos. */
+  items: Record<string, number>;
+  /** Espaço equipado → item. */
+  equipment: Record<string, string>;
+  /** "item:encaixe" → monstro cuja carta está encaixada. */
+  sockets: Record<string, string>;
 }
 
 export function charInfo(s: Pick<UserState, "xp"> & { rpg: RpgState }, now = Date.now()) {
@@ -164,8 +170,9 @@ export function charInfo(s: Pick<UserState, "xp"> & { rpg: RpgState }, now = Dat
 }
 
 /** Diferença de níveis entre dois momentos (para avisos de subida). */
-export function rpgDiff(before: ReturnType<typeof charInfo>, after: ReturnType<typeof charInfo>) {
+export function rpgDiff(before: ReturnType<typeof charInfo>, after: ReturnType<typeof charInfo>, items: { before: Record<string, number>; after: Record<string, number> } = { before: {}, after: {} }) {
   return {
+    items: Object.keys(items.after).filter(k => !items.before[k]),
     base: after.base.n > before.base.n ? after.base.n : null,
     job: after.cls.id === before.cls.id && after.job.n > before.job.n ? after.job.n : null,
     advance: after.canAdvance && !before.canAdvance

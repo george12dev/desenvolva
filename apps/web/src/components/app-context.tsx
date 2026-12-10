@@ -2,7 +2,7 @@
 /* Estado global do app: sessão, conteúdo, estado do usuário, folhas (modais), toasts e recompensas. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { byId, type ActionResult, type Activity, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
+import { byId, ITEM_BY_ID, type ActionResult, type Activity, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
 import { api, apiDirect, ApiError, flushQueue, getContent, getState } from "@/lib/api";
 import { isQueued, onPending } from "@/lib/offline";
 import { onAuthChange } from "@/lib/auth";
@@ -135,6 +135,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const rpgOn = !state?.profile.rpgHidden;
         if (rpgOn && r.rpg?.base) toast(<span>Nível de base <b>{r.rpg.base}</b></span>, "spark", 2600);
         if (rpgOn && r.rpg?.job) toast(<span>Nível de classe <b>{r.rpg.job}</b></span>, "spark", 2600);
+        if (rpgOn) for (const id of r.rpg?.items ?? []) toast(<span>Item novo: <b>{ITEM_BY_ID[id]?.name ?? id}</b></span>, "star", 3000);
         // uma tela de recompensa por vez: título novo tem prioridade; a escolha de classe espera a próxima
         if (r.levelUp && content) setTimeout(() => setSheetNode(<LevelUp n={r.levelUp!} content={content} close={() => setSheetNode(null)} />), 1200);
         else if (rpgOn && r.rpg?.advance) setTimeout(() => setSheetNode(<ClassChoice />), 1200);

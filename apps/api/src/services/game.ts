@@ -2,7 +2,7 @@
    (auditoria). Nada aqui remove XP. */
 import { and, eq, sql } from "drizzle-orm";
 import {
-  buildContent, capReached, charInfo, earnedAchievements, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
+  buildContent, capReached, charInfo, earnedAchievements, itemsEarned, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
   DEFAULT_REMINDER, NEW_CHARACTER, type Character, type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
 } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
@@ -57,10 +57,13 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     await db.insert(S.characters).values({ userId }).onConflictDoNothing();
     [ch] = await db.select().from(S.characters).where(eq(S.characters.userId, userId));
   }
-  const [learned, thoughts, cardRows] = await Promise.all([
+  const [learned, thoughts, cardRows, itemRows, equipRows, socketRows] = await Promise.all([
     db.select().from(S.skillsLearned).where(eq(S.skillsLearned.userId, userId)),
     db.select().from(S.thoughtRecords).where(eq(S.thoughtRecords.userId, userId)),
-    db.select().from(S.cards).where(eq(S.cards.userId, userId))
+    db.select().from(S.cards).where(eq(S.cards.userId, userId)),
+    db.select().from(S.userItems).where(eq(S.userItems.userId, userId)),
+    db.select().from(S.equipment).where(eq(S.equipment.userId, userId)),
+    db.select().from(S.sockets).where(eq(S.sockets.userId, userId))
   ]);
   const by = <T extends { userId: unknown }>(t: T) => eq((t as unknown as { userId: typeof S.xpTransactions.userId }).userId, userId);
   const [xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach] = await Promise.all([
@@ -77,7 +80,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     db.select().from(S.readingNotes).where(by(S.readingNotes)),
     db.select().from(S.userAchievements).where(by(S.userAchievements))
   ]);
-  return {
+  const st: UserState = {
     profile: {
       id: p.id, name: p.name, email: p.email, priorities: p.priorities as SkillId[], frequency: p.frequency, difficulty: p.difficulty,
       xpConfig: { ...Object.fromEntries(Object.entries((await getContent(db)).xpTypes).map(([k, v]) => [k, v.xp])), ...p.xpConfig } as UserState["profile"]["xpConfig"], favorites: p.favorites, timezone: p.timezone, onboarded: p.onboarded,
@@ -103,10 +106,24 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     achievements: Object.fromEntries(ach.map(a => [a.achievementId, a.ts.getTime()])),
     rpg: { character: toCharacter(ch), skills: Object.fromEntries(learned.map(l => [l.skillId, l.tier])),
       thoughts: thoughts.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(t => ({ id: t.id, ts: t.ts.getTime(), monsterId: t.monsterId, thought: t.thought, response: t.response, kind: t.kind as "visao" | "acao" })),
-      cards: Object.fromEntries(cardRows.map(c => [c.monsterId, c.thoughtId]))
+      cards: Object.fromEntries(cardRows.map(c => [c.monsterId, c.thoughtId])),
+      items: Object.fromEntries(itemRows.map(i => [i.itemId, i.ts.getTime()])),
+      equipment: Object.fromEntries(equipRows.map(e => [e.slot, e.itemId])),
+      sockets: Object.fromEntries(socketRows.map(x => [`${x.itemId}:${x.idx}`, x.monsterId]))
     }
   };
+  // itens cuja condição já foi cumprida (inclusive por registros antigos) passam a ser guardados para sempre
+  const fresh = itemsEarned(st, rpgExtras(st)).filter(id => !st.rpg.items[id]);
+  if (fresh.length) {
+    const now = new Date();
+    await db.insert(S.userItems).values(fresh.map(itemId => ({ userId, itemId, ts: now }))).onConflictDoNothing();
+    for (const id of fresh) st.rpg.items[id] = now.getTime();
+  }
+  return st;
 }
+
+/** Conquistas da fase de chefes e mentores (preenchido quando existirem). */
+function rpgExtras(_st: UserState): { bosses?: string[]; quests?: string[] } { return {}; }
 
 function toCharacter(ch: typeof schema.characters.$inferSelect | undefined): Character {
   if (!ch) return NEW_CHARACTER();
@@ -128,6 +145,7 @@ export async function runAction(db: Db, userId: string, at: Date | null, fn: (ct
   const now = at ?? new Date();
   const returning = isReturn(state, now.getTime());
   const rpgBefore = charInfo(state);
+  const itemsBefore = { ...state.rpg.items };
   let xp = 0;
   const ctx: ActionCtx = {
     db, userId, state, content, now,
@@ -143,11 +161,11 @@ export async function runAction(db: Db, userId: string, at: Date | null, fn: (ct
   };
   const id = (await fn(ctx)) || undefined;
   const { state: after, ...res } = await finalize(db, userId, content, returning && xp > 0 ? ["return"] : []);
-  return { ...res, xp, id, rpg: rpgDiff(rpgBefore, charInfo(after)) };
+  return { ...res, xp, id, rpg: rpgDiff(rpgBefore, charInfo(after), { before: itemsBefore, after: after.rpg.items }) };
 }
 
 export async function finalize(db: Db, userId: string, content: Content, extra: string[] = []) {
-  const after = await loadState(db, userId);
+  let after = await loadState(db, userId);
   const earned = [...new Set([...earnedAchievements(after, content), ...extra])];
   const fresh = newAchievements(after.achievements, earned, content.achievements);
   if (fresh.length) await db.insert(schema.userAchievements).values(fresh.map(a => ({ userId, achievementId: a.id }))).onConflictDoNothing();
@@ -157,6 +175,8 @@ export async function finalize(db: Db, userId: string, content: Content, extra: 
     await db.update(schema.profiles).set({ maxLevel: lv }).where(eq(schema.profiles.id, userId));
     levelUp = lv;
   }
+  // conquistas novas podem liberar itens: recarrega para guardá-los já nesta ação
+  if (fresh.length) after = await loadState(db, userId);
   return { achievements: fresh, levelUp, state: after };
 }
 

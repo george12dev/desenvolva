@@ -312,3 +312,18 @@ details.more:not([open]){padding-bottom:4px}
 .lcard q{font-size:15px;line-height:1.4;quotes:"“" "”"}
 .lcard.small{padding:8px;gap:8px}
 .lcard.small q{font-size:13px}
+/* equipamento */
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:720px){.slots{grid-template-columns:repeat(6,1fr)}}
+.slotb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;text-align:center;min-height:96px;justify-content:center}
+.slotb.empty{border-style:dashed}
+.slotb b{font-weight:500;line-height:1.2}
+.slotb:focus-visible,.itemb:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.itemb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:inherit;font:inherit;cursor:pointer;text-align:center}
+.itemb.off span{color:var(--mut)}
+.itembox{flex:none;border-radius:14px;padding:6px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.geartips{display:grid;gap:8px;margin:12px 0;padding:10px;border-radius:14px;background:rgba(217,181,106,.07);border:1px solid rgba(217,181,106,.25)}
+.geartips .gt{display:flex;gap:10px;align-items:flex-start}
+.geartips p{margin:2px 0 0}
+.geartips .card-line{color:var(--mut)}

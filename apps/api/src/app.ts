@@ -8,7 +8,7 @@ import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
   experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
-  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, type ContentType
+  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, ITEM_BY_ID, EQUIP_SLOTS, equipInput, socketInput, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
@@ -272,6 +272,41 @@ export function createApp(deps: AppDeps) {
     if (!rec || rec.monsterId !== monsterId) throw new HTTPException(404, { message: "Registro não encontrado para este monstro" });
     await c.var.db.insert(schema.cards).values({ userId: u, monsterId, thoughtId })
       .onConflictDoUpdate({ target: [schema.cards.userId, schema.cards.monsterId], set: { thoughtId } });
+    return c.json({ ok: true });
+  });
+
+  /** Equipa (ou tira) um item num espaço. O item precisa ter sido ganho e combinar com o espaço. */
+  app.put("/v1/rpg/equipment", async c => {
+    const { slot, itemId } = await body(c, equipInput);
+    const u = uid(c), db = c.var.db;
+    if (!itemId) {
+      await db.delete(schema.equipment).where(and(eq(schema.equipment.userId, u), eq(schema.equipment.slot, slot)));
+      return c.json({ ok: true });
+    }
+    const st = await loadState(db, u);
+    const item = ITEM_BY_ID[itemId];
+    if (!item || !st.rpg.items[itemId]) throw new HTTPException(404, { message: "Você ainda não tem este item." });
+    if (EQUIP_SLOTS.find(s => s.id === slot)!.slot !== item.slot) throw new HTTPException(422, { message: "Este item não vai neste espaço." });
+    // o mesmo item não fica em dois espaços ao mesmo tempo
+    await db.delete(schema.equipment).where(and(eq(schema.equipment.userId, u), eq(schema.equipment.itemId, itemId)));
+    await db.insert(schema.equipment).values({ userId: u, slot, itemId })
+      .onConflictDoUpdate({ target: [schema.equipment.userId, schema.equipment.slot], set: { itemId } });
+    return c.json({ ok: true });
+  });
+  /** Encaixa (ou tira) uma carta num item. Cada carta fica em um encaixe por vez. */
+  app.put("/v1/rpg/sockets", async c => {
+    const { itemId, index, monsterId } = await body(c, socketInput);
+    const u = uid(c), db = c.var.db;
+    const st = await loadState(db, u);
+    const item = ITEM_BY_ID[itemId];
+    if (!item || !st.rpg.items[itemId]) throw new HTTPException(404, { message: "Você ainda não tem este item." });
+    if (index >= item.sockets) throw new HTTPException(422, { message: "Este item não tem esse encaixe." });
+    const where = and(eq(schema.sockets.userId, u), eq(schema.sockets.itemId, itemId), eq(schema.sockets.idx, index));
+    if (!monsterId) { await db.delete(schema.sockets).where(where); return c.json({ ok: true }); }
+    if (!st.rpg.cards[monsterId]) throw new HTTPException(404, { message: "Você ainda não tem esta carta." });
+    await db.delete(schema.sockets).where(and(eq(schema.sockets.userId, u), eq(schema.sockets.monsterId, monsterId)));
+    await db.insert(schema.sockets).values({ userId: u, itemId, idx: index, monsterId })
+      .onConflictDoUpdate({ target: [schema.sockets.userId, schema.sockets.itemId, schema.sockets.idx], set: { monsterId } });
     return c.json({ ok: true });
   });
 

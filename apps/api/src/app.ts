@@ -8,7 +8,7 @@ import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
   experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
-  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, type ContentType
+  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
@@ -234,6 +234,45 @@ export function createApp(deps: AppDeps) {
     await c.var.db.insert(schema.skillsLearned).values({ userId: uid(c), skillId: id, tier: v.tier + 1 })
       .onConflictDoUpdate({ target: [schema.skillsLearned.userId, schema.skillsLearned.skillId], set: { tier: v.tier + 1, ts: new Date() } });
     return c.json({ ok: true, tier: v.tier + 1 });
+  });
+
+  /** Registrar pensamento: nomear o monstro e responder. A primeira vitória sobre cada monstro dá a carta. */
+  app.post("/v1/rpg/thoughts", async c => {
+    const t = await body(c, thoughtInput);
+    const m = MONSTER_BY_ID[t.monsterId];
+    if (!m) throw new HTTPException(404, { message: "Monstro não encontrado" });
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
+      const id = newId();
+      const capped = x.capped("thought");
+      await x.db.insert(schema.thoughtRecords).values({ ...t, id, userId: x.userId, ts: x.now });
+      if (!x.state.rpg.cards[m.id]) await x.db.insert(schema.cards).values({ userId: x.userId, monsterId: m.id, thoughtId: id }).onConflictDoNothing();
+      if (!capped) await x.grant("reflexao", `Pensamento nomeado: ${m.name}`, "thought", id, ["autonomia", "mindful"]);
+      return id;
+    }));
+  });
+  app.delete("/v1/rpg/thoughts/:id", async c => {
+    const id = c.req.param("id"), u = uid(c), db = c.var.db;
+    const [rec] = await db.select().from(schema.thoughtRecords).where(ownRow(schema.thoughtRecords, id, u));
+    if (!rec) return c.json({ ok: true });
+    await db.delete(schema.thoughtRecords).where(ownRow(schema.thoughtRecords, id, u));
+    // a carta passa para a resposta mais recente que sobrou (ou some, se não sobrou nenhuma)
+    const [card] = await db.select().from(schema.cards).where(and(eq(schema.cards.userId, u), eq(schema.cards.monsterId, rec.monsterId)));
+    if (card?.thoughtId === id) {
+      const rest = (await db.select().from(schema.thoughtRecords).where(and(eq(schema.thoughtRecords.userId, u), eq(schema.thoughtRecords.monsterId, rec.monsterId)))).sort((a, b) => b.ts.getTime() - a.ts.getTime());
+      if (rest[0]) await db.update(schema.cards).set({ thoughtId: rest[0].id }).where(and(eq(schema.cards.userId, u), eq(schema.cards.monsterId, rec.monsterId)));
+      else await db.delete(schema.cards).where(and(eq(schema.cards.userId, u), eq(schema.cards.monsterId, rec.monsterId)));
+    }
+    return c.json({ ok: true });
+  });
+  /** Escolhe qual resposta fica na carta do monstro. */
+  app.put("/v1/rpg/cards/:monsterId", async c => {
+    const { thoughtId } = await body(c, cardInput);
+    const monsterId = c.req.param("monsterId"), u = uid(c);
+    const [rec] = await c.var.db.select().from(schema.thoughtRecords).where(ownRow(schema.thoughtRecords, thoughtId, u));
+    if (!rec || rec.monsterId !== monsterId) throw new HTTPException(404, { message: "Registro não encontrado para este monstro" });
+    await c.var.db.insert(schema.cards).values({ userId: u, monsterId, thoughtId })
+      .onConflictDoUpdate({ target: [schema.cards.userId, schema.cards.monsterId], set: { thoughtId } });
+    return c.json({ ok: true });
   });
 
   /* ---------- missões ---------- */

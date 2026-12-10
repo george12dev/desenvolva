@@ -39,6 +39,14 @@ export const characters = pgTable("characters", {
   repickUsed: boolean("repick_used").notNull().default(false)
 });
 
+/** Habilidades da árvore: etapas compradas com pontos (1 = desbloqueada, 2 e 3 = aprofundada). */
+export const skillsLearned = pgTable("skills_learned", {
+  userId: uuid("user_id").notNull(),
+  skillId: text("skill_id").notNull(),
+  tier: smallint("tier").notNull().default(1),
+  ts: ts()
+}, t => [primaryKey({ columns: [t.userId, t.skillId] })]);
+
 /** Inscrições de notificação (Web Push) de cada aparelho. */
 export const pushSubscriptions = pgTable("push_subscriptions", {
   endpoint: text("endpoint").primaryKey(),
@@ -189,4 +197,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [characters, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;
+export const userTables = [characters, skillsLearned, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;

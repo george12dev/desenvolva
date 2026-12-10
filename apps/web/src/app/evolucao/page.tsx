@@ -8,6 +8,7 @@ import { TabPanel, Tabs } from "@/components/tabs";
 import { useTab } from "@/lib/use-tab";
 import { JourneyView } from "@/components/journey-view";
 import { CharacterPanel } from "@/components/character";
+import { SkillTree } from "@/components/skill-tree";
 import { useApp } from "@/components/app-context";
 
 function Summary() {
@@ -96,7 +97,7 @@ function Evolution() {
     <>
       <PageHead title="Evolução" sub="Um retrato do que você tem praticado e do caminho até aqui." />
       <Tabs value={tab} onChange={setTab} items={[["resumo", "Resumo"], ["personagem", second]]} label="Visões da evolução" />
-      <TabPanel key={tab} tab={tab} label={tab === "resumo" ? "Resumo" : second}>{tab === "resumo" ? <Summary /> : <>{!hidden && <CharacterPanel />}<JourneyView /></>}</TabPanel>
+      <TabPanel key={tab} tab={tab} label={tab === "resumo" ? "Resumo" : second}>{tab === "resumo" ? <Summary /> : <>{!hidden && <><CharacterPanel /><SkillTree /></>}<JourneyView /></>}</TabPanel>
     </>
   );
 }

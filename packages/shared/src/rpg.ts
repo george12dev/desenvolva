@@ -133,7 +133,11 @@ export interface Character {
 }
 export const NEW_CHARACTER = (now = Date.now()): Character => ({ classId: "aprendiz", classXpBase: 0, classAt: now, firstClassId: null, firstClassLevel: null, repickUsed: false });
 
-export interface RpgState { character: Character }
+export interface RpgState {
+  character: Character;
+  /** Habilidades aprendidas: id → etapas compradas (1 a 3). */
+  skills: Record<string, number>;
+}
 
 export function charInfo(s: Pick<UserState, "xp"> & { rpg: RpgState }, now = Date.now()) {
   const ch = s.rpg.character;
@@ -145,11 +149,13 @@ export function charInfo(s: Pick<UserState, "xp"> & { rpg: RpgState }, now = Dat
     (cls.tier === 0 ? job.n - 1 : JOB_CAPS[0] - 1) +
     (cls.tier === 1 ? job.n - 1 : cls.tier === 2 ? (ch.firstClassLevel ?? ADVANCE_AT[1]) - 1 : 0) +
     (cls.tier === 2 ? job.n - 1 : 0);
+  const spent = Object.values(s.rpg.skills ?? {}).reduce((a, b) => a + b, 0);
+  const pointsFree = Math.max(0, skillPoints - spent);
   const options = CLASSES.filter(c => c.parent === cls.id);
   const canAdvance = cls.tier < 2 && job.n >= ADVANCE_AT[cls.tier];
   const repickUntil = ch.classAt + REPICK_DAYS * 864e5;
   const canRepick = cls.tier === 1 && !ch.repickUsed && now < repickUntil;
-  return { cls, base, job, total, skillPoints, options, canAdvance, canRepick, repickUntil };
+  return { cls, base, job, total, skillPoints, pointsFree, options, canAdvance, canRepick, repickUntil };
 }
 
 /** Diferença de níveis entre dois momentos (para avisos de subida). */

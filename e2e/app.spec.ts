@@ -58,6 +58,22 @@ test("personagem aparece no Início e em Evolução, e o RPG discreto esconde tu
   await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "false");
 });
 
+test("árvore de habilidades: um ponto desbloqueia uma técnica real", async ({ page }) => {
+  await enter(page);
+  await page.getByRole("button", { name: /^(Começar|Continuar)$/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
+  await page.getByRole("button", { name: "Registrar participação" }).click();
+  await expect(page.locator(".toast")).toContainText("XP");
+  await page.goto("/evolucao/?tab=personagem");
+  await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
+  await page.getByRole("button", { name: /Varredura Corporal/ }).click();
+  const dlg = page.getByRole("dialog");
+  await expect(dlg.getByRole("heading", { name: "Varredura Corporal" })).toBeVisible();
+  await dlg.getByRole("button", { name: /Desbloquear · 1 ponto/ }).click();
+  await expect(page.locator(".toast")).toContainText("Varredura Corporal desbloqueada");
+  await expect(dlg.getByText("Nível 1")).toBeVisible();
+});
+
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {
   await enter(page);
   await page.goto("/treinar/");

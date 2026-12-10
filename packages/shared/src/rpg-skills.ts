@@ -1,0 +1,234 @@
+/* Árvore de habilidades: cada habilidade é uma técnica real de prática.
+   - Desbloquear custa 1 ponto (níveis 1 e 2).
+   - Aprofundar custa 1 ponto no nível 3 e outro no nível 5, e só fica disponível com uso real da técnica.
+   - O nível sobe pelo uso: contamos as práticas já registradas que treinam aquela técnica.
+   Nada aqui mexe em XP: habilidades são um retrato do que você treina e liberam variações mais profundas. */
+import type { AreaId } from "./rpg";
+import type { UserState } from "./types";
+
+/** De onde vem o uso de uma técnica (registros que já existem no app). */
+export type UseRule =
+  | { k: "act"; ids: string[] }
+  | { k: "mind"; ids: string[] }
+  | { k: "read"; ids: string[] }
+  | { k: "exp"; only?: "safety" | "tested" | "all" }
+  | { k: "safetyAct" }
+  | { k: "journal" }
+  | { k: "inv" }
+  | { k: "thought" };
+
+export interface RpgSkill {
+  id: string; area: AreaId; name: string;
+  /** O que é a técnica, em uma frase. */
+  desc: string;
+  /** Uma variação mais profunda por nível (1 a 5). */
+  levels: [string, string, string, string, string];
+  uses: UseRule[];
+  /** Onde praticar no app. */
+  practice: { kind: "activity" | "mind" | "stoic" | "lab" | "inventory" | "journal" | "thought"; id?: string };
+}
+
+const S = (id: string, area: AreaId, name: string, desc: string, levels: RpgSkill["levels"], uses: UseRule[], practice: RpgSkill["practice"]): RpgSkill => ({ id, area, name, desc, levels, uses, practice });
+
+export const SKILLS: RpgSkill[] = [
+  S("cronista", "atencao", "Olhar de Cronista", "Descrever o ambiente como um cronista: cores, sons, detalhes, em vez de checar a si mesmo.", [
+    "Note três detalhes do lugar onde você está.",
+    "Escolha um sentido por vez: só cores, depois só sons.",
+    "Descreva mentalmente a cena como se fosse narrar para alguém.",
+    "Faça isso num lugar com mais gente, por alguns minutos.",
+    "Use o olhar de cronista no meio de uma conversa, por alguns segundos, e volte para o assunto."
+  ], [{ k: "act", ids: ["a6", "a1", "a4"] }, { k: "mind", ids: ["m3", "m5"] }], { kind: "activity", id: "a6" }),
+  S("foco", "atencao", "Foco na Tarefa", "Colocar a atenção no que você está fazendo, não em como está parecendo.", [
+    "Numa tarefa simples, perceba quando a atenção vai para você e volte.",
+    "Conte quantas vezes voltou, sem se julgar.",
+    "Faça uma tarefa em público, como compras, com foco total nela.",
+    "Mantenha o foco na tarefa mesmo sabendo que alguém pode estar olhando.",
+    "Use o foco na tarefa numa situação que antes você evitava."
+  ], [{ k: "act", ids: ["a2", "a3"] }, { k: "read", ids: ["s5"] }], { kind: "activity", id: "a2" }),
+  S("escuta", "atencao", "Escuta Ativa", "Ouvir com curiosidade, guardando a última frase do outro em vez do próprio roteiro.", [
+    "Numa conversa, repita mentalmente a última frase que ouviu.",
+    "Note uma palavra que a pessoa usou e que chamou sua atenção.",
+    "Faça uma pergunta que nasce do que foi dito, não do seu ensaio.",
+    "Pratique numa conversa em grupo, acompanhando quem fala.",
+    "Resuma em voz alta o que entendeu, com naturalidade."
+  ], [{ k: "act", ids: ["a3", "e5"] }], { kind: "activity", id: "a3" }),
+
+  S("ancora", "mindful", "Respiração Âncora", "Usar a respiração como ponto de retorno quando a mente se distrai.", [
+    "Três respirações notando só o ar entrando e saindo.",
+    "Escolha um ponto fixo: narinas, peito ou barriga.",
+    "Use a âncora por alguns segundos antes de entrar num lugar.",
+    "Volte para a âncora no meio de uma situação social, sem ninguém perceber.",
+    "Ancore e depois abra a atenção para o ambiente inteiro."
+  ], [{ k: "mind", ids: ["m1"] }], { kind: "mind", id: "m1" }),
+  S("rotular", "mindful", "Rotular Pensamentos", "Notar um pensamento como pensamento: “lá vem o crítico”, em vez de tratá-lo como fato.", [
+    "Diga mentalmente “um pensamento” quando um surgir.",
+    "Dê um nome curto ao tipo de pensamento.",
+    "Registre um pensamento e o padrão por trás dele.",
+    "Rotule no momento, durante uma situação social.",
+    "Rotule com bom humor: “oi, Vidente do Desastre, já conheço você”."
+  ], [{ k: "mind", ids: ["m4"] }, { k: "thought" }], { kind: "mind", id: "m4" }),
+  S("varredura", "mindful", "Varredura Corporal", "Percorrer o corpo com atenção curiosa, sem precisar mudar nada.", [
+    "Note os pés no chão por alguns segundos.",
+    "Percorra o corpo dos pés à cabeça devagar.",
+    "Dê nome simples às sensações: aperto, calor, peso.",
+    "Faça uma varredura curta antes de uma situação que gera ansiedade.",
+    "Use a varredura depois da situação, sem replay, só notando o corpo."
+  ], [{ k: "mind", ids: ["m2"] }], { kind: "mind", id: "m2" }),
+  S("onda", "mindful", "Surfar a Onda", "Fazer espaço para uma sensação desconfortável e deixar que ela suba e desça sozinha.", [
+    "Lembre de algo levemente desconfortável e note onde aparece no corpo.",
+    "Respire em direção à sensação, sem tentar desfazer.",
+    "Diga “posso sentir isso e continuar”.",
+    "Surfe a onda durante uma situação real, por alguns segundos.",
+    "Continue a ação mesmo com a onda alta, e observe ela baixar."
+  ], [{ k: "mind", ids: ["m6"] }], { kind: "mind", id: "m6" }),
+
+  S("dicotomia", "estoico", "Dicotomia do Controle", "Separar o que depende de você do que não depende, e investir só no primeiro.", [
+    "Liste uma preocupação e marque o que está sob seu controle.",
+    "Antes de um evento, escreva duas colunas: meu e não meu.",
+    "Escolha uma ação concreta só com o que é seu.",
+    "Solte a opinião dos outros da lista do que você controla.",
+    "Use a pergunta “isso depende de mim?” no meio da situação."
+  ], [{ k: "act", ids: ["f1"] }, { k: "read", ids: ["s1"] }], { kind: "activity", id: "f1" }),
+  S("cima", "estoico", "Visão de Cima", "Ver a situação de longe, como num mapa, para devolver o tamanho real às coisas.", [
+    "Imagine a cena vista do teto da sala.",
+    "Afaste mais: do alto do prédio, da cidade.",
+    "Pergunte: isso vai importar daqui a um ano?",
+    "Use a visão de cima logo depois de um momento constrangedor.",
+    "Use antes de uma situação difícil, e depois aja mesmo assim."
+  ], [{ k: "read", ids: ["s4", "s6", "s2"] }], { kind: "stoic", id: "s4" }),
+  S("noite", "estoico", "Revisão da Noite", "Revisar o dia com curiosidade e sem tribunal: o que fiz, o que aprendi, o que tento amanhã.", [
+    "Responda uma pergunta: o que fiz hoje que valeu a pena?",
+    "Note um momento difícil sem se julgar.",
+    "Escreva um aprendizado do dia.",
+    "Escolha uma pequena tentativa para amanhã.",
+    "Revise a semana inteira, procurando padrões, não culpados."
+  ], [{ k: "act", ids: ["f2"] }, { k: "read", ids: ["s8"] }], { kind: "activity", id: "f2" }),
+  S("premeditatio", "estoico", "Premeditatio", "Planejar com antecedência: imaginar o obstáculo e decidir como agir, sem ficar remoendo.", [
+    "Antes de um evento, nomeie uma coisa que pode dar errado.",
+    "Escreva o que você faria se acontecesse.",
+    "Transforme o plano num experimento pequeno.",
+    "Note a diferença entre planejar (uma vez) e remoer (em loop).",
+    "Planeje, aja e depois compare o plano com o que aconteceu."
+  ], [{ k: "exp", only: "all" }, { k: "read", ids: ["s7"] }], { kind: "lab" }),
+
+  S("experimento", "experimento", "Experimento Comportamental", "Testar uma previsão ansiosa na vida real e comparar com o que aconteceu.", [
+    "Escreva uma previsão e o quanto acredita nela.",
+    "Planeje um experimento pequeno e possível.",
+    "Faça o experimento e registre os fatos.",
+    "Compare previsão e realidade sem julgar o resultado.",
+    "Desenhe experimentos em sequência, cada um um pouco maior."
+  ], [{ k: "exp", only: "all" }], { kind: "lab" }),
+  S("escudo", "experimento", "Largar o Escudo", "Soltar um comportamento de segurança (celular, ensaio, evitar olhar) e ver o que acontece.", [
+    "Identifique um escudo que você usa.",
+    "Note quando ele aparece, sem mudar nada ainda.",
+    "Solte o escudo por alguns segundos numa situação leve.",
+    "Solte o escudo numa situação um pouco mais difícil.",
+    "Faça um experimento inteiro sem o escudo."
+  ], [{ k: "exp", only: "safety" }, { k: "safetyAct" }], { kind: "lab" }),
+  S("previsao", "experimento", "Teste de Previsão", "Medir a crença antes e depois, para ver na prática o quanto a previsão se confirma.", [
+    "Dê uma nota de 0 a 100 para a previsão.",
+    "Depois do experimento, dê a nota de novo.",
+    "Separe fatos de interpretações no registro.",
+    "Procure a previsão que mais se repete e teste de novo.",
+    "Revise vários testes juntos e veja a tendência."
+  ], [{ k: "exp", only: "tested" }], { kind: "lab" }),
+
+  S("pergunta", "conversa", "Pergunta Aberta", "Fazer perguntas que convidam o outro a contar, em vez de responder sim ou não.", [
+    "Faça uma pergunta simples a um atendente.",
+    "Troque uma pergunta fechada por uma aberta: “como foi?”.",
+    "Faça uma pergunta de acompanhamento sobre o que a pessoa disse.",
+    "Use perguntas abertas numa conversa em grupo.",
+    "Deixe a conversa ir para onde a pergunta levar."
+  ], [{ k: "act", ids: ["e1", "a3"] }], { kind: "activity", id: "e1" }),
+  S("revelacao", "conversa", "Autorrevelação Pequena", "Compartilhar algo pequeno sobre você, como uma opinião ou um gosto.", [
+    "Diga uma preferência simples: um filme, uma comida.",
+    "Dê uma opinião curta numa conversa.",
+    "Conte algo pequeno que aconteceu no seu dia.",
+    "Discorde com calma de algo pequeno.",
+    "Compartilhe algo um pouco mais pessoal com alguém de confiança."
+  ], [{ k: "act", ids: ["e3"] }], { kind: "activity", id: "e3" }),
+  S("assunto", "conversa", "Puxar Assunto", "Começar uma conversa curta a partir do ambiente ou do momento.", [
+    "Comente algo do ambiente com alguém.",
+    "Puxe assunto com uma pergunta sobre o lugar.",
+    "Inicie uma conversa curta e encerre com naturalidade.",
+    "Entre numa conversa em grupo com uma fala.",
+    "Puxe assunto com alguém que você ainda não conhece bem."
+  ], [{ k: "act", ids: ["e4", "e5"] }], { kind: "activity", id: "e4" }),
+
+  S("semensaio", "esponta", "Sem Ensaio", "Falar e agir sem ensaiar antes nem repassar depois.", [
+    "Faça um comentário curto sem ensaiar.",
+    "Escolha algo sem pedir opinião.",
+    "Depois de uma conversa, note o impulso de replay e solte.",
+    "Fale numa reunião ou grupo sem preparar a frase.",
+    "Passe um dia inteiro trocando ensaio por tentativa."
+  ], [{ k: "act", ids: ["e2", "e8", "e9"] }], { kind: "activity", id: "e2" }),
+  S("imperfeicao", "esponta", "Imperfeição Deliberada", "Fazer algo pequeno de propósito sem perfeição, para ver que o mundo segue. Sempre opcional e gentil.", [
+    "Deixe um detalhe pequeno sem ajustar.",
+    "Cante junto uma música, mesmo desafinando.",
+    "Faça algo sem disfarçar que é iniciante.",
+    "Dance uma música inteira.",
+    "Escolha uma imperfeição que antes você esconderia e deixe aparecer."
+  ], [{ k: "act", ids: ["e6", "e7", "a5"] }], { kind: "activity", id: "e6" }),
+
+  S("inventario", "estima", "Inventário de Valor", "Registrar qualidades, atitudes e momentos de autorrespeito que não dependem de aprovação.", [
+    "Anote uma qualidade sua.",
+    "Anote um momento recente de autorrespeito.",
+    "Preencha uma categoria que ainda está vazia.",
+    "Releia o inventário antes de uma situação difícil.",
+    "Anote algo além da aparência e da aprovação dos outros."
+  ], [{ k: "inv" }, { k: "act", ids: ["d1"] }], { kind: "inventory" }),
+  S("compaixao", "estima", "Autocompaixão", "Falar consigo como falaria com um amigo, especialmente depois de um tropeço.", [
+    "Note uma frase dura que você disse a si mesmo.",
+    "Reescreva a frase como diria a um amigo.",
+    "Escreva uma carta curta de autocompaixão.",
+    "Pratique logo depois de um momento constrangedor.",
+    "Use a autocompaixão para tentar de novo, não para desistir."
+  ], [{ k: "act", ids: ["d2", "d3"] }, { k: "journal" }], { kind: "activity", id: "d2" })
+];
+export const SKILL_BY_ID: Record<string, RpgSkill> = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+
+/** Usos necessários para cada nível (1 a 5). */
+export const SKILL_USES = [0, 3, 8, 15, 25] as const;
+/** Nível máximo permitido por pontos investidos (1 = desbloqueada, 2 = aprofundada no 3, 3 = aprofundada no 5). */
+export const TIER_MAX = [0, 2, 4, 5] as const;
+/** Usos exigidos para comprar cada etapa (desbloquear, aprofundar no 3, aprofundar no 5). */
+export const TIER_NEEDS = [0, 0, SKILL_USES[2], SKILL_USES[4]] as const;
+
+type UseState = Pick<UserState, "completions" | "mindfulness" | "reads" | "experiments" | "journal" | "inventory"> & { rpg?: { skills?: unknown; thoughts?: unknown[] } };
+
+export function skillUses(s: UseState, skill: RpgSkill): number {
+  let n = 0;
+  for (const r of skill.uses) {
+    if (r.k === "act") n += s.completions.filter(c => r.ids.includes(c.activityId)).length;
+    else if (r.k === "mind") n += s.mindfulness.filter(m => r.ids.includes(m.practiceId)).length;
+    else if (r.k === "read") n += r.ids.filter(id => s.reads[id]).length;
+    else if (r.k === "exp") n += s.experiments.filter(e => r.only === "all" ? true : e.status === "concluido" && (r.only === "safety" ? e.safetyDropped : r.only === "tested" ? e.beliefAfter != null || !!e.happened : true)).length;
+    else if (r.k === "safetyAct") n += s.completions.filter(c => c.safety).length;
+    else if (r.k === "journal") n += s.journal.length;
+    else if (r.k === "inv") n += s.inventory.length;
+    else if (r.k === "thought") n += s.rpg?.thoughts?.length ?? 0;
+  }
+  return n;
+}
+
+export interface SkillView { skill: RpgSkill; tier: number; uses: number; lv: number; nextUses: number | null; canBuy: boolean; buyLabel: string | null }
+
+/** Situação de cada habilidade: nível pelo uso, limitado pelos pontos investidos. */
+export function skillTree(s: UseState, learned: Record<string, number>, pointsFree: number): SkillView[] {
+  return SKILLS.map(skill => {
+    const tier = learned[skill.id] ?? 0;
+    const uses = skillUses(s, skill);
+    let byUses = 1; while (byUses < 5 && uses >= SKILL_USES[byUses]) byUses++;
+    const lv = tier === 0 ? 0 : Math.min(TIER_MAX[tier], byUses);
+    const nextUses = tier === 0 ? null : lv < 5 ? SKILL_USES[lv] : null;
+    const nextTier = tier + 1;
+    const buyable = nextTier <= 3 && uses >= TIER_NEEDS[nextTier];
+    return {
+      skill, tier, uses, lv, nextUses,
+      canBuy: buyable && pointsFree > 0,
+      buyLabel: nextTier > 3 ? null : nextTier === 1 ? "Desbloquear" : nextTier === 2 ? "Aprofundar (nível 3)" : "Aprofundar (nível 5)"
+    };
+  });
+}
+
+export const pointsSpent = (learned: Record<string, number>) => Object.values(learned).reduce((a, b) => a + b, 0);

@@ -1,0 +1,38 @@
+{
+  "name": "@desenvolva/api",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:node": "tsx watch src/node.ts",
+    "start:node": "tsx src/node.ts",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "dev:local": "tsx watch src/dev.ts"
+  },
+  "dependencies": {
+    "@desenvolva/shared": "workspace:*",
+    "@hono/node-server": "1.19.19",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.24",
+    "jose": "6.3.1",
+    "postgres": "3.4.11",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260702.1",
+    "@electric-sql/pglite": "0.6.3",
+    "@types/node": "^22.10.0",
+    "dotenv": "^16.4.7",
+    "drizzle-kit": "0.31.11",
+    "tsx": "^4.19.2",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7",
+    "wrangler": "4.172.1"
+  }
+}

@@ -1,0 +1,156 @@
+"use client";
+/* Estado global do app: sessão, conteúdo, estado do usuário, folhas (modais), toasts e recompensas. */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { byId, type ActionResult, type Activity, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
+import { api, ApiError, getContent, getState } from "@/lib/api";
+import { onAuthChange } from "@/lib/auth";
+import { Icon } from "./ui";
+
+interface Maps { SK: Record<string, Skill>; ACT: Record<string, Activity>; MP: Record<string, Practice>; LS: Record<string, Lesson>; ST: Record<string, Stoic> }
+interface Ctx extends Maps {
+  content: Content; state: UserState;
+  refresh: () => Promise<void>;
+  /** Executa uma ação da API, mostra +XP, conquistas e subida de nível. */
+  reward: (p: Promise<ActionResult>, msg: string) => Promise<ActionResult | null>;
+  /** Executa uma ação simples (sem XP) e recarrega o estado. */
+  run: (p: Promise<unknown>, msg?: string) => Promise<boolean>;
+  sheet: (node: ReactNode) => void;
+  closeSheet: () => void;
+  toast: (msg: ReactNode, icon?: string, ms?: number) => void;
+  savePrefs: (p: Partial<UserState["profile"]>) => Promise<void>;
+  startTour: () => void;
+  tourOn: boolean; setTourOn: (v: boolean) => void;
+}
+const C = createContext<Ctx | null>(null);
+export const useApp = () => { const c = useContext(C); if (!c) throw new Error("useApp fora do provider"); return c; };
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const router = useRouter();
+  const [session, setSession] = useState<unknown>(undefined);
+  const [content, setContent] = useState<Content | null>(null);
+  const [state, setState] = useState<UserState | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sheetNode, setSheetNode] = useState<ReactNode>(null);
+  const [toastNode, setToastNode] = useState<{ id: number; node: ReactNode; icon: string } | null>(null);
+  const [burst, setBurst] = useState<{ id: number; xp: number } | null>(null);
+  const [tourOn, setTourOn] = useState(false);
+  const toastQ = useRef<{ node: ReactNode; icon: string; ms: number }[]>([]);
+  const toastBusy = useRef(false);
+  const isAuthPage = path?.startsWith("/entrar");
+
+  useEffect(() => onAuthChange(s => setSession(s)), []);
+
+  const refresh = useCallback(async () => { setState(await getState()); }, []);
+
+  useEffect(() => {
+    if (session === undefined || isAuthPage) return;
+    if (!session) { router.replace("/entrar/"); return; }
+    let alive = true;
+    Promise.all([getContent(), getState()])
+      .then(([c, s]) => { if (!alive) return; setContent(c); setState(s); setError(null); })
+      .catch((e: unknown) => { if (!alive) return; if (e instanceof ApiError && e.status === 401) router.replace("/entrar/"); else setError(e instanceof Error ? e.message : "Erro ao carregar"); });
+    return () => { alive = false; };
+  }, [session, isAuthPage, router]);
+
+  // fuso do usuário para os limites diários
+  useEffect(() => {
+    if (!state) return;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && tz !== state.profile.timezone) api("/me", { method: "PATCH", body: { timezone: tz } }).catch(() => {});
+  }, [state?.profile.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pump = useCallback(() => {
+    if (toastBusy.current) return;
+    const next = toastQ.current.shift();
+    if (!next) return;
+    toastBusy.current = true;
+    setToastNode({ id: Date.now(), node: next.node, icon: next.icon });
+    setTimeout(() => { setToastNode(null); toastBusy.current = false; setTimeout(pump, 250); }, next.ms);
+  }, []);
+  const toast = useCallback((node: ReactNode, icon = "check", ms = 2800) => { toastQ.current.push({ node, icon, ms }); pump(); }, [pump]);
+  const closeSheet = useCallback(() => setSheetNode(null), []);
+  const sheet = useCallback((node: ReactNode) => setSheetNode(node), []);
+
+  const fail = useCallback((e: unknown) => toast(e instanceof Error ? e.message : "Algo deu errado.", "x", 4000), [toast]);
+
+  const reward = useCallback(async (p: Promise<ActionResult>, msg: string) => {
+    try {
+      const r = await p;
+      setSheetNode(null);
+      await refresh();
+      if (r.xp > 0) setBurst({ id: Date.now(), xp: r.xp });
+      setTimeout(() => {
+        toast(<span>{msg} {r.xp > 0 && <b>+{r.xp} XP</b>}</span>);
+        for (const a of r.achievements) toast(<span>Conquista: <b>{a.name}</b></span>, "trophy", 3000);
+        if (r.levelUp && content) setTimeout(() => setSheetNode(<LevelUp n={r.levelUp!} content={content} close={() => setSheetNode(null)} />), 1200);
+      }, r.xp > 0 ? 500 : 0);
+      return r;
+    } catch (e) { fail(e); return null; }
+  }, [refresh, toast, content, fail]);
+
+  const run = useCallback(async (p: Promise<unknown>, msg?: string) => {
+    try { await p; await refresh(); if (msg) toast(msg); return true; } catch (e) { fail(e); return false; }
+  }, [refresh, toast, fail]);
+
+  const savePrefs = useCallback(async (prefs: Partial<UserState["profile"]>) => {
+    setState(s => (s ? { ...s, profile: { ...s.profile, ...prefs } } : s));
+    try { await api("/me", { method: "PATCH", body: prefs }); } catch (e) { fail(e); await refresh(); }
+  }, [fail, refresh]);
+
+  const startTour = useCallback(() => { setSheetNode(null); router.push("/"); setTimeout(() => setTourOn(true), 350); }, [router]);
+
+  const maps = useMemo<Maps | null>(() => content && ({ SK: byId(content.skills), ACT: byId(content.activities), MP: byId(content.practices), LS: byId(content.lessons), ST: byId(content.stoic) }), [content]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("[data-timer-running]")) setSheetNode(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => { document.body.style.overflow = sheetNode ? "hidden" : ""; }, [sheetNode]);
+
+  if (isAuthPage) return <>{children}</>;
+  if (error) return <div className="loading"><div style={{ textAlign: "center", maxWidth: 360 }}><p style={{ marginBottom: 14 }}>{error}</p><button className="btn pri" onClick={() => location.reload()}>Tentar de novo</button></div></div>;
+  if (!content || !state || !maps) return <div className="loading"><div className="spinner" aria-label="Carregando" /></div>;
+
+  const value: Ctx = { ...maps, content, state, refresh, reward, run, sheet, closeSheet, toast, savePrefs, startTour, tourOn, setTourOn };
+  return (
+    <C.Provider value={value}>
+      {children}
+      {sheetNode && (
+        <div className="scrim" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget && !document.querySelector("[data-timer-running]")) setSheetNode(null); }}>
+          <div className="sheet">
+            <button className="iconbtn x" onClick={() => setSheetNode(null)} aria-label="Fechar"><Icon n="x" /></button>
+            {sheetNode}
+          </div>
+        </div>
+      )}
+      {toastNode && <div className="toast" role="status" key={toastNode.id}><Icon n={toastNode.icon} /><span>{toastNode.node}</span></div>}
+      {burst && <Burst key={burst.id} xp={burst.xp} done={() => setBurst(null)} />}
+    </C.Provider>
+  );
+}
+
+function Burst({ xp, done }: { xp: number; done: () => void }) {
+  useEffect(() => { const t = setTimeout(done, 1500); return () => clearTimeout(t); }, [done]);
+  return (
+    <div className="burst" aria-hidden="true">
+      <span>+{xp} XP</span>
+      {Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, d = 70 + (i % 3) * 26; return <i key={i} style={{ ["--dx" as string]: `${Math.cos(a) * d}px`, ["--dy" as string]: `${Math.sin(a) * d}px` }} />; })}
+    </div>
+  );
+}
+
+function LevelUp({ n, content, close }: { n: number; content: Content; close: () => void }) {
+  const L = content.levels[n - 1];
+  return (
+    <div style={{ textAlign: "center", padding: "10px 0 4px" }}>
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><span className="lvl" style={{ border: 0, display: "block", padding: 0 }}><span className="n" style={{ width: 72, height: 72, fontSize: 30, borderColor: L.color, color: L.color, margin: "0 auto" }}>{n}</span></span></div>
+      <p className="mut sm">Novo nível na jornada</p>
+      <h2 style={{ fontSize: 28, margin: "6px 0 10px" }}>{L.name}</h2>
+      <p className="mut">{L.desc}</p>
+      <button className="btn pri full" style={{ marginTop: 20 }} onClick={close}>Seguir</button>
+    </div>
+  );
+}

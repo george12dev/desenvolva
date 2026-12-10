@@ -1,0 +1,20 @@
+name = "desenvolva-api"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+WEB_ORIGIN = "http://localhost:3000"
+# SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
+# ADMIN_EMAILS = "voce@exemplo.com"
+
+# Segredos (não versionar): defina com `wrangler secret put NOME`
+#   DATABASE_URL               conexão do pooler do Supabase (porta 6543)
+#   SUPABASE_URL
+#   SUPABASE_SERVICE_ROLE_KEY  opcional, para excluir a conta de login junto com os dados
+#   SUPABASE_JWT_SECRET        opcional, só se o projeto usar a chave JWT legada
+
+# Opcional (recomendado): Hyperdrive para conexões mais rápidas
+# [[hyperdrive]]
+# binding = "HYPERDRIVE"
+# id = "ID_DO_HYPERDRIVE"

@@ -11,7 +11,7 @@ import { DIFF, Icon, PageHead } from "@/components/ui";
 import { RemindersCard } from "@/components/reminders";
 
 function Profile() {
-  const { state, content, savePrefs, sheet, closeSheet, toast, startTour } = useApp();
+  const { state, content, savePrefs, sheet, closeSheet, toast, startTour, accountName } = useApp();
   const router = useRouter();
   const p = state.profile;
   const [name, setName] = useState(p.name);
@@ -41,7 +41,7 @@ function Profile() {
       <div className="grid2" style={{ alignItems: "start" }}>
         <div className="card stack">
           <form className="row" style={{ alignItems: "flex-end" }} onSubmit={saveName}>
-            <label className="f" style={{ flex: 1 }}>Como quer ser chamado<input type="text" value={name} onChange={e => setName(e.target.value)} maxLength={40} autoComplete="off" /></label>
+            <label className="f" style={{ flex: 1 }}>Como quer ser chamado<input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={accountName || undefined} maxLength={40} autoComplete="off" /></label>
             <button className="btn" type="submit">Salvar</button>
           </form>
           {p.email && <p className="xs mut">Conta: {p.email}</p>}

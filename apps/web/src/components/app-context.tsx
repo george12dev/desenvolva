@@ -2,7 +2,7 @@
 /* Estado global do app: sessão, conteúdo, estado do usuário, folhas (modais), toasts e recompensas. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { byId, ITEM_BY_ID, type ActionResult, type Activity, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
+import { accountName, byId, ITEM_BY_ID, type ActionResult, type Activity, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
 import { api, apiDirect, ApiError, flushQueue, getContent, getState } from "@/lib/api";
 import { isQueued, onPending } from "@/lib/offline";
 import { onAuthChange } from "@/lib/auth";
@@ -28,6 +28,8 @@ interface Ctx extends Maps {
   offline: boolean;
   /** Ações guardadas esperando conexão. */
   pendingCount: number;
+  /** Nome vindo da conta de login (Google), para sugerir no campo de nome. "" quando não há. */
+  accountName: string;
 }
 const CACHE_KEY = "desenvolva.cache";
 const QUEUED_MSG = "Guardado neste aparelho. Envio quando a internet voltar.";
@@ -172,7 +174,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   if (error) return <div className="loading"><div style={{ textAlign: "center", maxWidth: 360 }}><p style={{ marginBottom: 14 }}>{error}</p><button className="btn pri" onClick={() => location.reload()}>Tentar de novo</button></div></div>;
   if (!content || !state || !maps) return <div className="loading"><div className="spinner" aria-label="Carregando" /></div>;
 
-  const value: Ctx = { ...maps, content, state, refresh, reward, run, sheet, closeSheet, toast, savePrefs, startTour, tourOn, setTourOn, offline, pendingCount };
+  const meta = session && typeof session === "object" ? (session as { user?: { user_metadata?: Record<string, unknown> } }).user?.user_metadata : null;
+  const value: Ctx = { ...maps, content, state, refresh, reward, run, sheet, closeSheet, toast, savePrefs, startTour, tourOn, setTourOn, offline, pendingCount, accountName: accountName(meta) };
   return (
     <C.Provider value={value}>
       {children}

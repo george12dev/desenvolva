@@ -2,7 +2,7 @@
 /* Folhas (modais) de detalhe e formulários. */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type SkillId } from "@desenvolva/shared";
+import { initialName, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type SkillId } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
@@ -320,9 +320,10 @@ export function Confirm({ title, text, yes, onYes, extra }: { title: string; tex
 
 /* ---------- boas-vindas ---------- */
 export function Onboarding() {
-  const { content, state, savePrefs, closeSheet, startTour, sheet } = useApp();
+  const { content, state, savePrefs, closeSheet, startTour, sheet, accountName } = useApp();
   const [prio, setPrio] = useState<SkillId[]>(state.profile.priorities);
-  const [name, setName] = useState(state.profile.name);
+  // Já vem com o nome da conta (Google), mas nunca por cima de um nome salvo.
+  const [name, setName] = useState(initialName(state.profile.name, accountName));
   const toggle = (id: SkillId) => setPrio(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id].slice(-3)));
   const done = async (tour: boolean) => {
     await savePrefs({ name: name.trim(), priorities: prio, onboarded: true });

@@ -1,0 +1,161 @@
+/* Esquema do banco (Postgres). user_id é o id do usuário no Supabase Auth.
+   A API acessa com um papel privilegiado e sempre filtra por user_id.
+   RLS fica ligado em todas as tabelas (migração 0001) para bloquear acesso direto pela chave anônima. */
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+const ts = (name = "ts") => timestamp(name, { withTimezone: true, mode: "date" }).notNull().defaultNow();
+
+export const profiles = pgTable("profiles", {
+  id: uuid("id").primaryKey(),
+  email: text("email"),
+  name: text("name").notNull().default(""),
+  priorities: text("priorities").array().notNull().default(["atencao", "coragem"]),
+  frequency: smallint("frequency").notNull().default(4),
+  difficulty: smallint("difficulty").notNull().default(2),
+  xpConfig: jsonb("xp_config").$type<Record<string, number>>().notNull().default({}),
+  favorites: text("favorites").array().notNull().default([]),
+  timezone: text("timezone").notNull().default("America/Sao_Paulo"),
+  onboarded: boolean("onboarded").notNull().default(false),
+  tourDone: boolean("tour_done").notNull().default(false),
+  isAdmin: boolean("is_admin").notNull().default(false),
+  maxLevel: smallint("max_level").notNull().default(1),
+  reroll: jsonb("reroll").$type<{ day: string; n: number }>().notNull().default({ day: "", n: 0 }),
+  booksSeeded: boolean("books_seeded").notNull().default(false),
+  createdAt: ts("created_at")
+});
+
+export const xpTransactions = pgTable("xp_transactions", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  amount: integer("amount").notNull(),
+  type: text("type").notNull(),
+  label: text("label").notNull(),
+  src: text("src").notNull(),
+  ref: text("ref").notNull(),
+  skills: text("skills").array().notNull().default([])
+}, t => [index("xp_user_idx").on(t.userId, t.ts)]);
+
+export const completions = pgTable("activity_completions", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  activityId: text("activity_id").notNull(),
+  note: text("note").notNull().default(""),
+  safety: boolean("safety").notNull().default(false),
+  repeat: boolean("repeat").notNull().default(false)
+}, t => [index("completions_user_idx").on(t.userId)]);
+
+export const quests = pgTable("quests", {
+  userId: uuid("user_id").notNull(),
+  activityId: text("activity_id").notNull(),
+  status: text("status").notNull(),
+  ts: ts()
+}, t => [primaryKey({ columns: [t.userId, t.activityId] })]);
+
+export const experiments = pgTable("experiments", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  status: text("status").notNull().default("planejado"),
+  situation: text("situation").notNull(),
+  prediction: text("prediction").notNull(),
+  beliefBefore: smallint("belief_before"),
+  useBelief: boolean("use_belief").notNull().default(true),
+  safety: text("safety").array().notNull().default([]),
+  tryBehavior: text("try_behavior").notNull().default(""),
+  plan: text("plan").notNull().default(""),
+  diff: smallint("diff").notNull().default(1),
+  doneAt: timestamp("done_at", { withTimezone: true, mode: "date" }),
+  facts: text("facts").notNull().default(""),
+  interp: text("interp").notNull().default(""),
+  happened: text("happened").notNull().default(""),
+  beliefAfter: smallint("belief_after"),
+  learning: text("learning").notNull().default(""),
+  safetyDropped: boolean("safety_dropped").notNull().default(false)
+}, t => [index("experiments_user_idx").on(t.userId)]);
+
+export const mindfulness = pgTable("mindfulness_sessions", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  practiceId: text("practice_id").notNull(),
+  plannedSecs: integer("planned_secs").notNull(),
+  secs: integer("secs").notNull(),
+  note: text("note").notNull().default("")
+}, t => [index("mind_user_idx").on(t.userId)]);
+
+export const journal = pgTable("journal_entries", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  kind: text("kind").notNull(),
+  prompt: text("prompt").notNull().default(""),
+  text: text("text").notNull(),
+  selfEsteem: smallint("self_esteem"),
+  confidence: smallint("confidence")
+}, t => [index("journal_user_idx").on(t.userId)]);
+
+export const inventory = pgTable("value_inventory", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  category: text("category").notNull(),
+  text: text("text").notNull()
+}, t => [index("inventory_user_idx").on(t.userId)]);
+
+export const reads = pgTable("content_reads", {
+  userId: uuid("user_id").notNull(),
+  contentId: text("content_id").notNull(),
+  ts: ts()
+}, t => [primaryKey({ columns: [t.userId, t.contentId] })]);
+
+export const books = pgTable("user_books", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  catalogId: text("catalog_id"),
+  title: text("title").notNull(),
+  author: text("author").notNull().default(""),
+  unit: text("unit").notNull().default("páginas"),
+  total: integer("total").notNull(),
+  current: integer("current").notNull().default(0)
+}, t => [index("books_user_idx").on(t.userId)]);
+
+export const readingLogs = pgTable("reading_logs", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  bookId: text("book_id").notNull(),
+  ts: ts(),
+  from: integer("from_unit").notNull(),
+  to: integer("to_unit").notNull()
+}, t => [index("rlogs_user_idx").on(t.userId)]);
+
+export const readingNotes = pgTable("reading_notes", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  bookId: text("book_id").notNull(),
+  ts: ts(),
+  kind: text("kind").notNull(),
+  text: text("text").notNull(),
+  activityId: text("activity_id")
+}, t => [index("rnotes_user_idx").on(t.userId)]);
+
+export const userAchievements = pgTable("user_achievements", {
+  userId: uuid("user_id").notNull(),
+  achievementId: text("achievement_id").notNull(),
+  ts: ts()
+}, t => [primaryKey({ columns: [t.userId, t.achievementId] })]);
+
+/** Conteúdo editável: atividades, práticas, lições, estoicismo, livros, reflexões e sugestões. */
+export const contentItems = pgTable("content_items", {
+  type: text("type").notNull(),
+  id: text("id").notNull(),
+  data: jsonb("data").notNull(),
+  sort: integer("sort").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  updatedAt: ts("updated_at"),
+  version: bigint("version", { mode: "number" }).notNull().default(1)
+}, t => [primaryKey({ columns: [t.type, t.id] })]);
+
+/** Tabelas com dados do usuário (para exportar e excluir). */
+export const userTables = [xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements] as const;

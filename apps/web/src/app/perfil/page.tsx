@@ -1,0 +1,79 @@
+"use client";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import type { SkillId, XpType } from "@desenvolva/shared";
+import { api } from "@/lib/api";
+import { LOCAL_MODE, signOut } from "@/lib/auth";
+import { useApp } from "@/components/app-context";
+import { Shell } from "@/components/shell";
+import { Confirm, ImportSheet } from "@/components/sheets";
+import { DIFF, Icon, PageHead } from "@/components/ui";
+
+function Profile() {
+  const { state, content, savePrefs, sheet, closeSheet, toast, startTour } = useApp();
+  const router = useRouter();
+  const p = state.profile;
+  const [name, setName] = useState(p.name);
+  const [xp, setXp] = useState<Record<string, number>>({ ...p.xpConfig });
+
+  const exportJson = async () => {
+    try {
+      const data = await api("/export");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      a.download = `desenvolva-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); URL.revokeObjectURL(a.href);
+    } catch (e) { toast(e instanceof Error ? e.message : "Não foi possível exportar.", "x"); }
+  };
+  const wipe = () => sheet(<Confirm title="Excluir conta e dados?" yes="Excluir tudo"
+    text="Todos os registros, XP, experimentos, diário e leituras serão apagados do servidor, junto com seu login. Não dá para desfazer. Se quiser, exporte antes."
+    extra={<button className="btn" onClick={exportJson}><Icon n="down" />Exportar antes</button>}
+    onYes={async () => { try { await api("/me", { method: "DELETE" }); closeSheet(); await signOut(); router.replace("/entrar/"); } catch (e) { toast(e instanceof Error ? e.message : "Erro ao excluir.", "x"); } }} />);
+  const togglePrio = (id: SkillId) => savePrefs({ priorities: p.priorities.includes(id) ? p.priorities.filter(x => x !== id) : [...p.priorities, id].slice(-3) });
+  const saveName = async (e: FormEvent) => { e.preventDefault(); await savePrefs({ name: name.trim() }); toast("Ajustes salvos."); };
+  const saveXp = async (e: FormEvent) => { e.preventDefault(); const cfg = Object.fromEntries(Object.entries(xp).map(([k, v]) => [k, Math.max(0, Math.min(200, Math.round(v) || 0))])) as Record<XpType, number>; await savePrefs({ xpConfig: cfg }); toast("Valores de XP salvos."); };
+
+  return (
+    <>
+      <PageHead title="Perfil e ajustes" sub="Personalize a jornada e cuide dos seus dados." />
+      <div className="grid2" style={{ alignItems: "start" }}>
+        <div className="card stack">
+          <form className="row" style={{ alignItems: "flex-end" }} onSubmit={saveName}>
+            <label className="f" style={{ flex: 1 }}>Como quer ser chamado<input type="text" value={name} onChange={e => setName(e.target.value)} maxLength={40} autoComplete="off" /></label>
+            <button className="btn" type="submit">Salvar</button>
+          </form>
+          {p.email && <p className="xs mut">Conta: {p.email}</p>}
+          <div><p className="sm mut" style={{ marginBottom: 8 }}>Áreas prioritárias (até 3)</p>
+            <div className="chips">{content.skills.map(s => <button key={s.id} type="button" className={`chip ${p.priorities.includes(s.id) ? "sel" : ""}`} onClick={() => togglePrio(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div></div>
+          <div><p className="sm mut" style={{ marginBottom: 8 }}>Frequência desejada (dias por semana)</p>
+            <div className="chips">{[1, 2, 3, 4, 5, 6, 7].map(n => <button key={n} type="button" className={`chip ${p.frequency === n ? "sel" : ""}`} onClick={() => savePrefs({ frequency: n })}>{n}</button>)}</div>
+            <p className="xs dim" style={{ marginTop: 6 }}>Só ajusta quantas sugestões aparecem. Não vira cobrança.</p></div>
+          <div><p className="sm mut" style={{ marginBottom: 8 }}>Dificuldade das sugestões</p>
+            <div className="chips">{[1, 2, 3].map(n => <button key={n} type="button" className={`chip ${p.difficulty === n ? "sel" : ""}`} onClick={() => savePrefs({ difficulty: n })}>{DIFF[n]}</button>)}</div></div>
+          <div className="row wrap"><button className="btn blue" onClick={startTour}><Icon n="help" />Rever o tour</button><button className="btn ghost" onClick={async () => { await signOut(); router.replace("/entrar/"); }}><Icon n="logout" />Sair</button></div>
+        </div>
+        <form className="card stack" onSubmit={saveXp}><h3>Valores de XP</h3>
+          {(Object.entries(content.xpTypes) as [XpType, { label: string }][]).map(([k, v]) => (
+            <label key={k} className="f" style={{ gridTemplateColumns: "minmax(0,1fr) 90px", alignItems: "center" }}>{v.label}<input type="number" min={0} max={200} value={xp[k] ?? content.xpTypes[k].xp} onChange={e => setXp({ ...xp, [k]: +e.target.value })} /></label>
+          ))}
+          <button className="btn" type="submit">Salvar valores</button>
+          <p className="xs dim">Novos valores valem para as próximas atividades. O histórico fica como está.</p>
+        </form>
+      </div>
+      <h2 className="sec-t">Seus dados</h2>
+      <div className="card stack">
+        <p className="sm mut">Seus registros ficam no servidor do DESENVOLVA, protegidos por login. Nada é compartilhado com terceiros nem usado para publicidade.{LOCAL_MODE && " No modo local, ficam só nesta máquina."}</p>
+        <div className="row wrap"><button className="btn" onClick={exportJson}><Icon n="down" />Exportar JSON</button><button className="btn" onClick={() => sheet(<ImportSheet />)}><Icon n="upload" />Importar da versão anterior</button></div>
+        <div className="row wrap between"><p className="sm mut" style={{ flex: 1, minWidth: 220 }}>Excluir sua conta e todos os registros.</p><button className="btn sm" style={{ borderColor: "#e08a8a55", color: "#f0b4b4" }} onClick={wipe}><Icon n="trash" />Excluir conta</button></div>
+      </div>
+      <h2 className="sec-t">Apoio profissional</h2>
+      <div className="card"><div className="row" style={{ alignItems: "flex-start" }}><span className="gold"><Icon n="lifebuoy" /></span><div className="stack" style={{ gap: 8 }}>
+        <p className="sm">O DESENVOLVA é uma ferramenta de prática e reflexão. Ele não substitui psicoterapia, não faz diagnóstico e não promete cura.</p>
+        <p className="sm mut">Procure um psicólogo ou psiquiatra se a ansiedade estiver limitando muito sua vida, se surgirem pensamentos de se machucar, ou se você sentir que precisa de mais apoio. Terapia cognitivo-comportamental é uma abordagem com boa base de evidências para ansiedade social.</p>
+        <p className="sm mut">No Brasil, o CVV atende 24 horas pelo telefone <b style={{ color: "var(--ink)" }}>188</b> (ligação gratuita) e em <a href="https://cvv.org.br" target="_blank" rel="noopener noreferrer">cvv.org.br</a>. Em emergências, ligue <b style={{ color: "var(--ink)" }}>192</b> (SAMU).</p>
+      </div></div></div>
+      <p className="xs dim" style={{ margin: "20px 0" }}>DESENVOLVA · Uma jornada para viver com mais liberdade.</p>
+    </>
+  );
+}
+export default function Page() { return <Shell><Profile /></Shell>; }

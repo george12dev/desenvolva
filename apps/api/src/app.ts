@@ -1,0 +1,362 @@
+/* API do DESENVOLVA (Hono). Independente de plataforma: roda em Cloudflare Workers (worker.ts)
+   ou em Node (node.ts). Banco e verificação de token são injetados. */
+import { Hono, type Context } from "hono";
+import { cors } from "hono/cors";
+import { HTTPException } from "hono/http-exception";
+import { and, eq, inArray } from "drizzle-orm";
+import type { ZodType } from "zod";
+import {
+  CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
+  experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
+  questInput, readingLogInput, dayKey, type ContentType
+} from "@desenvolva/shared";
+import { schema, type Db } from "./db";
+import type { AuthUser, Verifier } from "./auth";
+import { deleteUserData, ensureProfile, finalize, getContent, invalidateContent, loadState, newId, ownRow, runAction } from "./services/game";
+
+export interface AppDeps {
+  /** Banco para esta requisição (e função para fechar a conexão, se houver). */
+  db: (c: Context) => { db: Db; close?: () => Promise<void> };
+  verify: Verifier;
+  env: (c: Context) => { WEB_ORIGIN?: string; ADMIN_EMAILS?: string; SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string };
+  /** Registra trabalho em segundo plano (Workers: executionCtx.waitUntil). */
+  defer?: (c: Context, p: Promise<unknown>) => void;
+}
+type Vars = { db: Db; user: AuthUser };
+
+async function body<T>(c: Context, s: ZodType<T>): Promise<T> {
+  let raw: unknown;
+  try { raw = await c.req.json(); } catch { throw new HTTPException(400, { message: "JSON inválido" }); }
+  const r = s.safeParse(raw);
+  if (!r.success) throw new HTTPException(422, { message: r.error.issues.map(i => `${i.path.join(".")}: ${i.message}`).join("; ") });
+  return r.data;
+}
+
+export function createApp(deps: AppDeps) {
+  const app = new Hono<{ Variables: Vars }>();
+
+  app.use("*", async (c, next) => {
+    const origins = (deps.env(c).WEB_ORIGIN || "http://localhost:3000").split(",").map(s => s.trim());
+    return cors({ origin: o => (origins.includes(o) || origins.includes("*") ? o : origins[0]), allowHeaders: ["Authorization", "Content-Type"], allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], maxAge: 600 })(c, next);
+  });
+
+  app.onError((err, c) => {
+    if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
+    console.error(err);
+    return c.json({ error: "Erro interno" }, 500);
+  });
+
+  app.get("/health", c => c.json({ ok: true }));
+
+  // banco por requisição
+  app.use("/v1/*", async (c, next) => {
+    const { db, close } = deps.db(c);
+    c.set("db", db);
+    try { await next(); } finally { if (close) { const p = close(); if (deps.defer) deps.defer(c, p); else await p; } }
+  });
+
+  app.get("/v1/content", async c => { c.header("Cache-Control", "public, max-age=60"); return c.json(await getContent(c.var.db)); });
+
+  // autenticação
+  app.use("/v1/*", async (c, next) => {
+    if (c.req.path === "/v1/content") return next();
+    const token = (c.req.header("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const user = token ? await deps.verify(token) : null;
+    if (!user) throw new HTTPException(401, { message: "Sessão inválida. Entre novamente." });
+    c.set("user", user);
+    const admins = (deps.env(c).ADMIN_EMAILS || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+    await ensureProfile(c.var.db, user, admins);
+    return next();
+  });
+
+  const uid = (c: Context<{ Variables: Vars }>) => c.var.user.id;
+
+  /* ---------- estado e perfil ---------- */
+  app.get("/v1/state", async c => c.json(await loadState(c.var.db, uid(c))));
+
+  app.patch("/v1/me", async c => {
+    const p = await body(c, prefsInput);
+    if (Object.keys(p).length) await c.var.db.update(schema.profiles).set(p).where(eq(schema.profiles.id, uid(c)));
+    return c.json({ ok: true });
+  });
+
+  app.post("/v1/me/reroll", async c => {
+    const st = await loadState(c.var.db, uid(c));
+    const day = dayKey(Date.now(), st.profile.timezone);
+    const n = st.profile.reroll.day === day ? st.profile.reroll.n + 1 : 1;
+    await c.var.db.update(schema.profiles).set({ reroll: { day, n } }).where(eq(schema.profiles.id, uid(c)));
+    return c.json({ ok: true });
+  });
+
+  app.get("/v1/export", async c => {
+    c.header("Content-Disposition", `attachment; filename="desenvolva-${new Date().toISOString().slice(0, 10)}.json"`);
+    return c.json({ format: "desenvolva-v2", exportedAt: Date.now(), state: await loadState(c.var.db, uid(c)) });
+  });
+
+  app.delete("/v1/me", async c => {
+    const id = uid(c);
+    await deleteUserData(c.var.db, id);
+    const env = deps.env(c);
+    let authDeleted = false;
+    if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+      const r = await fetch(`${env.SUPABASE_URL.replace(/\/$/, "")}/auth/v1/admin/users/${id}`, { method: "DELETE", headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } });
+      authDeleted = r.ok;
+    }
+    return c.json({ ok: true, authDeleted });
+  });
+
+  /** Importa o JSON exportado pelo app v1. Itens com o mesmo id são ignorados (pode repetir sem duplicar). */
+  app.post("/v1/import", async c => {
+    const raw = await body(c, legacyExport);
+    const p = fromLegacy(raw);
+    const db = c.var.db, userId = uid(c), S = schema, d = (t: number) => new Date(t);
+    const ins = async <T>(table: Parameters<Db["insert"]>[0], rows: T[]) => { if (rows.length) await db.insert(table).values(rows as never).onConflictDoNothing(); };
+    const content = await getContent(db);
+    await loadState(db, userId); // garante livros do catálogo
+    const prefs = Object.fromEntries(Object.entries({ name: p.prefs.name, priorities: p.prefs.priorities, frequency: p.prefs.frequency, difficulty: p.prefs.difficulty, xpConfig: p.prefs.xpConfig, favorites: p.prefs.favorites }).filter(([, v]) => v !== undefined));
+    const okPrefs = prefsInput.safeParse(prefs);
+    if (okPrefs.success && Object.keys(okPrefs.data).length) await db.update(S.profiles).set({ ...okPrefs.data, onboarded: true }).where(eq(S.profiles.id, userId));
+    await ins(S.xpTransactions, p.xp.map(t => ({ ...t, userId, ts: d(t.ts) })));
+    await ins(S.completions, p.completions.map(x => ({ ...x, userId, ts: d(x.ts) })));
+    await ins(S.quests, p.quests.map(x => ({ ...x, userId, ts: d(x.ts) })));
+    await ins(S.experiments, p.experiments.map(({ doneTs, ...x }) => ({ ...x, userId, ts: d(x.ts), doneAt: doneTs ? d(doneTs) : null })));
+    await ins(S.mindfulness, p.mindfulness.map(x => ({ ...x, userId, ts: d(x.ts) })));
+    await ins(S.journal, p.journal.map(x => ({ ...x, userId, ts: d(x.ts) })));
+    await ins(S.inventory, p.inventory.map(x => ({ ...x, userId, ts: d(x.ts) })));
+    await ins(S.reads, Object.entries(p.reads).map(([contentId, ts]) => ({ userId, contentId, ts: d(ts) })));
+    // livros: atualiza progresso dos livros do catálogo; livros próprios são criados
+    const current = await db.select().from(S.books).where(eq(S.books.userId, userId));
+    const idMap: Record<string, string> = {};
+    for (const b of p.books) {
+      const match = b.catalogId ? current.find(x => x.catalogId === b.catalogId) : null;
+      if (match) { idMap[b.id] = match.id; if (b.current > match.current) await db.update(S.books).set({ current: b.current, total: b.total }).where(eq(S.books.id, match.id)); }
+      else { idMap[b.id] = `${userId.slice(0, 8)}-${b.id}`; await ins(S.books, [{ ...b, id: idMap[b.id], userId }]); }
+    }
+    await ins(S.readingLogs, p.readingLogs.map(x => ({ ...x, bookId: idMap[x.bookId] ?? x.bookId, userId, ts: d(x.ts) })));
+    await ins(S.readingNotes, p.readingNotes.map(x => ({ ...x, bookId: idMap[x.bookId] ?? x.bookId, userId, ts: d(x.ts) })));
+    const res = await finalize(db, userId, content);
+    return c.json({ ok: true, imported: { xp: p.xp.length, experiments: p.experiments.length, journal: p.journal.length }, ...res });
+  });
+
+  /* ---------- missões ---------- */
+  app.post("/v1/activities/:id/complete", async c => {
+    const input = await body(c, completeInput);
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      const a = x.content.activities.find(a => a.id === c.req.param("id"));
+      if (!a) throw new HTTPException(404, { message: "Atividade não encontrada" });
+      await x.grant(a.type, a.name, "act", a.id, a.skills);
+      if (input.note) await x.grant("aprendizado", "Aprendizado: " + a.name, "act", a.id, a.skills);
+      if (input.safety && a.safety) await x.grant("seguranca", "Menos escudo: " + a.name, "act", a.id, ["atencao", ...a.skills.filter(s => s !== "atencao")]);
+      const id = newId();
+      await x.db.insert(schema.completions).values({ id, userId: x.userId, ts: x.now, activityId: a.id, note: input.note, safety: input.safety && !!a.safety, repeat: input.repeat });
+      await x.db.delete(schema.quests).where(and(eq(schema.quests.userId, x.userId), eq(schema.quests.activityId, a.id)));
+      return id;
+    }));
+  });
+
+  app.put("/v1/quests/:id", async c => {
+    const { status } = await body(c, questInput);
+    const activityId = c.req.param("id");
+    await c.var.db.insert(schema.quests).values({ userId: uid(c), activityId, status, ts: new Date() })
+      .onConflictDoUpdate({ target: [schema.quests.userId, schema.quests.activityId], set: { status, ts: new Date() } });
+    return c.json({ ok: true });
+  });
+  app.delete("/v1/quests/:id", async c => {
+    await c.var.db.delete(schema.quests).where(and(eq(schema.quests.userId, uid(c)), eq(schema.quests.activityId, c.req.param("id"))));
+    return c.json({ ok: true });
+  });
+
+  /* ---------- laboratório ---------- */
+  const finishExp = async (x: Parameters<Parameters<typeof runAction>[2]>[0], id: string, situation: string, r: { learning: string; safetyDropped: boolean }) => {
+    await x.grant("experimento", "Experimento: " + situation, "exp", id, ["confianca", "coragem", "autonomia"]);
+    if (r.learning) await x.grant("aprendizado", "Aprendizado do experimento", "exp", id, ["autonomia", "mindful"]);
+    if (r.safetyDropped) await x.grant("seguranca", "Comportamento de segurança reduzido", "exp", id, ["atencao", "coragem"]);
+  };
+
+  app.post("/v1/experiments", async c => {
+    const e = await body(c, experimentPlanInput);
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      const id = newId();
+      await x.db.insert(schema.experiments).values({ ...e, beliefBefore: e.useBelief ? e.beliefBefore : null, id, userId: x.userId, ts: x.now, status: "planejado" });
+      await x.grant("reflexao", "Experimento planejado", "exp", id, ["autonomia", "confianca"]);
+      return id;
+    }));
+  });
+
+  /** Planeja e conclui de uma vez (fluxo "já fiz, registrar agora"). */
+  app.post("/v1/experiments/complete", async c => {
+    const e = await body(c, experimentFullInput);
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      const id = newId();
+      await x.db.insert(schema.experiments).values({ ...e, beliefBefore: e.useBelief ? e.beliefBefore : null, beliefAfter: e.useBelief ? e.beliefAfter : null, id, userId: x.userId, ts: x.now, status: "concluido", doneAt: x.now });
+      await x.grant("reflexao", "Experimento planejado", "exp", id, ["autonomia", "confianca"]);
+      await finishExp(x, id, e.situation, e);
+      return id;
+    }));
+  });
+
+  app.post("/v1/experiments/:id/result", async c => {
+    const r = await body(c, experimentResultInput);
+    const id = c.req.param("id");
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      const e = x.state.experiments.find(e => e.id === id);
+      if (!e) throw new HTTPException(404, { message: "Experimento não encontrado" });
+      if (e.status === "concluido") throw new HTTPException(409, { message: "Este experimento já foi concluído" });
+      await x.db.update(schema.experiments).set({ ...r, beliefAfter: e.useBelief ? r.beliefAfter : null, status: "concluido", doneAt: x.now }).where(ownRow(schema.experiments, id, x.userId));
+      await finishExp(x, id, e.situation, r);
+      return id;
+    }));
+  });
+
+  app.delete("/v1/experiments/:id", async c => {
+    await c.var.db.delete(schema.experiments).where(ownRow(schema.experiments, c.req.param("id"), uid(c)));
+    return c.json({ ok: true });
+  });
+
+  /* ---------- mindfulness, diário, inventário, leituras ---------- */
+  app.post("/v1/mindfulness", async c => {
+    const m = await body(c, mindInput);
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      const p = x.content.practices.find(p => p.id === m.practiceId);
+      if (!p) throw new HTTPException(404, { message: "Prática não encontrada" });
+      const id = newId();
+      await x.db.insert(schema.mindfulness).values({ ...m, secs: Math.max(30, m.secs), id, userId: x.userId, ts: x.now });
+      await x.grant("mindfulness", `${p.name} · ${Math.max(1, Math.round(m.secs / 60))} min`, "mind", p.id, p.skills);
+      return id;
+    }));
+  });
+
+  app.post("/v1/journal", async c => {
+    const j = await body(c, journalInput);
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      const id = newId();
+      const capped = x.capped("journal");
+      await x.db.insert(schema.journal).values({ ...j, kind: j.prompt ? "reflexao" : "diario", id, userId: x.userId, ts: x.now });
+      // a nota de autoestima/confiança nunca influencia o XP
+      if (!capped) await x.grant("reflexao", j.prompt ? "Reflexão: " + j.prompt : "Registro no diário", "journal", id, ["estima", "confianca"]);
+      return id;
+    }));
+  });
+
+  app.post("/v1/inventory", async c => {
+    const i = await body(c, inventoryInput);
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      const id = newId();
+      const capped = x.capped("inv");
+      await x.db.insert(schema.inventory).values({ ...i, id, userId: x.userId, ts: x.now });
+      if (!capped) await x.grant("reflexao", "Inventário de Valor", "inv", id, ["estima"]);
+      return id;
+    }));
+  });
+  app.delete("/v1/inventory/:id", async c => {
+    await c.var.db.delete(schema.inventory).where(ownRow(schema.inventory, c.req.param("id"), uid(c)));
+    return c.json({ ok: true });
+  });
+
+  app.post("/v1/reads/:id", async c => {
+    const id = c.req.param("id");
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      if (x.state.reads[id]) return;
+      const l = x.content.lessons.find(l => l.id === id), s = x.content.stoic.find(s => s.id === id);
+      if (!l && !s) throw new HTTPException(404, { message: "Conteúdo não encontrado" });
+      await x.db.insert(schema.reads).values({ userId: x.userId, contentId: id, ts: x.now }).onConflictDoNothing();
+      await x.grant("leitura", l ? l.title : `${s!.author}: ${s!.concept}`, "read", id, (l ?? s)!.skills);
+    }));
+  });
+
+  /* ---------- livros ---------- */
+  app.post("/v1/books", async c => {
+    const b = await body(c, bookInput);
+    const id = newId();
+    await c.var.db.insert(schema.books).values({ ...b, id, userId: uid(c), current: 0 });
+    return c.json({ ok: true, id });
+  });
+  app.patch("/v1/books/:id", async c => {
+    const b = await body(c, bookPatchInput);
+    if (Object.keys(b).length) await c.var.db.update(schema.books).set(b).where(ownRow(schema.books, c.req.param("id"), uid(c)));
+    return c.json({ ok: true });
+  });
+  app.delete("/v1/books/:id", async c => {
+    const id = c.req.param("id"), u = uid(c);
+    await c.var.db.delete(schema.books).where(ownRow(schema.books, id, u));
+    return c.json({ ok: true });
+  });
+  app.post("/v1/books/:id/logs", async c => {
+    const r = await body(c, readingLogInput);
+    const bookId = c.req.param("id");
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      const b = x.state.books.find(b => b.id === bookId);
+      if (!b) throw new HTTPException(404, { message: "Livro não encontrado" });
+      const total = r.total ?? b.total;
+      const to = Math.min(total, r.to);
+      const capped = x.capped("book");
+      await x.db.update(schema.books).set({ current: to, total }).where(ownRow(schema.books, bookId, x.userId));
+      const id = newId();
+      await x.db.insert(schema.readingLogs).values({ id, userId: x.userId, bookId, ts: x.now, from: b.current, to });
+      const cat = x.content.books.find(cb => cb.id === b.catalogId);
+      if (!capped) await x.grant("leitura", "Leitura: " + b.title, "book", bookId, cat?.skills ?? ["autonomia"]);
+      return id;
+    }));
+  });
+  app.post("/v1/books/:id/notes", async c => {
+    const n = await body(c, noteInput);
+    const bookId = c.req.param("id");
+    return c.json(await runAction(c.var.db, uid(c), async x => {
+      if (!x.state.books.some(b => b.id === bookId)) throw new HTTPException(404, { message: "Livro não encontrado" });
+      const id = newId();
+      const capped = x.capped("note");
+      await x.db.insert(schema.readingNotes).values({ ...n, id, userId: x.userId, bookId, ts: x.now });
+      if (!capped) await x.grant("reflexao", n.kind === "reflexao" ? "Reflexão sobre leitura" : "Anotação de leitura", "note", bookId, ["autonomia", "estima"]);
+      return id;
+    }));
+  });
+
+  /* ---------- administração de conteúdo ---------- */
+  const admin = async (c: Context<{ Variables: Vars }>) => {
+    const [p] = await c.var.db.select({ isAdmin: schema.profiles.isAdmin }).from(schema.profiles).where(eq(schema.profiles.id, uid(c)));
+    if (!p?.isAdmin) throw new HTTPException(403, { message: "Apenas administradores" });
+  };
+  const ctype = (c: Context) => {
+    const t = c.req.param("type") as ContentType;
+    if (!CONTENT_TYPES.includes(t)) throw new HTTPException(404, { message: "Tipo desconhecido" });
+    return t;
+  };
+
+  app.get("/v1/admin/content", async c => {
+    await admin(c);
+    return c.json(await c.var.db.select().from(schema.contentItems));
+  });
+  app.put("/v1/admin/content/:type/:id", async c => {
+    await admin(c);
+    const type = ctype(c);
+    const raw = (await c.req.json().catch(() => null)) as { data?: unknown; sort?: number; active?: boolean } | null;
+    if (!raw) throw new HTTPException(400, { message: "JSON inválido" });
+    const parsed = (contentSchemas[type] as ZodType<{ id: string }>).safeParse(raw.data);
+    if (!parsed.success) throw new HTTPException(422, { message: parsed.error.issues.map(i => `${i.path.join(".")}: ${i.message}`).join("; ") });
+    const oldId = c.req.param("id");
+    const db = c.var.db;
+    const row = { type, id: parsed.data.id, data: parsed.data, sort: Number(raw.sort ?? 0), active: raw.active ?? true, updatedAt: new Date() };
+    if (oldId !== parsed.data.id) await db.delete(schema.contentItems).where(and(eq(schema.contentItems.type, type), eq(schema.contentItems.id, oldId)));
+    await db.insert(schema.contentItems).values(row).onConflictDoUpdate({ target: [schema.contentItems.type, schema.contentItems.id], set: { data: row.data, sort: row.sort, active: row.active, updatedAt: row.updatedAt } });
+    invalidateContent();
+    return c.json({ ok: true });
+  });
+  app.delete("/v1/admin/content/:type/:id", async c => {
+    await admin(c);
+    await c.var.db.delete(schema.contentItems).where(and(eq(schema.contentItems.type, ctype(c)), eq(schema.contentItems.id, c.req.param("id"))));
+    invalidateContent();
+    return c.json({ ok: true });
+  });
+  app.post("/v1/admin/content/reorder", async c => {
+    await admin(c);
+    const raw = (await c.req.json().catch(() => null)) as { type?: string; ids?: string[] } | null;
+    if (!raw?.type || !Array.isArray(raw.ids) || !CONTENT_TYPES.includes(raw.type as ContentType)) throw new HTTPException(422, { message: "Informe type e ids" });
+    const rows = await c.var.db.select().from(schema.contentItems).where(and(eq(schema.contentItems.type, raw.type), inArray(schema.contentItems.id, raw.ids)));
+    for (const r of rows) await c.var.db.update(schema.contentItems).set({ sort: raw.ids.indexOf(r.id) }).where(and(eq(schema.contentItems.type, r.type), eq(schema.contentItems.id, r.id)));
+    invalidateContent();
+    return c.json({ ok: true });
+  });
+
+  app.notFound(c => c.json({ error: "Rota não encontrada" }, 404));
+  return app;
+}

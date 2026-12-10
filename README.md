@@ -1,3 +1,110 @@
 # DESENVOLVA
 
 *Uma jornada para viver com mais liberdade.*
+
+Plataforma gamificada de desenvolvimento pessoal com foco em atenção externa, mindfulness, autoestima, autoconfiança, coragem e autonomia emocional. Você ganha XP por **participar, experimentar e refletir**, nunca por sentir menos ansiedade. Nada é perdido em dias sem prática.
+
+> O DESENVOLVA é uma ferramenta de prática e reflexão. Não substitui psicoterapia, não faz diagnóstico e não promete cura.
+
+## Arquitetura
+
+```
+apps/
+  web/      Next.js (exportação estática) + PWA  →  Vercel (grátis)
+  api/      Hono + Drizzle + Postgres            →  Cloudflare Workers (grátis)
+packages/
+  shared/   tipos, regras do jogo, validação, conteúdo inicial, importação do v1
+```
+
+- **Banco e login:** Supabase (Postgres + Auth com Google e e-mail/senha).
+- O frontend usa o Supabase **só para login**. Todos os dados passam pela API, que confere o token, filtra por usuário e grava cada XP como transação auditável.
+- **RLS** fica ligado em todas as tabelas, sem políticas: a chave anônima do Supabase não lê nenhum dado.
+- **Conteúdo dinâmico:** missões, práticas, lições, estoicismo, livros e reflexões ficam na tabela `content_items`, editáveis na área **/admin**. Atributos, níveis, regiões, tipos de XP e conquistas ficam no código (`packages/shared/src/seed.ts`), porque as regras dependem deles.
+
+Mais detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
+## Rodar localmente (sem nenhuma conta)
+
+Requisitos: Node 22 e pnpm 10 (`corepack enable`).
+
+```bash
+pnpm install
+pnpm dev:local
+```
+
+Isso sobe a API com um Postgres embutido (PGlite, salvo em `apps/api/.data/`) e o frontend em http://localhost:3000. Sem as variáveis do Supabase, o app entra em **modo local** com um usuário de desenvolvimento, que também é administrador. Para zerar os dados, apague `apps/api/.data/`.
+
+## Testes
+
+```bash
+pnpm test        # regras do jogo + API com Postgres em memória
+pnpm typecheck
+```
+
+## Colocar no ar (tudo no plano gratuito)
+
+### 1. Supabase (banco e login)
+
+1. Crie um projeto em [supabase.com](https://supabase.com), de preferência na região São Paulo.
+2. Em **Project Settings → API**, anote a `Project URL`, a chave `anon` e a `service_role`.
+3. Em **Project Settings → Database → Connection string**, anote:
+   - a conexão **Transaction pooler** (porta 6543), usada pela API;
+   - a conexão **direta** ou **Session pooler** (porta 5432), usada nas migrações.
+4. Em **Authentication → Providers**:
+   - **Email**: deixe ativado. O app usa e-mail e senha, não link mágico.
+   - **Google**: crie um OAuth Client no [Google Cloud Console](https://console.cloud.google.com/apis/credentials) (tipo "Aplicativo da Web"), com o redirect `https://SEU-PROJETO.supabase.co/auth/v1/callback`. Cole o Client ID e o Secret no Supabase.
+5. Em **Authentication → URL Configuration**, coloque a URL do frontend em *Site URL* e adicione `http://localhost:3000/**` e `https://SEU-APP.vercel.app/**` em *Redirect URLs*.
+
+> Projetos gratuitos do Supabase pausam depois de 7 dias com pouca atividade e avisam por e-mail antes. Usar o app regularmente já evita isso.
+
+### 2. Criar as tabelas e o conteúdo
+
+```bash
+cp apps/api/.dev.vars.example apps/api/.env   # preencha DATABASE_URL e DATABASE_URL_DIRECT
+pnpm db:migrate
+pnpm db:seed
+```
+
+### 3. API no Cloudflare Workers
+
+```bash
+cd apps/api
+npx wrangler login
+npx wrangler secret put DATABASE_URL               # conexão do pooler (porta 6543)
+npx wrangler secret put SUPABASE_URL
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY  # opcional: exclui o login junto com a conta
+pnpm deploy
+```
+
+Em `wrangler.toml` (ou no painel do Cloudflare), ajuste:
+
+- `WEB_ORIGIN`: a URL do frontend, como `https://desenvolva.vercel.app`. Para várias, separe por vírgula.
+- `ADMIN_EMAILS`: seu e-mail, para liberar a área /admin.
+
+Opcional e recomendado: crie um **Hyperdrive** apontando para o banco e descomente o bloco `[[hyperdrive]]`, para conexões mais rápidas.
+
+Alternativa sem Cloudflare: `pnpm --filter @desenvolva/api start:node` roda a mesma API em Node (Render, Fly.io, VPS).
+
+### 4. Frontend no Vercel
+
+1. Importe o repositório no [Vercel](https://vercel.com/new) e defina **Root Directory** como `apps/web`.
+2. Configure as variáveis de ambiente:
+   - `NEXT_PUBLIC_API_URL`: a URL do Worker, como `https://desenvolva-api.SEU-USUARIO.workers.dev`
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+3. Faça o deploy. Como o frontend é estático, ele também roda no Cloudflare Pages ou no Netlify.
+
+### 5. Trazer os dados da versão anterior
+
+Na versão anterior (artifact), abra **Perfil → Copiar JSON** ou **Baixar JSON**. No novo app, vá em **Perfil → Importar da versão anterior**, ou use o link da tela de boas-vindas. Dados de demonstração ficam de fora, e importar de novo não duplica nada.
+
+## Princípios de produto
+
+- XP só soma. Nada é retirado por pausas, dias difíceis ou atividades não feitas.
+- Nenhum XP por "menos ansiedade" ou "menos medo". As notas de autoestima e confiança nunca influenciam o XP.
+- Sem streaks. A evolução mostra dias com prática como retrato, não como meta.
+- Níveis pedem experiências (experimentos, práticas, aprendizados), nunca estados emocionais.
+- Sem exposição forçada nem contato visual forçado.
+- Nenhum texto protegido dos livros: só resumos originais e anotações do usuário.
+
+Pergunta-guia: *esta funcionalidade ajuda a viver com mais liberdade, ou só aumenta o automonitoramento?*

@@ -51,7 +51,7 @@ export async function flush(base: ApiFn): Promise<{ sent: number; dropped: numbe
         await base(it.path, { method: it.method, body: it.body, headers: { "Idempotency-Key": it.key, "X-Client-Time": String(it.ts) } });
         sent++;
       } catch (e) {
-        if (e instanceof ApiError && (e.status === 0 || e.status >= 500 || e.status === 401)) break;
+        if (e instanceof ApiError && (e.status === 0 || e.status >= 500 || e.status === 401 || e.status === 429)) break;
         dropped++;
       }
       save(pending().filter(p => p.key !== it.key));

@@ -29,10 +29,10 @@ async function openDb(): Promise<{ db: Db; label: string }> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
-  mkdirSync(".data", { recursive: true });
-  const db = drizzle(new PGlite(".data/pglite"), { schema });
+  if (!process.env.PGLITE_DIR) mkdirSync(".data", { recursive: true });
+  const db = drizzle(new PGlite(process.env.PGLITE_DIR || ".data/pglite"), { schema });
   await migrate(db, { migrationsFolder: "./drizzle" });
-  return { db: db as unknown as Db, label: "PGlite" };
+  return { db: db as unknown as Db, label: process.env.PGLITE_DIR === "memory://" ? "PGlite em memória" : "PGlite" };
 }
 
 const { db, label } = await openDb();

@@ -1,6 +1,6 @@
 /* Estado do usuário e concessão de XP. Todo XP passa por grant(), que grava uma transação
    (auditoria). Nada aqui remove XP. */
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   buildContent, capReached, earnedAchievements, isReturn, levelInfo, newAchievements, xpAmount,
   DEFAULT_REMINDER, type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
@@ -10,16 +10,27 @@ import { schema, type Db } from "../db";
 const ms = (d: Date | null | undefined) => (d ? d.getTime() : null);
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
 
-/* ---------- conteúdo (cache por isolate) ---------- */
-let contentCache: { at: number; value: Content } | null = null;
+/* ---------- conteúdo ----------
+   Cache em memória por isolate, validado por uma versão (última alteração + quantidade de itens)
+   conferida no banco no máximo a cada 5 s. Assim uma edição no admin chega a todos em segundos,
+   mesmo em outros isolates do Workers, sem ler a tabela inteira a cada pedido. */
+let contentCache: { version: string; checkedAt: number; value: Content } | null = null;
 export function invalidateContent() { contentCache = null; }
-export async function getContent(db: Db): Promise<Content> {
-  if (contentCache && Date.now() - contentCache.at < 60_000) return contentCache.value;
+async function contentVersion(db: Db): Promise<string> {
+  const [r] = await db.select({ v: sql<string>`coalesce(max(${schema.contentItems.updatedAt}), 'epoch')::text`, n: sql<number>`count(*)::int` }).from(schema.contentItems);
+  return `${new Date(r?.v ?? 0).getTime() || 0}-${r?.n ?? 0}`;
+}
+export async function getContentVersioned(db: Db): Promise<{ value: Content; version: string }> {
+  const now = Date.now();
+  if (contentCache && now - contentCache.checkedAt < 5_000) return { value: contentCache.value, version: contentCache.version };
+  const version = await contentVersion(db);
+  if (contentCache && contentCache.version === version) { contentCache.checkedAt = now; return { value: contentCache.value, version }; }
   const rows = await db.select().from(schema.contentItems);
   const value = buildContent(rows.length ? (rows as unknown as ContentRow[]) : null);
-  contentCache = { at: Date.now(), value };
-  return value;
+  contentCache = { version, checkedAt: now, value };
+  return { value, version };
 }
+export async function getContent(db: Db): Promise<Content> { return (await getContentVersioned(db)).value; }
 
 /* ---------- perfil ---------- */
 export async function ensureProfile(db: Db, user: { id: string; email: string | null }, adminEmails: string[] = []) {

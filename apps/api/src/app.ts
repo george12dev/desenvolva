@@ -12,14 +12,19 @@ import {
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
-import { deleteUserData, ensureProfile, finalize, getContent, invalidateContent, loadState, newId, ownRow, runAction, type ActionCtx } from "./services/game";
+import { deleteUserData, ensureProfile, finalize, getContent, getContentVersioned, invalidateContent, loadState, newId, ownRow, runAction, type ActionCtx } from "./services/game";
 import { pushEnabled, pushToUser, type PushEnv } from "./services/push";
+import { memoryLimiter, type Limiter } from "./services/limits";
+import { reportError, type MonitorEnv } from "./services/monitor";
+import { z } from "zod";
 
 export interface AppDeps {
   /** Banco para esta requisição (e função para fechar a conexão, se houver). */
   db: (c: Context) => { db: Db; close?: () => Promise<void> };
   verify: Verifier;
-  env: (c: Context) => { WEB_ORIGIN?: string; ADMIN_EMAILS?: string; SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string } & PushEnv;
+  env: (c: Context) => { WEB_ORIGIN?: string; ADMIN_EMAILS?: string; SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string } & PushEnv & MonitorEnv;
+  /** Limites de pedidos (padrão: em memória). writes: ações por usuário; ip: rotas sem login. */
+  limits?: (c: Context) => { writes: Limiter; ip: Limiter };
   /** Registra trabalho em segundo plano (Workers: executionCtx.waitUntil). */
   defer?: (c: Context, p: Promise<unknown>) => void;
 }
@@ -33,8 +38,16 @@ async function body<T>(c: Context, s: ZodType<T>): Promise<T> {
   return r.data;
 }
 
+const clientErrorInput = z.object({
+  message: z.string().max(1000), stack: z.string().max(4000).optional(), url: z.string().max(500).optional(),
+  source: z.enum(["web", "admin"]).default("web")
+});
+
 export function createApp(deps: AppDeps) {
   const app = new Hono<{ Variables: Vars }>();
+  const memLimits = { writes: memoryLimiter(60, 60_000), ip: memoryLimiter(30, 60_000) };
+  const limits = (c: Context) => deps.limits?.(c) ?? memLimits;
+  const ip = (c: Context) => c.req.header("CF-Connecting-IP") || c.req.header("X-Forwarded-For")?.split(",")[0].trim() || "local";
 
   app.use("*", async (c, next) => {
     const origins = (deps.env(c).WEB_ORIGIN || "http://localhost:3000").split(",").map(s => s.trim());
@@ -43,8 +56,10 @@ export function createApp(deps: AppDeps) {
 
   app.onError((err, c) => {
     if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
-    console.error(err);
-    return c.json({ error: "Erro interno" }, 500);
+    const user = (c.var as Partial<Vars>).user;
+    const p = reportError(deps.env(c), { source: "api", message: err.message, stack: err.stack, path: c.req.path, method: c.req.method, userId: user?.id });
+    if (deps.defer) deps.defer(c, p); else p.catch(() => {});
+    return c.json({ error: "Algo deu errado do nosso lado. Já fomos avisados; tente de novo em instantes." }, 500);
   });
 
   app.get("/health", c => c.json({ ok: true }));
@@ -56,11 +71,26 @@ export function createApp(deps: AppDeps) {
     try { await next(); } finally { if (close) { const p = close(); if (deps.defer) deps.defer(c, p); else await p; } }
   });
 
-  app.get("/v1/content", async c => { c.header("Cache-Control", "public, max-age=60"); return c.json(await getContent(c.var.db)); });
+  app.get("/v1/content", async c => {
+    const { value, version } = await getContentVersioned(c.var.db);
+    const etag = `"c-${version}"`;
+    c.header("ETag", etag); c.header("Cache-Control", "no-cache");
+    if (c.req.header("If-None-Match") === etag) return c.body(null, 304);
+    return c.json(value);
+  });
+
+  // erros do navegador (app e admin): sem login, com limite por IP
+  app.post("/v1/client-errors", async c => {
+    if (!(await limits(c).ip(`err:${ip(c)}`))) return c.json({ ok: false }, 429);
+    const r = await body(c, clientErrorInput);
+    const p = reportError(deps.env(c), { ...r, ua: c.req.header("User-Agent")?.slice(0, 200) });
+    if (deps.defer) deps.defer(c, p); else await p;
+    return c.json({ ok: true });
+  });
 
   // autenticação
   app.use("/v1/*", async (c, next) => {
-    if (c.req.path === "/v1/content") return next();
+    if (c.req.path === "/v1/content" || c.req.path === "/v1/client-errors") return next();
     const token = (c.req.header("Authorization") || "").replace(/^Bearer\s+/i, "");
     const user = token ? await deps.verify(token) : null;
     if (!user) throw new HTTPException(401, { message: "Sessão inválida. Entre novamente." });
@@ -71,6 +101,13 @@ export function createApp(deps: AppDeps) {
   });
 
   const uid = (c: Context<{ Variables: Vars }>) => c.var.user.id;
+
+  // limite de ações por usuário (proteção contra abuso e loops; uso normal fica muito abaixo)
+  app.use("/v1/*", async (c, next) => {
+    if (c.req.method === "GET" || c.req.method === "OPTIONS") return next();
+    if (!(await limits(c).writes(`w:${uid(c)}`))) throw new HTTPException(429, { message: "Muitas ações em pouco tempo. Respire e tente de novo em um minuto." });
+    return next();
+  });
 
   /* Fila offline: o app reenvia ações feitas sem internet com a hora original (X-Client-Time)
      e uma chave única (Idempotency-Key). A hora vale se for dos últimos 7 dias; a chave evita duplicar. */
@@ -389,7 +426,7 @@ export function createApp(deps: AppDeps) {
     const raw = (await c.req.json().catch(() => null)) as { type?: string; ids?: string[] } | null;
     if (!raw?.type || !Array.isArray(raw.ids) || !CONTENT_TYPES.includes(raw.type as ContentType)) throw new HTTPException(422, { message: "Informe type e ids" });
     const rows = await c.var.db.select().from(schema.contentItems).where(and(eq(schema.contentItems.type, raw.type), inArray(schema.contentItems.id, raw.ids)));
-    for (const r of rows) await c.var.db.update(schema.contentItems).set({ sort: raw.ids.indexOf(r.id) }).where(and(eq(schema.contentItems.type, r.type), eq(schema.contentItems.id, r.id)));
+    for (const r of rows) await c.var.db.update(schema.contentItems).set({ sort: raw.ids.indexOf(r.id), updatedAt: new Date() }).where(and(eq(schema.contentItems.type, r.type), eq(schema.contentItems.id, r.id)));
     invalidateContent();
     return c.json({ ok: true });
   });

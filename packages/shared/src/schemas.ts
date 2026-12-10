@@ -15,8 +15,19 @@ export const prefsInput = z.object({
   favorites: z.array(z.string().max(40)).max(200).optional(),
   timezone: text(60).optional(),
   onboarded: z.boolean().optional(),
-  tourDone: z.boolean().optional()
+  tourDone: z.boolean().optional(),
+  reminder: z.object({
+    enabled: z.boolean(),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    days: z.array(z.number().int().min(0).max(6)).max(7)
+  }).optional()
 });
+
+export const pushSubInput = z.object({
+  endpoint: z.string().url().max(1000),
+  keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(4).max(100) })
+});
+export const pushUnsubInput = z.object({ endpoint: z.string().url().max(1000) });
 
 export const completeInput = z.object({ note: text().default(""), safety: z.boolean().default(false), repeat: z.boolean().default(false) });
 export const questInput = z.object({ status: z.enum(["active", "later"]) });

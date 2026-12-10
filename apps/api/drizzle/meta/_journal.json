@@ -15,6 +15,20 @@
       "when": 1796862447444,
       "tag": "0001_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796866443969,
+      "tag": "0002_lembretes_fila",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796866444493,
+      "tag": "0003_rls_novas",
+      "breakpoints": true
     }
   ]
 }

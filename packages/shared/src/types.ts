@@ -51,7 +51,11 @@ export interface Profile {
   xpConfig: Record<XpType, number>; favorites: string[];
   timezone: string; onboarded: boolean; tourDone: boolean; isAdmin: boolean;
   maxLevel: number; reroll: { day: string; n: number }; createdAt: number;
+  reminder: Reminder;
 }
+/** Lembrete opcional e gentil. days: 0 = domingo … 6 = sábado. time: "HH:MM" no fuso do usuário. */
+export interface Reminder { enabled: boolean; time: string; days: number[] }
+export const DEFAULT_REMINDER: Reminder = { enabled: false, time: "19:00", days: [0, 1, 2, 3, 4, 5, 6] };
 export interface XpTx { id: string; ts: number; amount: number; type: XpType; label: string; src: string; ref: string; skills: SkillId[] }
 export interface Completion { id: string; ts: number; activityId: string; note: string; safety: boolean; repeat: boolean }
 export interface Quest { activityId: string; status: "active" | "later"; ts: number }

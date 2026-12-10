@@ -3,7 +3,7 @@
 import { and, eq } from "drizzle-orm";
 import {
   buildContent, capReached, earnedAchievements, isReturn, levelInfo, newAchievements, xpAmount,
-  type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
+  DEFAULT_REMINDER, type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
 } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
 
@@ -59,7 +59,8 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     profile: {
       id: p.id, name: p.name, email: p.email, priorities: p.priorities as SkillId[], frequency: p.frequency, difficulty: p.difficulty,
       xpConfig: { ...Object.fromEntries(Object.entries((await getContent(db)).xpTypes).map(([k, v]) => [k, v.xp])), ...p.xpConfig } as UserState["profile"]["xpConfig"], favorites: p.favorites, timezone: p.timezone, onboarded: p.onboarded,
-      tourDone: p.tourDone, isAdmin: p.isAdmin, maxLevel: p.maxLevel, reroll: p.reroll, createdAt: p.createdAt.getTime()
+      tourDone: p.tourDone, isAdmin: p.isAdmin, maxLevel: p.maxLevel, reroll: p.reroll, createdAt: p.createdAt.getTime(),
+      reminder: { ...DEFAULT_REMINDER, ...p.reminder }
     },
     xp: xp.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(t => ({ id: t.id, ts: t.ts.getTime(), amount: t.amount, type: t.type as XpType, label: t.label, src: t.src, ref: t.ref, skills: t.skills as SkillId[] })),
     completions: comp.map(c => ({ id: c.id, ts: c.ts.getTime(), activityId: c.activityId, note: c.note, safety: c.safety, repeat: c.repeat })),
@@ -89,10 +90,11 @@ export interface ActionCtx {
 }
 
 /** Executa uma ação: concede XP, depois avalia conquistas e nível. */
-export async function runAction(db: Db, userId: string, fn: (ctx: ActionCtx) => Promise<string | void>): Promise<ActionResult> {
+/** at: hora em que a ação aconteceu no aparelho (fila offline). Sem ela, vale a hora do servidor. */
+export async function runAction(db: Db, userId: string, at: Date | null, fn: (ctx: ActionCtx) => Promise<string | void>): Promise<ActionResult> {
   const content = await getContent(db);
   const state = await loadState(db, userId);
-  const now = new Date();
+  const now = at ?? new Date();
   const returning = isReturn(state, now.getTime());
   let xp = 0;
   const ctx: ActionCtx = {

@@ -5,3 +5,7 @@ SUPABASE_URL=https://SEU-PROJETO.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=
 WEB_ORIGIN=http://localhost:3000,http://localhost:3001
 ADMIN_EMAILS=voce@exemplo.com
+# Lembretes (opcional): gere com `npx @pushforge/builder vapid`
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_JWK=
+VAPID_CONTACT=mailto:voce@exemplo.com

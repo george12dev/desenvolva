@@ -17,7 +17,7 @@ export const NAV = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() || "/";
-  const { state, sheet, tourOn } = useApp();
+  const { state, sheet, tourOn, offline, pendingCount } = useApp();
   const norm = (p: string) => (p.endsWith("/") ? p : p + "/");
 
   useEffect(() => {
@@ -40,6 +40,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </nav>
       <main id="main">
         {LOCAL_MODE && <div className="banner">Modo local: sem login real e dados só nesta máquina.</div>}
+        {(offline || pendingCount > 0) && <div className="banner soft" role="status">{offline ? "Sem internet. Você pode continuar usando; " : ""}{pendingCount > 0 ? `${pendingCount} ${pendingCount === 1 ? "registro aguarda" : "registros aguardam"} envio.` : "o que fizer fica guardado aqui."}</div>}
         {children}
       </main>
       {tourOn && <Tour />}

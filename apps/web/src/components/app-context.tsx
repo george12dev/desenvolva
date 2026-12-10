@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { byId, type ActionResult, type Activity, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
-import { api, ApiError, getContent, getState } from "@/lib/api";
+import { api, apiDirect, ApiError, flushQueue, getContent, getState } from "@/lib/api";
+import { isQueued, onPending } from "@/lib/offline";
 import { onAuthChange } from "@/lib/auth";
 import { Icon } from "./ui";
 
@@ -21,7 +22,13 @@ interface Ctx extends Maps {
   savePrefs: (p: Partial<UserState["profile"]>) => Promise<void>;
   startTour: () => void;
   tourOn: boolean; setTourOn: (v: boolean) => void;
+  /** Sem conexão com a API (mostrando a última cópia salva neste aparelho). */
+  offline: boolean;
+  /** Ações guardadas esperando conexão. */
+  pendingCount: number;
 }
+const CACHE_KEY = "desenvolva.cache";
+const QUEUED_MSG = "Guardado neste aparelho. Envio quando a internet voltar.";
 const C = createContext<Ctx | null>(null);
 export const useApp = () => { const c = useContext(C); if (!c) throw new Error("useApp fora do provider"); return c; };
 
@@ -36,21 +43,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [toastNode, setToastNode] = useState<{ id: number; node: ReactNode; icon: string } | null>(null);
   const [burst, setBurst] = useState<{ id: number; xp: number } | null>(null);
   const [tourOn, setTourOn] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
   const toastQ = useRef<{ node: ReactNode; icon: string; ms: number }[]>([]);
   const toastBusy = useRef(false);
   const isAuthPage = path?.startsWith("/entrar");
 
   useEffect(() => onAuthChange(s => setSession(s)), []);
 
-  const refresh = useCallback(async () => { setState(await getState()); }, []);
+  const refresh = useCallback(async () => {
+    try {
+      const s = await getState(); setState(s); setOffline(false);
+      try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); localStorage.setItem(CACHE_KEY, JSON.stringify({ ...c, state: s })); } catch { /* sem espaço */ }
+    } catch (e) { if (e instanceof ApiError && e.status === 0) setOffline(true); else throw e; }
+  }, []);
 
   useEffect(() => {
     if (session === undefined || isAuthPage) return;
     if (!session) { router.replace("/entrar/"); return; }
     let alive = true;
     Promise.all([getContent(), getState()])
-      .then(([c, s]) => { if (!alive) return; setContent(c); setState(s); setError(null); })
-      .catch((e: unknown) => { if (!alive) return; if (e instanceof ApiError && e.status === 401) router.replace("/entrar/"); else setError(e instanceof Error ? e.message : "Erro ao carregar"); });
+      .then(([c, s]) => {
+        if (!alive) return; setContent(c); setState(s); setError(null); setOffline(false);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ content: c, state: s })); } catch { /* sem espaço */ }
+      })
+      .catch((e: unknown) => {
+        if (!alive) return;
+        if (e instanceof ApiError && e.status === 401) { router.replace("/entrar/"); return; }
+        if (e instanceof ApiError && e.status === 0) {
+          try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (c?.content && c?.state) { setContent(c.content); setState(c.state); setOffline(true); return; } } catch { /* cópia inválida */ }
+        }
+        setError(e instanceof Error ? e.message : "Erro ao carregar");
+      });
     return () => { alive = false; };
   }, [session, isAuthPage, router]);
 
@@ -58,8 +82,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!state) return;
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (tz && tz !== state.profile.timezone) api("/me", { method: "PATCH", body: { timezone: tz } }).catch(() => {});
+    if (tz && tz !== state.profile.timezone && !offline) apiDirect("/me", { method: "PATCH", body: { timezone: tz } }).catch(() => {});
   }, [state?.profile.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // fila offline: envia ao abrir, quando a conexão volta e quando o app volta a ficar visível
+  useEffect(() => onPending(setPendingCount), []);
+  const loaded = !!state;
+  useEffect(() => {
+    if (!loaded) return;
+    const go = async () => {
+      const r = await flushQueue();
+      if (r.sent || r.dropped) {
+        await refresh().catch(() => {});
+        if (r.sent) toast(`${r.sent} ${r.sent === 1 ? "registro enviado" : "registros enviados"}. Obrigado pela paciência.`);
+        if (r.dropped) toast(`${r.dropped} ${r.dropped === 1 ? "registro não pôde" : "registros não puderam"} ser enviados (já não eram válidos).`, "x", 5000);
+      }
+    };
+    go();
+    const vis = () => { if (document.visibilityState === "visible") go(); };
+    window.addEventListener("online", go); document.addEventListener("visibilitychange", vis);
+    return () => { window.removeEventListener("online", go); document.removeEventListener("visibilitychange", vis); };
+  }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pump = useCallback(() => {
     if (toastBusy.current) return;
@@ -79,6 +122,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const r = await p;
       setSheetNode(null);
+      if (isQueued(r)) { toast(QUEUED_MSG, "check", 3600); return r; }
       await refresh();
       if (r.xp > 0) setBurst({ id: Date.now(), xp: r.xp });
       setTimeout(() => {
@@ -91,7 +135,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [refresh, toast, content, fail]);
 
   const run = useCallback(async (p: Promise<unknown>, msg?: string) => {
-    try { await p; await refresh(); if (msg) toast(msg); return true; } catch (e) { fail(e); return false; }
+    try {
+      const r = await p;
+      if (isQueued(r)) { toast(QUEUED_MSG, "check", 3600); return true; }
+      await refresh(); if (msg) toast(msg); return true;
+    } catch (e) { fail(e); return false; }
   }, [refresh, toast, fail]);
 
   const savePrefs = useCallback(async (prefs: Partial<UserState["profile"]>) => {
@@ -114,7 +162,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   if (error) return <div className="loading"><div style={{ textAlign: "center", maxWidth: 360 }}><p style={{ marginBottom: 14 }}>{error}</p><button className="btn pri" onClick={() => location.reload()}>Tentar de novo</button></div></div>;
   if (!content || !state || !maps) return <div className="loading"><div className="spinner" aria-label="Carregando" /></div>;
 
-  const value: Ctx = { ...maps, content, state, refresh, reward, run, sheet, closeSheet, toast, savePrefs, startTour, tourOn, setTourOn };
+  const value: Ctx = { ...maps, content, state, refresh, reward, run, sheet, closeSheet, toast, savePrefs, startTour, tourOn, setTourOn, offline, pendingCount };
   return (
     <C.Provider value={value}>
       {children}

@@ -122,7 +122,7 @@ function NewBossSheet() {
   );
 }
 
-function StepSheet({ boss, index }: { boss: Boss; index: number }) {
+export function StepSheet({ boss, index }: { boss: Boss; index: number }) {
   const { reward } = useApp();
   const step = boss.steps[index];
   const [prediction, setPrediction] = useState("");

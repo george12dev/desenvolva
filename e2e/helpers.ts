@@ -15,3 +15,17 @@ export async function enter(page: Page) {
 }
 
 export const xpOnHome = async (page: Page) => Number(await page.locator(".lvstrip .gold").innerText());
+
+/** Botão do próximo passo do Início quando ele é uma missão (pede "outra sugestão" até chegar numa). */
+export async function suggestedMission(page: Page) {
+  const card = page.locator(".next[data-kind]");
+  for (let i = 0; i < 8; i++) {
+    await expect(card).toBeVisible();
+    const kind = await card.getAttribute("data-kind");
+    if (kind === "activity" || kind === "quest") return page.getByRole("button", { name: /^(Começar|Continuar)$/ });
+    const id = await card.getAttribute("data-id");
+    await page.getByRole("button", { name: /Outra sugestão/ }).click();
+    await expect(card).not.toHaveAttribute("data-id", id ?? "");
+  }
+  throw new Error("nenhuma missão entre as sugestões");
+}

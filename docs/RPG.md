@@ -70,3 +70,13 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 - Mestres de classe (`kind: "classe"`): Iara (Andarilho), Bento (Erudito), Yara (Sentinela), Otto (Alquimista), Cora (Menestrel), Davi (Guardião). Cada um aparece só para quem é da classe ou de uma segunda classe dela (`mentorsFor`), com três missões ligadas ao estilo da classe e um item próprio. A API recusa (403) aceitar o mestre de outra classe. Itens de mestres de outras classes não aparecem na lista.
 - 5 monstros novos: Rotulador, Peneira, Apagador, Termômetro, Carregador de Culpa (14 no total), cada um com carta e lembrança.
 - Álbum de Cartas: acessório ganho ao juntar 10 cartas.
+
+## Próximo passo do Início (`packages/shared/src/next-step.ts`)
+
+Motor de regras determinístico, sem IA e sem sorteio. `rankNextSteps` devolve até 6 opções ordenadas, cada uma com uma frase do porquê; o Início mostra só uma, e "Outra sugestão" (o mesmo contador diário de `/me/reroll`) passa para a seguinte.
+
+1. Primeiro o que está em andamento: experimento planejado sem resultado, missão começada, próximo degrau do chefe mais antigo (chefes ficam de fora com o RPG discreto).
+2. Depois práticas diárias e de mindfulness, pontuadas por: estilo menos praticado nos últimos 30 dias, prática não feita há 14+ dias, prática nova, prioridades, favoritas e missão de mentor em andamento. O que foi feito nas últimas 48 h perde pontos, e a lista evita repetir estilo.
+3. Dificuldade: nunca acima da escolhida no perfil; um degrau mais leve depois de 7+ dias sem registrar nada ou de um experimento marcado como difícil na última semana.
+
+Não lê crença nem ansiedade, não mexe em XP e os textos não cobram (há teste para isso). Ponto de extensão: `extraScore`, uma pontuação opcional somada a cada candidato.

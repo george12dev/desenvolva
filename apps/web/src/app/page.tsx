@@ -1,11 +1,13 @@
 "use client";
 /* Início: um único próximo passo. O resto fica recolhido em "Ver mais" para não competir pela atenção. */
 import Link from "next/link";
-import { levelInfo, recommend, skillLevel, skillPoints } from "@desenvolva/shared";
+import { levelInfo, pickNextStep, skillLevel, skillPoints } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
 import { NewExperiment } from "@/components/lab";
+import { MindPlayer } from "@/components/mind";
+import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
 import { ActivitySheet, LessonSheet, MODULES, StoicSheet } from "@/components/sheets";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon, startOfDay } from "@/components/ui";
@@ -14,33 +16,34 @@ const DEST: Record<string, string> = { atencao: "/treinar/?tab=missoes", mindful
 
 function NextStep() {
   const { state, content, SK, ACT, sheet, run } = useApp();
-  const active = state.quests.find(q => q.status === "active" && ACT[q.activityId]);
-  const planned = state.experiments.filter(e => e.status === "planejado").sort((a, b) => b.ts - a.ts)[0];
-
-  if (!active && planned) {
-    return (
-      <div className="card glow next" data-tour="mission">
-        <p className="xs mut">Seu próximo passo</p>
-        <h2>Registrar o resultado do experimento</h2>
-        <p className="mut">{planned.situation}</p>
-        <button className="btn pri big" onClick={() => sheet(<NewExperiment existing={planned} />)}>Registrar agora</button>
-        <Link className="link sm" href="/treinar/">Prefiro fazer outra coisa</Link>
-      </div>
-    );
-  }
-  const sug = active ? ACT[active.activityId] : recommend(state, content, "diaria", 1)[0];
-  if (!sug) return <div className="card next" data-tour="mission"><p className="mut">Nenhuma sugestão agora. Explore em <Link href="/treinar/">Praticar</Link>.</p></div>;
+  const { step, total } = pickNextStep(state, content);
+  if (!step) return <div className="card next" data-tour="mission"><p className="mut">Nenhuma sugestão agora. Explore em <Link href="/treinar/">Praticar</Link>.</p></div>;
+  const a = step.kind === "quest" || step.kind === "activity" ? ACT[step.id] : null;
+  const planned = step.kind === "experiment" ? state.experiments.find(e => e.id === step.id) : null;
+  const boss = step.kind === "boss" ? state.rpg.bosses.find(b => b.id === step.id) : null;
+  const open = () => {
+    if (planned) sheet(<NewExperiment existing={planned} />);
+    else if (boss && step.step != null) sheet(<StepSheet boss={boss} index={step.step} />);
+    else if (step.kind === "mind") sheet(<MindPlayer id={step.id} mins={5} />);
+    else sheet(<ActivitySheet id={step.id} />);
+  };
+  const label = step.kind === "experiment" ? "Registrar agora" : step.kind === "quest" ? "Continuar" : step.kind === "boss" ? "Ver o degrau" : "Começar";
+  const skill = a ? SK[a.skills[0]] : step.kind === "mind" ? SK.mindful : null;
   return (
-    <div className="card glow next" data-tour="mission">
-      <p className="xs mut">{active ? "Você começou esta missão" : "Seu próximo passo"}</p>
+    <div className="card glow next" data-tour="mission" data-kind={step.kind} data-id={`${step.id}:${step.step ?? ""}`}>
+      <p className="xs mut">Seu próximo passo</p>
       <div className="row" style={{ alignItems: "flex-start" }}>
-        <SkillIcon skill={SK[sug.skills[0]]} />
-        <div style={{ flex: 1 }}><h2>{sug.name}</h2><p className="mut">{sug.desc}</p></div>
+        {skill && <SkillIcon skill={skill} />}
+        <div style={{ flex: 1 }}>
+          <h2>{step.title}</h2>
+          {planned ? <p className="mut">{planned.situation}</p> : a ? <p className="mut">{a.desc}</p> : null}
+        </div>
       </div>
-      <div className="meta"><span className="chip"><Icon n="clock" />{sug.dur} min</span><span className="chip"><Diff d={sug.diff} /> {DIFF[sug.diff]}</span><span className="chip">+{state.profile.xpConfig[sug.type]} XP</span></div>
-      <button className="btn pri big" onClick={() => sheet(<ActivitySheet id={sug.id} />)}>{active ? "Continuar" : "Começar"}</button>
+      <p className="sm why" data-testid="next-why"><Icon n="spark" /> {step.reason}</p>
+      {a && <div className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span></div>}
+      <button className="btn pri big" onClick={open}>{label}</button>
       <div className="row between wrap">
-        {!active ? <button className="link sm" onClick={() => run(api("/me/reroll", { method: "POST" }))}><Icon n="shuffle" /> Sugerir outra</button> : <span />}
+        {total > 1 ? <button className="link sm" onClick={() => run(api("/me/reroll", { method: "POST" }))}><Icon n="shuffle" /> Outra sugestão</button> : <span />}
         <Link className="link sm" href="/treinar/">Escolher outra coisa</Link>
       </div>
       <p className="xs dim">Sem obrigação. Fazer, trocar ou deixar para depois são escolhas igualmente válidas.</p>

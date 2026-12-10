@@ -53,3 +53,13 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 - A segunda classe pede nível 40 de classe **e** um chefe vencido (`charInfo().needsBoss`).
 - Mentores: 6 (Lia, Tomé, Rui, Sêneca, Epicteto, Marco Aurélio), um por região. Cada um tem três missões em sequência, sem prazo, contadas a partir do aceite (leituras contam sempre). O fim entrega um item. Missões cumpridas ficam marcadas para sempre (`quest_progress.done_at`).
 - Falas dos estoicos são resumos originais, nunca trechos de livros.
+
+## Janelas e Mochila (fase 6)
+
+- O Personagem mostra a ficha e, abaixo, uma barra de janelas (Mochila, Equipar, Habilidades, Bestiário, Missões, Mapa). Abre uma janela por vez; `?win=` guarda a janela aberta. No computador, Alt + E, Q, S, B, U, M.
+- Mochila (`packages/shared/src/rpg-bag.ts`, `apps/web/src/components/bag.tsx`), em quatro abas:
+  - Usáveis: um pergaminho por habilidade desbloqueada. Abre a prática e nunca acaba.
+  - Equip: itens ganhos (E = equipado).
+  - Cartas: as Cartas de Aprendizado.
+  - Diversos: lembranças que caem sempre de um registro real (Folha Serena = mindfulness, Pegada de Viajante = missão, Fragmento de Coragem = experimento concluído, Pedra do Degrau = degrau de chefe, Gota de Tinta = diário, Semente de Valor = Inventário de Valor, Página Virada = leitura) e uma lembrança por monstro vencido (`Monster.drop`). Quantidade = número de registros; tocar mostra de onde veio.
+- Tudo é calculado do que já existe: sem tabela nova, sem sorteio, sem gasto, sem bônus de XP.

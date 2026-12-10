@@ -112,3 +112,23 @@ export function MentorSprite({ m, size = 64 }: { m: { id: string; name: string; 
     palette: { skin: "#f6d2b0", hair: m.look.hair, outfit: m.look.robe, dark: shade(m.look.robe), accent: m.look.accent, boots: shade(m.look.robe, 0.5) } } as unknown as RpgClass;
   return <PixelArt parts={characterParts(cls)} size={size} label={`Mentor: ${m.name}`} />;
 }
+
+/* ---------- mochila: lembranças (Diversos) e pergaminhos (Usáveis) ---------- */
+const DROP_SHAPES: Record<string, (c: string, d: string, a: string) => Px[]> = {
+  leaf: (c, d) => [{ x: 5, y: 3, w: 6, h: 2, c }, { x: 4, y: 5, w: 8, h: 4, c }, { x: 5, y: 9, w: 6, h: 2, c }, { x: 7, y: 11, w: 2, h: 3, c: d }, { x: 7, y: 4, w: 1, h: 7, c: d, o: false }],
+  print: (c, d) => [{ x: 5, y: 6, w: 6, h: 8, c }, { x: 4, y: 8, w: 8, h: 4, c }, { x: 4, y: 3, w: 2, h: 2, c: d }, { x: 7, y: 2, w: 2, h: 2, c: d }, { x: 10, y: 3, w: 2, h: 2, c: d }],
+  shard: (c, d) => [{ x: 7, y: 2, w: 2, h: 2, c }, { x: 6, y: 4, w: 4, h: 3, c }, { x: 5, y: 7, w: 6, h: 3, c }, { x: 4, y: 10, w: 8, h: 3, c: d }, { x: 7, y: 4, w: 1, h: 4, c: "#fff3c4", o: false }],
+  stone: (c, d) => [{ x: 5, y: 5, w: 6, h: 1, c }, { x: 4, y: 6, w: 9, h: 6, c }, { x: 3, y: 8, w: 11, h: 3, c }, { x: 4, y: 11, w: 9, h: 1, c: d, o: false }, { x: 6, y: 7, w: 2, h: 1, c: "#e9ecff", o: false }],
+  drop: c => [{ x: 7, y: 2, w: 2, h: 2, c }, { x: 6, y: 4, w: 4, h: 2, c }, { x: 5, y: 6, w: 6, h: 5, c }, { x: 6, y: 11, w: 4, h: 2, c }, { x: 6, y: 7, w: 1, h: 2, c: "#e9ecff", o: false }],
+  seed: (c, d) => [{ x: 8, y: 1, w: 1, h: 3, c: "#8fc77a" }, { x: 9, y: 1, w: 2, h: 1, c: "#8fc77a", o: false }, { x: 6, y: 4, w: 5, h: 9, c }, { x: 5, y: 6, w: 7, h: 5, c }, { x: 9, y: 6, w: 1, h: 5, c: d, o: false }],
+  page: (c, d) => [{ x: 4, y: 2, w: 9, h: 12, c }, { x: 5, y: 4, w: 6, h: 1, c: d, o: false }, { x: 5, y: 6, w: 7, h: 1, c: d, o: false }, { x: 5, y: 8, w: 5, h: 1, c: d, o: false }, { x: 5, y: 10, w: 7, h: 1, c: d, o: false }],
+  relic: (c, d, a) => [{ x: 5, y: 4, w: 7, h: 9, c }, { x: 4, y: 6, w: 9, h: 5, c }, { x: 6, y: 6, w: 5, h: 5, c: d, o: false }, { x: 7, y: 7, w: 3, h: 3, c: a, o: false }]
+};
+export function DropIcon({ shape, color, accent = "#f7f1e3", size = 40, label }: { shape: string; color: string; accent?: string; size?: number; label?: string }) {
+  return <PixelArt parts={(DROP_SHAPES[shape] ?? DROP_SHAPES.relic)(color, shade(color), accent)} size={size} label={label} />;
+}
+export function ScrollIcon({ color, size = 40, label }: { color: string; size?: number; label?: string }) {
+  const parts: Px[] = [{ x: 4, y: 4, w: 9, h: 9, c: "#f2e2b8" }, { x: 2, y: 3, w: 2, h: 11, c: "#b98b5a" }, { x: 13, y: 3, w: 2, h: 11, c: "#b98b5a" },
+    { x: 5, y: 6, w: 7, h: 1, c: color, o: false }, { x: 5, y: 8, w: 5, h: 1, c: "#c9b48a", o: false }, { x: 5, y: 10, w: 6, h: 1, c: "#c9b48a", o: false }];
+  return <PixelArt parts={parts} size={size} label={label} />;
+}

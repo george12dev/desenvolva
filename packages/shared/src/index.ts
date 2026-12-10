@@ -8,4 +8,5 @@ export * from "./rpg-skills";
 export * from "./rpg-monsters";
 export * from "./rpg-items";
 export * from "./rpg-world";
+export * from "./rpg-bag";
 export { SEED } from "./seed";

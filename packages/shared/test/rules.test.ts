@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildContent, counts, earnedAchievements, fromLegacy, levelInfo, recommend, skillPoints, xpTotal, isReturn, DAY, seedItems, NEW_CHARACTER } from "../src";
+import { buildContent, counts, earnedAchievements, fromLegacy, levelInfo, recommend, skillPoints, xpTotal, isReturn, DAY, seedItems, NEW_CHARACTER, bagDrops, bagScrolls, DROPS, MONSTERS } from "../src";
 import type { UserState } from "../src";
 
 const content = buildContent(null);
@@ -60,5 +60,25 @@ describe("importação do v1", () => {
     expect(p.xp).toHaveLength(1);
     expect(p.xp[0].amount).toBe(15);
     expect(p.books[0]).toMatchObject({ id: "legacy-b1", catalogId: "b1", current: 3 });
+  });
+});
+
+describe("mochila", () => {
+  it("lembranças caem sempre de registros reais, na mesma quantidade", () => {
+    const s = base();
+    expect(bagDrops(s)).toHaveLength(0);
+    s.mindfulness.push({ id: "m", ts: 1, practiceId: "m1", plannedSecs: 60, secs: 60, note: "" }, { id: "m2", ts: 2, practiceId: "m1", plannedSecs: 60, secs: 60, note: "" });
+    s.rpg.thoughts.push({ id: "t", ts: 3, monsterId: "remoedor", thought: "", response: "Fui dormir", kind: "acao" });
+    const bag = bagDrops(s);
+    expect(bag.find(b => b.drop.id === "folha")?.qty).toBe(2);
+    expect(bag.find(b => b.drop.id === "m-remoedor")?.records[0].text).toBe("Fui dormir");
+  });
+  it("todo monstro tem lembrança e os ids não se repetem", () => {
+    expect(DROPS.filter(d => d.monsterId)).toHaveLength(MONSTERS.length);
+    expect(new Set(DROPS.map(d => d.id)).size).toBe(DROPS.length);
+  });
+  it("usáveis são as habilidades desbloqueadas", () => {
+    expect(bagScrolls({})).toHaveLength(0);
+    expect(bagScrolls({ cronista: 1 }).map(s => s.id)).toEqual(["cronista"]);
   });
 });

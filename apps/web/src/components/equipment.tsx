@@ -53,7 +53,7 @@ function useShortcut() {
   };
 }
 
-function ItemSheet({ id, slot }: { id: string; slot?: EquipSlot }) {
+export function ItemSheet({ id, slot }: { id: string; slot?: EquipSlot }) {
   const { state, content, run, closeSheet } = useApp();
   const it = ITEM_BY_ID[id];
   const owned = !!state.rpg.items[id];

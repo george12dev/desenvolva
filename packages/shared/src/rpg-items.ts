@@ -110,8 +110,31 @@ export const ITEMS: Item[] = [
   I("cajado", "Cajado do Filósofo", "mao", "#6cc4b0", 2, "any", { k: "quest", mentor: "epicteto" },
     "Presente de Epicteto.", "Separe o que é seu do que não é, e aja só no que é seu.", { label: "O que está sob meu controle", kind: "activity", id: "f1" }),
   I("manto-horizonte", "Manto do Horizonte", "corpo", "#5a6fb0", 2, "social", { k: "quest", mentor: "marco" },
-    "Presente de Marco Aurélio.", "Faça bem a tarefa do momento. Isso basta.")
+    "Presente de Marco Aurélio.", "Faça bem a tarefa do momento. Isso basta."),
+
+  // Campo de Treino e mestres de classe
+  I("fita", "Fita de Aprendiz", "cabeca", "#e7c67e", 1, "any", { k: "quest", mentor: "nina" },
+    "Presente da Instrutora Nina, no fim do Campo de Treino.", "Começar pequeno é começar."),
+  I("bussola", "Bússola do Andarilho", "acessorio", "#c99a5b", 1, "social", { k: "quest", mentor: "iara" },
+    "Presente de Iara, mestra dos Andarilhos.", "Escolha uma direção e caminhe olhando o caminho, não o espelho.", { label: "Caminhada no ambiente", kind: "activity", id: "a1" }),
+  I("oculos", "Óculos do Erudito", "cabeca", "#5a6fb0", 1, "thought", { k: "quest", mentor: "bento" },
+    "Presente de Bento, mestre dos Eruditos.", "É um fato ou um julgamento sobre o fato?", { label: "Revisão do dia", kind: "activity", id: "f2" }),
+  I("sino", "Sino da Vigília", "mao", "#a08ce6", 1, "mind", { k: "quest", mentor: "yara" },
+    "Presente de Yara, mestra das Sentinelas.", "Um toque do sino: volte para o corpo, sem bronca.", { label: "Aceitação de sensações", kind: "mind", id: "m6" }),
+  I("frasco", "Frasco do Alquimista", "mao", "#6cc4b0", 1, "experiment", { k: "quest", mentor: "otto" },
+    "Presente de Otto, mestre dos Alquimistas.", "Qual é a previsão? Agora vá buscar o dado.", { label: "Novo experimento", kind: "lab" }),
+  I("alaude", "Alaúde do Menestrel", "mao", "#f0a36b", 1, "social", { k: "quest", mentor: "cora" },
+    "Presente de Cora, mestra dos Menestréis.", "Pergunte sobre a história do outro e escute até o fim.", { label: "Iniciar uma conversa curta", kind: "activity", id: "e4" }),
+  I("broquel", "Broquel do Guardião", "mao", "#b8c2d6", 1, "any", { k: "quest", mentor: "davi" },
+    "Presente de Davi, mestre dos Guardiões.", "Proteja-se do crítico, não das pessoas.", { label: "Carta de autocompaixão", kind: "activity", id: "d2" }),
+  I("album", "Álbum de Cartas", "acessorio", "#7aa2f7", 2, "thought", { k: "cards", n: 10 },
+    "Dez cartas de monstros diferentes. Você já conhece bem o bestiário.", "Qual monstro é este? Você já sabe responder a ele.",
+    { label: "Registrar pensamento", kind: "thought" })
 ];
+/** Itens de mestres de outras classes ficam fora da lista (ninguém troca de classe). */
+export function itemVisibleFor(it: Item, masterId: string | null, classMasters: string[]): boolean {
+  return !(it.source.k === "quest" && classMasters.includes(it.source.mentor) && it.source.mentor !== masterId);
+}
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
 type ItemState = Pick<UserState, "xp" | "achievements" | "books"> & { rpg: { cards: Record<string, string> } } & { bossesDone?: string[]; questsDone?: string[] };

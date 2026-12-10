@@ -86,3 +86,20 @@ describe("mentores", () => {
     expect(s.rpg.quests.lia.doneTs).toBeGreaterThan(0);
   });
 });
+
+describe("Campo de Treino e mestres de classe", () => {
+  it("o Campo de Treino é para todos e entrega a Fita de Aprendiz", async () => {
+    expect((await call("POST", "/v1/rpg/quests/nina")).status).toBe(200);
+    expect((await call("POST", "/v1/activities/a1/complete", { note: "", safety: false })).status).toBe(200);
+    expect((await call("POST", "/v1/mindfulness", { practiceId: "m1", plannedSecs: 60, secs: 60, note: "" })).status).toBe(200);
+    const r = await call("POST", "/v1/rpg/thoughts", { monsterId: "peneira", response: "Também teve a parte boa." });
+    expect(r.status).toBe(200);
+    const s = await state();
+    expect(s.rpg.quests.nina.doneTs).toBeGreaterThan(0);
+    expect(s.rpg.items.fita).toBeGreaterThan(0);
+    expect(s.rpg.cards.peneira).toBeTruthy(); // monstro novo dá carta como os outros
+  });
+  it("mestre de outra classe não aceita (ainda Aprendiz, nenhum mestre)", async () => {
+    expect((await call("POST", "/v1/rpg/quests/iara")).status).toBe(403);
+  });
+});

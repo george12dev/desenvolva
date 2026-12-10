@@ -8,7 +8,7 @@ import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
   experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
-  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, ITEM_BY_ID, EQUIP_SLOTS, equipInput, socketInput, bossInput, bossStepInput, MENTOR_BY_ID, type ContentType
+  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, ITEM_BY_ID, EQUIP_SLOTS, equipInput, socketInput, bossInput, bossStepInput, MENTOR_BY_ID, mentorsFor, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
@@ -351,6 +351,8 @@ export function createApp(deps: AppDeps) {
   app.post("/v1/rpg/quests/:mentorId", async c => {
     const m = MENTOR_BY_ID[c.req.param("mentorId")];
     if (!m) throw new HTTPException(404, { message: "Mentor não encontrado" });
+    if (m.kind === "classe" && mentorsFor(charInfo(await loadState(c.var.db, uid(c))).cls).master?.id !== m.id)
+      throw new HTTPException(403, { message: "Este mestre treina outra classe." });
     await c.var.db.insert(schema.questProgress).values({ userId: uid(c), mentorId: m.id, startedAt: new Date() }).onConflictDoNothing();
     return c.json({ ok: true });
   });

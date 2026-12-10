@@ -2,7 +2,7 @@
    (auditoria). Nada aqui remove XP. */
 import { and, eq, sql } from "drizzle-orm";
 import {
-  buildContent, capReached, charInfo, earnedAchievements, itemsEarned, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
+  buildContent, capReached, charInfo, earnedAchievements, itemsEarned, questStatus, MENTORS, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
   DEFAULT_REMINDER, NEW_CHARACTER, type Character, type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
 } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
@@ -57,13 +57,15 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     await db.insert(S.characters).values({ userId }).onConflictDoNothing();
     [ch] = await db.select().from(S.characters).where(eq(S.characters.userId, userId));
   }
-  const [learned, thoughts, cardRows, itemRows, equipRows, socketRows] = await Promise.all([
+  const [learned, thoughts, cardRows, itemRows, equipRows, socketRows, bossRows, questRows] = await Promise.all([
     db.select().from(S.skillsLearned).where(eq(S.skillsLearned.userId, userId)),
     db.select().from(S.thoughtRecords).where(eq(S.thoughtRecords.userId, userId)),
     db.select().from(S.cards).where(eq(S.cards.userId, userId)),
     db.select().from(S.userItems).where(eq(S.userItems.userId, userId)),
     db.select().from(S.equipment).where(eq(S.equipment.userId, userId)),
-    db.select().from(S.sockets).where(eq(S.sockets.userId, userId))
+    db.select().from(S.sockets).where(eq(S.sockets.userId, userId)),
+    db.select().from(S.bosses).where(eq(S.bosses.userId, userId)),
+    db.select().from(S.questProgress).where(eq(S.questProgress.userId, userId))
   ]);
   const by = <T extends { userId: unknown }>(t: T) => eq((t as unknown as { userId: typeof S.xpTransactions.userId }).userId, userId);
   const [xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach] = await Promise.all([
@@ -109,9 +111,20 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
       cards: Object.fromEntries(cardRows.map(c => [c.monsterId, c.thoughtId])),
       items: Object.fromEntries(itemRows.map(i => [i.itemId, i.ts.getTime()])),
       equipment: Object.fromEntries(equipRows.map(e => [e.slot, e.itemId])),
-      sockets: Object.fromEntries(socketRows.map(x => [`${x.itemId}:${x.idx}`, x.monsterId]))
+      sockets: Object.fromEntries(socketRows.map(x => [`${x.itemId}:${x.idx}`, x.monsterId])),
+      bosses: bossRows.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(b => ({ id: b.id, ts: b.ts.getTime(), region: b.region, title: b.title, steps: b.steps, defeatedTs: ms(b.defeatedAt) })),
+      quests: Object.fromEntries(questRows.map(q => [q.mentorId, { startedTs: q.startedAt.getTime(), doneTs: ms(q.doneAt) }]))
     }
   };
+  // missões de mentores cumpridas ficam marcadas para sempre
+  for (const m of MENTORS) {
+    const q = st.rpg.quests[m.id];
+    if (q && !q.doneTs && questStatus(st, m, q).done) {
+      const now = new Date();
+      await db.update(S.questProgress).set({ doneAt: now }).where(and(eq(S.questProgress.userId, userId), eq(S.questProgress.mentorId, m.id)));
+      q.doneTs = now.getTime();
+    }
+  }
   // itens cuja condição já foi cumprida (inclusive por registros antigos) passam a ser guardados para sempre
   const fresh = itemsEarned(st, rpgExtras(st)).filter(id => !st.rpg.items[id]);
   if (fresh.length) {
@@ -123,7 +136,12 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
 }
 
 /** Conquistas da fase de chefes e mentores (preenchido quando existirem). */
-function rpgExtras(_st: UserState): { bosses?: string[]; quests?: string[] } { return {}; }
+function rpgExtras(st: UserState): { bosses?: string[]; quests?: string[] } {
+  return {
+    bosses: [...new Set(st.rpg.bosses.filter(b => b.defeatedTs).map(b => b.region))],
+    quests: Object.entries(st.rpg.quests).filter(([, q]) => q.doneTs).map(([id]) => id)
+  };
+}
 
 function toCharacter(ch: typeof schema.characters.$inferSelect | undefined): Character {
   if (!ch) return NEW_CHARACTER();

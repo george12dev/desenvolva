@@ -103,3 +103,12 @@ export function MonsterSprite({ m, size = 64, known = true }: { m: Monster; size
   const parts = monsterParts(m);
   return <PixelArt parts={known ? parts : parts.map(p => ({ ...p, c: "#2a2e42" }))} size={size} label={known ? `Monstro: ${m.name}` : `Monstro ainda não encontrado: ${m.name}`} />;
 }
+
+/* ---------- mentores ---------- */
+const MENTOR_HAT: Record<string, RpgClass["hat"]> = { lia: "erudito", tome: "andarilho", rui: "sentinela", seneca: "aprendiz", epicteto: "aprendiz", marco: "guardiao" };
+/** Mentor: o mesmo corpo chibi, com manto (capa) e as cores de cada um. */
+export function MentorSprite({ m, size = 64 }: { m: { id: string; name: string; look: { robe: string; hair: string; accent: string } }; size?: number }) {
+  const cls = { id: m.id, name: m.name, tier: 2, parent: null, hat: MENTOR_HAT[m.id] ?? "aprendiz", region: "", path: [], archetype: "", desc: "",
+    palette: { skin: "#f6d2b0", hair: m.look.hair, outfit: m.look.robe, dark: shade(m.look.robe), accent: m.look.accent, boots: shade(m.look.robe, 0.5) } } as unknown as RpgClass;
+  return <PixelArt parts={characterParts(cls)} size={size} label={`Mentor: ${m.name}`} />;
+}

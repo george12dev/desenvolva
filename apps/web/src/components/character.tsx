@@ -67,7 +67,7 @@ export function CharacterPanel() {
       </div>
       <div className="row wrap" style={{ marginTop: 14, gap: 8 }}>
         <span className="chip"><Icon n="star" />{c.skillPoints} {c.skillPoints === 1 ? "ponto" : "pontos"} de habilidade</span>
-        {c.cls.tier < 2 && !c.canAdvance && <span className="chip">Próxima classe no nível {ADVANCE_AT[c.cls.tier]}</span>}
+        {c.cls.tier < 2 && !c.canAdvance && (c.needsBoss && c.job.n >= ADVANCE_AT[1] ? <span className="chip">Vença um chefe para liberar a segunda classe</span> : <span className="chip">Próxima classe no nível {ADVANCE_AT[c.cls.tier]}</span>)}
       </div>
       {c.canAdvance && <button className="btn pri full" style={{ marginTop: 14 }} onClick={() => sheet(<ClassChoice />)}><Icon n="spark" />{c.cls.tier === 0 ? "Escolher minha classe" : "Escolher a segunda classe"}</button>}
       {c.canRepick && <p className="xs mut" style={{ marginTop: 12 }}>Mudou de ideia? Você pode <button className="link xs" onClick={() => sheet(<ClassChoice repick />)}>refazer a escolha uma vez</button> até {fmtD(c.repickUntil)}.</p>}

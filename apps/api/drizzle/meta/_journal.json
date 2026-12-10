@@ -85,6 +85,20 @@
       "when": 1796869643173,
       "tag": "0011_rls_equipamento",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796870120825,
+      "tag": "0012_rpg_chefes",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796870121261,
+      "tag": "0013_rls_rpg_chefes",
+      "breakpoints": true
     }
   ]
 }

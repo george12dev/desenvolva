@@ -1,7 +1,7 @@
 "use client";
 /* Equipamento: espaços do personagem, itens ganhos, encaixe de cartas e dicas na hora da prática. */
 import { useRouter } from "next/navigation";
-import { EQUIP_SLOTS, ITEMS, ITEM_BY_ID, MONSTER_BY_ID, gearTips, sourceLabel, type EquipSlot, type GearContext, type Item } from "@desenvolva/shared";
+import { EQUIP_SLOTS, ITEMS, MENTORS, ITEM_BY_ID, MONSTER_BY_ID, gearTips, sourceLabel, type EquipSlot, type GearContext, type Item } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import type { Gear } from "./pixel";
@@ -73,7 +73,7 @@ function ItemSheet({ id, slot }: { id: string; slot?: EquipSlot }) {
       </div>
       <p className="mut">{it.desc}</p>
       <div className="note" style={{ margin: "12px 0" }}><b style={{ color: "var(--ink)" }}>Dica na hora da prática:</b> {it.tip}</div>
-      {!owned ? <p className="sm"><Icon n="lock" /> Como ganhar: {sourceLabel(it.source, { achievements: achNames })}.</p> : <>
+      {!owned ? <p className="sm"><Icon n="lock" /> Como ganhar: {sourceLabel(it.source, { achievements: achNames, regions: Object.fromEntries(content.regions.map(r => [r.id, r.name])), mentors: Object.fromEntries(MENTORS.map(m => [m.id, m.name])) })}.</p> : <>
         {it.sockets > 0 && <>
           <h3 style={{ fontSize: 15, margin: "14px 0 8px" }}>Encaixes</h3>
           {[0, 1].slice(0, it.sockets).map(i => {

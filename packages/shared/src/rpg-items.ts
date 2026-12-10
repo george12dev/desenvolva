@@ -82,7 +82,35 @@ export const ITEMS: Item[] = [
   I("capa", "Capa do Caminho", "corpo", "#3f7f8c", 2, "social", { k: "base", level: 25 },
     "Nível de base 25. A capa já viu muitas estradas.", "Participar, não fiscalizar: a atenção vai para fora."),
   I("coroa", "Coroa Serena", "cabeca", "#f3d48b", 2, "any", { k: "base", level: 50 },
-    "Nível de base 50. Não é sobre reinar, é sobre não precisar provar nada.", "Você não precisa estar calmo para agir.")
+    "Nível de base 50. Não é sobre reinar, é sobre não precisar provar nada.", "Você não precisa estar calmo para agir."),
+
+  // chefes: o primeiro chefe vencido em cada região
+  I("coroa-folhas", "Coroa de Folhas", "cabeca", "#7fb36b", 2, "mind", { k: "boss", region: "floresta" },
+    "Do chefe da Floresta da Consciência.", "Note o que está acontecendo agora, por dentro e por fora."),
+  I("botas-vale", "Botas do Vale", "pes", "#7aa2f7", 2, "social", { k: "boss", region: "vale" },
+    "Do chefe do Vale da Atenção.", "Seus pés no chão, sua atenção no lugar."),
+  I("elmo", "Elmo da Montanha", "cabeca", "#9aa3b8", 2, "experiment", { k: "boss", region: "montanhas" },
+    "Do chefe das Montanhas da Coragem.", "Um degrau menor também é subida."),
+  I("tunica-jardim", "Túnica do Jardim", "corpo", "#e0a3b8", 2, "any", { k: "boss", region: "jardim" },
+    "Do chefe do Jardim da Autovalorização.", "Seu valor não está em jogo nesta situação."),
+  I("pergaminho", "Pergaminho do Templo", "mao", "#e7d3a1", 2, "any", { k: "boss", region: "templo" },
+    "Do chefe do Templo da Sabedoria.", "Faça a sua parte e solte o resultado."),
+  I("asa", "Asa do Horizonte", "acessorio", "#cfe3ff", 2, "social", { k: "boss", region: "horizonte" },
+    "Do chefe do Horizonte da Liberdade.", "Você já fez coisas mais difíceis do que imaginava."),
+
+  // mentores: recompensa no fim de cada cadeia de missões
+  I("lanterna", "Lanterna da Ermitã", "mao", "#f2d38a", 1, "mind", { k: "quest", mentor: "lia" },
+    "Presente da Ermitã Lia.", "Quando a mente se perder, volte à âncora sem bronca.", { label: "Observar pensamentos", kind: "mind", id: "m4" }),
+  I("luneta", "Luneta do Cartógrafo", "acessorio", "#c99a5b", 1, "social", { k: "quest", mentor: "tome" },
+    "Presente do Cartógrafo Tomé.", "Procure um detalhe do lugar que ninguém mais notou.", { label: "Caminhada no ambiente", kind: "activity", id: "a1" }),
+  I("botas-guia", "Botas do Guia", "pes", "#a86b3c", 1, "experiment", { k: "quest", mentor: "rui" },
+    "Presente do Guia Rui.", "Escolha o degrau que dá para subir hoje.", { label: "Novo experimento", kind: "lab" }),
+  I("colar", "Colar da Revisão", "acessorio", "#b8c2d6", 1, "any", { k: "quest", mentor: "seneca" },
+    "Presente de Sêneca.", "À noite, revise o dia como um amigo justo, não como um juiz."),
+  I("cajado", "Cajado do Filósofo", "mao", "#6cc4b0", 2, "any", { k: "quest", mentor: "epicteto" },
+    "Presente de Epicteto.", "Separe o que é seu do que não é, e aja só no que é seu.", { label: "O que está sob meu controle", kind: "activity", id: "f1" }),
+  I("manto-horizonte", "Manto do Horizonte", "corpo", "#5a6fb0", 2, "social", { k: "quest", mentor: "marco" },
+    "Presente de Marco Aurélio.", "Faça bem a tarefa do momento. Isso basta.")
 ];
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
@@ -106,14 +134,14 @@ export function itemsEarned(s: ItemState, extra: { bosses?: string[]; quests?: s
   }).map(i => i.id);
 }
 
-export function sourceLabel(src: ItemSource, names: { achievements?: Record<string, string> } = {}): string {
+export function sourceLabel(src: ItemSource, names: { achievements?: Record<string, string>; regions?: Record<string, string>; mentors?: Record<string, string> } = {}): string {
   switch (src.k) {
     case "achievement": return `Conquista: ${names.achievements?.[src.id] ?? src.id}`;
     case "base": return `Nível de base ${src.level}`;
     case "book": return "Terminar um livro";
     case "cards": return `Juntar ${src.n} cartas`;
-    case "boss": return "Vencer o chefe de uma região";
-    case "quest": return "Completar a missão de um mentor";
+    case "boss": return `Vencer um chefe ${names.regions?.[src.region] ? `em ${names.regions[src.region]}` : "desta região"}`;
+    case "quest": return `Completar as missões de ${names.mentors?.[src.mentor] ?? "um mentor"}`;
   }
 }
 

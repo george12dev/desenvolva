@@ -101,6 +101,32 @@ test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page 
   await expect(page.getByRole("button", { name: "Mão: Bastão de Aprendiz" })).toBeVisible();
 });
 
+test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar um mentor", async ({ page }) => {
+  await enter(page);
+  await page.goto("/evolucao/?tab=personagem");
+  await page.getByRole("button", { name: "Escolher um chefe" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.getByRole("radio", { name: "Jardim da Autovalorização" }).click();
+  const title = `Aceitar elogio ${Date.now()}`;
+  await dlg.getByLabel("A situação (o chefe)").fill(title);
+  await dlg.getByRole("button", { name: "Escolher este chefe" }).click();
+  await expect(page.locator(".toast")).toContainText("Chefe escolhido");
+  await page.getByRole("button", { name: new RegExp(title) }).click();
+  await expect(dlg).toContainText("Faltam 3 de 3 degraus");
+  await dlg.getByRole("button", { name: /Notar quando eu desvio/ }).click();
+  await dlg.getByLabel("O que você previa que ia acontecer?").fill("Vou parecer arrogante");
+  await dlg.getByRole("button", { name: "Registrar o degrau" }).click();
+  await expect(page.locator(".toast").first()).toContainText("Degrau enfrentado");
+  await page.getByRole("button", { name: new RegExp(title) }).click();
+  await expect(dlg).toContainText("Faltam 2 de 3 degraus");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /Sêneca/ }).click();
+  const accept = dlg.getByRole("button", { name: "Aceitar as missões" });
+  if (await accept.isVisible()) await accept.click();
+  await expect(accept).toBeHidden();
+  await expect(dlg).toContainText("No fim: Colar");
+});
+
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {
   await enter(page);
   await page.goto("/treinar/");

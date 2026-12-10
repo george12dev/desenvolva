@@ -8,7 +8,7 @@ import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
   experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
-  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, ITEM_BY_ID, EQUIP_SLOTS, equipInput, socketInput, type ContentType
+  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, ITEM_BY_ID, EQUIP_SLOTS, equipInput, socketInput, bossInput, bossStepInput, MENTOR_BY_ID, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
@@ -202,6 +202,7 @@ export function createApp(deps: AppDeps) {
     const info = charInfo(st);
     const target = CLASS_BY_ID[classId];
     if (!target || target.parent !== info.cls.id) throw new HTTPException(422, { message: "Esta classe não está disponível a partir da sua." });
+    if (info.needsBoss && info.job.n >= 40) throw new HTTPException(409, { message: "Vença um chefe (uma situação real sua) para liberar a segunda classe." });
     if (!info.canAdvance) throw new HTTPException(409, { message: `Continue praticando: a próxima classe abre no nível de classe ${info.cls.tier === 0 ? 10 : 40}.` });
     const now = new Date();
     await c.var.db.update(schema.characters).set({
@@ -307,6 +308,50 @@ export function createApp(deps: AppDeps) {
     await db.delete(schema.sockets).where(and(eq(schema.sockets.userId, u), eq(schema.sockets.monsterId, monsterId)));
     await db.insert(schema.sockets).values({ userId: u, itemId, idx: index, monsterId })
       .onConflictDoUpdate({ target: [schema.sockets.userId, schema.sockets.itemId, schema.sockets.idx], set: { monsterId } });
+    return c.json({ ok: true });
+  });
+
+  /** Escolhe um chefe: uma situação real sua, com uma escada de 3 a 5 degraus. */
+  app.post("/v1/rpg/bosses", async c => {
+    const b = await body(c, bossInput);
+    const id = newId();
+    await c.var.db.insert(schema.bosses).values({ id, userId: uid(c), ts: new Date(), region: b.region, title: b.title, steps: b.steps.map(text => ({ text, doneTs: null, experimentId: null })) });
+    return c.json({ ok: true, id });
+  });
+  /** Enfrenta um degrau: tentar e registrar vira um experimento concluído. A vida do chefe cai um degrau.
+      Dá para enfrentar o mesmo degrau de novo, quando quiser. */
+  app.post("/v1/rpg/bosses/:id/steps/:i", async c => {
+    const r = await body(c, bossStepInput);
+    const id = c.req.param("id"), i = Number(c.req.param("i"));
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
+      const b = x.state.rpg.bosses.find(b => b.id === id);
+      if (!b) throw new HTTPException(404, { message: "Chefe não encontrado" });
+      const step = Number.isInteger(i) ? b.steps[i] : undefined;
+      if (!step) throw new HTTPException(404, { message: "Degrau não encontrado" });
+      const expId = newId();
+      await x.db.insert(schema.experiments).values({
+        id: expId, userId: x.userId, ts: x.now, status: "concluido", doneAt: x.now, situation: step.text.slice(0, 200),
+        prediction: r.prediction, useBelief: false, tryBehavior: step.text.slice(0, 300), plan: `Degrau do chefe: ${b.title}`.slice(0, 2000),
+        facts: r.facts, learning: r.learning, safetyDropped: r.safetyDropped
+      });
+      await x.grant("reflexao", "Experimento planejado", "exp", expId, ["autonomia", "confianca"]);
+      await finishExp(x, expId, step.text, r);
+      const steps = b.steps.map((s, k) => k === i ? { ...s, doneTs: s.doneTs ?? x.now.getTime(), experimentId: expId } : s);
+      const defeated = b.defeatedTs ? new Date(b.defeatedTs) : steps.every(s => s.doneTs) ? x.now : null;
+      await x.db.update(schema.bosses).set({ steps, defeatedAt: defeated }).where(ownRow(schema.bosses, id, x.userId));
+      return expId;
+    }));
+  });
+  /** Desiste de um chefe. Itens e experimentos ganhos ficam. */
+  app.delete("/v1/rpg/bosses/:id", async c => {
+    await c.var.db.delete(schema.bosses).where(ownRow(schema.bosses, c.req.param("id"), uid(c)));
+    return c.json({ ok: true });
+  });
+  /** Aceita a cadeia de missões de um mentor (sem prazo; conta a partir de agora). */
+  app.post("/v1/rpg/quests/:mentorId", async c => {
+    const m = MENTOR_BY_ID[c.req.param("mentorId")];
+    if (!m) throw new HTTPException(404, { message: "Mentor não encontrado" });
+    await c.var.db.insert(schema.questProgress).values({ userId: uid(c), mentorId: m.id, startedAt: new Date() }).onConflictDoNothing();
     return c.json({ ok: true });
   });
 

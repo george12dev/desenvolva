@@ -48,12 +48,15 @@ type Kind = ThoughtRecord["kind"];
 const KIND_LABEL: Record<Kind, string> = { visao: "Pensei de outro jeito", acao: "Fiz mesmo assim", nada: "Nem aconteceu · o que percebi" };
 
 /** As três formas de responder ao monstro, com o campo de texto que cada uma pede. */
-const KINDS: { id: Kind; title: string; desc: string; ask: string; example: string }[] = [
+const KINDS: { id: Kind; title: string; desc: string; hint: string; ask: string; example: string }[] = [
   { id: "visao", title: "Pensei de outro jeito", desc: "Você trocou o pensamento do monstro por um mais realista.",
+    hint: "em vez de “vai dar tudo errado”, “talvez algo saia errado, e eu consigo lidar”.",
     ask: "Qual foi o outro jeito de pensar?", example: "Talvez algo saia errado, e eu consigo lidar com isso." },
   { id: "acao", title: "Fiz mesmo assim", desc: "O pensamento apareceu e você agiu mesmo assim.",
+    hint: "fiquei nervoso e mandei a mensagem mesmo assim.",
     ask: "O que você fez?", example: "Apresentei sem decorar o texto inteiro." },
   { id: "nada", title: "Nem aconteceu", desc: "A situação não chegou a acontecer: foi cancelada, adiada ou você não foi.",
+    hint: "o encontro foi cancelado e percebi que me preocupei antes da hora.",
     ask: "O que você percebeu?", example: "A apresentação foi adiada. Percebi que me preocupei por algo que nem chegou." }
 ];
 
@@ -114,7 +117,7 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
         <Step n={2} title="Como você respondeu">
           <div role="radiogroup" aria-label="Como você respondeu" className="kopts">{KINDS.map(x => (
             <button key={x.id} type="button" role="radio" aria-checked={kind === x.id} className={`kopt ${kind === x.id ? "sel" : ""}`} onClick={() => setKind(x.id)}>
-              <span className="dot" aria-hidden="true" /><span className="tx"><b>{x.title}</b><span>{x.desc}</span>{x.id === "visao" && <i className="ex">Ex.: em vez de “vai dar tudo errado”, “talvez algo saia errado, e eu consigo lidar”.</i>}</span>
+              <span className="dot" aria-hidden="true" /><span className="tx"><b>{x.title}</b><span>{x.desc}</span><i className="ex">Ex.: {x.hint}</i></span>
             </button>
           ))}</div>
           <label className="f">{k.ask} Uma frase basta.

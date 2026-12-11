@@ -1,10 +1,12 @@
 "use client";
-/* Player de mindfulness com instruções que mudam com o tempo e sino suave no início e no fim. */
+/* Player de mindfulness com instruções que mudam com o tempo, sino suave no início e no fim
+   e voz guiada opcional (para praticar de olhos fechados). */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { act } from "@/lib/api";
 import { useApp } from "./app-context";
 import { Icon } from "./ui";
 import { GearTips } from "./equipment";
+import { say, setVoiceOn, stopVoice, voiceOn, voiceSupported } from "@/lib/voice";
 
 function bell(ctx: AudioContext | null) {
   if (!ctx) return;
@@ -27,21 +29,56 @@ export function MindPlayer({ id, mins }: { id: string; mins: number }) {
   const audio = useRef<AudioContext | null>(null);
   const ended = useRef(false);
 
+  const [voice, setVoice] = useState(() => voiceOn());
+  const canVoice = voiceSupported();
+  const step = Math.min(m.cues.length - 1, Math.floor(el / (total / m.cues.length)));
+  const spoken = useRef(-1);
+  const closing = useRef(false);
+
   useEffect(() => {
     try { audio.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)(); } catch { audio.current = null; }
     bell(audio.current);
-    return () => { audio.current?.close().catch(() => {}); };
-  }, []);
+    // Depois do sino, a voz apresenta a prática e lê o primeiro passo.
+    const t = setTimeout(() => { spoken.current = 0; say(`${m.name}.`, "Pode fechar os olhos, se quiser. Eu aviso cada passo e quando terminar.", m.cues[0]); }, 1500);
+    return () => { clearTimeout(t); if (!closing.current) stopVoice(); audio.current?.close().catch(() => {}); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!run) return;
     const t = setInterval(() => setEl(v => v + 1), 1000);
     return () => clearInterval(t);
   }, [run]);
+  // Cada passo novo é lido uma vez, no ritmo do tempo da prática.
+  useEffect(() => {
+    if (spoken.current < 0 || step === spoken.current || el >= total) return;
+    spoken.current = step; say(m.cues[step]);
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Mantém a tela acesa durante a prática, para o tempo e a voz não pararem com os olhos fechados.
+  useEffect(() => {
+    if (!run || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null, gone = false;
+    navigator.wakeLock.request("screen").then(l => { if (gone) l.release().catch(() => {}); else lock = l; }).catch(() => {});
+    return () => { gone = true; lock?.release().catch(() => {}); };
+  }, [run]);
   const end = (secs: number) => { if (ended.current) return; ended.current = true; sheet(<MindLog id={id} planned={total} secs={secs} />); };
-  useEffect(() => { if (el >= total) { bell(audio.current); end(total); } }, [el]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (el < total) return;
+    bell(audio.current); closing.current = true;
+    say("Prática concluída.", "Quando quiser, abra os olhos devagar.");
+    end(total);
+  }, [el]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggleRun = () => {
+    if (run) say("Pausado.");
+    else { spoken.current = step; say(m.cues[step]); }
+    setRun(!run);
+  };
+  const toggleVoice = () => {
+    const on = !voice; setVoiceOn(on); setVoice(on);
+    if (on) { spoken.current = step; say(run ? m.cues[step] : "Voz ligada."); }
+  };
 
   const left = Math.max(0, total - el);
-  const cue = m.cues[Math.min(m.cues.length - 1, Math.floor(el / (total / m.cues.length)))];
+  const cue = m.cues[step];
   return (
     <div data-timer-running>
       <p className="xs mut">{mins} minutos</p>
@@ -52,9 +89,14 @@ export function MindPlayer({ id, mins }: { id: string; mins: number }) {
         <div className={`breath ${run ? "go" : ""}`}><b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</b></div>
         <p className="cue" aria-live="polite">{cue}</p>
         <div className="row">
-          <button className="btn" onClick={() => setRun(!run)}><Icon n={run ? "pause" : "play"} />{run ? "Pausar" : "Continuar"}</button>
-          <button className="btn pri" onClick={() => end(el)}>Encerrar e registrar</button>
+          <button className="btn" onClick={toggleRun}><Icon n={run ? "pause" : "play"} />{run ? "Pausar" : "Continuar"}</button>
+          <button className="btn pri" onClick={() => { stopVoice(); end(el); }}>Encerrar e registrar</button>
         </div>
+        {canVoice && (
+          <button className="btn ghost sm" onClick={toggleVoice} aria-pressed={voice}>
+            <Icon n={voice ? "sound" : "mute"} />{voice ? "Voz guiada ligada" : "Voz guiada desligada"}
+          </button>
+        )}
         <p className="xs dim">Pode encerrar quando quiser. Conta como prática do mesmo jeito.</p>
       </div>
     </div>

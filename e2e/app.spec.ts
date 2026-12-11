@@ -282,3 +282,37 @@ for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?ta
     expect(r.violations.map(v => `${v.id}: ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
   });
 }
+
+test("mindfulness: voz guiada lê os passos, pausa, lembra a escolha e avisa o fim", async ({ page }) => {
+  // Motor de fala falso: guarda o que seria dito (o Chromium de teste não tem vozes).
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { __said: string[] }).__said = said;
+    class U { text: string; lang = ""; voice = null; rate = 1; pitch = 1; volume = 1; constructor(t: string) { this.text = t; } }
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { value: U, configurable: true });
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
+      speak: (u: U) => { if (u.text) said.push(u.text); }, cancel: () => {}, getVoices: () => [], addEventListener: () => {},
+    } });
+  });
+  await page.clock.install();
+  await enter(page);
+  await page.goto("/jornada/");
+  await page.getByRole("button", { name: "Respirar" }).click();
+  const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(" | "));
+  await page.clock.runFor(2000);
+  await expect.poll(said).toContain("Pode fechar os olhos");
+  await expect.poll(said).toContain("Sente-se ou fique de pé");
+  await page.clock.runFor(30_000); // 3 min em 7 passos: o 2º passo começa por volta de 26 s
+  await expect.poll(said).toContain("Perceba o ar entrando e saindo");
+  await page.getByRole("button", { name: "Pausar" }).click();
+  await expect.poll(said).toContain("Pausado.");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  // desligar fica lembrado neste aparelho
+  await page.getByRole("button", { name: "Voz guiada ligada" }).click();
+  await expect(page.getByRole("button", { name: "Voz guiada desligada" })).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => localStorage.getItem("desenvolva.voz-guiada"))).toBe("off");
+  await page.getByRole("button", { name: "Voz guiada desligada" }).click();
+  await page.clock.runFor(160_000);
+  await expect(page.getByRole("heading", { name: "Prática concluída" })).toBeVisible();
+  await expect.poll(said).toContain("abra os olhos devagar");
+});

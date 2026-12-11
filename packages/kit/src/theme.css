@@ -330,6 +330,7 @@ details.more:not([open]){padding-bottom:4px}
 .kopt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
 .kopt .tx{display:flex;flex-direction:column;gap:2px}
 .kopt .tx span{font-size:13px;color:var(--mut)}
+.kopt .tx .ex{font-size:13px;font-style:normal;color:var(--gold2);margin-top:2px}
 .kopt .dot{flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;border:2px solid var(--line2)}
 .kopt.sel{border-color:rgba(217,181,106,.45);background:rgba(217,181,106,.08)}
 .kopt.sel .dot{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 4px,transparent 5px)}

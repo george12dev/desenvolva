@@ -7,6 +7,7 @@ import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
 import { NewExperiment } from "./lab";
+import { StepSkill } from "./skill-hint";
 
 import { GearTips } from "./equipment";
 
@@ -53,6 +54,7 @@ export function ActivitySheet({ id }: { id: string }) {
       <div className="chips" style={{ marginBottom: 14 }}><SkillChips ids={a.skills} skills={SK} /><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span><span className="chip">{a.period === "diaria" ? "Diária" : "Semanal"}</span></div>
       <p className="mut">{a.desc}</p>
       <div className="note" style={{ margin: "14px 0" }}><b style={{ color: "var(--ink)" }}>Objetivo:</b> {a.goal}</div>
+      <StepSkill kind="activity" id={id} />
       <h3 style={{ marginBottom: 8 }}>Como fazer</h3>
       <ol className="steps">{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
       <GearTips context={a.ctx === "casa" ? "any" : "social"} />

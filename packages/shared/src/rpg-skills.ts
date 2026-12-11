@@ -24,11 +24,41 @@ export interface RpgSkill {
   /** Uma variação mais profunda por nível (1 a 5). */
   levels: [string, string, string, string, string];
   uses: UseRule[];
+  /** Quando usar no dia a dia: a situação que pede a técnica (completa "Use quando…"). */
+  when: string;
+  /** Um exemplo curto e genérico, que serve para muitas situações. */
+  example: string;
   /** Onde praticar no app. */
   practice: { kind: "activity" | "mind" | "stoic" | "lab" | "inventory" | "journal" | "thought"; id?: string };
 }
 
-const S = (id: string, area: AreaId, name: string, desc: string, levels: RpgSkill["levels"], uses: UseRule[], practice: RpgSkill["practice"]): RpgSkill => ({ id, area, name, desc, levels, uses, practice });
+/** Quando usar cada técnica fora do app, com um exemplo que serve para muitas situações. */
+const WHEN: Record<string, [string, string]> = {
+  cronista: ["você se pegar se checando num lugar com gente", "Na fila ou na espera, note três cores ao seu redor."],
+  foco: ["a cabeça for para “como estou parecendo” enquanto faz algo", "No mercado, volte a atenção para a lista e para o que está pegando."],
+  escuta: ["perceber que está ensaiando o que vai dizer numa conversa", "Guarde a última frase que a pessoa disse e responda a ela."],
+  ancora: ["a ansiedade subir ou a mente disparar", "Três respirações lentas antes de entrar num lugar."],
+  rotular: ["um pensamento crítico aparecer forte", "Diga para si: “lá vem o pensamento de que vão me julgar”."],
+  varredura: ["o corpo estiver tenso e você não souber bem por quê", "Note os pés no chão por dez segundos."],
+  onda: ["vier um desconforto forte e a vontade for de fugir", "Diga “posso sentir isso e continuar” e siga com o que estava fazendo."],
+  dicotomia: ["estiver preocupado com algo que ainda vai acontecer", "Pergunte: “o que disso depende de mim?” e faça só essa parte."],
+  cima: ["acabar de passar por um momento constrangedor", "Pergunte: “isso vai importar daqui a um ano?”"],
+  noite: ["o dia estiver terminando, antes de dormir", "Responda: “o que fiz hoje que valeu a pena?”"],
+  premeditatio: ["tiver um compromisso que te deixa ansioso", "Nomeie uma coisa que pode dar errado e o que você faria se acontecesse."],
+  experimento: ["tiver certeza de que algo vai dar errado", "Escreva a previsão e teste com uma versão pequena da situação."],
+  escudo: ["notar que está se protegendo (celular, ensaio, ficar no canto)", "Deixe o celular no bolso por um minuto enquanto espera."],
+  previsao: ["estiver preocupado antes de uma situação", "Dê uma nota de 0 a 100 para o medo antes e de novo depois."],
+  pergunta: ["a conversa travar ou você não souber o que dizer", "Pergunte: “e como foi isso?”"],
+  revelacao: ["só o outro estiver falando e você quiser participar", "Diga um gosto seu: uma comida, uma série, um lugar."],
+  assunto: ["estiver perto de alguém em silêncio, numa fila ou espera", "Comente algo do lugar: o tempo, a demora, a música."],
+  semensaio: ["perceber que está ensaiando uma frase ou repassando uma conversa", "Diga o comentário curto do jeito que vier."],
+  imperfeicao: ["sentir vontade de deixar tudo perfeito antes de aparecer", "Deixe um detalhe pequeno como está e siga."],
+  inventario: ["a autoestima estiver baixa ou antes de algo difícil", "Anote uma qualidade sua, mesmo pequena."],
+  compaixao: ["acabar de errar ou passar vergonha", "Pergunte: “o que eu diria a um amigo agora?” e diga isso a si."]
+};
+
+const S = (id: string, area: AreaId, name: string, desc: string, levels: RpgSkill["levels"], uses: UseRule[], practice: RpgSkill["practice"]): RpgSkill =>
+  ({ id, area, name, desc, levels, uses, when: WHEN[id]![0], example: WHEN[id]![1], practice });
 
 export const SKILLS: RpgSkill[] = [
   S("cronista", "atencao", "Olhar de Cronista", "Descrever o ambiente como um cronista: cores, sons, detalhes, em vez de checar a si mesmo.", [
@@ -186,6 +216,22 @@ export const SKILLS: RpgSkill[] = [
   ], [{ k: "act", ids: ["d2", "d3"] }, { k: "journal" }], { kind: "activity", id: "d2" })
 ];
 export const SKILL_BY_ID: Record<string, RpgSkill> = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+
+/** Atividades que não contam uso de nenhuma técnica, mas preparam uma (planejar um experimento). */
+const STEP_FALLBACK: Record<string, string> = { c1: "premeditatio" };
+
+/** A técnica da árvore que um passo do dia treina: a que usa o passo como prática principal, senão a
+    primeira que conta esse registro. Experimentos treinam "Experimento Comportamental". Chefes ficam de fora. */
+export function skillOfStep(kind: string, id: string): RpgSkill | null {
+  if (kind === "experiment" || kind === "lab") return SKILL_BY_ID.experimento ?? null;
+  const k = kind === "mind" ? "mind" : kind === "activity" || kind === "quest" ? "act" : null;
+  if (!k) return null;
+  if (k === "act" && STEP_FALLBACK[id]) return SKILL_BY_ID[STEP_FALLBACK[id]] ?? null;
+  const pk = k === "mind" ? "mind" : "activity";
+  return SKILLS.find(s => s.practice.kind === pk && s.practice.id === id)
+    ?? SKILLS.find(s => s.uses.some(u => u.k === k && u.ids.includes(id)))
+    ?? null;
+}
 
 /** Usos necessários para cada nível (1 a 5). */
 export const SKILL_USES = [0, 3, 8, 15, 25] as const;

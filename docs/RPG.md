@@ -27,6 +27,7 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 - O nível sobe pelo uso: contamos registros que já existem (missões, práticas de mindfulness, leituras estoicas, experimentos, inventário, diário) ligados à técnica.
 - Cada nível libera uma variação mais profunda da mesma prática. Habilidades nunca mudam o XP.
 - Tabela `skills_learned` guarda só a etapa comprada; o resto é calculado.
+- Na rotina: cada habilidade tem "Use quando" e um exemplo genérico (`when`, `example`). A Meta de hoje mostra, na missão e na pausa, qual habilidade aquele item treina e quando usá-la fora do app (`skillOfStep`); a folha da missão repete com o exemplo. Habilidade bloqueada já pode ser usada e o uso já conta; desbloquear só abre variações. Só informa: nada dá ou tira XP. Some com o RPG discreto.
 
 ## Bestiário e cartas (fase 3)
 

@@ -9,6 +9,7 @@ import { useChar } from "./character";
 import { MindPlayer } from "./mind";
 import { ActivitySheet, InventorySheet, JournalSheet, StoicSheet } from "./sheets";
 import { Icon } from "./ui";
+import { WhenToUse } from "./skill-hint";
 
 function useTree() {
   const { state } = useApp();
@@ -82,6 +83,7 @@ export function SkillDetail({ id }: { id: string }) {
       <p className="xs mut">{area.name}</p>
       <h2>{v.skill.name}</h2>
       <p className="mut" style={{ margin: "6px 0 12px" }}>{v.skill.desc}</p>
+      <WhenToUse skill={v.skill} locked={!v.tier} />
       <div className="row wrap" style={{ gap: 8, marginBottom: 14 }}>
         {v.tier ? <><span className="chip sel">Nível {v.lv}</span><Pips lv={v.lv} max={tierMax(v.tier)} /></> : <span className="chip"><Icon n="lock" />Bloqueada</span>}
         <span className="chip">{v.uses} {v.uses === 1 ? "uso registrado" : "usos registrados"}</span>

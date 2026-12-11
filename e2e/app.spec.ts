@@ -23,6 +23,16 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await expect(page.getByText("Seus seis caminhos")).toBeVisible();
 });
 
+test("a meta de hoje diz qual habilidade cada item treina e quando usar", async ({ page }) => {
+  await enter(page);
+  const hint = page.locator(".next.day").getByTestId("skill-hint").first();
+  await expect(hint).toContainText(/Habilidade .+: use quando/);
+  await hint.click();
+  const dlg = page.getByRole("dialog");
+  await expect(dlg.getByTestId("when-to-use")).toContainText("Exemplo:");
+  await expect(dlg.getByRole("button", { name: /Praticar esta técnica/ })).toBeVisible();
+});
+
 test("sinal ! na aba que tem algo para fazer, e some ao abrir", async ({ page }) => {
   await enter(page);
   const nav = page.getByRole("navigation", { name: "Navegação principal" });

@@ -8,6 +8,7 @@ export default function Page() {
   return (
     <Shell>
       <PageHead title="Laboratório" sub="Experimentos na vida real e pensamentos que pedem resposta." />
+      <h2 className="sr-only">Experimentos e pensamentos</h2>
       <LabView />
     </Shell>
   );

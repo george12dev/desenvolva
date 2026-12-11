@@ -97,6 +97,7 @@ function Evolution() {
   return (
     <>
       <PageHead title="Evolução" sub="Um retrato do que você tem praticado e do caminho até aqui." />
+      <h2 className="sr-only">Resumo</h2>
       <Summary />
     </>
   );

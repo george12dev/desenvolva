@@ -1,4 +1,5 @@
 /* Service worker do DESENVOLVA: guarda a casca do app para abrir sem internet e mostra os lembretes.
+   Também guarda os áudios da voz guiada já ouvidos (ou baixados ao abrir uma prática).
    Os dados vêm da API; a última cópia fica no localStorage e as ações feitas offline vão para uma fila. */
 const CACHE = "desenvolva-v2";
 const SHELL = ["/", "/treinar/", "/biblioteca/", "/evolucao/", "/perfil/", "/entrar/", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png"];
@@ -17,7 +18,8 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("/"))));
     return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  // Áudios da voz guiada: o nome muda quando o texto muda, então o que está guardado vale para sempre.
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/voz/")) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })));
   }
 });

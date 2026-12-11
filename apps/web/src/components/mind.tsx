@@ -6,16 +6,16 @@ import { act } from "@/lib/api";
 import { useApp } from "./app-context";
 import { Icon } from "./ui";
 import { GearTips } from "./equipment";
-import { nextVoice, say, setVoiceOn, stopVoice, voiceCount, voiceIsNatural, voiceName, voiceOn, voiceSupported } from "@/lib/voice";
+import { prefetchVoice, say, setVoiceOn, stopVoice, voiceName, voiceOn, voiceSupported } from "@/lib/voice";
 import { VOICE_LINES, spokenCue } from "@desenvolva/shared";
 
-function bell(ctx: AudioContext | null) {
+function bell(ctx: AudioContext | null, vol = 0.25) {
   if (!ctx) return;
   try {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.value = 528; o.type = "sine";
     g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.05);
+    g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.05);
     g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 3);
     o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 3);
   } catch { /* sem áudio */ }
@@ -32,9 +32,6 @@ export function MindPlayer({ id, mins }: { id: string; mins: number }) {
 
   const [voice, setVoice] = useState(() => voiceOn());
   const canVoice = voiceSupported();
-  const [vName, setVName] = useState<string | null>(null);
-  const [vCount, setVCount] = useState(0);
-  const [vNatural, setVNatural] = useState(true);
   const step = Math.min(m.cues.length - 1, Math.floor(el / (total / m.cues.length)));
   const spoken = useRef(-1);
   const closing = useRef(false);
@@ -44,21 +41,21 @@ export function MindPlayer({ id, mins }: { id: string; mins: number }) {
     bell(audio.current);
     // Depois do sino, a voz apresenta a prática e lê o primeiro passo.
     const t = setTimeout(() => { spoken.current = 0; say(...VOICE_LINES.intro(m.name), ...spokenCue(m.cues[0])); }, 1500);
-    // As vozes chegam depois em alguns navegadores: mostra o nome da voz quando aparecer.
-    const show = () => { setVName(voiceName()); setVCount(voiceCount()); setVNatural(voiceIsNatural()); };
-    show(); const t2 = setTimeout(show, 1200);
-    if (canVoice) window.speechSynthesis.addEventListener?.("voiceschanged", show);
-    return () => { clearTimeout(t); clearTimeout(t2); if (canVoice) window.speechSynthesis.removeEventListener?.("voiceschanged", show); if (!closing.current) stopVoice(); audio.current?.close().catch(() => {}); };
+    // Guarda os áudios desta prática para a próxima vez funcionar sem internet.
+    prefetchVoice(m);
+    return () => { clearTimeout(t); if (!closing.current) stopVoice(); audio.current?.close().catch(() => {}); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!run) return;
     const t = setInterval(() => setEl(v => v + 1), 1000);
     return () => clearInterval(t);
   }, [run]);
-  // Cada passo novo é lido uma vez, no ritmo do tempo da prática.
+  // Cada passo novo é lido uma vez, no ritmo do tempo da prática. Com a voz desligada,
+  // um sino baixinho avisa a troca de passo (para quem está de olhos fechados).
   useEffect(() => {
     if (spoken.current < 0 || step === spoken.current || el >= total) return;
-    spoken.current = step; say(...spokenCue(m.cues[step]));
+    spoken.current = step;
+    if (voice) say(...spokenCue(m.cues[step])); else bell(audio.current, 0.08);
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   // Mantém a tela acesa durante a prática, para o tempo e a voz não pararem com os olhos fechados.
   useEffect(() => {
@@ -105,12 +102,7 @@ export function MindPlayer({ id, mins }: { id: string; mins: number }) {
             <Icon n={voice ? "sound" : "mute"} />{voice ? "Voz guiada ligada" : "Voz guiada desligada"}
           </button>
         )}
-        {canVoice && voice && vName && (
-          <p className="xs dim">
-            Voz: {vName}{vCount > 1 && <> · <button className="link xs" onClick={() => { setVName(nextVoice()); setVNatural(voiceIsNatural()); }}>Ouvir outra voz</button></>}
-            {!vNatural && <><br />Dica: a voz fica mais natural no navegador Edge, ou baixando uma voz “Melhorada” nos ajustes de fala do aparelho.</>}
-          </p>
-        )}
+        {canVoice && voice && <p className="xs dim">Voz: {voiceName()}</p>}
         <p className="xs dim">Pode encerrar quando quiser. Conta como prática do mesmo jeito.</p>
       </div>
     </div>

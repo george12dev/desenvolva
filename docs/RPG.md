@@ -92,3 +92,14 @@ O Início mostra a meta de hoje, um checklist curto e numerado (com barra de pro
 ## Seu caminho no app (`packages/shared/src/path.ts`)
 
 Abaixo da meta de hoje, a ordem sugerida para conhecer o app, um passo por vez: missão, atenção plena, leitura, autoestima, Bestiário, habilidade, mentor, experimento, equipar, livro e, por último, chefe. Mostra só o próximo, com "Ver a ordem completa". Cada passo se marca sozinho pelo histórico; nada fica bloqueado e dá para fazer fora de ordem. Com o RPG discreto, os passos do RPG saem. Some quando tudo já foi visto.
+
+## Guia pelos NPCs (`packages/shared/src/guide.ts`)
+
+A jornada é conduzida como conversa com NPCs, um passo de cada vez. O guia principal é a Instrutora Nina enquanto Aprendiz e o mestre da classe depois; outros mentores apresentam partes do app.
+
+- Missão de NPC em quatro etapas, como num diário de missões: falar (marcador **!**), aceitar, fazer as tarefas e voltar para receber (marcador **?**). O item já é ganho quando a tarefa termina (regra de sempre); voltar é ouvir a despedida e ver o que ganhou.
+- Ordem: voltar para receber vem primeiro; depois Nina, Habilidades (se houver pontos), Equipar (se houver item), Biblioteca (Epicteto), mentor da região da classe, autoestima (Sêneca), Laboratório (Rui), escolher a classe (quando dá), mestre da classe e chefes (Marco Aurélio).
+- A tarefa em andamento do guia principal segura o tutorial; as de outros mentores vão para o fim. Só um **!** por vez.
+- Apresentações somem quando a parte já foi usada ou com "Já sei usar". "Agora não" adia até amanhã. Nada fica bloqueado e nada dá ou tira XP.
+- `shownWindows`: a barra mostra só as janelas que um NPC já apresentou ou que você já usou (Missões e Mapa sempre). Atalhos de teclado e a Jornada abrem todas, e "Todas as janelas" mostra todas na barra.
+- A memória do guia (visto, recebido, adiado, todas as janelas) fica no aparelho (`localStorage`). Com o RPG discreto, o guia some e volta "Seu caminho no app".

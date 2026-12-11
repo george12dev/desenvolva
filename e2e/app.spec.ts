@@ -6,12 +6,16 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await enter(page);
   await expect(page.getByText("Meta de hoje", { exact: true })).toBeVisible();
   await expect(page.locator(".next.day .daylist li")).toHaveCount(3);
-  await expect(page.getByTestId("app-path")).toContainText("Fazer uma missão");
+  await expect(page.getByTestId("guide-pointer")).toContainText("Instrutora Nina"); // o guia aponta quem procurar
   await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
   await expect(nav).toHaveText(["Início", "Treinar", "Laboratório", "Jornada", "Biblioteca"]);
-  await expect(page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("button")).toHaveCount(6);
+  // no começo, só Missões e Mapa (o resto aparece quando um mentor apresenta) e "Todas"
+  const bar = page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("button");
+  await expect(bar).toHaveText([/Missões/, /Mapa/, /Todas/]);
+  await page.locator("#hot-todas").click();
+  await expect(bar).toHaveCount(6);
   await expect(page.getByText("Seus seis caminhos")).toBeHidden();
   await page.getByText("Ver mais").click();
   await expect(page.getByText("Seus seis caminhos")).toBeVisible();
@@ -176,7 +180,7 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await expect(accept).toBeHidden();
   await expect(dlg).toContainText("No fim: Colar");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("heading", { name: "Missões ativas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Diário de missões" })).toBeVisible();
   await expect(page.locator(".quest", { hasText: "Sêneca" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Mudança de classe" })).toBeVisible();
 });
@@ -188,6 +192,9 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
   await page.goto("/jornada/");
+  const all = page.locator("#hot-todas"); // as janelas aparecem quando um mentor apresenta, ou todas de uma vez
+  await expect(page.locator("#hot-mapa")).toBeVisible();
+  if (await all.isVisible()) await all.click();
   await page.locator("#hot-mochila").click();
   await expect(page.getByRole("region", { name: "Janela Mochila" })).toBeVisible();
   await page.getByRole("tab", { name: "Equip", exact: true }).click();
@@ -213,13 +220,35 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
 test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async ({ page }) => {
   await enter(page);
   await page.goto("/jornada/?tab=missoes");
-  await page.getByRole("button", { name: "Instrutora Nina", exact: true }).click(); // atalho da cena 2.5D do Campo de Treino
+  await page.getByRole("button", { name: /^Instrutora Nina/ }).first().click(); // atalho da cena 2.5D do Campo de Treino
+  await expect(page.getByRole("dialog")).toContainText("Instrutora Nina");
+  await page.getByRole("dialog").getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Ver todas as tarefas" }).click();
   await expect(page.getByRole("dialog")).toContainText("Fita de Aprendiz");
   await page.keyboard.press("Escape");
   await page.goto("/jornada/?tab=bestiario");
   await expect(page.getByRole("button", { name: /Termômetro/ })).toBeVisible();
   await page.getByRole("button", { name: "Um monstro apareceu agora" }).click();
   await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
+});
+
+test("guia pelos NPCs: o Início aponta a Nina, ela oferece a missão e o diário mostra a tarefa", async ({ page }) => {
+  await enter(page);
+  const ptr = page.getByTestId("guide-pointer");
+  await expect(ptr).toContainText("Instrutora Nina");
+  await ptr.getByRole("button", { name: "Falar" }).click();
+  const dlg = page.getByRole("dialog");
+  await expect(dlg).toContainText("Bem-vindo ao Campo de Treino");
+  await dlg.getByRole("button", { name: "Continuar" }).click();
+  await dlg.getByRole("button", { name: "Aceitar a missão" }).click();
+  await expect(page.locator(".toast")).toContainText("Missão de Instrutora Nina aceita");
+  await expect(dlg).toContainText("Tarefa 1 de 3: Primeiro passo");
+  await page.keyboard.press("Escape");
+  await page.locator("#hot-mapa").click();
+  const win = page.getByRole("region", { name: "Janela Mapa" });
+  await expect(win.getByTestId("guide-card")).toBeVisible();
+  await expect(win.getByRole("heading", { name: "Diário de missões" })).toBeVisible();
+  await expect(win.locator(".quest", { hasText: "Primeiro passo" })).toBeVisible();
 });
 
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {

@@ -11,6 +11,7 @@ import { BossSprite, CharacterSprite, DropIcon, ItemIcon, MentorSprite, MonsterS
 import { ThoughtSheet } from "./bestiary";
 import { Bar, Icon } from "./ui";
 import { TrainingGround } from "./scenes";
+import { QuestLog, useGuide, useNpcClick } from "./guide";
 
 const REGION_IDS = ["floresta", "vale", "montanhas", "jardim", "templo", "horizonte"] as const;
 type RegionId = (typeof REGION_IDS)[number];
@@ -72,12 +73,14 @@ export function MentorSheet({ id }: { id: string }) {
 }
 
 function MentorRow({ m, tag }: { m: Mentor; tag?: string }) {
-  const { state, sheet } = useApp();
+  const { state } = useApp();
+  const { marks } = useGuide();
+  const npcClick = useNpcClick();
   const st = questStatus(state, m, state.rpg.quests[m.id]);
   const label = st.done ? "Missões concluídas" : st.started ? `Missão ${st.step + 1} de ${m.quests.length}: ${m.quests[st.step].title}` : m.role;
   return (
-    <button className="li" onClick={() => sheet(<MentorSheet id={m.id} />)}>
-      <MentorSprite m={m} size={44} />
+    <button className="li" onClick={() => npcClick(m.id)}>
+      <span className="npc-face sm"><MentorSprite m={m} size={44} />{marks[m.id] && <span className={`npc-mark ${marks[m.id] === "?" ? "q" : ""}`} aria-label={marks[m.id] === "?" ? "recompensa para receber" : "tem algo para você"}>{marks[m.id]}</span>}</span>
       <div className="tx"><b>{m.name} {tag && <span className="chip sel xs" style={{ marginLeft: 6, display: "inline-flex", verticalAlign: "middle", padding: "2px 8px" }}>{tag}</span>}</b><span>{label}</span></div>
       {st.done ? <Icon n="check" /> : !st.started ? <span className="chip xs">Novo</span> : null}
     </button>
@@ -230,37 +233,6 @@ function BossSheet({ id }: { id: string }) {
   );
 }
 
-/** Missões em andamento, no topo: a missão atual de cada mentor, o progresso e o item do fim. */
-function ActiveQuests() {
-  const { sheet } = useApp();
-  const list = useActiveQuests();
-  if (!list.length) return null;
-  return (
-    <section aria-labelledby="ativas-t">
-      <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
-        <h2 id="ativas-t" className="sec-t" style={{ margin: 0 }}>Missões ativas</h2>
-        <span className="chip">{list.length} de {ACTIVE_SOFT_MAX}</span>
-      </div>
-      <div className="quests">{list.map(({ m, st }) => {
-        const q = m.quests[st.step], p = st.progress[st.step], reward = ITEM_BY_ID[m.reward];
-        return (
-          <button key={m.id} className="quest" onClick={() => sheet(<MentorSheet id={m.id} />)}>
-            <span className="face"><MentorSprite m={m} size={44} /></span>
-            <span className="tx">
-              <span className="xs mut">{m.name} · missão {st.step + 1} de {m.quests.length}</span>
-              <b>{q.title}</b>
-              <span className="sm mut">{q.text}</span>
-              <span className="prog"><Bar pct={(Math.min(p.have, p.need) / p.need) * 100} color="var(--teal)" /><span className="xs mut">{Math.min(p.have, p.need)} / {p.need}</span></span>
-              {reward && <span className="xs gold">No fim: {reward.name}</span>}
-            </span>
-          </button>
-        );
-      })}</div>
-      <p className="xs dim" style={{ marginTop: 8 }}>Focar em até {ACTIVE_SOFT_MAX} costuma pesar menos. Missão parada não expira nem perde progresso.</p>
-    </section>
-  );
-}
-
 /** Prévia da mudança de classe para o Aprendiz: as seis classes e as que combinam com o que você mais pratica. */
 function ClassPreview() {
   const { state, content, sheet } = useApp();
@@ -293,7 +265,7 @@ export function WorldPanel() {
   return (
     <>
       <TrainingGround />
-      <ActiveQuests />
+      <QuestLog />
       <h2 className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
       <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem três missões curtas, sem prazo, que terminam num item. Comece pelo Campo de Treino.</p>
       <Mentors />

@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import { EMPTY_GUIDE, guideMarks, guideNow, guideQueue, INTROS, MENTORS, NEW_CHARACTER, questLog, shownWindows } from "../src";
+import type { GuideMemory, UserState } from "../src";
+
+const base = (): UserState => ({
+  profile: { id: "u", name: "", priorities: [], frequency: 4, difficulty: 2, xpConfig: {} as never, favorites: [], timezone: "America/Sao_Paulo", onboarded: true, tourDone: false, isAdmin: false, maxLevel: 1, reroll: { day: "", n: 0 }, createdAt: 0, reminder: { enabled: false, time: "19:00", days: [] }, rpgHidden: false },
+  xp: [], completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, books: [], readingLogs: [], readingNotes: [], achievements: {}, rpg: { character: NEW_CHARACTER(0), skills: {}, thoughts: [], cards: {}, items: {}, equipment: {}, sockets: {}, bosses: [], quests: {} }
+});
+const mem = (m: Partial<GuideMemory> = {}): GuideMemory => ({ ...EMPTY_GUIDE, seen: [], heard: [], later: {}, ...m });
+const TODAY = "2026-12-11";
+const PRESSURE = /atras|perdeu|deveria|obrigat|sequ[êe]ncia|streak|\bxp\b|ansiedade (menor|baixou)/i;
+
+const ninaDone = (s: UserState) => {
+  s.rpg.quests.nina = { startedTs: 1, doneTs: 10 };
+  s.completions.push({ id: "c", ts: 2, activityId: "a1", note: "", safety: false, repeat: false });
+  s.mindfulness.push({ id: "m", ts: 3, practiceId: "m1", plannedSecs: 60, secs: 60, note: "" });
+  s.rpg.thoughts.push({ id: "t", ts: 4, monsterId: "remoedor", thought: "", response: "x", kind: "acao" });
+};
+
+describe("guia da jornada pelos NPCs", () => {
+  it("começa pela Nina, com ! e a oferta de aceitar a missão", () => {
+    const t = guideNow(base(), mem(), TODAY)!;
+    expect(t.npc.id).toBe("nina");
+    expect(t).toMatchObject({ mark: "!", stage: "falar", action: { k: "accept", mentor: "nina" } });
+    expect(guideMarks(base(), mem(), TODAY)).toEqual({ nina: "!" });
+  });
+
+  it("depois de aceitar, mostra a tarefa atual e o que abre", () => {
+    const s = base();
+    s.rpg.quests.nina = { startedTs: 1, doneTs: null };
+    const t = guideNow(s, mem(), TODAY)!;
+    expect(t).toMatchObject({ stage: "fazer", mark: null, action: { k: "today" } });
+    s.completions.push({ id: "c", ts: 2, activityId: "a1", note: "", safety: false, repeat: false });
+    expect(guideNow(s, mem(), TODAY)!.lines[0]).toMatch(/Tarefa 2 de 3/);
+  });
+
+  it("terminada a missão, pede para voltar (?) e só some depois de receber", () => {
+    const s = base();
+    ninaDone(s);
+    expect(guideNow(s, mem(), TODAY)).toMatchObject({ stage: "voltar", mark: "?", action: { k: "claim", mentor: "nina" } });
+    expect(guideMarks(s, mem(), TODAY).nina).toBe("?");
+    expect(guideNow(s, mem({ heard: ["nina"] }), TODAY)!.id).not.toBe("missao:nina");
+  });
+
+  it("apresentações somem quando a parte já foi usada ou dispensada", () => {
+    const s = base();
+    ninaDone(s);
+    const m = mem({ heard: ["nina"] });
+    expect(guideNow(s, m, TODAY)!.id).toBe("intro:biblioteca");
+    s.reads.l1 = 1;
+    expect(guideNow(s, m, TODAY)!.id).toBe("missao:lia"); // mentor da região do Aprendiz
+    expect(guideNow(s, mem({ heard: ["nina"], seen: ["biblioteca"] }), TODAY)!.id).toBe("missao:lia");
+  });
+
+  it("'agora não' adia só até amanhã", () => {
+    const s = base();
+    const later = mem({ later: { "missao:nina": TODAY } });
+    expect(guideNow(s, later, TODAY)!.id).not.toBe("missao:nina");
+    expect(guideNow(s, later, "2026-12-12")!.id).toBe("missao:nina");
+  });
+
+  it("a tarefa de outro mentor não trava o tutorial", () => {
+    const s = base();
+    ninaDone(s);
+    s.rpg.quests.lia = { startedTs: 20, doneTs: null };
+    const q = guideQueue(s, mem({ heard: ["nina"] }), TODAY);
+    expect(q[0].id).toBe("intro:biblioteca");
+    expect(q[q.length - 1].id).toBe("missao:lia");
+  });
+
+  it("sem nada novo, o guia lembra da meta de hoje; com o RPG discreto, some", () => {
+    const s = base();
+    const all = mem({ seen: INTROS.map(i => i.id), heard: MENTORS.map(m => m.id), later: Object.fromEntries(MENTORS.map(m => [`missao:${m.id}`, TODAY])) });
+    expect(guideNow(s, all, TODAY)).toMatchObject({ stage: "livre", action: { k: "today" } });
+    s.profile.rpgHidden = true;
+    expect(guideNow(s, mem(), TODAY)).toBeNull();
+  });
+
+  it("diário de missões mostra a oferta e as aceitas, com a etapa", () => {
+    const s = base();
+    expect(questLog(s, mem(), TODAY).map(e => [e.mentor.id, e.stage])).toEqual([["nina", "falar"]]);
+    s.rpg.quests.nina = { startedTs: 1, doneTs: null };
+    expect(questLog(s, mem(), TODAY)[0]).toMatchObject({ stage: "fazer", task: { title: "Primeiro passo", need: 1 } });
+  });
+
+  it("a barra mostra as janelas conforme os NPCs apresentam (ou todas, se pedir)", () => {
+    const s = base();
+    expect(shownWindows(s, mem())).toEqual(["missoes", "mapa"]);
+    ninaDone(s);
+    expect(shownWindows(s, mem({ heard: ["nina"] }))).toEqual(expect.arrayContaining(["mochila", "equipamento", "bestiario"]));
+    expect(shownWindows(base(), mem({ allWindows: true }))).toHaveLength(6);
+  });
+
+  it("os textos não cobram", () => {
+    for (const i of INTROS) expect(i.lines.join(" ")).not.toMatch(PRESSURE);
+    const s = base();
+    for (const st of [mem(), mem({ heard: ["nina"] })]) for (const t of guideQueue(s, st, TODAY)) expect(`${t.lines.join(" ")} ${t.pointer}`).not.toMatch(PRESSURE);
+  });
+});

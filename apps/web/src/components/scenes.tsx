@@ -10,8 +10,8 @@ import { useChar } from "./character";
 import { useGear } from "./equipment";
 import { charLook } from "./pixel";
 import { IsoScene, type SceneActor, type SceneDef, type SceneProp } from "./iso-scene";
-import { MentorSheet } from "./world";
 import { MonsterSheet } from "./bestiary";
+import { useGuide, useNpcClick } from "./guide";
 
 const HAT: Record<string, Parameters<typeof mentorLook>[1]> = { lia: "erudito", tome: "andarilho", rui: "sentinela", seneca: "aprendiz", epicteto: "aprendiz", marco: "guardiao",
   nina: "aprendiz", iara: "andarilho", bento: "erudito", yara: "sentinela", otto: "alquimista", cora: "menestrel", davi: "guardiao" };
@@ -24,9 +24,10 @@ function usePlayer(): SceneActor["look"] {
 const blockedBy = (props: SceneProp[]) => { const s = new Set(props.filter(p => p.kind !== "flowers").map(p => `${p.x},${p.y}`)); return (x: number, y: number) => s.has(`${x},${y}`); };
 
 /** Campo de Treino: calçamento, bonecos de treino, cerca, placa. A Instrutora Nina e o mestre da sua classe ficam por ali. */
-export function TrainingGround() {
-  const { sheet } = useApp();
+export function TrainingGround({ title = true }: { title?: boolean }) {
   const c = useChar();
+  const { marks } = useGuide();
+  const npcClick = useNpcClick();
   const look = usePlayer();
   const { training, master } = mentorsFor(c.cls);
   const def = useMemo<SceneDef>(() => {
@@ -40,15 +41,15 @@ export function TrainingGround() {
     ];
     const actors: SceneActor[] = [
       { id: "player", kind: "char", look, x: 5, y: 4, wander: true, trainAt: [6, 1], label: `Você: ${c.cls.name}` },
-      { id: training.id, kind: "char", look: mentorLook(training, HAT[training.id] ?? "aprendiz"), x: 3, y: 2, dir: "se", label: training.name, onClick: () => sheet(<MentorSheet id={training.id} />) }
+      { id: training.id, kind: "char", look: mentorLook(training, HAT[training.id] ?? "aprendiz"), x: 3, y: 2, dir: "se", label: training.name, mark: marks[training.id], onClick: () => npcClick(training.id) }
     ];
-    if (master) actors.push({ id: master.id, kind: "char", look: mentorLook(master, HAT[master.id] ?? "aprendiz"), x: 2, y: 5, dir: "e", label: master.name, onClick: () => sheet(<MentorSheet id={master.id} />) });
+    if (master) actors.push({ id: master.id, kind: "char", look: mentorLook(master, HAT[master.id] ?? "aprendiz"), x: 2, y: 5, dir: "e", label: master.name, mark: marks[master.id], onClick: () => npcClick(master.id) });
     const tile = (x: number, y: number): Tile => (x >= 3 && x <= 8 && y >= 1 && y <= 5 ? "stone" : (x === 2 || y === 6) && x < 9 ? "path" : "grass");
     return { cols: 10, rows: 8, theme: "campo", tile, props, actors, blocked: blockedBy(props) };
-  }, [look, c.cls.name, training, master, sheet]);
+  }, [look, c.cls.name, training, master, marks[training.id], master && marks[master.id]]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section aria-labelledby="campo-t">
-      <h2 id="campo-t" className="sec-t" style={{ margin: "18px 0 8px" }}>Campo de Treino</h2>
+      <h2 id="campo-t" className={title ? "sec-t" : "sr-only"} style={{ margin: "18px 0 8px" }}>Campo de Treino</h2>
       <IsoScene def={def} label={`Campo de Treino: seu personagem treina num boneco; ${training.name}${master ? ` e ${master.name}` : ""} estão por perto.`} />
     </section>
   );
@@ -57,11 +58,14 @@ export function TrainingGround() {
 const REGION_THEME: Record<string, SceneDef["theme"]> = { floresta: "floresta", vale: "vale", montanhas: "montanhas", jardim: "jardim", templo: "templo", horizonte: "horizonte" };
 
 /** A região da sua classe, com o mentor dela e os monstros que você já encontrou flutuando por ali. */
-export function RegionScene() {
+export function RegionScene({ at }: { at?: string }) {
   const { state, content, sheet } = useApp();
   const c = useChar();
   const look = usePlayer();
-  const region = REGION_THEME[c.cls.region] ? c.cls.region : "floresta";
+  const { marks } = useGuide();
+  const npcClick = useNpcClick();
+  const want = at ?? c.cls.region;
+  const region = REGION_THEME[want] ? want : "floresta";
   const name = content.regions.find(r => r.id === region)?.name ?? "Região";
   const mentor = Object.values(MENTOR_BY_ID).find(m => !m.kind && m.region === region);
   const known = useMemo(() => bestiary(state.rpg).filter(b => b.known).slice(0, 5).map(b => b.monster), [state.rpg]);
@@ -73,12 +77,12 @@ export function RegionScene() {
       { kind: "bush", x: 4, y: 0, seed: 3 }, { kind: "flowers", x: 3, y: 5, seed: 4 }, { kind: "flowers", x: 7, y: 3, seed: 2 }, { kind: "sign", x: 5, y: 7 }
     ];
     const actors: SceneActor[] = [{ id: "player", kind: "char", look, x: 4, y: 4, wander: true, label: `Você: ${c.cls.name}` }];
-    if (mentor) actors.push({ id: mentor.id, kind: "char", look: mentorLook(mentor, HAT[mentor.id] ?? "aprendiz"), x: 2, y: 2, dir: "se", label: mentor.name, onClick: () => sheet(<MentorSheet id={mentor.id} />) });
+    if (mentor) actors.push({ id: mentor.id, kind: "char", look: mentorLook(mentor, HAT[mentor.id] ?? "aprendiz"), x: 2, y: 2, dir: "se", label: mentor.name, mark: marks[mentor.id], onClick: () => npcClick(mentor.id) });
     known.forEach((m, i) => actors.push({ id: m.id, kind: "mon", look: m.look, x: 6 + (i % 3), y: 3 + Math.floor(i / 3) * 2, wander: true, label: m.name, onClick: () => sheet(<MonsterSheet id={m.id} />) }));
     const tile = (x: number, y: number): Tile => (water && x >= 7 && y >= 5 ? "water" : Math.abs(x - y) <= 0 || (x + y === 9 && x > 3) ? "path" : "grass");
     const blockedProps = blockedBy(props);
     return { cols: 10, rows: 8, theme: REGION_THEME[region], tile, props, actors, blocked: (x, y) => blockedProps(x, y) || (water && x >= 7 && y >= 5) };
-  }, [look, c.cls.name, region, mentor, known, sheet]);
+  }, [look, c.cls.name, region, mentor, known, sheet, mentor && marks[mentor.id]]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section aria-labelledby="regiao-t" style={{ marginBottom: 16 }}>
       <h2 id="regiao-t" className="sec-t" style={{ margin: "18px 0 4px" }}>{name}</h2>
@@ -86,4 +90,12 @@ export function RegionScene() {
       <IsoScene def={def} label={`${name}: seu personagem passeia${mentor ? `, ${mentor.name} está por perto` : ""}${known.length ? ` e ${known.length} ${known.length === 1 ? "monstro" : "monstros"} flutuam por ali` : ""}.`} />
     </section>
   );
+}
+
+/** Cena do Mapa: onde está o NPC da conversa de agora (Campo de Treino ou a região do mentor). */
+export function GuideScene() {
+  const { now } = useGuide();
+  const npc = now?.npc;
+  if (!npc || npc.kind) return <TrainingGround />;
+  return <RegionScene at={npc.region} />;
 }

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { enter, suggestedMission, xpOnHome } from "./helpers";
 
-test("Início mostra o checklist do dia e 4 abas", async ({ page }) => {
+test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await enter(page);
   await expect(page.getByText("Meta de hoje", { exact: true })).toBeVisible();
   await expect(page.locator(".next.day .daylist li")).toHaveCount(3);
@@ -10,7 +10,7 @@ test("Início mostra o checklist do dia e 4 abas", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
-  await expect(nav).toHaveText(["Início", "Praticar", "Biblioteca", "Evolução"]);
+  await expect(nav).toHaveText(["Início", "Treinar", "Laboratório", "Jornada", "Biblioteca"]);
   await expect(page.getByText("Seus seis caminhos")).toBeHidden();
   await page.getByText("Ver mais").click();
   await expect(page.getByText("Seus seis caminhos")).toBeVisible();
@@ -72,11 +72,12 @@ test("sem internet, a ação fica na fila e é enviada quando a conexão volta",
   await expect.poll(() => xpOnHome(page)).toBeGreaterThan(before);
 });
 
-test("personagem aparece no Início e em Evolução, e o RPG discreto esconde tudo", async ({ page }) => {
+test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo", async ({ page }) => {
   await enter(page);
   await expect(page.locator(".charstrip")).toContainText(/Nv base \d+ · Aprendiz Nv \d+/);
-  await page.goto("/evolucao/?tab=jornada"); // endereço antigo
-  await expect(page.getByRole("tab", { name: "Personagem" })).toHaveAttribute("aria-selected", "true");
+  await page.goto("/evolucao/?tab=jornada"); // endereço antigo: vai para a Jornada
+  await expect(page).toHaveURL(/\/jornada\//);
+  await expect(page.getByRole("tab", { name: "Ficha" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { name: "Aprendiz" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Personagem: Aprendiz" })).toBeVisible();
   await page.goto("/perfil/");
@@ -97,7 +98,7 @@ test("árvore de habilidades: um ponto desbloqueia uma técnica real", async ({ 
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
-  await page.goto("/evolucao/?tab=personagem&win=habilidades");
+  await page.goto("/jornada/?tab=ficha&win=habilidades");
   await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
   await page.getByRole("button", { name: /Varredura Corporal/ }).click();
   const dlg = page.getByRole("dialog");
@@ -109,7 +110,8 @@ test("árvore de habilidades: um ponto desbloqueia uma técnica real", async ({ 
 
 test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   await enter(page);
-  await page.goto("/treinar/?tab=laboratorio");
+  await page.goto("/treinar/?tab=laboratorio"); // endereço antigo: vai para o Laboratório
+  await expect(page).toHaveURL(/\/laboratorio\//);
   await page.getByRole("button", { name: "Registrar pensamento" }).click();
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("button", { name: /Remoedor/ }).click();
@@ -117,14 +119,14 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   await dlg.getByLabel("O que você fez mesmo assim").fill("Mandei a mensagem e fui dormir sem reler.");
   await dlg.getByRole("button", { name: "Registrar" }).click();
   await expect(page.locator(".toast")).toContainText(/Remoedor/);
-  await page.goto("/evolucao/?tab=personagem&win=bestiario");
+  await page.goto("/jornada/?tab=bestiario");
   await page.getByRole("button", { name: /Remoedor/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Mandei a mensagem"); // na carta (ou entre as respostas, se a carta já existia)
 });
 
 test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page }) => {
   await enter(page);
-  await page.goto("/evolucao/?tab=personagem&win=equipamento");
+  await page.goto("/jornada/?tab=ficha&win=equipamento");
   await page.getByText("Itens", { exact: true }).click();
   await page.getByRole("button", { name: /Bastão de Aprendiz/ }).last().click();
   const dlg = page.getByRole("dialog");
@@ -136,7 +138,8 @@ test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page 
 
 test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar um mentor", async ({ page }) => {
   await enter(page);
-  await page.goto("/evolucao/?tab=personagem&win=missoes");
+  await page.goto("/evolucao/?tab=personagem&win=missoes"); // endereço antigo: vai para Jornada › Missões
+  await expect(page.getByRole("tab", { name: "Missões" })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "Escolher um chefe" }).click();
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("radio", { name: "Jardim da Autovalorização" }).click();
@@ -166,7 +169,7 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
-  await page.goto("/evolucao/?tab=personagem");
+  await page.goto("/jornada/");
   await expect(page.getByRole("tab", { name: /Mochila/ })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: "Equip", exact: true }).click();
   await expect(page.getByRole("button", { name: /Bastão de Aprendiz/ })).toBeVisible();
@@ -176,15 +179,17 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
   await page.keyboard.press("Escape");
   await page.keyboard.press("Alt+KeyS");
   await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
+  await page.keyboard.press("Alt+KeyB"); // fora da Ficha: troca a parte da Jornada
+  await expect(page.getByRole("tab", { name: "Bestiário" })).toHaveAttribute("aria-selected", "true");
 });
 
 test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async ({ page }) => {
   await enter(page);
-  await page.goto("/evolucao/?tab=personagem&win=missoes");
+  await page.goto("/jornada/?tab=missoes");
   await page.getByRole("button", { name: /Instrutora Nina/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Fita de Aprendiz");
   await page.keyboard.press("Escape");
-  await page.goto("/evolucao/?tab=personagem&win=bestiario");
+  await page.goto("/jornada/?tab=bestiario");
   await expect(page.getByRole("button", { name: /Termômetro/ })).toBeVisible();
 });
 
@@ -193,8 +198,8 @@ test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) =>
   await page.goto("/treinar/");
   await page.locator("#tab-missoes").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#tab-laboratorio")).toBeFocused();
-  await expect(page.getByRole("tabpanel")).toContainText("Novo experimento");
+  await expect(page.locator("#tab-mindfulness")).toBeFocused();
+  await expect(page.getByRole("tabpanel")).toContainText("Mindfulness aqui não é para esvaziar a mente");
   await page.goto("/");
   const start = await suggestedMission(page);
   await start.focus(); await page.keyboard.press("Enter");
@@ -203,7 +208,7 @@ test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) =>
   await expect(start).toBeFocused();
 });
 
-for (const path of ["/", "/treinar/", "/treinar/?tab=laboratorio", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/biblioteca/", "/evolucao/", "/evolucao/?tab=personagem", "/evolucao/?tab=personagem&win=missoes", "/evolucao/?tab=personagem&win=bestiario", "/perfil/"]) {
+for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/laboratorio/", "/jornada/", "/jornada/?tab=missoes", "/jornada/?tab=bestiario", "/jornada/?tab=mapa", "/biblioteca/", "/evolucao/", "/perfil/"]) {
   test(`acessibilidade sem violações: ${path}`, async ({ page }) => {
     await enter(page);
     await page.goto(path);

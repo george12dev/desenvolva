@@ -62,7 +62,7 @@ export function practiceAction(v: Pick<SkillView, "skill">, open: (node: React.R
     case "stoic": return () => open(<StoicSheet id={p.id!} />);
     case "inventory": return () => open(<InventorySheet />);
     case "journal": return () => open(<JournalSheet />);
-    case "lab": return () => go("/treinar/?tab=laboratorio");
+    case "lab": return () => go("/laboratorio/");
     default: return null;
   }
 }

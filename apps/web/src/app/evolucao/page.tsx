@@ -4,11 +4,7 @@ import { Shell } from "@/components/shell";
 import { PredictionChart, RatingsChart } from "@/components/charts";
 import { HAPPENED } from "@/components/lab";
 import { ago, Empty, fmtD, Icon, localKey, PageHead, startOfDay } from "@/components/ui";
-import { TabPanel, Tabs } from "@/components/tabs";
-import { useTab } from "@/lib/use-tab";
-import { JourneyView } from "@/components/journey-view";
-import { CharacterPanel } from "@/components/character";
-import { CharacterWindows } from "@/components/windows";
+import { useEffect } from "react";
 import { useApp } from "@/components/app-context";
 
 function Summary() {
@@ -87,17 +83,21 @@ function Summary() {
     </>
   );
 }
-const TABS = ["resumo", "personagem"] as const;
+/** Endereços antigos do personagem (/evolucao/?tab=personagem&win=...) para a parte certa da Jornada. */
+function journeyUrl(win: string | null): string {
+  if (win === "missoes" || win === "bestiario" || win === "mapa") return `/jornada/?tab=${win}`;
+  if (win === "mochila" || win === "equipamento" || win === "habilidades") return `/jornada/?tab=ficha&win=${win}`;
+  return "/jornada/";
+}
 function Evolution() {
-  const { state } = useApp();
-  const [tab, setTab] = useTab("resumo", TABS);
-  const hidden = state.profile.rpgHidden;
-  const second = hidden ? "Jornada e títulos" : "Personagem";
+  useEffect(() => {
+    const q = new URLSearchParams(location.search), t = q.get("tab");
+    if (t === "personagem" || t === "jornada") location.replace(journeyUrl(q.get("win")));
+  }, []);
   return (
     <>
       <PageHead title="Evolução" sub="Um retrato do que você tem praticado e do caminho até aqui." />
-      <Tabs value={tab} onChange={setTab} items={[["resumo", "Resumo"], ["personagem", second]]} label="Visões da evolução" />
-      <TabPanel key={tab} tab={tab} label={tab === "resumo" ? "Resumo" : second}>{tab === "resumo" ? <Summary /> : (hidden ? <JourneyView /> : <><CharacterPanel /><CharacterWindows /></>)}</TabPanel>
+      <Summary />
     </>
   );
 }

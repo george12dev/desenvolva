@@ -48,7 +48,7 @@ function useShortcut() {
     if (s.kind === "activity") sheet(<ActivitySheet id={s.id!} />);
     else if (s.kind === "mind") sheet(<MindPlayer id={s.id!} mins={5} />);
     else if (s.kind === "stoic") sheet(<StoicSheet id={s.id!} />);
-    else if (s.kind === "lab") { closeSheet(); router.push("/treinar/?tab=laboratorio"); }
+    else if (s.kind === "lab") { closeSheet(); router.push("/laboratorio/"); }
     else if (s.kind === "thought") import("./bestiary").then(m => sheet(<m.ThoughtSheet />));
   };
 }

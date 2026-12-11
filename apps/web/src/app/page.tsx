@@ -4,7 +4,7 @@
    sugestão) ou "parar por hoje" (fecha o dia sem culpa). O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { appPath, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, skillLevel, skillPoints, xpAmount, type DayItem, type NextStep as Step } from "@desenvolva/shared";
+import { appPath, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -14,10 +14,10 @@ import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
 import { DropIcon, MentorSprite } from "@/components/pixel";
 import { WINDOWS } from "@/components/windows";
+import { Attributes } from "@/components/ficha";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
-const DEST: Record<string, string> = { atencao: "/treinar/?tab=missoes", mindful: "/treinar/?tab=mindfulness", estima: "/treinar/?tab=autoestima", confianca: "/laboratorio/", coragem: "/treinar/?tab=missoes", autonomia: "/biblioteca/?tab=estoicismo" };
 
 const stepLabel = (step: Step) => step.kind === "experiment" ? "Registrar agora" : step.kind === "quest" ? "Continuar" : step.kind === "boss" ? "Ver o degrau" : "Começar";
 
@@ -203,7 +203,6 @@ function Home() {
   const L = levelInfo(state, content.levels);
   const h = new Date().getHours();
   const greet = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-  const pts = skillPoints(state);
   const wk = state.xp.filter(t => t.ts > Date.now() - 7 * 864e5 && t.src !== "read");
   const wkActs = new Set(wk.map(t => t.src + t.ref + new Date(t.ts).toDateString())).size;
   return (
@@ -222,15 +221,7 @@ function Home() {
       {!state.profile.rpgHidden && <Windows />}
       <details className="more">
         <summary>Ver mais</summary>
-        <h2 className="sec-t" style={{ marginTop: 14 }}>Seus seis caminhos</h2>
-        <div className="attrs">
-          {content.skills.map(s => { const l = skillLevel(pts[s.id]); return (
-            <Link key={s.id} className="attr" href={DEST[s.id]}>
-              <SkillIcon skill={s} /><div><div className="nm">{s.name}</div><div className="lv">Nv {l.lv}</div></div>
-              <div className="bar"><i style={{ width: `${l.pct}%`, background: s.color }} /></div>
-            </Link>
-          ); })}
-        </div>
+        <Attributes title="Seus seis caminhos" note={false} />
         <div className="card" style={{ marginTop: 16 }}><div className="hd"><h3>Atividades recentes</h3><Link className="link" href="/evolucao/">Ver evolução</Link></div><Feed items={feed(state.xp, 5)} skills={SK} />
           <p className="xs dim" style={{ marginTop: 10 }}>Nos últimos 7 dias: {wkActs} atividades. Isso é só um retrato, não uma meta.</p></div>
       </details>

@@ -1,6 +1,6 @@
 "use client";
 /* Jornada: o lado RPG em um lugar só, em quatro partes (Ficha, Missões, Bestiário, Mapa).
-   A Ficha junta personagem, Mochila, Equipar e Habilidades. Com o RPG discreto, mostra só regiões e títulos.
+   A Ficha junta personagem, atributos, atalhos e runas, e as janelas Mochila, Equipar e Habilidades. Com o RPG discreto, mostra só regiões e títulos.
    Atalhos: Alt + B, U, M trocam de parte; Alt + E, Q, S abrem uma janela da Ficha. */
 import Link from "next/link";
 import { useEffect } from "react";
@@ -14,6 +14,7 @@ import { CharacterWindows, WINDOWS, type WinId } from "@/components/windows";
 import { WorldPanel } from "@/components/world";
 import { Bestiary } from "@/components/bestiary";
 import { JourneyView } from "@/components/journey-view";
+import { Attributes, HardMoment } from "@/components/ficha";
 
 const PARTS = ["ficha", "missoes", "bestiario", "mapa"] as const;
 type Part = (typeof PARTS)[number];
@@ -56,7 +57,7 @@ function Journey() {
       <PageHead title="Jornada" sub="Seu personagem, as missões dos mentores e o que você já venceu." />
       <Tabs value={tab} onChange={setTab} items={ITEMS} label="Partes da jornada" />
       <TabPanel key={tab} tab={tab} label={ITEMS.find(([k]) => k === tab)![1]}>
-        {tab === "ficha" ? <><CharacterPanel /><CharacterWindows ids={FICHA} /></>
+        {tab === "ficha" ? <><CharacterPanel /><Attributes /><HardMoment /><CharacterWindows ids={FICHA} /></>
           : tab === "missoes" ? <WorldPanel />
           : tab === "bestiario" ? <Bestiary />
           : <><h2 className="sec-t" style={{ marginTop: 0 }}>Mapa e regiões</h2><JourneyView /></>}

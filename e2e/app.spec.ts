@@ -93,6 +93,16 @@ test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo"
   await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "false");
 });
 
+test("Ficha da Jornada: atributos, atalhos para um momento difícil e runas", async ({ page }) => {
+  await enter(page);
+  await page.goto("/jornada/");
+  await expect(page.getByRole("heading", { name: "Atributos" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Runas" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Respirar" })).toBeVisible();
+  await page.getByRole("button", { name: "Um pensamento apareceu" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
+});
+
 test("árvore de habilidades: um ponto desbloqueia uma técnica real", async ({ page }) => {
   await enter(page);
   await (await suggestedMission(page)).click();

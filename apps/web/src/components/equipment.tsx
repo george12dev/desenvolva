@@ -134,11 +134,16 @@ export function EquipmentPanel() {
       </div>
       <div className="slots">{EQUIP_SLOTS.map(s => {
         const it = ITEM_BY_ID[state.rpg.equipment[s.id]];
+        // encaixes à vista: a carta encaixada pelo nome, ou um quadradinho tracejado por encaixe vazio
+        const sock = it ? [0, 1].slice(0, it.sockets).map(i => state.rpg.sockets[`${it.id}:${i}`] ?? null) : [];
+        const filled = sock.filter((m): m is string => !!m);
+        const sockLabel = sock.length ? `, ${filled.length ? filled.map(m => `carta ${MONSTER_BY_ID[m]?.name ?? m}`).join(", ") : ""}${filled.length && sock.length > filled.length ? ", " : ""}${sock.length > filled.length ? `${sock.length - filled.length} ${sock.length - filled.length === 1 ? "encaixe vazio" : "encaixes vazios"}` : ""}` : "";
         return (
-          <button key={s.id} className={`slotb ${it ? "" : "empty"}`} onClick={() => sheet(it ? <ItemSheet id={it.id} slot={s.id} /> : <SlotSheet slot={s.id} />)} aria-label={`${s.label}: ${it ? it.name : "vazio"}`}>
+          <button key={s.id} className={`slotb ${it ? "" : "empty"}`} onClick={() => sheet(it ? <ItemSheet id={it.id} slot={s.id} /> : <SlotSheet slot={s.id} />)} aria-label={`${s.label}: ${it ? it.name : "vazio"}${sockLabel}`}>
             {it ? <ItemIcon slot={it.slot} color={it.color} size={40} /> : <span className="dim"><Icon n="plus" /></span>}
             <span className="xs mut">{s.label}</span>
-            <b className="xs">{it ? it.name : "Vazio"}</b>
+            <b className="xs">{it ? `${it.name}${it.sockets ? ` [${it.sockets}]` : ""}` : "Vazio"}</b>
+            {sock.length > 0 && <span className="socks" aria-hidden="true">{sock.map((m, i) => m ? <span key={i} className="sock on">{MONSTER_BY_ID[m]?.name ?? m}</span> : <span key={i} className="sock" />)}</span>}
           </button>
         );
       })}</div>

@@ -154,7 +154,7 @@ export function StepSheet({ boss, index }: { boss: Boss; index: number }) {
   const last = bossHp(boss) === 1 && !step.doneTs;
   const save = async () => {
     setBusy(true);
-    await reward(api(`/rpg/bosses/${boss.id}/steps/${index}`, { method: "POST", body: { prediction, facts, learning, safetyDropped } }), last ? `Chefe vencido: ${boss.title}!` : "Degrau enfrentado.");
+    await reward(api(`/rpg/bosses/${boss.id}/steps/${index}`, { method: "POST", body: { prediction, facts, learning, safetyDropped } }), last ? `Chefe vencido: ${boss.title}!` : "Degrau enfrentado.", { ask: "chefe" });
     setBusy(false);
   };
   return (

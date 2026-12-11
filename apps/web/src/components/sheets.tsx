@@ -78,7 +78,7 @@ export function CompleteSheet({ id }: { id: string }) {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setBusy(true);
     const f = new FormData(e.currentTarget);
-    await reward(act(`/activities/${id}/complete`, { note: String(f.get("note") || "").trim(), safety: f.has("safety"), repeat: f.has("repeat") }), "Participação registrada.");
+    await reward(act(`/activities/${id}/complete`, { note: String(f.get("note") || "").trim(), safety: f.has("safety"), repeat: f.has("repeat") }), "Participação registrada.", { ask: a.ctx === "casa" ? "casa" : "social" });
     setBusy(false);
   };
   return (

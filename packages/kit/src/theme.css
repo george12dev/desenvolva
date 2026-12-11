@@ -152,6 +152,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 /* Toast and XP burst */
 .toast{position:fixed;left:50%;bottom:96px;z-index:80;transform:translateX(-50%);background:#1d2647;border:1px solid rgba(217,181,106,.4);color:var(--ink);padding:12px 18px;border-radius:16px;box-shadow:0 20px 40px -10px #000;display:flex;gap:12px;align-items:center;animation:up .3s;max-width:92vw}
 .toast b{color:var(--gold2);font-family:var(--fh)}
+.toast.top{top:calc(14px + env(safe-area-inset-top));bottom:auto} /* com uma janela aberta, o aviso não cobre os botões dela */
 .burst{position:fixed;inset:0;pointer-events:none;z-index:79;display:grid;place-items:center}
 .burst span{font-family:var(--fh);font-size:44px;color:var(--gold2);text-shadow:0 0 30px rgba(243,212,139,.6);animation:rise 1.4s cubic-bezier(.2,.8,.2,1) forwards}
 .burst i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold2);animation:spark 1s ease-out forwards}

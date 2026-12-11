@@ -49,12 +49,12 @@ describe("sinalizadores das abas", () => {
     expect(placeMarks(s, content, { now: NOW }).equipamento).toBe("");
   });
 
-  it("pontos livres com habilidade pronta avisam em Habilidades; Aprendiz nível 10 avisa na Jornada", () => {
+  it("Aprendiz nível 10 avisa na Jornada; Kit de bolso nunca avisa", () => {
     const s = base();
     s.xp.push({ id: "x", ts: 1, amount: 5000, type: "missao", src: "t", skill: "atencao" } as never);
     const m = show(s);
     expect(m).toContain("jornada");
-    expect(m).toContain("habilidades");
+    expect(m).not.toContain("habilidades");
   });
 
   it("com o RPG discreto, só as abas principais avisam", () => {

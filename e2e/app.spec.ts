@@ -13,9 +13,9 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
   await expect(nav).toHaveText(["Início", "Treinar", "Laboratório", "Jornada", "Biblioteca"]);
-  // no começo, só Missões e Mapa (o resto aparece quando um mentor apresenta) e "Todas"
+  // no começo, só o Kit de bolso, Missões e Mapa (o resto aparece quando um mentor apresenta) e "Todas"
   const bar = page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("button");
-  await expect(bar).toHaveText([/Missões/, /Mapa/, /Todas/]);
+  await expect(bar).toHaveText([/Kit de bolso/, /Missões/, /Mapa/, /Todas/]);
   await page.locator("#hot-todas").click();
   await expect(bar).toHaveCount(6);
   await expect(page.getByText("Seus seis caminhos")).toBeHidden();
@@ -26,11 +26,11 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
 test("a meta de hoje diz qual habilidade cada item treina e quando usar", async ({ page }) => {
   await enter(page);
   const hint = page.locator(".next.day").getByTestId("skill-hint").first();
-  await expect(hint).toContainText(/Habilidade .+: use quando/);
+  await expect(hint).toContainText(/Do Kit de bolso: .+, use quando/);
   await hint.click();
   const dlg = page.getByRole("dialog");
   await expect(dlg.getByTestId("when-to-use")).toContainText("Exemplo:");
-  await expect(dlg.getByRole("button", { name: /Praticar esta técnica/ })).toBeVisible();
+  await expect(dlg.getByRole("button", { name: "Praticar agora" })).toBeVisible();
 });
 
 test("sinal ! na aba que tem algo para fazer, e some ao abrir", async ({ page }) => {
@@ -117,30 +117,22 @@ test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo"
   await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "false");
 });
 
-test("Ficha da Jornada: atributos, atalhos para um momento difícil e runas", async ({ page }) => {
+test("Kit de bolso: atalhos de um toque e técnicas por momento, sem pontos", async ({ page }) => {
   await enter(page);
-  await page.goto("/jornada/");
-  await expect(page.getByRole("heading", { name: "Atributos" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Runas", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Respirar" })).toBeVisible();
+  await page.getByTestId("kit-button").click(); // do Início, mesmo sem janelas
+  const dlg = page.getByRole("dialog");
+  await expect(dlg.getByRole("heading", { name: "Kit de bolso" })).toBeVisible();
+  await expect(dlg.getByRole("heading", { name: "Antes de uma situação" })).toBeVisible();
+  await expect(dlg.getByRole("button", { name: "Respirar" })).toBeVisible();
+  await dlg.getByRole("button", { name: /Varredura Corporal/ }).click();
+  await expect(dlg.getByRole("heading", { name: "Varredura Corporal" })).toBeVisible();
+  await expect(dlg.getByTestId("when-to-use")).toBeVisible();
+  await expect(dlg.getByRole("button", { name: /Desbloquear|ponto/ })).toHaveCount(0);
+  await expect(dlg.getByRole("button", { name: "Praticar agora" })).toBeVisible();
+  await page.goto("/jornada/?win=habilidades"); // a mesma coisa na janela da barra
+  await expect(page.getByRole("region", { name: "Janela Kit de bolso" })).toBeVisible();
   await page.getByRole("button", { name: "Um pensamento apareceu" }).click();
   await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
-});
-
-test("árvore de habilidades: um ponto desbloqueia uma técnica real", async ({ page }) => {
-  await enter(page);
-  await (await suggestedMission(page)).click();
-  await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
-  await page.getByRole("button", { name: "Registrar participação" }).click();
-  await expect(page.locator(".toast")).toContainText("XP");
-  await page.goto("/jornada/?tab=ficha&win=habilidades");
-  await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
-  await page.getByRole("button", { name: /Varredura Corporal/ }).click();
-  const dlg = page.getByRole("dialog");
-  await expect(dlg.getByRole("heading", { name: "Varredura Corporal" })).toBeVisible();
-  await dlg.getByRole("button", { name: /Desbloquear · 1 ponto/ }).click();
-  await expect(page.locator(".toast")).toContainText("Varredura Corporal desbloqueada");
-  await expect(dlg.getByText("Nível 1")).toBeVisible();
 });
 
 test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
@@ -224,11 +216,11 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
   await page.getByRole("button", { name: /Pegada de Viajante, quantidade \d+/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Cai sempre que você concluir uma missão");
   await page.keyboard.press("Escape");
-  await page.keyboard.press("Alt+KeyS");
-  await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
+  await page.keyboard.press("Alt+KeyK");
+  await expect(page.getByRole("region", { name: "Janela Kit de bolso" })).toBeVisible();
   await page.keyboard.press("Alt+KeyB"); // uma janela por vez: troca para o Bestiário
   await expect(page.getByRole("region", { name: "Janela Bestiário" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Janela Habilidades" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Janela Kit de bolso" })).toHaveCount(0);
   await page.keyboard.press("Escape"); // Esc fecha a janela
   await expect(page.getByRole("region", { name: "Janela Bestiário" })).toHaveCount(0);
   await page.goto("/treinar/"); // a barra de janelas está em todas as páginas
@@ -333,7 +325,7 @@ test("mindfulness: voz guiada toca os áudios gravados com pausas, usa a voz do 
   await page.route("**/voz/dora/486b49b5.mp3", r => r.fulfill({ status: 404, body: "" }));
   await page.clock.install();
   await enter(page);
-  await page.goto("/jornada/");
+  await page.goto("/jornada/?win=habilidades");
   await page.getByRole("button", { name: "Respirar" }).click();
   const played = () => page.evaluate(() => (window as unknown as { __played: string[] }).__played.join(" | "));
   const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(" | "));

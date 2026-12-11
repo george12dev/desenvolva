@@ -278,3 +278,14 @@ export function skillTree(s: UseState, learned: Record<string, number>, pointsFr
 }
 
 export const pointsSpent = (learned: Record<string, number>) => Object.values(learned).reduce((a, b) => a + b, 0);
+
+/* ---------- Kit de bolso ---------- */
+/** As técnicas agrupadas pelo momento em que ajudam, não pela área. Sem pontos nem cadeados: todas
+    ficam abertas desde o início, e o "quando usar" de cada uma é o que importa. */
+export const KIT_MOMENTS: { id: string; title: string; hint: string; skills: string[] }[] = [
+  { id: "antes", title: "Antes de uma situação", hint: "Quando algo ainda vai acontecer e a cabeça já está lá.", skills: ["dicotomia", "premeditatio", "previsao", "experimento", "imperfeicao", "inventario"] },
+  { id: "ansiedade", title: "Na hora: a ansiedade subiu", hint: "Para voltar ao presente sem precisar fugir.", skills: ["ancora", "varredura", "onda", "rotular"] },
+  { id: "lugar", title: "Na hora: num lugar com gente", hint: "Para tirar a atenção de você e pôr no mundo.", skills: ["cronista", "foco", "escudo"] },
+  { id: "conversa", title: "Na hora: numa conversa", hint: "Para sair do roteiro na cabeça e entrar na conversa.", skills: ["escuta", "pergunta", "revelacao", "assunto", "semensaio"] },
+  { id: "depois", title: "Depois", hint: "Para fechar o momento sem replay e sem tribunal.", skills: ["cima", "compaixao", "noite"] }
+];

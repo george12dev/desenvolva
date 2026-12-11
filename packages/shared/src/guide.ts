@@ -108,8 +108,8 @@ interface Intro { id: string; npc: string; lines: string[]; action: GuideAction;
 
 /** Apresentações, na ordem. Cada uma some quando você já usou a parte do app ou disse que já sabe usar. */
 export const INTROS: Intro[] = [
-  { id: "habilidades", npc: "guia", lines: ["Praticando, você ganha pontos de habilidade.", "Cada técnica da árvore é uma prática real. O nível dela sobe com o uso, não com pressa."],
-    action: { k: "win", win: "habilidades" }, label: "Abrir Habilidades", pointer: "conhecer a árvore de habilidades", done: s => n(s.rpg.skills) > 0, when: s => charInfo(s).pointsFree > 0 },
+  { id: "habilidades", npc: "guia", lines: ["Montei um kit de bolso para você.", "São técnicas curtas para antes, durante e depois de uma situação difícil. Abra quando precisar; não precisa decorar nem desbloquear nada."],
+    action: { k: "win", win: "habilidades" }, label: "Abrir o Kit de bolso", pointer: "conhecer o Kit de bolso", done: () => false, when: s => s.completions.length + s.mindfulness.length > 0 },
   { id: "equipar", npc: "guia", lines: ["Os itens que você ganha guardam lembranças do que fez.", "Eles não mudam seus pontos: mudam o visual e trazem dicas na hora da prática. Que tal vestir um?"],
     action: { k: "win", win: "equipamento" }, label: "Abrir Equipar", pointer: "vestir um item", done: s => n(s.rpg.equipment) > 0, when: s => n(s.rpg.items) > 0 },
   { id: "biblioteca", npc: "epicteto", lines: ["Algumas coisas dependem de nós, outras não. Entender o porquê ajuda a praticar.", "Na Biblioteca há ideias de poucos minutos. Leia uma quando der vontade."],
@@ -211,7 +211,8 @@ export function shownWindows(s: UserState, mem: GuideMemory): GuideWin[] {
   const out: GuideWin[] = [];
   const gotItem = mem.heard.length > 0 || n(s.rpg.equipment) > 0 || has("equipar");
   if (gotItem) out.push("mochila", "equipamento");
-  if (has("habilidades") || n(s.rpg.skills) > 0) out.push("habilidades");
+  // o Kit de bolso fica sempre à mão: é para o momento difícil, que não espera apresentação
+  out.push("habilidades");
   if (s.rpg.thoughts.length > 0 || (nina.started && (nina.done || nina.step >= 2))) out.push("bestiario");
   out.push("missoes", "mapa");
   return out;

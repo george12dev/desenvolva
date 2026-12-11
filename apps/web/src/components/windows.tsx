@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname } from "next/navigation";
 import { EquipmentPanel } from "./equipment";
 import { BagPanel } from "./bag";
-import { SkillTree } from "./skill-tree";
+import { PocketKit } from "./kit";
 import { Bestiary } from "./bestiary";
 import { WorldPanel } from "./world";
 import { JourneyView } from "./journey-view";
@@ -19,12 +19,12 @@ import { Mark, useMarks, useSeeWhile } from "./marks";
 import type { MarkPlace } from "@desenvolva/shared";
 
 /** Janelas que têm sinal próprio "!" (o Mapa usa o dos mentores). */
-const WIN_MARK: Partial<Record<WinId, MarkPlace>> = { mochila: "mochila", equipamento: "equipamento", habilidades: "habilidades" };
+const WIN_MARK: Partial<Record<WinId, MarkPlace>> = { mochila: "mochila", equipamento: "equipamento" };
 
 export const WINDOWS = [
   { id: "mochila", label: "Mochila", icon: "bag", key: "E", hint: "Pergaminhos, itens, cartas e lembranças" },
   { id: "equipamento", label: "Equipar", icon: "user", key: "Q", hint: "O que o personagem veste e segura" },
-  { id: "habilidades", label: "Habilidades", icon: "star", key: "S", hint: "Árvore de técnicas reais" },
+  { id: "habilidades", label: "Kit de bolso", icon: "star", key: "K", hint: "Técnicas para antes, na hora e depois de uma situação difícil" },
   { id: "bestiario", label: "Bestiário", icon: "eye", key: "B", hint: "Padrões de pensamento que você já encontrou" },
   { id: "missoes", label: "Missões", icon: "trophy", key: "U", hint: "Campo de Treino, mentores e chefes" },
   { id: "mapa", label: "Mapa", icon: "map", key: "M", hint: "Com quem falar agora, o diário de missões e as regiões" }
@@ -37,7 +37,7 @@ function Body({ id }: { id: WinId }): ReactNode {
   switch (id) {
     case "mochila": return <BagPanel />;
     case "equipamento": return <EquipmentPanel />;
-    case "habilidades": return <SkillTree />;
+    case "habilidades": return <PocketKit />;
     case "bestiario": return <Bestiary />;
     case "missoes": return <WorldPanel />;
     case "mapa": return <MapWindow />;

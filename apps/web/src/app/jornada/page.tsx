@@ -10,7 +10,7 @@ import { PageHead } from "@/components/ui";
 import { CharacterPanel } from "@/components/character";
 import { isWin, useWindows, WindowLauncher } from "@/components/windows";
 import { JourneyView } from "@/components/journey-view";
-import { Attributes, HardMoment } from "@/components/ficha";
+import { Attributes } from "@/components/ficha";
 
 function Journey() {
   const { state } = useApp();
@@ -38,7 +38,6 @@ function Journey() {
       <CharacterPanel />
       <WindowLauncher />
       <Attributes />
-      <HardMoment />
       {resumo}
     </>
   );

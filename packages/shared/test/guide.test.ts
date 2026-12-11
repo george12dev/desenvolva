@@ -45,11 +45,12 @@ describe("guia da jornada pelos NPCs", () => {
   it("apresentações somem quando a parte já foi usada ou dispensada", () => {
     const s = base();
     ninaDone(s);
-    const m = mem({ heard: ["nina"] });
+    expect(guideNow(s, mem({ heard: ["nina"] }), TODAY)!.id).toBe("intro:habilidades"); // o Kit de bolso, depois da primeira prática
+    const m = mem({ heard: ["nina"], seen: ["habilidades"] });
     expect(guideNow(s, m, TODAY)!.id).toBe("intro:biblioteca");
     s.reads.l1 = 1;
     expect(guideNow(s, m, TODAY)!.id).toBe("missao:lia"); // mentor da região do Aprendiz
-    expect(guideNow(s, mem({ heard: ["nina"], seen: ["biblioteca"] }), TODAY)!.id).toBe("missao:lia");
+    expect(guideNow(s, mem({ heard: ["nina"], seen: ["habilidades", "biblioteca"] }), TODAY)!.id).toBe("missao:lia");
   });
 
   it("'agora não' adia só até amanhã", () => {
@@ -63,7 +64,7 @@ describe("guia da jornada pelos NPCs", () => {
     const s = base();
     ninaDone(s);
     s.rpg.quests.lia = { startedTs: 20, doneTs: null };
-    const q = guideQueue(s, mem({ heard: ["nina"] }), TODAY);
+    const q = guideQueue(s, mem({ heard: ["nina"], seen: ["habilidades"] }), TODAY);
     expect(q[0].id).toBe("intro:biblioteca");
     expect(q[q.length - 1].id).toBe("missao:lia");
   });
@@ -85,7 +86,7 @@ describe("guia da jornada pelos NPCs", () => {
 
   it("a barra mostra as janelas conforme os NPCs apresentam (ou todas, se pedir)", () => {
     const s = base();
-    expect(shownWindows(s, mem())).toEqual(["missoes", "mapa"]);
+    expect(shownWindows(s, mem())).toEqual(["habilidades", "missoes", "mapa"]);
     ninaDone(s);
     expect(shownWindows(s, mem({ heard: ["nina"] }))).toEqual(expect.arrayContaining(["mochila", "equipamento", "bestiario"]));
     expect(shownWindows(base(), mem({ allWindows: true }))).toHaveLength(6);

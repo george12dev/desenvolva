@@ -50,7 +50,7 @@ const KIND_LABEL: Record<Kind, string> = { visao: "Pensei de outro jeito", acao:
 /** As três formas de responder ao monstro, com o campo de texto que cada uma pede. */
 const KINDS: { id: Kind; title: string; desc: string; ask: string; example: string }[] = [
   { id: "visao", title: "Pensei de outro jeito", desc: "Você trocou o pensamento do monstro por um mais realista.",
-    ask: "Qual foi o outro jeito de pensar?", example: "Ninguém espera uma fala perfeita. Se eu travar, posso pedir um segundo." },
+    ask: "Qual foi o outro jeito de pensar?", example: "Talvez algo saia errado, e eu consigo lidar com isso." },
   { id: "acao", title: "Fiz mesmo assim", desc: "O pensamento apareceu e você agiu mesmo assim.",
     ask: "O que você fez?", example: "Apresentei sem decorar o texto inteiro." },
   { id: "nada", title: "Nem aconteceu", desc: "A situação não chegou a acontecer: foi cancelada, adiada ou você não foi.",
@@ -78,7 +78,6 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
   const capped = capReached(state, "thought");
   const first = m && !state.rpg.cards[m.id];
   const k = KINDS.find(x => x.id === kind)!;
-  const example = kind === "visao" && m ? m.reframe : k.example;
   const save = async () => {
     setBusy(true);
     await reward(api("/rpg/thoughts", { method: "POST", body: { monsterId: mid, thought, response, kind } }), first ? `Primeira vitória sobre ${m.name}: carta nova!` : `${m.name} vencido.`);
@@ -115,13 +114,13 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
         <Step n={2} title="Como você respondeu">
           <div role="radiogroup" aria-label="Como você respondeu" className="kopts">{KINDS.map(x => (
             <button key={x.id} type="button" role="radio" aria-checked={kind === x.id} className={`kopt ${kind === x.id ? "sel" : ""}`} onClick={() => setKind(x.id)}>
-              <span className="dot" aria-hidden="true" /><span className="tx"><b>{x.title}</b><span>{x.desc}</span>{x.id === "visao" && <i className="ex">Ex.: “{m.reframe}”</i>}</span>
+              <span className="dot" aria-hidden="true" /><span className="tx"><b>{x.title}</b><span>{x.desc}</span>{x.id === "visao" && <i className="ex">Ex.: em vez de “vai dar tudo errado”, “talvez algo saia errado, e eu consigo lidar”.</i>}</span>
             </button>
           ))}</div>
           <label className="f">{k.ask} Uma frase basta.
-            <textarea value={response} onChange={e => setResponse(e.target.value)} maxLength={1000} rows={2} required placeholder={`Ex.: ${example}`} />
+            <textarea value={response} onChange={e => setResponse(e.target.value)} maxLength={1000} rows={2} required placeholder={`Ex.: ${k.example}`} />
           </label>
-          {kind === "visao" && <p className="xs mut">Se travar, pergunte a si: {m.question} Pode até copiar o exemplo e ajustar.</p>}
+          {kind === "visao" && <p className="xs mut">Se travar, pergunte a si: {m.question}</p>}
           {kind === "nada" && <p className="xs mut">Vale do mesmo jeito. Perceber quanto o pensamento ocupou antes da hora já é vencer o monstro.</p>}
         </Step>
         <Step n={3} title="Registrar">

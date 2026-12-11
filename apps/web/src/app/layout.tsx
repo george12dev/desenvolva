@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@desenvolva/kit/theme.css";
 import { AppProvider } from "@/components/app-context";
 import { SwRegister } from "@/components/sw-register";
+import { BusyBar } from "@/components/busy-bar";
 
 export const metadata: Metadata = {
   title: "DESENVOLVA",
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <AppProvider>{children}</AppProvider>
+        <BusyBar />
         <SwRegister />
       </body>
     </html>

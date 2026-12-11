@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { DEFAULT_REMINDER, type Reminder } from "@desenvolva/shared";
 import { api } from "@/lib/api";
+import { busy as withBusy } from "@/lib/busy";
 import { useApp } from "./app-context";
 import { Icon } from "./ui";
 
@@ -43,14 +44,14 @@ export function RemindersCard() {
     if (r.enabled) { await set({ enabled: false }); toast("Lembrete desligado."); return; }
     setBusy(true);
     try {
-      const err = await subscribe();
+      const err = await withBusy(subscribe());
       if (err) toast(err, "x", 6000);
       else { await set({ enabled: true }); toast("Lembrete ligado. Ele só aparece se você ainda não praticou no dia."); }
     } catch (e) { toast(e instanceof Error ? e.message : "Não foi possível ativar.", "x", 5000); }
     setBusy(false);
   };
   const test = async () => {
-    try { const err = await subscribe(); if (err) { toast(err, "x", 6000); return; } await api("/push/test", { method: "POST" }); toast("Enviado. Deve aparecer em instantes."); }
+    try { const err = await withBusy(async () => { const err = await subscribe(); if (!err) await api("/push/test", { method: "POST" }); return err; }); if (err) { toast(err, "x", 6000); return; } toast("Enviado. Deve aparecer em instantes."); }
     catch (e) { toast(e instanceof Error ? e.message : "Não foi possível enviar.", "x", 5000); }
   };
 

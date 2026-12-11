@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { traduzAuth as traduz } from "@desenvolva/kit";
 import { LOCAL_MODE, localSignIn, onAuthChange, supabase } from "@/lib/auth";
 import { Icon } from "@/components/ui";
+import { busy as withBusy } from "@/lib/busy";
 
 type Mode = "entrar" | "criar" | "esqueci" | "nova";
 
@@ -25,7 +26,7 @@ export default function Login() {
 
   const google = async () => {
     setErr(null);
-    const { error } = await supabase()!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/" } });
+    const { error } = await withBusy(supabase()!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/" } }));
     if (error) setErr(traduz(error.message));
   };
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -69,7 +70,7 @@ export default function Login() {
         {mode !== "esqueci" && <label className="f">{mode === "nova" ? "Nova senha" : "Senha"}<input type="password" name="password" required minLength={8} autoComplete={mode === "entrar" ? "current-password" : "new-password"} /></label>}
         {err && <p className="err" role="alert">{err}</p>}
         {msg && <p className="note">{msg}</p>}
-        <button className="btn pri full" type="submit" disabled={busy}>{mode === "entrar" ? "Entrar" : mode === "criar" ? "Criar conta" : mode === "esqueci" ? "Enviar link" : "Salvar senha"}</button>
+        <button className="btn pri full" type="submit" disabled={busy} data-busy={busy ? "" : undefined} aria-busy={busy || undefined}>{mode === "entrar" ? "Entrar" : mode === "criar" ? "Criar conta" : mode === "esqueci" ? "Enviar link" : "Salvar senha"}</button>
       </form>
       <div className="row wrap between sm">
         {mode === "entrar" ? <><button className="link" onClick={() => setMode("criar")}>Criar conta</button><button className="link" onClick={() => setMode("esqueci")}>Esqueci a senha</button></>

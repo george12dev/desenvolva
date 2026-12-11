@@ -43,3 +43,14 @@ tar -xzf desenvolva-AAAA-MM-DD.tar.gz
 pg_restore --no-owner --clean --if-exists -d "$SUPABASE_DB_URL" app.dump
 pg_restore --no-owner --data-only -d "$SUPABASE_DB_URL" auth.dump   # só num projeto novo, sem contas
 ```
+
+## Lembretes (notificações)
+
+Funcionam sem configurar nada: na primeira vez, a API gera as chaves VAPID e guarda na tabela `app_keys`.
+Elas não podem mudar depois (os aparelhos inscritos deixariam de receber). Para usar chaves próprias,
+defina `VAPID_PUBLIC_KEY` e o segredo `VAPID_PRIVATE_JWK` no Worker (`npx @pushforge/builder vapid`);
+`VAPID_AUTO=off` desliga a geração automática. O cron do Worker (`*/15 * * * *`) envia os lembretes.
+
+- Android: Chrome, direto no site ou no app instalado.
+- iPhone: só com o app na Tela de Início (Safari → Compartilhar → Adicionar à Tela de Início), iOS 16.4+.
+- No máximo dois por dia; não chegam se a Meta de hoje já foi feita ou se a pessoa tocou em "Parar por hoje".

@@ -21,8 +21,8 @@ export const profiles = pgTable("profiles", {
   maxLevel: smallint("max_level").notNull().default(1),
   reroll: jsonb("reroll").$type<{ day: string; n: number }>().notNull().default({ day: "", n: 0 }),
   booksSeeded: boolean("books_seeded").notNull().default(false),
-  reminder: jsonb("reminder").$type<{ enabled: boolean; time: string; days: number[] }>().notNull().default({ enabled: false, time: "19:00", days: [0, 1, 2, 3, 4, 5, 6] }),
-  /** Dia (no fuso do usuário) do último lembrete enviado, para mandar no máximo um por dia. */
+  reminder: jsonb("reminder").$type<{ enabled: boolean; time: string; time2?: string; days: number[] }>().notNull().default({ enabled: false, time: "19:00", days: [0, 1, 2, 3, 4, 5, 6] }),
+  /** Dia (no fuso do usuário) e horários já enviados, "AAAA-MM-DD:12". Sem ":", vale só o primeiro horário (formato antigo). */
   reminderSent: text("reminder_sent").notNull().default(""),
   rpgHidden: boolean("rpg_hidden").notNull().default(false),
   createdAt: ts("created_at")
@@ -115,6 +115,13 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   auth: text("auth").notNull(),
   createdAt: ts("created_at")
 }, t => [index("push_subscriptions_user_idx").on(t.userId)]);
+
+/** Chaves do servidor geradas uma vez e guardadas (hoje só as chaves VAPID dos lembretes). */
+export const appKeys = pgTable("app_keys", {
+  name: text("name").primaryKey(),
+  value: text("value").notNull(),
+  createdAt: ts("created_at")
+});
 
 /** Pedidos já aplicados (chave enviada pelo app), para a fila offline não duplicar registros. */
 export const appliedRequests = pgTable("applied_requests", {

@@ -1,16 +1,11 @@
-/* Lembretes gentis: no máximo um por dia, no horário escolhido, só nos dias escolhidos,
-   e nunca se a pessoa já praticou hoje. Rodado por um cron a cada 15 minutos. */
-import { and, eq, gte, lt, sql } from "drizzle-orm";
-import { dayKey } from "@desenvolva/shared";
+/* Lembretes gentis da Meta de hoje: até dois por dia, nos horários e dias escolhidos.
+   Não chegam se a meta de hoje já foi feita ou se a pessoa escolheu "parar por hoje".
+   O texto diz o que falta, sem culpa nem pressa. Rodado por um cron a cada 15 minutos. */
+import { and, eq, lt, sql } from "drizzle-orm";
+import { dayKey, dayPlan, type DayItem } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
-import { pushEnabled, pushToUser, type PushEnv } from "./push";
-
-const MESSAGES = [
-  "Se fizer sentido hoje, tem um passo pequeno te esperando.",
-  "Um minuto para você, se quiser. Sem pressa e sem cobrança.",
-  "Que tal uma prática curta hoje? Fazer, trocar ou deixar para depois, tudo vale.",
-  "Passando para lembrar que seu próximo passo está lá, quando você quiser."
-];
+import { getContent, loadState } from "./game";
+import { pushToUser, vapidKeys, type PushEnv } from "./push";
 
 /** Hora local (minutos desde 0h) e dia da semana num fuso. */
 export function localClock(tz: string, now: Date): { minutes: number; weekday: number } {
@@ -22,36 +17,86 @@ export function localClock(tz: string, now: Date): { minutes: number; weekday: n
   return { minutes: Number(get("hour")) * 60 + Number(get("minute")), weekday };
 }
 
-/** O lembrete está no horário? Janela de 2 horas, para um cron atrasado não perder o dia nem mandar de madrugada. */
-export function isDue(r: { enabled: boolean; time: string; days: number[] }, tz: string, now: Date, lastSent: string): boolean {
-  if (!r.enabled || !r.days.length) return false;
+type R = { enabled: boolean; time: string; time2?: string; days: number[] };
+const mins = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+
+/** Quais horários (1 e/ou 2) já foram usados no dia `today`. Formato "AAAA-MM-DD:12"; sem ":" é o formato antigo (só o 1). */
+export function sentSlots(lastSent: string, today: string): Set<number> {
+  const [day, slots = "1"] = lastSent.split(":");
+  return day === today ? new Set([...slots].map(Number)) : new Set();
+}
+export const markSent = (today: string, slots: Iterable<number>) => `${today}:${[...new Set(slots)].sort().join("")}`;
+
+/** Horários no ponto agora (janela de 2 horas, para um cron atrasado não perder o horário nem mandar de madrugada). */
+export function dueSlots(r: R, tz: string, now: Date, lastSent: string): number[] {
+  if (!r.enabled || !r.days.length) return [];
   const { minutes, weekday } = localClock(tz, now);
-  if (!r.days.includes(weekday)) return false;
-  if (lastSent === dayKey(now.getTime(), tz)) return false;
-  const [h, m] = r.time.split(":").map(Number);
-  const target = h * 60 + m;
-  return minutes >= target && minutes - target < 120;
+  if (!r.days.includes(weekday)) return [];
+  const done = sentSlots(lastSent, dayKey(now.getTime(), tz));
+  const times: [number, string | undefined][] = [[1, r.time], [2, r.time2]];
+  return times.filter(([n, t]) => t && !done.has(n) && minutes >= mins(t) && minutes - mins(t) < 120).map(([n]) => n);
+}
+
+/** Compatível com a versão anterior: algum horário está no ponto? */
+export const isDue = (r: R, tz: string, now: Date, lastSent: string) => dueSlots(r, tz, now, lastSent).length > 0;
+
+/** Texto do lembrete a partir da Meta de hoje, ou null se ela já está feita. Variações estáveis no dia. */
+export function reminderText(items: DayItem[], seed: number): { title: string; body: string } | null {
+  if (!items.length) return { title: "Meta de hoje", body: "Seu próximo passo está te esperando, quando quiser." };
+  const open = items.filter(i => !i.done);
+  if (!open.length) return null;
+  const next = open[0];
+  const what = next.kind === "mission" ? `a missão "${next.title}"` : next.kind === "mind" ? `uma pausa de atenção plena (${next.title})` : `a ideia do dia, "${next.title}"`;
+  const done = items.length - open.length;
+  const pick = (xs: string[]) => xs[seed % xs.length];
+  if (!done) return {
+    title: "Meta de hoje",
+    body: pick([
+      `Sua meta de hoje está esperando, quando quiser. Dá para começar por ${what}.`,
+      `Se fizer sentido hoje, tem ${what} te esperando. Sem pressa.`,
+      `Um passo pequeno para hoje, se der: ${what}. Fazer só um já conta.`
+    ])
+  };
+  return {
+    title: `Meta de hoje: ${done} de ${items.length}`,
+    body: pick([
+      `Você já fez ${done} de ${items.length}. Se quiser, falta ${what}. Parar por aqui também vale.`,
+      `Bom caminho hoje. Se der vontade, ainda tem ${what}. Sem cobrança.`
+    ])
+  };
 }
 
 export async function sendDueReminders(db: Db, env: PushEnv, now = new Date()): Promise<{ checked: number; sent: number }> {
   // limpeza das chaves da fila offline com mais de 30 dias
   await db.delete(schema.appliedRequests).where(lt(schema.appliedRequests.createdAt, new Date(now.getTime() - 30 * 864e5)));
-  if (!pushEnabled(env)) return { checked: 0, sent: 0 };
+  if (!(await vapidKeys(db, env))) return { checked: 0, sent: 0 };
   const rows = await db.select({ id: schema.profiles.id, tz: schema.profiles.timezone, reminder: schema.profiles.reminder, sent: schema.profiles.reminderSent })
     .from(schema.profiles)
     .where(and(sql`(${schema.profiles.reminder}->>'enabled')::boolean = true`, sql`exists (select 1 from ${schema.pushSubscriptions} where ${schema.pushSubscriptions.userId} = ${schema.profiles.id})`));
   let sent = 0;
+  let content: Awaited<ReturnType<typeof getContent>> | null = null;
   for (const p of rows) {
-    if (!isDue(p.reminder, p.tz, now, p.sent)) continue;
+    const due = dueSlots(p.reminder, p.tz, now, p.sent);
+    if (!due.length) continue;
     const today = dayKey(now.getTime(), p.tz);
-    await db.update(schema.profiles).set({ reminderSent: today }).where(eq(schema.profiles.id, p.id));
-    // já praticou hoje? então não incomoda
-    const since = new Date(now.getTime() - 24 * 3600e3);
-    const recent = await db.select({ ts: schema.xpTransactions.ts }).from(schema.xpTransactions)
-      .where(and(eq(schema.xpTransactions.userId, p.id), gte(schema.xpTransactions.ts, since)));
-    if (recent.some(r => dayKey(r.ts.getTime(), p.tz) === today)) continue;
-    const body = MESSAGES[(now.getUTCDate() + p.id.charCodeAt(0)) % MESSAGES.length];
-    sent += await pushToUser(db, env, p.id, { title: "DESENVOLVA", body, url: "/", tag: "lembrete" });
+    // marca antes de enviar: se o envio falhar no meio, não repete no próximo ciclo
+    await db.update(schema.profiles).set({ reminderSent: markSent(today, [...sentSlots(p.sent, today), ...due]) }).where(eq(schema.profiles.id, p.id));
+    try {
+      content ??= await getContent(db);
+      const state = await loadState(db, p.id);
+      const text = reminderText(dayPlan(state, content, now.getTime()), Number(today.slice(-2)) + due[0] + p.id.charCodeAt(0));
+      if (!text) continue; // a meta de hoje já foi feita: não incomoda
+      sent += await pushToUser(db, env, p.id, { ...text, url: "/", tag: "lembrete" });
+    } catch (e) {
+      console.error("lembrete falhou", e instanceof Error ? e.message : e);
+    }
   }
   return { checked: rows.length, sent };
+}
+
+/** "Parar por hoje": nenhum lembrete mais neste dia. */
+export async function restToday(db: Db, userId: string, now = new Date()) {
+  const [p] = await db.select({ tz: schema.profiles.timezone }).from(schema.profiles).where(eq(schema.profiles.id, userId));
+  if (!p) return;
+  await db.update(schema.profiles).set({ reminderSent: markSent(dayKey(now.getTime(), p.tz), [1, 2]) }).where(eq(schema.profiles.id, userId));
 }

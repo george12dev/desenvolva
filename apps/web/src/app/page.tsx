@@ -17,6 +17,7 @@ import { Attributes } from "@/components/ficha";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { GuidePointer, NpcTalk, useGuide } from "@/components/guide";
 import { SkillHint } from "@/components/skill-hint";
+import { ReminderInvite } from "@/components/reminders";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
 
@@ -75,7 +76,11 @@ function useDayChoice(day: string): [DayChoice, (c: DayChoice) => void] {
   const key = `desenvolva:dia:${day}`;
   const [choice, setChoice] = useState<DayChoice>(null);
   useEffect(() => { try { const v = localStorage.getItem(key); setChoice(v === "more" || v === "rest" ? v : null); } catch { setChoice(null); } }, [key]);
-  const set = (c: DayChoice) => { setChoice(c); try { if (c) localStorage.setItem(key, c); else localStorage.removeItem(key); } catch { /* sem armazenamento: vale só nesta visita */ } };
+  const set = (c: DayChoice) => {
+    setChoice(c);
+    // parar por hoje: o servidor também não manda mais lembretes neste dia
+    if (c === "rest") api("/reminder/rest", { method: "POST" }).catch(() => { /* sem conexão: só o lembrete pode chegar */ });
+    try { if (c) localStorage.setItem(key, c); else localStorage.removeItem(key); } catch { /* sem armazenamento: vale só nesta visita */ } };
   return [choice, set];
 }
 
@@ -222,6 +227,7 @@ function Home() {
       </Link>}
       <Today />
       {state.profile.rpgHidden ? <AppPath /> : <GuidePointer />}
+      <ReminderInvite />
       <details className="more">
         <summary>Ver mais</summary>
         <Attributes title="Seus seis caminhos" note={false} />

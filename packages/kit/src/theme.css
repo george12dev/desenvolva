@@ -263,6 +263,10 @@ details.more:not([open]){padding-bottom:4px}
 .daylist li.done .ck{background:var(--teal);border-color:var(--teal);color:#0b1020}
 .daylist li.done .tx b{color:var(--mut)}
 .daylist li .btn{flex:none}
+/* missão atual: o texto usa a largura toda e o botão vai para baixo, cheio */
+.daylist li.now[data-kind=mission]{flex-wrap:wrap;align-items:flex-start}
+.daylist li.now[data-kind=mission] .tx{flex:1 1 calc(100% - 44px)}
+.daylist li.now[data-kind=mission] > .btn{flex:1 1 100%;min-height:48px;font-size:16px}
 .switch{position:relative;width:52px;height:30px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.06);padding:0;flex:none;transition:background .2s}
 .switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:transform .2s,background .2s}
 .switch.on{background:rgba(217,181,106,.25);border-color:rgba(217,181,106,.6)}
@@ -338,9 +342,12 @@ details.more:not([open]){padding-bottom:4px}
 /* janelas do personagem e mochila */
 .winbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 4px;padding:6px;border-radius:16px;background:linear-gradient(180deg,rgba(231,198,126,.08),rgba(255,255,255,.02));border:1px solid rgba(217,181,106,.28)}
 @media(min-width:720px){.winbar{grid-template-columns:repeat(6,1fr)}}
-.winbar button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:6px 4px;border:1px solid transparent;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
+.winbar button,.winbar a{text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:6px 4px;border:1px solid transparent;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
 .winbar button.on{background:var(--card2);color:var(--ink);border-color:rgba(217,181,106,.45);box-shadow:inset 0 -2px 0 var(--gold2)}
-.winbar button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.winbar button:focus-visible,.winbar a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.giver{display:flex;align-items:center;gap:6px}
+.giver .pixel{flex:none}
+.winbar a:hover{color:var(--ink)}
 .winbar kbd{display:none;font:inherit;font-size:10px;color:var(--dim)}
 @media(hover:hover) and (pointer:fine){.winbar kbd{display:block}}
 .winbody>.sec-t:first-child,.winbody>.row:first-child{margin-top:14px!important}

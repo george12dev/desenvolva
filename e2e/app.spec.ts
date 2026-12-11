@@ -11,6 +11,7 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
   await expect(nav).toHaveText(["Início", "Treinar", "Laboratório", "Jornada", "Biblioteca"]);
+  await expect(page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("link")).toHaveCount(6);
   await expect(page.getByText("Seus seis caminhos")).toBeHidden();
   await page.getByText("Ver mais").click();
   await expect(page.getByText("Seus seis caminhos")).toBeVisible();

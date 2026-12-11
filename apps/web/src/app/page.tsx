@@ -4,7 +4,7 @@
    sugestão) ou "parar por hoje" (fecha o dia sem culpa). O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { appPath, dayKey, dayPlan, levelInfo, pickNextStep, practicedToday, skillLevel, skillPoints, type DayItem, type NextStep as Step } from "@desenvolva/shared";
+import { appPath, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, skillLevel, skillPoints, xpAmount, type DayItem, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -12,6 +12,8 @@ import { NewExperiment } from "@/components/lab";
 import { MindPlayer } from "@/components/mind";
 import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
+import { DropIcon, MentorSprite } from "@/components/pixel";
+import { WINDOWS } from "@/components/windows";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
@@ -78,6 +80,19 @@ function useDayChoice(day: string): [DayChoice, (c: DayChoice) => void] {
 const KIND_LABEL: Record<DayItem["kind"], string> = { mission: "Missão", mind: "Pausa de atenção plena", idea: "Ideia do dia" };
 const KIND_ICON: Record<DayItem["kind"], string> = { mission: "target", mind: "wave", idea: "book" };
 
+/** Quem "entrega" a missão: o mentor da região ligada à habilidade principal dela (ou à região do chefe). */
+function useGiver(step: Step | undefined) {
+  const { state, content, ACT } = useApp();
+  if (!step || state.profile.rpgHidden) return null;
+  const a = step.kind === "quest" || step.kind === "activity" ? ACT[step.id] : null;
+  const regionId = step.kind === "boss" ? state.rpg.bosses.find(b => b.id === step.id)?.region : content.regions.find(r => r.skill === a?.skills[0])?.id;
+  const region = content.regions.find(r => r.id === regionId);
+  const mentor = region && MENTORS.find(m => m.region === region.id && !m.kind);
+  return mentor ? { mentor, region, xp: a ? xpAmount(state, a.type, content) : null } : null;
+}
+
+const PEGADA = DROP_BY_ID.pegada;
+
 /** Meta de hoje (checklist "Seu dia"). Os itens se marcam sozinhos quando você registra a prática. */
 function Today() {
   const { state, content, ACT, sheet, run } = useApp();
@@ -97,9 +112,10 @@ function Today() {
     else if (x.kind === "idea") sheet(x.idea === "stoic" ? <StoicSheet id={x.id} /> : <LessonSheet id={x.id} />);
   };
   const btnLabel = (x: DayItem) => x.kind === "mission" && x.step ? stepLabel(x.step) : x.kind === "mind" ? "Praticar" : "Ler";
-  if (!items.length) return <NextStep />;
   const m = mission && !mission.done ? mission.step : undefined;
   const a = m && (m.kind === "quest" || m.kind === "activity") ? ACT[m.id] : null;
+  const giver = useGiver(m);
+  if (!items.length) return <NextStep />;
   return (
     <>
       <div className={`card next day ${rest ? "" : "glow"}`} data-tour="mission" data-state={rest ? "rest" : all ? "all" : any ? "some" : "none"}
@@ -111,9 +127,13 @@ function Today() {
           {items.map((x, i) => (
             <li key={x.kind} className={`${x.done ? "done" : ""} ${!rest && x === next ? "now" : ""}`} data-kind={x.kind}>
               <span className="ck" aria-hidden="true">{x.done ? <Icon n="check" /> : i + 1}</span>
-              <div className="tx"><span className="xs mut"><Icon n={KIND_ICON[x.kind]} /> {KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span><b>{x.title}</b>
+              <div className="tx">{x.kind === "mission" && !x.done && giver
+                  ? <span className="xs mut giver"><MentorSprite m={giver.mentor} size={28} /> Missão de {giver.mentor.name} · {giver.region.name}</span>
+                  : <span className="xs mut"><Icon n={KIND_ICON[x.kind]} /> {KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span>}<b>{x.title}</b>
                 {x.kind === "mission" && !x.done && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
-                {x.kind === "mission" && !x.done && a && <span className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span></span>}</div>
+                {x.kind === "mission" && !x.done && a && <span className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span>
+                  {giver?.xp ? <span className="chip sel">+{giver.xp} XP</span> : null}
+                  {giver && PEGADA && <span className="chip"><DropIcon shape={PEGADA.shape} color={PEGADA.color} size={16} /> {PEGADA.name}</span>}</span>}</div>
               {!x.done && !rest && <button className={`btn sm ${x === next ? "pri" : ""}`} onClick={() => open(x)}>{btnLabel(x)}</button>}
             </li>
           ))}
@@ -165,6 +185,19 @@ function AppPath() {
   );
 }
 
+/** Atalhos para as janelas do personagem na Jornada. */
+const WIN_HREF: Record<string, string> = { mochila: "/jornada/?tab=ficha&win=mochila", equipamento: "/jornada/?tab=ficha&win=equipamento", habilidades: "/jornada/?tab=ficha&win=habilidades", bestiario: "/jornada/?tab=bestiario", missoes: "/jornada/?tab=missoes", mapa: "/jornada/?tab=mapa" };
+function Windows() {
+  return (
+    <section aria-labelledby="home-janelas" style={{ marginTop: 18 }}>
+      <h2 id="home-janelas" className="sec-t" style={{ margin: "0 0 4px" }}>Janelas</h2>
+      <nav className="winbar" aria-label="Janelas do personagem">
+        {WINDOWS.map(w => <Link key={w.id} href={WIN_HREF[w.id]}><Icon n={w.icon} /><span>{w.label}</span></Link>)}
+      </nav>
+    </section>
+  );
+}
+
 function Home() {
   const { state, content, SK, sheet } = useApp();
   const L = levelInfo(state, content.levels);
@@ -176,8 +209,6 @@ function Home() {
   return (
     <div className="home">
       <div className="page-h fade-in"><h1>{greet}{state.profile.name ? `, ${state.profile.name}` : ""}.</h1><p>Uma coisa de cada vez.</p></div>
-      <Today />
-      <AppPath />
       {!state.profile.rpgHidden ? <CharStrip /> : <Link className="card flat lvstrip" href="/jornada/" data-tour="level">
         <span className="lvn" style={{ borderColor: L.cur.color, color: L.cur.color }}>{L.n}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -186,6 +217,9 @@ function Home() {
         </div>
         <Icon n="arrow" />
       </Link>}
+      <Today />
+      <AppPath />
+      {!state.profile.rpgHidden && <Windows />}
       <details className="more">
         <summary>Ver mais</summary>
         <h2 className="sec-t" style={{ marginTop: 14 }}>Seus seis caminhos</h2>

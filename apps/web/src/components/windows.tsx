@@ -12,6 +12,8 @@ import { WorldPanel } from "./world";
 import { JourneyView } from "./journey-view";
 import { GuideScene } from "./scenes";
 import { GuideCard, QuestLog, useGuide } from "./guide";
+import { useApp } from "./app-context";
+import { shownWindows } from "@desenvolva/shared";
 import { Icon } from "./ui";
 
 export const WINDOWS = [
@@ -138,7 +140,11 @@ const HINT_KEY = "desenvolva.janelas.dica";
 /** Barra fixa de atalhos, como a de um RPG: sempre no mesmo lugar. Na primeira vez, uma dica explica como usar. */
 function Hotbar() {
   const { open, toggle } = useWindows();
-  const { marks } = useGuide();
+  const { state } = useApp();
+  const { marks, mem, setAllWindows } = useGuide();
+  const shown = shownWindows(state, mem);
+  const list = WINDOWS.filter(w => shown.includes(w.id) || open === w.id);
+  const more = list.length < WINDOWS.length;
   const mark = Object.values(marks).includes("?") ? "?" : Object.values(marks).length ? "!" : null;
   const keyLabel = useKeyLabel();
   const [hint, setHint] = useState(false);
@@ -148,19 +154,22 @@ function Hotbar() {
     <div className="hotbar-wrap">
       {hint && (
         <div className="hotbar-hint" role="note" aria-label="Dica das janelas">
-          <p><b>Estas são as suas janelas.</b> Toque num ícone para abrir. Para fechar, toque nele de novo, no X ou aperte Esc.</p>
+          <p><b>Estas são as suas janelas.</b> Toque num ícone para abrir. Para fechar, toque nele de novo, no X ou aperte Esc. As outras aparecem quando um mentor apresentar.</p>
           <p className="xs mut">No computador: {keyLabel("letra")} (a letra aparece em cada botão).</p>
           <button type="button" className="btn sm pri" onClick={done}>Entendi</button>
         </div>
       )}
-      <nav className="hotbar" data-tour="hotbar" aria-label="Janelas do personagem">
-        {WINDOWS.map(w => (
+      <nav className="hotbar" data-tour="hotbar" aria-label="Janelas do personagem" style={{ gridTemplateColumns: `repeat(${list.length + (more ? 1 : 0)},minmax(0,1fr))`, width: `min(${Math.round((list.length + (more ? 1 : 0)) * 94)}px,100%)` }}>
+        {list.map(w => (
           <button key={w.id} id={`hot-${w.id}`} type="button" className={open === w.id ? "on" : ""} aria-pressed={open === w.id}
             aria-keyshortcuts={`Alt+${w.key}`} title={`${w.label}: ${w.hint} (${keyLabel(w.key)})`} onClick={() => { toggle(w.id); if (hint) done(); }}>
             <Icon n={w.icon} /><span className="hl">{w.label}</span><kbd aria-hidden>{w.key}</kbd>
             {w.id === "mapa" && mark && <span className={`hot-mark ${mark === "?" ? "q" : ""}`} aria-label={mark === "?" ? "recompensa para receber" : "um mentor tem algo para você"}>{mark}</span>}
           </button>
         ))}
+        {more && <button type="button" id="hot-todas" title="As outras janelas aparecem quando um mentor apresentar cada uma. Toque para mostrar todas agora." onClick={() => setAllWindows(true)}>
+          <Icon n="plus" /><span className="hl">Todas</span>
+        </button>}
       </nav>
     </div>
   );

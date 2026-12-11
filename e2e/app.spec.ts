@@ -6,12 +6,16 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await enter(page);
   await expect(page.getByText("Meta de hoje", { exact: true })).toBeVisible();
   await expect(page.locator(".next.day .daylist li")).toHaveCount(3);
-  await expect(page.getByTestId("app-path")).toContainText("Fazer uma missão");
+  await expect(page.getByTestId("guide-pointer")).toContainText("Instrutora Nina"); // o guia aponta quem procurar
   await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
   await expect(nav).toHaveText(["Início", "Treinar", "Laboratório", "Jornada", "Biblioteca"]);
-  await expect(page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("button")).toHaveCount(6);
+  // no começo, só Missões e Mapa (o resto aparece quando um mentor apresenta) e "Todas"
+  const bar = page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("button");
+  await expect(bar).toHaveText([/Missões/, /Mapa/, /Todas/]);
+  await page.locator("#hot-todas").click();
+  await expect(bar).toHaveCount(6);
   await expect(page.getByText("Seus seis caminhos")).toBeHidden();
   await page.getByText("Ver mais").click();
   await expect(page.getByText("Seus seis caminhos")).toBeVisible();
@@ -188,6 +192,9 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
   await page.goto("/jornada/");
+  const all = page.locator("#hot-todas"); // as janelas aparecem quando um mentor apresenta, ou todas de uma vez
+  await expect(page.locator("#hot-mapa")).toBeVisible();
+  if (await all.isVisible()) await all.click();
   await page.locator("#hot-mochila").click();
   await expect(page.getByRole("region", { name: "Janela Mochila" })).toBeVisible();
   await page.getByRole("tab", { name: "Equip", exact: true }).click();

@@ -97,7 +97,7 @@ test("Ficha da Jornada: atributos, atalhos para um momento difícil e runas", as
   await enter(page);
   await page.goto("/jornada/");
   await expect(page.getByRole("heading", { name: "Atributos" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Runas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Runas", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Respirar" })).toBeVisible();
   await page.getByRole("button", { name: "Um pensamento apareceu" }).click();
   await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");

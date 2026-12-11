@@ -1,7 +1,7 @@
 "use client";
 /* Bestiário e Cartas de Aprendizado. Monstros são padrões de pensamento, nunca pessoas. */
 import { useState } from "react";
-import { MONSTERS, MONSTER_BY_ID, bestiary, capReached, type ThoughtRecord } from "@desenvolva/shared";
+import { ITEM_BY_ID, MONSTERS, MONSTER_BY_ID, bestiary, capReached, type Monster, type ThoughtRecord } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { MonsterSprite } from "./pixel";
@@ -20,6 +20,26 @@ export function LearningCard({ monsterId, rec, small }: { monsterId: string; rec
         <q>{rec.response}</q>
         <span className="xs dim">{rec.kind === "acao" ? "Ação feita mesmo assim" : "Outra visão"}</span>
       </figcaption>
+    </figure>
+  );
+}
+
+/** Carta grande (Bestiário): o monstro e, como efeito, a sua resposta.
+    Mostra também em que item ela está encaixada. */
+function BigCard({ m, rec, wins }: { m: Monster; rec: ThoughtRecord; wins: number }) {
+  const { state } = useApp();
+  const where = Object.entries(state.rpg.sockets).filter(([, mid]) => mid === m.id).map(([k]) => ITEM_BY_ID[k.split(":")[0]]).filter(Boolean);
+  return (
+    <figure className="bigcard" style={{ ["--mc" as string]: m.look.body }}>
+      <div className="in">
+        <div className="row between" style={{ alignItems: "baseline" }}><b className="nm">Carta {m.name}</b><span className="xs gold">{wins} {wins === 1 ? "vitória" : "vitórias"}</span></div>
+        <div className="art"><MonsterSprite m={m} size={104} /></div>
+        <figcaption>
+          <span className="xs mut">{m.pattern}</span>
+          <span className="effect"><span className="lab">Efeito da carta · sua resposta</span><q>{rec.response}</q><span className="xs mut">{rec.kind === "acao" ? "Ação feita mesmo assim" : "Outra visão"}</span></span>
+          <span className="xs mut">{where.length ? `Encaixada em: ${where.map(i => i!.name).join(", ")}` : "Ainda não encaixada. Itens com encaixe, em Equipar, recebem cartas."}</span>
+        </figcaption>
+      </div>
     </figure>
   );
 }
@@ -91,7 +111,7 @@ function MonsterSheet({ id }: { id: string }) {
       </div>
       <p className="mut">{m.desc}</p>
       <p className="sm" style={{ margin: "10px 0" }}>Costuma dizer: {m.says.map(x => `“${x}”`).join(" ")}</p>
-      {b.card && <><h3 style={{ fontSize: 15, margin: "14px 0 8px" }}>Sua carta</h3><LearningCard monsterId={m.id} rec={b.card} /></>}
+      {b.card && <><h3 style={{ fontSize: 15, margin: "14px 0 10px" }}>Sua carta</h3><BigCard m={m} rec={b.card} wins={b.records.length} /></>}
       {b.records.length > 1 && <>
         <h3 style={{ fontSize: 15, margin: "16px 0 6px" }}>Outras respostas suas</h3>
         <div className="list">{b.records.filter(r => r.id !== b.card?.id).map(r => (
@@ -112,16 +132,18 @@ export function Bestiary() {
   const known = list.filter(b => b.known).length;
   return (
     <>
-      <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
+      <button className="btn pri big" style={{ marginTop: 6 }} onClick={() => sheet(<ThoughtSheet />)}><Icon n="eye" />Um monstro apareceu agora</button>
+      <p className="xs dim" style={{ margin: "8px 2px 0" }}>Monstros são padrões de pensamento, nunca pessoas. Vencer é dar nome ao pensamento e escrever outra visão ou o que você fez mesmo assim.</p>
+      <div className="row between wrap" style={{ margin: "24px 0 10px", gap: 8 }}>
         <h2 className="sec-t" style={{ margin: 0 }}>Bestiário</h2>
-        <button className="btn sm" onClick={() => sheet(<ThoughtSheet />)}><Icon n="plus" />Registrar pensamento</button>
+        <span className="chip">{known} de {list.length}</span>
       </div>
-      <p className="mut sm" style={{ marginBottom: 12 }}>Padrões de pensamento que aparecem na ansiedade social. {known ? `Você já conhece ${known} de ${list.length}.` : "Quando um aparecer, dê nome a ele e responda."} Cada primeira vitória vira uma carta com a sua resposta.</p>
+      <p className="mut sm" style={{ marginBottom: 12 }}>{known ? "Toque num monstro para ver a sua carta." : "Quando um aparecer, dê nome a ele e responda."} Cada primeira vitória vira uma carta com a sua resposta. Os que você ainda não viu ficam como silhueta, sem pressa.</p>
       <div className="beasts">{list.map(b => (
-        <button key={b.monster.id} className={`beast ${b.known ? "" : "off"}`} onClick={() => sheet(<MonsterSheet id={b.monster.id} />)}>
+        <button key={b.monster.id} className={`beast ${b.known ? "" : "off"} ${b.card ? "card-on" : ""}`} onClick={() => sheet(<MonsterSheet id={b.monster.id} />)}>
           <MonsterSprite m={b.monster} size={56} known={b.known} />
           <b>{b.monster.name}</b>
-          <span className="xs mut">{b.known ? (b.card ? "Carta obtida" : "Conhecido") : "Ainda não visto"}</span>
+          <span className={`xs ${b.card ? "gold" : "mut"}`}>{b.known ? (b.card ? "Carta obtida" : "Conhecido") : "Ainda não visto"}</span>
         </button>
       ))}</div>
     </>

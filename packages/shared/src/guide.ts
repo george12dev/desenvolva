@@ -29,7 +29,13 @@ export interface GuideMemory {
 }
 
 /** Conversa de NPC guardada como item da meta do dia: qual era e em que ponto estava quando entrou. */
-export interface GuideDayPin { date: string; id: string; sig: string; title: string }
+export interface GuideDayPin {
+  date: string;
+  /** vazio: a meta de hoje já estava completa quando a conversa apareceu, então ela fica de fora */
+  id: string; sig: string; title: string;
+  /** 2: guardado já sabendo se a meta estava completa (os de antes não sabiam) */
+  v?: 2;
+}
 export const EMPTY_GUIDE: GuideMemory = { seen: [], heard: [], later: {} };
 
 export type GuideAction =
@@ -233,14 +239,29 @@ export interface GuideDayItem { talk: GuideTalk; title: string; done: boolean; p
 /** O item "conversa com o NPC" da meta de hoje. É a conversa de agora no primeiro momento do dia e fica
     fixa até o dia virar, para a lista não mudar enquanto você marca. Conta como feito com qualquer avanço
     nela; o que vier depois aparece como extra no aviso "quem procurar". Sem nada pendente, não há item. */
-export function guideDay(s: UserState, mem: GuideMemory, today: string): GuideDayItem | null {
+export function guideDay(s: UserState, mem: GuideMemory, today: string, planDone = false): GuideDayItem | null {
   if (s.profile.rpgHidden) return null;
   const p = mem.day?.date === today ? mem.day : null;
   if (p) {
+    if (!p.id) return null;
     const t = talkById(s, mem, today, p.id);
-    if (t) return { talk: t, title: p.title, done: talkSig(s, mem, t) !== p.sig, pin: p };
+    if (t) {
+      const done = talkSig(s, mem, t) !== p.sig;
+      // guardado antes desta regra: se o resto da meta está completo, a conversa não reabre a meta
+      if (!p.v && planDone && !done) return null;
+      return { talk: t, title: p.title, done, pin: p };
+    }
   }
   const now = guideNow(s, mem, today);
   if (!now || now.stage === "livre") return null;
-  return { talk: now, title: now.pointer, done: false, pin: { date: today, id: now.id, sig: talkSig(s, mem, now), title: now.pointer } };
+  // meta de hoje já completa: a conversa não entra nela (aparece só como extra em "quem procurar")
+  if (planDone) return null;
+  return { talk: now, title: now.pointer, done: false, pin: { date: today, id: now.id, sig: talkSig(s, mem, now), title: now.pointer, v: 2 } };
+}
+
+/** O que guardar como item do dia: a conversa de agora, ou "nenhuma" quando a meta já estava completa. */
+export function guideDayPin(s: UserState, mem: GuideMemory, today: string, planDone: boolean): GuideDayPin | null {
+  if (mem.day?.date === today) return null;
+  if (planDone) return { date: today, id: "", sig: "", title: "", v: 2 };
+  return guideDay(s, mem, today)?.pin ?? null;
 }

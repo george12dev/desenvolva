@@ -32,7 +32,8 @@ export function ideaOfDay(content: Content, dayN: number): { id: string; title: 
   return { id: l.id, title: l.title, type: "lesson" };
 }
 
-/** O histórico como estava no começo do dia (tira só os registros de hoje). */
+/** O histórico como estava no começo do dia: tira tudo o que foi registrado hoje (práticas, leituras,
+    anotações, pensamentos, missões de mentor), para nada do que você faz hoje trocar a missão do dia. */
 function beforeToday(s: UserState, today: string): UserState {
   const tz = s.profile.timezone;
   const old = (ts: number | null | undefined) => ts == null || dayKey(ts, tz) !== today;
@@ -42,7 +43,16 @@ function beforeToday(s: UserState, today: string): UserState {
     mindfulness: s.mindfulness.filter(m => old(m.ts)),
     quests: s.quests.filter(q => old(q.ts)),
     experiments: s.experiments.filter(e => old(e.ts)).map(e => (e.status === "concluido" && !old(e.doneTs ?? e.ts) ? { ...e, status: "planejado" as const, doneTs: null } : e)),
-    rpg: { ...s.rpg, bosses: (s.rpg?.bosses ?? []).filter(b => old(b.ts)).map(b => ({ ...b, defeatedTs: old(b.defeatedTs) ? b.defeatedTs : null, steps: b.steps.map(x => (old(x.doneTs) ? x : { ...x, doneTs: null })) })) }
+    reads: Object.fromEntries(Object.entries(s.reads).filter(([, ts]) => old(ts))),
+    journal: s.journal.filter(j => old(j.ts)),
+    inventory: s.inventory.filter(i => old(i.ts)),
+    rpg: {
+      ...s.rpg,
+      thoughts: (s.rpg?.thoughts ?? []).filter(t => old(t.ts)),
+      // missões de mentor aceitas hoje ainda não existiam; as entregues hoje ainda estavam abertas
+      quests: Object.fromEntries(Object.entries(s.rpg?.quests ?? {}).filter(([, q]) => old(q.startedTs)).map(([id, q]) => [id, old(q.doneTs) ? q : { ...q, doneTs: null }])),
+      bosses: (s.rpg?.bosses ?? []).filter(b => old(b.ts)).map(b => ({ ...b, defeatedTs: old(b.defeatedTs) ? b.defeatedTs : null, steps: b.steps.map(x => (old(x.doneTs) ? x : { ...x, doneTs: null })) }))
+    }
   };
 }
 
@@ -54,7 +64,10 @@ export function dayPlan(s: UserState, content: Content, now = Date.now()): DayIt
   const base = beforeToday(s, today);
   const items: DayItem[] = [];
 
-  const { step } = pickNextStep(base, content, now);
+  // calcula como se fosse o começo do dia, para a hora (limiares de "há N dias") também não mexer na lista
+  const noon = Date.parse(`${today}T12:00:00Z`);
+  const at = dayKey(noon, tz) === today ? noon : now;
+  const { step } = pickNextStep(base, content, at);
   if (step) {
     const done =
       step.kind === "experiment" ? s.experiments.some(e => e.id === step.id && e.status === "concluido" && isToday(e.doneTs ?? e.ts))
@@ -64,7 +77,7 @@ export function dayPlan(s: UserState, content: Content, now = Date.now()): DayIt
     items.push({ kind: "mission", step, id: step.id, title: step.title, done });
   }
 
-  const mind = rankNextSteps(base, content, now).find(x => x.kind === "mind" && x.id !== step?.id)?.id ?? content.practices.find(p => p.id !== step?.id)?.id;
+  const mind = rankNextSteps(base, content, at).find(x => x.kind === "mind" && x.id !== step?.id)?.id ?? content.practices.find(p => p.id !== step?.id)?.id;
   const p = content.practices.find(x => x.id === mind);
   // qualquer pausa feita hoje conta: o que importa é parar um pouco, não qual prática
   if (p) items.push({ kind: "mind", id: p.id, title: p.name, done: s.mindfulness.some(m => isToday(m.ts) && m.practiceId !== (step?.kind === "mind" ? step.id : "")) });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_GUIDE, guideDay, guideMarks, guideNow, guideQueue, INTROS, MENTORS, NEW_CHARACTER, questLog, shownWindows } from "../src";
+import { EMPTY_GUIDE, guideDay, guideDayPin, guideMarks, guideNow, guideQueue, INTROS, MENTORS, NEW_CHARACTER, questLog, shownWindows } from "../src";
 import type { GuideMemory, UserState } from "../src";
 
 const base = (): UserState => ({
@@ -129,5 +129,26 @@ describe("conversa do NPC na meta de hoje", () => {
     const s = base();
     s.profile.rpgHidden = true;
     expect(guideDay(s, mem(), TODAY)).toBeNull();
+  });
+
+  it("meta de hoje já completa: a conversa não entra nem reabre a meta", () => {
+    const s = base();
+    expect(guideDay(s, mem(), TODAY, true)).toBeNull();
+    const pin = guideDayPin(s, mem(), TODAY, true)!;
+    expect(pin).toMatchObject({ date: TODAY, id: "" });
+    // mesmo depois, com a meta "incompleta" de novo, a conversa não volta para o dia
+    expect(guideDay(s, mem({ day: pin }), TODAY, false)).toBeNull();
+    // no dia seguinte volta ao normal
+    expect(guideDay(s, mem({ day: pin }), "2026-12-12", false)).not.toBeNull();
+  });
+
+  it("conversa guardada antes da regra: com o resto da meta feito, sai da meta até ser feita", () => {
+    const s = base();
+    const { v: _v, ...old } = guideDay(s, mem(), TODAY)!.pin;
+    expect(guideDay(s, mem({ day: old }), TODAY, true)).toBeNull();
+    expect(guideDay(s, mem({ day: old }), TODAY, false)).not.toBeNull();
+    // guardada já com a regra (a meta não estava completa): continua na meta
+    const pin = guideDayPin(s, mem(), TODAY, false)!;
+    expect(guideDay(s, mem({ day: pin }), TODAY, true)).not.toBeNull();
   });
 });

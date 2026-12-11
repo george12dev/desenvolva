@@ -103,11 +103,14 @@ function Today() {
   const guide = useGuide();
   const plan = dayPlan(state, content, now);
   // a conversa com o NPC entra logo depois da missão e fica fixa até o dia virar
-  const npc: Row | null = guide.day ? { kind: "npc", id: guide.day.talk.id, title: guide.day.title, done: guide.day.done, talk: guide.day.talk } : null;
+  // se a meta (missão, pausa, ideia) já estava completa, a conversa fica de fora: meta concluída não reabre
+  const planDone = plan.length > 0 && plan.every(x => x.done);
+  const gd = guide.day(planDone);
+  const npc: Row | null = gd ? { kind: "npc", id: gd.talk.id, title: gd.title, done: gd.done, talk: gd.talk } : null;
   const items: Row[] = npc ? [...plan.slice(0, 1), npc, ...plan.slice(1)] : plan;
   const pinDay = guide.pinDay;
-  const needPin = !!guide.day && guide.mem.day?.date !== guide.today;
-  useEffect(() => { if (needPin) pinDay(); }, [needPin]); // eslint-disable-line react-hooks/exhaustive-deps
+  const needPin = !state.profile.rpgHidden && guide.mem.day?.date !== guide.today && (planDone || !!gd);
+  useEffect(() => { if (needPin) pinDay(planDone); }, [needPin]); // eslint-disable-line react-hooks/exhaustive-deps
   const doneN = items.filter(x => x.done).length;
   const any = practicedToday(state, now) > 0 || doneN > 0;
   const [choice, setChoice] = useDayChoice(dayKey(now, state.profile.timezone));

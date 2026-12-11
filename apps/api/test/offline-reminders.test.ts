@@ -2,13 +2,15 @@
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { seedItems, type UserState } from "@desenvolva/shared";
 import { createApp } from "../src/app";
 import * as schema from "../src/db/schema";
 import type { Db } from "../src/db";
 import { invalidateContent } from "../src/services/game";
-import { isDue, localClock } from "../src/services/reminders";
+import { dueSlots, isDue, localClock, markSent, reminderText, sentSlots } from "../src/services/reminders";
+import { resetVapidCache } from "../src/services/push";
 
 const U = "33333333-3333-4333-8333-333333333333";
 let db: Db;
@@ -71,12 +73,46 @@ describe("lembretes", () => {
     expect(isDue({ ...r, time: "16:00" }, "America/Sao_Paulo", now, "")).toBe(false);
     expect(isDue({ ...r, enabled: false }, "America/Sao_Paulo", now, "")).toBe(false);
   });
-  it("inscreve e remove aparelho; sem chaves VAPID o teste avisa", async () => {
+  it("inscreve e remove aparelho; sem aparelho o teste avisa", async () => {
     const sub = { endpoint: "https://push.example.com/abc", keys: { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" } };
     expect((await call("PUT", "/v1/push", sub)).status).toBe(200);
-    expect((await call("GET", "/v1/push/key")).json.key).toBeNull();
-    expect((await call("POST", "/v1/push/test")).status).toBe(409);
     expect((await call("DELETE", "/v1/push", { endpoint: sub.endpoint })).status).toBe(200);
+    expect((await call("POST", "/v1/push/test")).status).toBe(409);
+  });
+  it("sem chaves no ambiente, gera um par VAPID uma vez e guarda no banco", async () => {
+    resetVapidCache();
+    const a = (await call("GET", "/v1/push/key")).json.key as string;
+    expect(a).toMatch(/^B[A-Za-z0-9_-]{86}$/); // ponto P-256 não comprimido, 65 bytes
+    resetVapidCache();
+    expect((await call("GET", "/v1/push/key")).json.key).toBe(a); // mesma chave depois de reiniciar
+    expect((await db.select().from(schema.appKeys))).toHaveLength(1);
+  });
+  it("até dois horários por dia, cada um uma vez", () => {
+    const now = new Date("2026-12-09T22:10:00Z"); // quarta, 19:10 em São Paulo
+    const r = { enabled: true, time: "09:00", time2: "19:00", days: [3] };
+    expect(dueSlots(r, "America/Sao_Paulo", now, "")).toEqual([2]);
+    expect(dueSlots(r, "America/Sao_Paulo", now, "2026-12-09:2")).toEqual([]);
+    expect(dueSlots(r, "America/Sao_Paulo", now, "2026-12-09:1")).toEqual([2]);
+    expect(dueSlots(r, "America/Sao_Paulo", now, "2026-12-09")).toEqual([2]); // formato antigo = só o 1
+    expect(dueSlots(r, "America/Sao_Paulo", now, "2026-12-09:12")).toEqual([]); // parou por hoje
+    expect(dueSlots({ ...r, time2: "" }, "America/Sao_Paulo", now, "")).toEqual([]);
+    expect([...sentSlots("2026-12-08:12", "2026-12-09")]).toEqual([]);
+    expect(markSent("2026-12-09", [2, 1, 2])).toBe("2026-12-09:12");
+  });
+  it("texto diz o que falta da meta, e some quando a meta está feita", () => {
+    const items = [
+      { kind: "mission" as const, id: "a", title: "Cumprimentar alguém", done: false },
+      { kind: "mind" as const, id: "m", title: "Respiração 4-6", done: false },
+      { kind: "idea" as const, id: "i", title: "Holofote", done: false }
+    ];
+    const t0 = reminderText(items, 0)!;
+    expect(t0.title).toBe("Meta de hoje");
+    expect(t0.body).toContain("Cumprimentar alguém");
+    const t1 = reminderText(items.map((x, i) => ({ ...x, done: i === 0 })), 0)!;
+    expect(t1.title).toBe("Meta de hoje: 1 de 3");
+    expect(t1.body).toContain("Respiração 4-6");
+    expect(reminderText(items.map(x => ({ ...x, done: true })), 0)).toBeNull();
+    for (let s = 0; s < 6; s++) for (const t of [reminderText(items, s)!, t1]) expect(`${t.title} ${t.body}`).not.toMatch(/precisa|deve|esqueceu|atrasad|perdeu|!/i);
   });
 });
 
@@ -118,11 +154,27 @@ describe("envio de push", () => {
     const now = new Date("2026-12-09T22:10:00Z"); // quarta, 19:10 em São Paulo
     await req("PATCH", "/v1/me", { reminder: { enabled: true, time: "19:00", days: [3] }, timezone: "America/Sao_Paulo" });
     expect((await sendDueReminders(db, env, now)).sent).toBe(1);
-    expect((await sendDueReminders(db, env, now)).sent).toBe(0); // uma vez por dia
-    // outro dia, mas já praticou: não manda
-    const next = new Date("2026-12-16T22:10:00Z");
-    await db.insert(schema.xpTransactions).values({ id: "pr1", userId: U4, ts: new Date("2026-12-16T15:00:00Z"), amount: 20, type: "mindfulness", label: "x", src: "mind", ref: "m1", skills: [] });
-    expect((await sendDueReminders(db, env, next)).sent).toBe(0);
+    expect((await sendDueReminders(db, env, now)).sent).toBe(0); // uma vez por horário
+    // "parar por hoje": nenhum lembrete mais no dia
+    const day2 = new Date("2026-12-16T22:10:00Z");
+    await db.update(schema.profiles).set({ reminderSent: "" }).where(eq(schema.profiles.id, U4));
+    const { restToday } = await import("../src/services/reminders");
+    await restToday(db, U4, day2);
+    expect((await sendDueReminders(db, env, day2)).sent).toBe(0);
+    // meta de hoje toda feita: não manda
+    const day3 = new Date("2026-12-23T22:10:00Z");
+    const { dayPlan } = await import("@desenvolva/shared");
+    const { getContent, loadState } = await import("../src/services/game");
+    const plan = dayPlan(await loadState(db, U4), await getContent(db), day3.getTime());
+    const at = new Date("2026-12-23T15:00:00Z");
+    for (const it of plan) {
+      if (it.kind === "mission" && it.step?.kind === "activity") await db.insert(schema.completions).values({ id: "c-" + it.id, userId: U4, ts: at, activityId: it.id, note: "", safety: false, repeat: false });
+      if (it.kind === "mind" || it.step?.kind === "mind") await db.insert(schema.mindfulness).values({ id: "m-" + it.id, userId: U4, ts: at, practiceId: it.id, plannedSecs: 60, secs: 60, note: "" });
+      if (it.kind === "idea") await db.insert(schema.reads).values({ userId: U4, contentId: it.id, ts: at });
+    }
+    const after = dayPlan(await loadState(db, U4), await getContent(db), day3.getTime());
+    expect(after.every(i => i.done)).toBe(true);
+    expect((await sendDueReminders(db, env, day3)).sent).toBe(0);
     globalThis.fetch = realFetch;
   });
 });

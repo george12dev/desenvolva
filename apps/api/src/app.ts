@@ -13,7 +13,8 @@ import {
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
 import { deleteUserData, ensureProfile, finalize, getContent, getContentVersioned, invalidateContent, loadState, newId, ownRow, runAction, type ActionCtx } from "./services/game";
-import { pushEnabled, pushToUser, type PushEnv } from "./services/push";
+import { pushToUser, vapidKeys, type PushEnv } from "./services/push";
+import { restToday } from "./services/reminders";
 import { memoryLimiter, type Limiter } from "./services/limits";
 import { reportError, type MonitorEnv } from "./services/monitor";
 import { z } from "zod";
@@ -531,7 +532,9 @@ export function createApp(deps: AppDeps) {
   });
 
   /* ---------- notificações (lembretes) ---------- */
-  app.get("/v1/push/key", c => c.json({ key: pushEnabled(deps.env(c)) ? deps.env(c).VAPID_PUBLIC_KEY : null }));
+  app.get("/v1/push/key", async c => c.json({ key: (await vapidKeys(c.var.db, deps.env(c)))?.publicKey ?? null }));
+  // "parar por hoje" no Início: sem mais lembretes neste dia
+  app.post("/v1/reminder/rest", async c => { await restToday(c.var.db, uid(c)); return c.json({ ok: true }); });
   app.put("/v1/push", async c => {
     const s = await body(c, pushSubInput);
     await c.var.db.insert(schema.pushSubscriptions).values({ endpoint: s.endpoint, userId: uid(c), p256dh: s.keys.p256dh, auth: s.keys.auth })
@@ -544,7 +547,7 @@ export function createApp(deps: AppDeps) {
     return c.json({ ok: true });
   });
   app.post("/v1/push/test", async c => {
-    const n = await pushToUser(c.var.db, deps.env(c), uid(c), { title: "DESENVOLVA", body: "Assim vai aparecer o seu lembrete.", url: "/", tag: "teste" });
+    const n = await pushToUser(c.var.db, deps.env(c), uid(c), { title: "Meta de hoje", body: "Assim vai chegar o seu lembrete. Ele só aparece se ainda faltar algo da meta.", url: "/", tag: "lembrete" });
     if (!n) throw new HTTPException(409, { message: "Nenhum aparelho recebeu. Ative as notificações neste aparelho e tente de novo." });
     return c.json({ ok: true, sent: n });
   });

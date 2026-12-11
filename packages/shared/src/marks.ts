@@ -18,13 +18,12 @@ import { dayKey } from "./rules";
 import { dayPlan } from "./day-plan";
 import { practicedToday } from "./next-step";
 import { charInfo } from "./rpg";
-import { skillTree } from "./rpg-skills";
 import { EQUIP_SLOTS, ITEM_BY_ID } from "./rpg-items";
 import type { Content, UserState } from "./types";
 
-export type MarkPlace = "inicio" | "treinar" | "laboratorio" | "jornada" | "mochila" | "equipamento" | "habilidades";
+export type MarkPlace = "inicio" | "treinar" | "laboratorio" | "jornada" | "mochila" | "equipamento";
 /** Lugares onde o sinal some ao abrir (os outros somem quando a coisa é feita). */
-export const MARK_SEEN_CLEARS: MarkPlace[] = ["treinar", "laboratorio", "jornada", "mochila", "equipamento", "habilidades"];
+export const MARK_SEEN_CLEARS: MarkPlace[] = ["treinar", "laboratorio", "jornada", "mochila", "equipamento"];
 /** Frase curta para leitores de tela e dica ao passar o mouse. */
 export const MARK_LABEL: Record<MarkPlace, string> = {
   inicio: "a meta de hoje está esperando",
@@ -32,8 +31,7 @@ export const MARK_LABEL: Record<MarkPlace, string> = {
   laboratorio: "há experimento esperando o resultado",
   jornada: "você já pode escolher a classe",
   mochila: "tem coisa nova na mochila",
-  equipamento: "tem item para equipar",
-  habilidades: "tem habilidade para desbloquear"
+  equipamento: "tem item para equipar"
 };
 
 const sorted = (xs: string[]) => [...xs].sort().join(",");
@@ -42,7 +40,7 @@ const sorted = (xs: string[]) => [...xs].sort().join(",");
 export function placeMarks(s: UserState, content: Content, opts: { now?: number; rested?: boolean } = {}): Record<MarkPlace, string> {
   const now = opts.now ?? Date.now();
   const rpg = !s.profile.rpgHidden;
-  const out: Record<MarkPlace, string> = { inicio: "", treinar: "", laboratorio: "", jornada: "", mochila: "", equipamento: "", habilidades: "" };
+  const out: Record<MarkPlace, string> = { inicio: "", treinar: "", laboratorio: "", jornada: "", mochila: "", equipamento: "" };
 
   const plan = dayPlan(s, content, now);
   if (plan.length && !opts.rested && !plan.some(x => x.done) && practicedToday(s, now) === 0) out.inicio = dayKey(now, s.profile.timezone);
@@ -61,8 +59,6 @@ export function placeMarks(s: UserState, content: Content, opts: { now?: number;
   const free = (slot: string) => EQUIP_SLOTS.some(e => e.slot === slot && !s.rpg.equipment[e.id]);
   out.equipamento = sorted(items.filter(id => !equipped.has(id) && free(ITEM_BY_ID[id].slot)));
 
-  const buy = skillTree(s, s.rpg.skills, c.pointsFree).filter(v => v.canBuy).map(v => v.skill.id);
-  if (buy.length) out.habilidades = sorted([`pontos:${c.pointsFree}`, ...buy]);
   return out;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildContent, counts, earnedAchievements, fromLegacy, levelInfo, recommend, skillPoints, xpTotal, isReturn, DAY, seedItems, NEW_CHARACTER, bagDrops, bagScrolls, DROPS, MONSTERS, MENTORS, ITEM_BY_ID, CLASSES, mentorsFor } from "../src";
+import { buildContent, counts, earnedAchievements, fromLegacy, levelInfo, recommend, skillPoints, xpTotal, isReturn, DAY, seedItems, NEW_CHARACTER, bagDrops, DROPS, MONSTERS, MENTORS, ITEM_BY_ID, CLASSES, mentorsFor } from "../src";
 import type { UserState } from "../src";
 
 const content = buildContent(null);
@@ -76,10 +76,6 @@ describe("mochila", () => {
   it("todo monstro tem lembrança e os ids não se repetem", () => {
     expect(DROPS.filter(d => d.monsterId)).toHaveLength(MONSTERS.length);
     expect(new Set(DROPS.map(d => d.id)).size).toBe(DROPS.length);
-  });
-  it("usáveis são as habilidades desbloqueadas", () => {
-    expect(bagScrolls({})).toHaveLength(0);
-    expect(bagScrolls({ cronista: 1 }).map(s => s.id)).toEqual(["cronista"]);
   });
 });
 

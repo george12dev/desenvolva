@@ -18,6 +18,7 @@ import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { GuidePointer, NpcTalk, useGuide } from "@/components/guide";
 import { SkillHint } from "@/components/skill-hint";
 import { ReminderInvite } from "@/components/reminders";
+import { KitSheet } from "@/components/kit";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
 
@@ -226,6 +227,11 @@ function Home() {
         <Icon n="arrow" />
       </Link>}
       <Today />
+      <button className="card flat kitbtn" data-testid="kit-button" onClick={() => sheet(<KitSheet />)}>
+        <span className="ic"><Icon n="wave" /></span>
+        <span className="tx"><b>Momento difícil?</b><span className="sm mut">Abra o Kit de bolso: respirar, um pensamento, técnicas para a hora.</span></span>
+        <Icon n="arrow" />
+      </button>
       {state.profile.rpgHidden ? <AppPath /> : <GuidePointer />}
       <ReminderInvite />
       <details className="more">

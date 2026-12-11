@@ -1,11 +1,10 @@
-/* Mochila: o inventário do personagem, em quatro abas (Usáveis, Equipamento, Cartas, Diversos).
+/* Mochila: o inventário do personagem, em três abas (Equipamento, Cartas, Diversos).
    - Tudo aqui é calculado a partir do que você já registrou. Nada é sorteado, comprado ou gasto.
-   - Usáveis são pergaminhos das habilidades desbloqueadas: abrem a prática e nunca acabam.
+   - As técnicas (antigos pergaminhos) ficam só no Kit de bolso, para não haver dois caminhos.
    - Diversos são lembranças que caem SEMPRE de uma prática real (um experimento concluído = um Fragmento de Coragem).
      A quantidade é o número de registros; tocar mostra de onde cada uma veio.
    - Nenhum item da mochila dá bônus de XP. */
 import { MONSTERS, type Monster } from "./rpg-monsters";
-import { SKILLS, type RpgSkill } from "./rpg-skills";
 import type { RpgState } from "./rpg";
 import type { UserState } from "./types";
 
@@ -61,9 +60,4 @@ export function bagDrops(s: BagState): { drop: Drop; qty: number; records: DropR
     const recs = records(s, drop).sort((a, b) => b.ts - a.ts);
     return { drop, qty: recs.length, records: recs };
   }).filter(x => x.qty > 0);
-}
-
-/** Aba Usáveis: um pergaminho por habilidade desbloqueada. Nunca acaba. */
-export function bagScrolls(skills: Record<string, number>): RpgSkill[] {
-  return SKILLS.filter(sk => (skills[sk.id] ?? 0) > 0);
 }

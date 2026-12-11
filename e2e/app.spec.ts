@@ -4,8 +4,9 @@ import { enter, suggestedMission, xpOnHome } from "./helpers";
 
 test("Início mostra o checklist do dia e 4 abas", async ({ page }) => {
   await enter(page);
-  await expect(page.getByText("Seu dia", { exact: true })).toBeVisible();
-  await expect(page.locator(".daylist li")).toHaveCount(3);
+  await expect(page.getByText("Meta de hoje", { exact: true })).toBeVisible();
+  await expect(page.locator(".next.day .daylist li")).toHaveCount(3);
+  await expect(page.getByTestId("app-path")).toContainText("Fazer uma missão");
   await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");

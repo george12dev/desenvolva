@@ -83,6 +83,11 @@ Não lê crença nem ansiedade, não mexe em XP e os textos não cobram (há tes
 
 Prioridades ("áreas em destaque"): quantas quiser, de nenhuma a todas. Só dão um empurrão; com todas marcadas, deixam de pesar.
 
-## Seu dia (`packages/shared/src/day-plan.ts`)
+## Meta de hoje (`packages/shared/src/day-plan.ts`)
 
-O Início mostra um checklist curto: a missão (o próximo passo acima), uma pausa de atenção plena e a ideia do dia. A lista é calculada sobre o histórico de antes de hoje, então não muda enquanto você marca; cada item se marca sozinho pelo que foi registrado hoje. Um item feito já conta. Depois da missão, duas saídas que valem o mesmo: "Mais uma missão" (mostra a próxima sugestão) ou "Parar por hoje" (fecha o dia; guardado só no aparelho, até o dia virar). Nada disso dá ou tira XP.
+O Início mostra a meta de hoje, um checklist curto e numerado (com barra de progresso): a missão (o próximo passo acima), uma pausa de atenção plena e a ideia do dia. A lista é calculada sobre o histórico de antes de hoje, então não muda enquanto você marca; cada item se marca sozinho pelo que foi registrado hoje. Um item feito já conta. Depois da missão, duas saídas que valem o mesmo: "Mais uma missão" (mostra a próxima sugestão) ou "Parar por hoje" (fecha o dia; guardado só no aparelho, até o dia virar). Nada disso dá ou tira XP.
+
+
+## Seu caminho no app (`packages/shared/src/path.ts`)
+
+Abaixo da meta de hoje, a ordem sugerida para conhecer o app, um passo por vez: missão, atenção plena, leitura, autoestima, Bestiário, habilidade, mentor, experimento, equipar, livro e, por último, chefe. Mostra só o próximo, com "Ver a ordem completa". Cada passo se marca sozinho pelo histórico; nada fica bloqueado e dá para fazer fora de ordem. Com o RPG discreto, os passos do RPG saem. Some quando tudo já foi visto.

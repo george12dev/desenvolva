@@ -4,7 +4,7 @@
    sugestão) ou "parar por hoje" (fecha o dia sem culpa). O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { dayKey, dayPlan, levelInfo, pickNextStep, practicedToday, skillLevel, skillPoints, type DayItem, type NextStep as Step } from "@desenvolva/shared";
+import { appPath, dayKey, dayPlan, levelInfo, pickNextStep, practicedToday, skillLevel, skillPoints, type DayItem, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -78,7 +78,7 @@ function useDayChoice(day: string): [DayChoice, (c: DayChoice) => void] {
 const KIND_LABEL: Record<DayItem["kind"], string> = { mission: "Missão", mind: "Pausa de atenção plena", idea: "Ideia do dia" };
 const KIND_ICON: Record<DayItem["kind"], string> = { mission: "target", mind: "wave", idea: "book" };
 
-/** Checklist "Seu dia". Os itens se marcam sozinhos quando você registra a prática. */
+/** Meta de hoje (checklist "Seu dia"). Os itens se marcam sozinhos quando você registra a prática. */
 function Today() {
   const { state, content, ACT, sheet, run } = useApp();
   const openStep = useOpenStep();
@@ -104,13 +104,14 @@ function Today() {
     <>
       <div className={`card next day ${rest ? "" : "glow"}`} data-tour="mission" data-state={rest ? "rest" : all ? "all" : any ? "some" : "none"}
         data-kind={m?.kind} data-id={m ? `${m.id}:${m.step ?? ""}` : undefined}>
-        <div className="row between"><p className="xs mut">Seu dia</p><span className="chip" aria-label={`${doneN} de ${items.length} feitos`}>{doneN} de {items.length}</span></div>
-        <h2>{rest ? "Dia encerrado. Bom descanso." : all ? "Dia completo." : any ? "Já conta. Quer seguir?" : "O que fazer hoje"}</h2>
+        <div className="row between"><p className="xs mut">Meta de hoje</p><span className="chip" aria-label={`${doneN} de ${items.length} feitos`}>{doneN} de {items.length}</span></div>
+        <Bar pct={(doneN / items.length) * 100} color="var(--teal)" />
+        <h2>{rest ? "Dia encerrado. Bom descanso." : all ? "Dia completo." : any ? "Já conta. Quer seguir?" : "Hoje, nesta ordem"}</h2>
         <ul className="daylist">
-          {items.map(x => (
+          {items.map((x, i) => (
             <li key={x.kind} className={`${x.done ? "done" : ""} ${!rest && x === next ? "now" : ""}`} data-kind={x.kind}>
-              <span className="ck" aria-hidden="true">{x.done ? <Icon n="check" /> : <Icon n={KIND_ICON[x.kind]} />}</span>
-              <div className="tx"><span className="xs mut">{KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span><b>{x.title}</b>
+              <span className="ck" aria-hidden="true">{x.done ? <Icon n="check" /> : i + 1}</span>
+              <div className="tx"><span className="xs mut"><Icon n={KIND_ICON[x.kind]} /> {KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span><b>{x.title}</b>
                 {x.kind === "mission" && !x.done && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
                 {x.kind === "mission" && !x.done && a && <span className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span></span>}</div>
               {!x.done && !rest && <button className={`btn sm ${x === next ? "pri" : ""}`} onClick={() => open(x)}>{btnLabel(x)}</button>}
@@ -122,7 +123,7 @@ function Today() {
           <Link className="link sm" href="/treinar/">Escolher outra coisa</Link>
         </div>}
         {rest ? <>
-          <p className="mut sm">Você praticou hoje e escolheu parar. Isso também é cuidar de si. Amanhã aparece uma nova lista, e nada se perde se você não vier.</p>
+          <p className="mut sm">Você praticou hoje e escolheu parar. Isso também é cuidar de si. Amanhã aparece uma nova meta, e nada se perde se você não vier.</p>
           <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={() => setChoice("more")}>Mudei de ideia, quero continuar</button>
         </> : choice === "more" && mission?.done ? null : any ? <>
           <p className="sm">{all ? "Tudo feito. Pode parar por aqui, ou fazer mais uma se der vontade." : "Não precisa fazer tudo. Pode seguir a lista, fazer outra missão ou parar por hoje."}</p>
@@ -131,10 +132,36 @@ function Today() {
             <button className="btn" onClick={() => setChoice("rest")}><Icon n="check" />Parar por hoje</button>
           </div>
           <p className="xs dim">As escolhas valem o mesmo. Nada se perde em dias sem prática.</p>
-        </> : <p className="xs dim">Um item feito já conta. Fazer, trocar ou deixar para depois são escolhas igualmente válidas.</p>}
+        </> : <p className="xs dim">Comece pelo 1. Se não der tudo, tudo bem: cada item feito já conta, e nada se perde.</p>}
       </div>
       {choice === "more" && mission?.done && <NextStep extra onRest={() => setChoice("rest")} />}
     </>
+  );
+}
+
+/** Seu caminho no app: a ordem sugerida para conhecer tudo, um passo por vez. Nada fica bloqueado. */
+function AppPath() {
+  const { state } = useApp();
+  const p = appPath(state);
+  if (p.next < 0) return null; // já conhece tudo: o dia a dia é a meta de hoje
+  const nx = p.steps[p.next];
+  return (
+    <div className="card flat apppath" data-testid="app-path" style={{ marginTop: 14 }}>
+      <div className="row between"><p className="xs mut">Seu caminho no app</p><span className="chip">{p.doneN} de {p.steps.length}</span></div>
+      <div className="row" style={{ alignItems: "center" }}>
+        <div style={{ flex: 1, minWidth: 0 }}><p className="xs mut">Próximo para conhecer</p><b>{nx.title}</b><p className="sm mut">{nx.text}</p></div>
+        <Link className="btn sm" href={nx.href}>Ir</Link>
+      </div>
+      <details className="pathall"><summary className="link sm">Ver a ordem completa</summary>
+        <ol className="daylist" style={{ marginTop: 10 }}>{p.steps.map((x, i) => (
+          <li key={x.id} className={`${x.done ? "done" : ""} ${i === p.next ? "now" : ""}`}>
+            <span className="ck" aria-hidden="true">{x.done ? <Icon n="check" /> : i + 1}</span>
+            <div className="tx"><b>{x.title}</b><span className="xs mut">{x.text}</span></div>
+            {!x.done && <Link className="btn sm" href={x.href}>Ir</Link>}
+          </li>))}</ol>
+        <p className="xs dim" style={{ marginTop: 8 }}>É só uma ordem sugerida. Pode pular, fazer fora de ordem ou deixar para depois: nada fica bloqueado.</p>
+      </details>
+    </div>
   );
 }
 
@@ -150,6 +177,7 @@ function Home() {
     <div className="home">
       <div className="page-h fade-in"><h1>{greet}{state.profile.name ? `, ${state.profile.name}` : ""}.</h1><p>Uma coisa de cada vez.</p></div>
       <Today />
+      <AppPath />
       {!state.profile.rpgHidden ? <CharStrip /> : <Link className="card flat lvstrip" href="/evolucao/?tab=personagem" data-tour="level">
         <span className="lvn" style={{ borderColor: L.cur.color, color: L.cur.color }}>{L.n}</span>
         <div style={{ flex: 1, minWidth: 0 }}>

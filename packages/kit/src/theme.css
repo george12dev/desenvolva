@@ -357,3 +357,8 @@ details.more:not([open]){padding-bottom:4px}
 .geartips .gt{display:flex;gap:10px;align-items:flex-start}
 .geartips p{margin:2px 0 0}
 .geartips .card-line{color:var(--mut)}
+.daylist .tx .i{vertical-align:-2px}
+.daylist li .ck{font-weight:600;font-size:14px}
+.pathall>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.pathall>summary::-webkit-details-marker{display:none}
+.apppath{display:flex;flex-direction:column;gap:10px}

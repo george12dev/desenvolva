@@ -1,44 +1,62 @@
 "use client";
-/* Jornada: a ficha do personagem (nível, atributos, atalhos e runas) e as janelas.
-   As janelas (Mochila, Equipar, Habilidades, Bestiário, Missões, Mapa) são as mesmas da barra fixa de baixo
-   e abrem por cima da página, uma por vez. Com o RPG discreto, mostra só regiões e títulos. */
+/* Personagem: a ficha (nível, classe, atributos) e quatro abas, uma para cada coisa:
+   Mochila (com o equipamento), Kit de bolso, Bestiário (o álbum dos monstros) e Conquistas (regiões, níveis, Evolução).
+   Com o RPG discreto, vira "Jornada": regiões, títulos e o Kit de bolso. */
 import Link from "next/link";
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
 import { PageHead } from "@/components/ui";
 import { CharacterPanel } from "@/components/character";
-import { isWin, useWindows, WindowLauncher } from "@/components/windows";
 import { JourneyView } from "@/components/journey-view";
 import { Attributes } from "@/components/ficha";
+import { EquipmentPanel } from "@/components/equipment";
+import { BagPanel } from "@/components/bag";
+import { PocketKit } from "@/components/kit";
+import { Bestiary } from "@/components/bestiary";
+import { TabPanel, Tabs } from "@/components/tabs";
+import { useTab } from "@/lib/use-tab";
+import { useSeeWhile } from "@/components/marks";
+
+const TABS = ["mochila", "kit", "bestiario", "conquistas"] as const;
+const ITEMS: [typeof TABS[number], string][] = [["mochila", "Mochila"], ["kit", "Kit"], ["bestiario", "Bestiário"], ["conquistas", "Conquistas"]];
+
+function SeeBag() { useSeeWhile("mochila", true); useSeeWhile("equipamento", true); return null; }
 
 function Journey() {
   const { state } = useApp();
-  const { show } = useWindows();
+  const router = useRouter();
   const hidden = state.profile.rpgHidden;
+  const [tab, setTab] = useTab<typeof TABS[number]>("mochila", TABS);
 
-  // endereços antigos: ?tab=missoes|bestiario|mapa viram a janela correspondente
+  // endereços antigos: ?tab=missoes|mapa foram para o Mapa
   useEffect(() => {
-    if (hidden) return;
-    const q = new URLSearchParams(location.search), t = q.get("tab");
-    if (isWin(t) && !q.get("win")) show(t);
-  }, [hidden]); // eslint-disable-line react-hooks/exhaustive-deps
+    const t = new URLSearchParams(location.search).get("tab");
+    if (t === "missoes" || t === "mapa") router.replace(t === "missoes" ? "/mapa/#chefes" : "/mapa/");
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const resumo = <p className="sm" style={{ marginTop: 18 }}><Link className="link" href="/evolucao/">Ver o resumo da sua evolução</Link></p>;
   if (hidden) return (
     <>
-      <PageHead title="Jornada" sub="Regiões, títulos e o caminho até aqui." />
+      <PageHead title="Jornada" sub="Regiões, títulos e o seu Kit de bolso." />
       <JourneyView />
+      <h2 className="sec-t">Kit de bolso</h2>
+      <PocketKit />
       {resumo}
     </>
   );
   return (
     <>
-      <PageHead title="Jornada" sub="Seu personagem e as janelas dele." />
+      <PageHead title="Personagem" sub="Sua ficha e o que você carrega." />
       <CharacterPanel />
-      <WindowLauncher />
-      <Attributes />
-      {resumo}
+      <div style={{ marginTop: 18 }}><Tabs value={tab} onChange={setTab} items={ITEMS} label="Partes do personagem" /></div>
+      <TabPanel key={tab} tab={tab} label={ITEMS.find(([k]) => k === tab)![1]}>
+        {tab === "mochila" && <><SeeBag /><EquipmentPanel /><div style={{ marginTop: 18 }}><BagPanel /></div></>}
+        {tab === "kit" && <PocketKit />}
+        {tab === "bestiario" && <Bestiary />}
+        {tab === "conquistas" && <><Attributes /><div style={{ marginTop: 18 }}><JourneyView /></div>{resumo}</>}
+      </TabPanel>
     </>
   );
 }

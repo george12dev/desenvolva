@@ -214,7 +214,7 @@ export function QuestLog({ compact }: { compact?: boolean }) {
   if (!list.length) return null;
   return (
     <section aria-labelledby="diario-t">
-      <h2 id="diario-t" className="sec-t" style={{ margin: "22px 0 10px" }}>Diário de missões</h2>
+      <h2 id="diario-t" className="sec-t" style={{ margin: "22px 0 10px" }}>Suas missões</h2>
       <div className="quests">{list.map(e => {
         const reward = ITEM_BY_ID[e.reward];
         const cur = STAGE_I[e.stage];
@@ -232,7 +232,7 @@ export function QuestLog({ compact }: { compact?: boolean }) {
           </button>
         );
       })}</div>
-      <p className="xs dim" style={{ marginTop: 8 }}>Missão parada não expira nem perde progresso. <Link className="link" href="/jornada/?win=missoes">Todos os mentores</Link></p>
+      <p className="xs dim" style={{ marginTop: 8 }}>Missão parada não expira nem perde progresso. <Link className="link" href="/mapa/#mentores">Todos os mentores</Link></p>
     </section>
   );
 }

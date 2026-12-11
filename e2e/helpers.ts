@@ -16,9 +16,6 @@ export async function enter(page: Page) {
     if (await skip.isVisible()) await skip.click();
     await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 1000 });
   }).toPass({ timeout: 20_000 });
-  // dica da barra de janelas (só na primeira vez)
-  const ok = page.getByRole("button", { name: "Entendi" });
-  if (await ok.isVisible({ timeout: 1000 }).catch(() => false)) await ok.click();
 }
 
 export const xpOnHome = async (page: Page) => Number(await page.locator(".lvstrip .gold").innerText());
@@ -26,7 +23,7 @@ export const xpOnHome = async (page: Page) => Number(await page.locator(".lvstri
 /** Botão do próximo passo do Início quando ele é uma missão (pede "outra sugestão" até chegar numa). */
 export async function suggestedMission(page: Page) {
   // com a missão do checklist feita, o Início pergunta antes de mostrar outra
-  const more = page.getByRole("button", { name: /^(Mais uma missão|Mudei de ideia, quero continuar)$/ });
+  const more = page.getByRole("button", { name: /^(Mais uma tarefa|Mudei de ideia, quero continuar)$/ });
   await expect(page.locator(".next").first()).toBeVisible();
   if (await more.isVisible()) await more.click();
   const card = page.locator(".next[data-kind]");

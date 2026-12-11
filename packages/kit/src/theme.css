@@ -252,6 +252,9 @@ details.more:not([open]){padding-bottom:4px}
 .next .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .next .why{display:flex;gap:8px;align-items:flex-start;margin:0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);color:var(--mut,inherit)}
 .next .why .i{flex:none;margin-top:2px}
+.skillhint{text-align:left;align-items:flex-start;padding:4px 0;min-height:44px;line-height:1.35;color:var(--mut)}
+.skillhint b{color:var(--blue);font-weight:600}
+.skillhint .i{flex:none;margin-top:2px;color:var(--blue)}
 .home{max-width:720px}
 /* Checklist "Seu dia" */
 .daylist{list-style:none;margin:0;padding:0;display:grid;gap:8px}

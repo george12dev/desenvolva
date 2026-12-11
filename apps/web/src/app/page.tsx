@@ -16,6 +16,7 @@ import { DropIcon, MentorSprite } from "@/components/pixel";
 import { Attributes } from "@/components/ficha";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { GuidePointer, NpcTalk, useGuide } from "@/components/guide";
+import { SkillHint } from "@/components/skill-hint";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
 
@@ -55,6 +56,7 @@ function NextStep({ extra, onRest }: { extra?: boolean; onRest?: () => void }) {
         </div>
       </div>
       <p className="sm why" data-testid="next-why"><Icon n="spark" /> {step.reason}</p>
+      <SkillHint kind={step.kind} id={step.id} />
       {a && <div className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span></div>}
       <button className="btn pri big" onClick={open}>{label}</button>
       <div className="row between wrap">
@@ -145,6 +147,7 @@ function Today() {
                   : x.kind === "npc" ? <span className="xs mut giver"><MentorSprite m={x.talk.npc} size={28} /> Conversa com {x.talk.npc.name}{x.done ? " · feito" : x.talk.mark ? ` (${x.talk.mark})` : ""}</span>
                   : <span className="xs mut"><Icon n={KIND_ICON[x.kind]} /> {KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span>}<b>{x.title}</b>
                 {x.kind === "mission" && !x.done && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
+                {!x.done && !rest && (x.kind === "mission" && x.step || x.kind === "mind") && <SkillHint kind={x.kind === "mind" ? "mind" : x.step!.kind} id={x.id} />}
                 {x.kind === "mission" && !x.done && a && <span className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span>
                   {giver?.xp ? <span className="chip sel">+{giver.xp} XP</span> : null}
                   {giver && PEGADA && <span className="chip"><DropIcon shape={PEGADA.shape} color={PEGADA.color} size={16} /> {PEGADA.name}</span>}</span>}</div>

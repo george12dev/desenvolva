@@ -43,8 +43,8 @@ export function NewExperiment({ existing }: { existing?: Experiment }) {
   const savePlan = async () => { setBusy(true); await reward(act("/experiments", plan()), "Experimento planejado. Volte quando fizer."); setBusy(false); };
   const finish = async () => {
     setBusy(true);
-    if (existing) await reward(act(`/experiments/${existing.id}/result`, result()), "Experimento concluído. Você aprendeu algo testando na prática.");
-    else await reward(act("/experiments/complete", { ...plan(), ...result() }), "Experimento concluído. Você aprendeu algo testando na prática.");
+    if (existing) await reward(act(`/experiments/${existing.id}/result`, result()), "Experimento concluído. Você aprendeu algo testando na prática.", { ask: "experimento" });
+    else await reward(act("/experiments/complete", { ...plan(), ...result() }), "Experimento concluído. Você aprendeu algo testando na prática.", { ask: "experimento" });
     setBusy(false);
   };
   const canNext = [w.situation.trim(), w.prediction.trim(), 1, 1, w.tryBehavior.trim(), w.plan.trim(), 1, 1, 1, 1][step];

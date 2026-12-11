@@ -24,12 +24,15 @@
     "db:psql": "docker compose exec db psql -U desenvolva -d desenvolva",
     "dev:docker": "pnpm db:up && cross-env DATABASE_URL=postgres://desenvolva:desenvolva@localhost:54329/desenvolva pnpm dev:local",
     "dev:admin": "pnpm --filter @desenvolva/admin dev",
-    "e2e": "playwright test -c e2e"
+    "e2e": "playwright test -c e2e",
+    "voice:phrases": "tsx scripts/voice/phrases.ts",
+    "voice:generate": "tsx scripts/voice/phrases.ts | python3 scripts/voice/generate.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
     "concurrently": "9.2.5",
-    "cross-env": "7.0.3"
+    "cross-env": "7.0.3",
+    "tsx": "^4.23.15"
   }
 }

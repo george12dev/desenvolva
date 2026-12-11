@@ -2,7 +2,7 @@
 /* Estado global do app: sessão, conteúdo, estado do usuário, folhas (modais), toasts e recompensas. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { accountName, byId, ITEM_BY_ID, type ActionResult, type Activity, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
+import { accountName, byId, ITEM_BY_ID, type ActionResult, type Activity, type MonsterAskCtx, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
 import { api, apiDirect, ApiError, flushQueue, getContent, getState } from "@/lib/api";
 import { isQueued, onPending } from "@/lib/offline";
 import { busy } from "@/lib/busy";
@@ -10,13 +10,16 @@ import { onAuthChange } from "@/lib/auth";
 import { useDialogFocus } from "@desenvolva/kit";
 import { Icon } from "./ui";
 import { ClassChoice } from "./character";
+import { MonsterAsk } from "./bestiary";
+import { takeMonsterAsk } from "@/lib/monster-ask";
 
 interface Maps { SK: Record<string, Skill>; ACT: Record<string, Activity>; MP: Record<string, Practice>; LS: Record<string, Lesson>; ST: Record<string, Stoic> }
 interface Ctx extends Maps {
   content: Content; state: UserState;
   refresh: () => Promise<void>;
   /** Executa uma ação da API, mostra +XP, conquistas e subida de nível. */
-  reward: (p: Promise<ActionResult>, msg: string) => Promise<ActionResult | null>;
+  /** ask: depois de concluir, pergunta (uma vez) se algum monstro apareceu. */
+  reward: (p: Promise<ActionResult>, msg: string, opts?: { ask?: MonsterAskCtx }) => Promise<ActionResult | null>;
   /** Executa uma ação simples (sem XP) e recarrega o estado. */
   run: (p: Promise<unknown>, msg?: string) => Promise<boolean>;
   sheet: (node: ReactNode) => void;
@@ -125,7 +128,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const fail = useCallback((e: unknown) => toast(e instanceof Error ? e.message : "Algo deu errado.", "x", 4000), [toast]);
 
-  const reward = useCallback(async (p: Promise<ActionResult>, msg: string) => {
+  const reward = useCallback(async (p: Promise<ActionResult>, msg: string, opts?: { ask?: MonsterAskCtx }) => {
     try {
       // o botão tocado mostra "carregando" até o estado novo chegar
       const r = await busy(async () => { const r = await p; if (!isQueued(r)) await refresh(); return r; });
@@ -142,6 +145,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // uma tela de recompensa por vez: título novo tem prioridade; a escolha de classe espera a próxima
         if (r.levelUp && content) setTimeout(() => setSheetNode(<LevelUp n={r.levelUp!} content={content} close={() => setSheetNode(null)} />), 1200);
         else if (rpgOn && r.rpg?.advance) setTimeout(() => setSheetNode(<ClassChoice />), 1200);
+        // concluiu algo: pergunta uma vez se algum monstro apareceu (só se nenhuma outra janela abriu)
+        else if (rpgOn && opts?.ask && takeMonsterAsk(opts.ask)) { const ctx = opts.ask; setTimeout(() => setSheetNode(cur => cur ?? <MonsterAsk ctx={ctx} />), 1200); }
       }, r.xp > 0 ? 500 : 0);
       return r;
     } catch (e) { fail(e); return null; }
@@ -188,7 +193,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      {toastNode && <div className="toast" role="status" key={toastNode.id}><Icon n={toastNode.icon} /><span>{toastNode.node}</span></div>}
+      {toastNode && <div className={`toast ${sheetNode ? "top" : ""}`} role="status" key={toastNode.id}><Icon n={toastNode.icon} /><span>{toastNode.node}</span></div>}
       {burst && <Burst key={burst.id} xp={burst.xp} done={() => setBurst(null)} />}
     </C.Provider>
   );

@@ -63,7 +63,7 @@ export const readingLogInput = z.object({ to: z.number().int().min(0).max(100000
 export const noteInput = z.object({ kind: z.enum(["nota", "conceito", "reflexao"]), text: text(3000).min(1), activityId: z.string().max(40).nullable().default(null) });
 
 export const classInput = z.object({ classId: z.string().max(40) });
-export const thoughtInput = z.object({ monsterId: z.string().max(40), thought: text(500).default(""), response: text(1000).min(1), kind: z.enum(["visao", "acao"]).default("visao") });
+export const thoughtInput = z.object({ monsterId: z.string().max(40), thought: text(500).default(""), response: text(1000).min(1), kind: z.enum(["visao", "acao", "nada"]).default("visao") });
 export const cardInput = z.object({ thoughtId: z.string().max(40) });
 export const bossInput = z.object({ region: z.enum(["floresta", "vale", "montanhas", "jardim", "templo", "horizonte"]), title: text(160).min(1), steps: z.array(text(200).min(1)).min(3).max(5) });
 export const bossStepInput = z.object({ prediction: text(1000).min(1), facts: text(2000).default(""), learning: text(2000).default(""), safetyDropped: z.boolean().default(false) });

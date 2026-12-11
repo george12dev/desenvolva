@@ -70,4 +70,11 @@ describe("bestiário", () => {
     expect((await call("POST", "/v1/rpg/thoughts", { monsterId: "pessoa", response: "x" })).status).toBe(404);
     expect((await call("POST", "/v1/rpg/thoughts", { monsterId: "leitor", response: "" })).status).toBe(422);
   });
+  it("situação que nem aconteceu também vale como registro", async () => {
+    const r = await call("POST", "/v1/rpg/thoughts", { monsterId: "ensaiador", response: "a apresentação foi adiada; percebi que me preocupei por algo que nem chegou", kind: "nada" });
+    expect(r.status).toBe(200);
+    const s = await state();
+    expect(s.rpg.thoughts.at(-1)!.kind).toBe("nada");
+    expect(s.rpg.cards.ensaiador).toBe(s.rpg.thoughts.at(-1)!.id);
+  });
 });

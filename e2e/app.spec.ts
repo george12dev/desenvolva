@@ -130,7 +130,7 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("button", { name: /Remoedor/ }).click();
   await dlg.getByRole("radio", { name: "Fiz mesmo assim" }).click();
-  await dlg.getByLabel("O que você fez mesmo assim").fill("Mandei a mensagem e fui dormir sem reler.");
+  await dlg.getByLabel(/O que você fez\?/).fill("Mandei a mensagem e fui dormir sem reler.");
   await dlg.getByRole("button", { name: "Registrar" }).click();
   await expect(page.locator(".toast")).toContainText(/Remoedor/);
   await page.goto("/jornada/?tab=bestiario");

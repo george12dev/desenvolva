@@ -1,6 +1,6 @@
 "use client";
 /* Bestiário e Cartas de Aprendizado. Monstros são padrões de pensamento, nunca pessoas. */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ITEM_BY_ID, MONSTERS, MONSTER_BY_ID, bestiary, capReached, type Monster, type ThoughtRecord } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
@@ -18,7 +18,7 @@ export function LearningCard({ monsterId, rec, small }: { monsterId: string; rec
       <figcaption>
         <span className="xs mut">Carta · {m.name}</span>
         <q>{rec.response}</q>
-        <span className="xs dim">{rec.kind === "acao" ? "Ação feita mesmo assim" : "Outra visão"}</span>
+        <span className="xs dim">{KIND_LABEL[rec.kind] ?? KIND_LABEL.visao}</span>
       </figcaption>
     </figure>
   );
@@ -36,7 +36,7 @@ function BigCard({ m, rec, wins }: { m: Monster; rec: ThoughtRecord; wins: numbe
         <div className="art"><MonsterSprite m={m} size={104} /></div>
         <figcaption>
           <span className="xs mut">{m.pattern}</span>
-          <span className="effect"><span className="lab">Efeito da carta · sua resposta</span><q>{rec.response}</q><span className="xs mut">{rec.kind === "acao" ? "Ação feita mesmo assim" : "Outra visão"}</span></span>
+          <span className="effect"><span className="lab">Efeito da carta · sua resposta</span><q>{rec.response}</q><span className="xs mut">{KIND_LABEL[rec.kind] ?? KIND_LABEL.visao}</span></span>
           <span className="xs mut">{where.length ? `Encaixada em: ${where.map(i => i!.name).join(", ")}` : "Ainda não encaixada. Itens com encaixe, em Equipar, recebem cartas."}</span>
         </figcaption>
       </div>
@@ -44,17 +44,40 @@ function BigCard({ m, rec, wins }: { m: Monster; rec: ThoughtRecord; wins: numbe
   );
 }
 
-/** Registrar pensamento: escolher o monstro, escrever o pensamento (opcional) e responder. */
+type Kind = ThoughtRecord["kind"];
+const KIND_LABEL: Record<Kind, string> = { visao: "Pensei de outro jeito", acao: "Fiz mesmo assim", nada: "Nem aconteceu · o que percebi" };
+
+/** As três formas de responder ao monstro, com o campo de texto que cada uma pede. */
+const KINDS: { id: Kind; title: string; desc: string; ask: string; example: string }[] = [
+  { id: "visao", title: "Pensei de outro jeito", desc: "Você respondeu ao pensamento com uma ideia mais justa.",
+    ask: "Qual foi o outro jeito de pensar?", example: "Ninguém espera uma fala perfeita. Se eu travar, posso pedir um segundo." },
+  { id: "acao", title: "Fiz mesmo assim", desc: "O pensamento apareceu e você agiu mesmo assim.",
+    ask: "O que você fez?", example: "Apresentei sem decorar o texto inteiro." },
+  { id: "nada", title: "Nem aconteceu", desc: "A situação não chegou a acontecer: foi cancelada, adiada ou você não foi.",
+    ask: "O que você percebeu?", example: "A apresentação foi adiada. Percebi que me preocupei por algo que nem chegou." }
+];
+
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <section className="tstep" aria-label={`Passo ${n}: ${title}`}>
+      <h3><span className="num" aria-hidden="true">{n}</span>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Registrar pensamento em 3 passos: o pensamento, como você respondeu, registrar. */
 export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
   const { state, reward } = useApp();
   const [mid, setMid] = useState(monsterId ?? "");
   const [thought, setThought] = useState("");
   const [response, setResponse] = useState("");
-  const [kind, setKind] = useState<"visao" | "acao">("visao");
+  const [kind, setKind] = useState<Kind>("visao");
   const [busy, setBusy] = useState(false);
   const m = MONSTER_BY_ID[mid];
   const capped = capReached(state, "thought");
   const first = m && !state.rpg.cards[m.id];
+  const k = KINDS.find(x => x.id === kind)!;
   const save = async () => {
     setBusy(true);
     await reward(api("/rpg/thoughts", { method: "POST", body: { monsterId: mid, thought, response, kind } }), first ? `Primeira vitória sobre ${m.name}: carta nova!` : `${m.name} vencido.`);
@@ -64,7 +87,7 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
     <>
       <p className="xs mut">Registrar pensamento</p>
       <h2>Qual monstro apareceu?</h2>
-      <p className="mut sm" style={{ margin: "6px 0 14px" }}>Monstros são padrões de pensamento que se repetem. Dar nome a eles já ajuda a ver o pensamento como pensamento, não como fato.</p>
+      <p className="mut sm" style={{ margin: "6px 0 14px" }}>Monstros são padrões de pensamento que se repetem. Escolha o que mais parece com o que passou na sua cabeça. Se ficar em dúvida, qualquer um serve.</p>
       <div className="mgrid" role="group" aria-label="Monstros">{MONSTERS.map(x => (
         <button key={x.id} type="button" className="mopt" onClick={() => setMid(x.id)}>
           <MonsterSprite m={x} size={48} />
@@ -83,17 +106,27 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
       {!monsterId && <button className="link sm" onClick={() => setMid("")}>Trocar de monstro</button>}
       <GearTips context="thought" />
       <div className="stack" style={{ marginTop: 14 }}>
-        <label className="f">O que ele disse? (opcional)<textarea value={thought} onChange={e => setThought(e.target.value)} maxLength={500} placeholder={m.says[0]} /></label>
-        <div role="radiogroup" aria-label="Tipo de resposta" className="chips">
-          <button type="button" role="radio" aria-checked={kind === "visao"} className={`chip ${kind === "visao" ? "sel" : ""}`} onClick={() => setKind("visao")}>Outra visão</button>
-          <button type="button" role="radio" aria-checked={kind === "acao"} className={`chip ${kind === "acao" ? "sel" : ""}`} onClick={() => setKind("acao")}>Fiz mesmo assim</button>
-        </div>
-        <label className="f">{kind === "visao" ? "Sua resposta" : "O que você fez mesmo assim"}
-          <textarea value={response} onChange={e => setResponse(e.target.value)} maxLength={1000} required />
-        </label>
-        {kind === "visao" && <p className="xs mut">Pergunta que ajuda: {m.question}</p>}
-        <button className="btn pri full" disabled={busy || !response.trim()} onClick={save}>{busy ? "Salvando…" : "Registrar"}</button>
-        <p className="xs dim">{capped ? "Você já ganhou o XP de pensamentos de hoje. O registro é guardado do mesmo jeito." : "Vale XP de reflexão (até 3 por dia). Não importa se o pensamento passou ou não: o que conta é nomear e responder."}</p>
+        <Step n={1} title="O pensamento">
+          <label className="f">O que passou na sua cabeça? Pode pular.
+            <textarea value={thought} onChange={e => setThought(e.target.value)} maxLength={500} rows={2} placeholder={`Ex.: ${m.says[0]}`} />
+          </label>
+        </Step>
+        <Step n={2} title="Como você respondeu">
+          <div role="radiogroup" aria-label="Como você respondeu" className="kopts">{KINDS.map(x => (
+            <button key={x.id} type="button" role="radio" aria-checked={kind === x.id} className={`kopt ${kind === x.id ? "sel" : ""}`} onClick={() => setKind(x.id)}>
+              <span className="dot" aria-hidden="true" /><span className="tx"><b>{x.title}</b><span>{x.desc}</span></span>
+            </button>
+          ))}</div>
+          <label className="f">{k.ask} Uma frase basta.
+            <textarea value={response} onChange={e => setResponse(e.target.value)} maxLength={1000} rows={2} required placeholder={`Ex.: ${k.example}`} />
+          </label>
+          {kind === "visao" && <p className="xs mut">Se travar, pergunte a si: {m.question}</p>}
+          {kind === "nada" && <p className="xs mut">Vale do mesmo jeito. Perceber quanto o pensamento ocupou antes da hora já é vencer o monstro.</p>}
+        </Step>
+        <Step n={3} title="Registrar">
+          <button className="btn pri full" disabled={busy || !response.trim()} onClick={save}>{busy ? "Salvando…" : response.trim() ? "Registrar" : "Escreva uma frase no passo 2"}</button>
+          <p className="xs dim">{capped ? "Você já ganhou o XP de pensamentos de hoje. O registro é guardado do mesmo jeito." : "Vale XP de reflexão (até 3 por dia), qualquer que seja a resposta. O que conta é nomear e responder, não sentir menos ansiedade."}</p>
+        </Step>
       </div>
     </>
   );
@@ -133,7 +166,7 @@ export function Bestiary() {
   return (
     <>
       <button className="btn pri big" style={{ marginTop: 6 }} onClick={() => sheet(<ThoughtSheet />)}><Icon n="eye" />Um monstro apareceu agora</button>
-      <p className="xs dim" style={{ margin: "8px 2px 0" }}>Monstros são padrões de pensamento, nunca pessoas. Vencer é dar nome ao pensamento e escrever outra visão ou o que você fez mesmo assim.</p>
+      <p className="xs dim" style={{ margin: "8px 2px 0" }}>Monstros são padrões de pensamento, nunca pessoas. Vencer é dar nome ao pensamento e escrever uma frase: outro jeito de pensar, o que você fez mesmo assim, ou o que percebeu se a situação nem aconteceu.</p>
       <div className="row between wrap" style={{ margin: "24px 0 10px", gap: 8 }}>
         <h2 className="sec-t" style={{ margin: 0 }}>Bestiário</h2>
         <span className="chip">{known} de {list.length}</span>

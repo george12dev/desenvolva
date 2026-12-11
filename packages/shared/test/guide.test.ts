@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_GUIDE, guideMarks, guideNow, guideQueue, INTROS, MENTORS, NEW_CHARACTER, questLog, shownWindows } from "../src";
+import { EMPTY_GUIDE, guideDay, guideMarks, guideNow, guideQueue, INTROS, MENTORS, NEW_CHARACTER, questLog, shownWindows } from "../src";
 import type { GuideMemory, UserState } from "../src";
 
 const base = (): UserState => ({
@@ -95,5 +95,39 @@ describe("guia da jornada pelos NPCs", () => {
     for (const i of INTROS) expect(i.lines.join(" ")).not.toMatch(PRESSURE);
     const s = base();
     for (const st of [mem(), mem({ heard: ["nina"] })]) for (const t of guideQueue(s, st, TODAY)) expect(`${t.lines.join(" ")} ${t.pointer}`).not.toMatch(PRESSURE);
+  });
+});
+
+describe("conversa do NPC na meta de hoje", () => {
+  it("entra como item do dia com a conversa de agora e fica fixa até o dia virar", () => {
+    const s = base();
+    const d = guideDay(s, mem(), TODAY)!;
+    expect(d).toMatchObject({ done: false, title: "Fale com Instrutora Nina no Campo de Treino", talk: { id: "missao:nina", stage: "falar" } });
+    expect(d.title).not.toMatch(PRESSURE);
+    // aceitar a missão já conta; o item segue com o mesmo título
+    s.rpg.quests.nina = { startedTs: 1, doneTs: null };
+    const after = guideDay(s, mem({ day: d.pin }), TODAY)!;
+    expect(after).toMatchObject({ done: true, title: d.title, talk: { stage: "fazer" } });
+    // no dia seguinte, a conversa de agora vira o novo item
+    expect(guideDay(s, mem({ day: d.pin }), "2026-12-12")).toMatchObject({ done: false, talk: { stage: "fazer" }, title: "Tarefa de Instrutora Nina: Primeiro passo" });
+  });
+
+  it("uma tarefa conta com qualquer avanço, e voltar para receber conta ao receber", () => {
+    const s = base();
+    s.rpg.quests.nina = { startedTs: 1, doneTs: null };
+    const d = guideDay(s, mem(), TODAY)!;
+    s.completions.push({ id: "c", ts: 2, activityId: "a1", note: "", safety: false, repeat: false });
+    expect(guideDay(s, mem({ day: d.pin }), TODAY)!.done).toBe(true);
+    const s2 = base(); ninaDone(s2);
+    const v = guideDay(s2, mem(), TODAY)!;
+    expect(v.talk.stage).toBe("voltar");
+    expect(guideDay(s2, mem({ day: v.pin }), TODAY)!.done).toBe(false);
+    expect(guideDay(s2, mem({ day: v.pin, heard: ["nina"] }), TODAY)!.done).toBe(true);
+  });
+
+  it("sem conversa pendente ou com o RPG discreto, não há item", () => {
+    const s = base();
+    s.profile.rpgHidden = true;
+    expect(guideDay(s, mem(), TODAY)).toBeNull();
   });
 });

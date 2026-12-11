@@ -5,8 +5,10 @@ import { enter, suggestedMission, xpOnHome } from "./helpers";
 test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await enter(page);
   await expect(page.getByText("Meta de hoje", { exact: true })).toBeVisible();
-  await expect(page.locator(".next.day .daylist li")).toHaveCount(3);
-  await expect(page.getByTestId("guide-pointer")).toContainText("Instrutora Nina"); // o guia aponta quem procurar
+  await expect(page.locator(".next.day .daylist li")).toHaveCount(4);
+  // a conversa com o NPC é um item da meta (e o aviso abaixo não repete a mesma coisa)
+  await expect(page.locator('.daylist li[data-kind="npc"]')).toContainText("Instrutora Nina");
+  await expect(page.getByTestId("guide-pointer")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
@@ -232,11 +234,11 @@ test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async 
   await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
 });
 
-test("guia pelos NPCs: o Início aponta a Nina, ela oferece a missão e o diário mostra a tarefa", async ({ page }) => {
+test("guia pelos NPCs: a meta de hoje traz a Nina, ela oferece a missão e o diário mostra a tarefa", async ({ page }) => {
   await enter(page);
-  const ptr = page.getByTestId("guide-pointer");
-  await expect(ptr).toContainText("Instrutora Nina");
-  await ptr.getByRole("button", { name: "Falar" }).click();
+  const item = page.locator('.daylist li[data-kind="npc"]');
+  await expect(item).toContainText("Fale com Instrutora Nina");
+  await item.getByRole("button", { name: "Falar" }).click();
   const dlg = page.getByRole("dialog");
   await expect(dlg).toContainText("Bem-vindo ao Campo de Treino");
   await dlg.getByRole("button", { name: "Continuar" }).click();
@@ -244,6 +246,9 @@ test("guia pelos NPCs: o Início aponta a Nina, ela oferece a missão e o diári
   await expect(page.locator(".toast")).toContainText("Missão de Instrutora Nina aceita");
   await expect(dlg).toContainText("Tarefa 1 de 3: Primeiro passo");
   await page.keyboard.press("Escape");
+  // aceitar já conta na meta de hoje; a tarefa seguinte aparece como extra, sem cobrança
+  await expect(item).toHaveClass(/done/);
+  await expect(page.getByTestId("guide-pointer")).toContainText("Tarefa de Instrutora Nina: Primeiro passo");
   await page.locator("#hot-mapa").click();
   const win = page.getByRole("region", { name: "Janela Mapa" });
   await expect(win.getByTestId("guide-card")).toBeVisible();

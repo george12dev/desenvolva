@@ -56,7 +56,8 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 
 ## Janelas e Mochila (fase 6)
 
-- O Personagem mostra a ficha e, abaixo, uma barra de janelas (Mochila, Equipar, Habilidades, Bestiário, Missões, Mapa). Abre uma janela por vez; `?win=` guarda a janela aberta. No computador, Alt + E, Q, S, B, U, M.
+- Barra fixa de janelas (Mochila, Equipar, Habilidades, Bestiário, Missões, Mapa) em todas as páginas, logo acima da navegação no celular e embaixo, no centro, no computador (`apps/web/src/components/windows.tsx`). Cada botão abre UMA janela por cima da página (não bloqueia a página); fechar com o X, Esc ou o mesmo botão. `?win=` guarda a janela aberta (`/jornada/?tab=missoes` antigo vira `?win=missoes`). No computador, Alt (ou Option) + E, Q, S, B, U, M abre e fecha, em qualquer página. Na primeira vez aparece uma dica sobre a barra. Com o RPG discreto, a barra some.
+- A Jornada mostra a ficha (personagem, atributos, atalhos e runas) e uma grade com as mesmas janelas e o que cada uma tem.
 - Mochila (`packages/shared/src/rpg-bag.ts`, `apps/web/src/components/bag.tsx`), em quatro abas:
   - Usáveis: um pergaminho por habilidade desbloqueada. Abre a prática e nunca acaba.
   - Equip: itens ganhos (E = equipado).

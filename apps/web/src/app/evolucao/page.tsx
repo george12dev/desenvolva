@@ -1,5 +1,6 @@
 "use client";
 import { counts, skillPoints } from "@desenvolva/shared";
+import { isWin } from "@/components/windows";
 import { Shell } from "@/components/shell";
 import { PredictionChart, RatingsChart } from "@/components/charts";
 import { HAPPENED } from "@/components/lab";
@@ -83,11 +84,9 @@ function Summary() {
     </>
   );
 }
-/** Endereços antigos do personagem (/evolucao/?tab=personagem&win=...) para a parte certa da Jornada. */
+/** Endereços antigos do personagem (/evolucao/?tab=personagem&win=...) para a Jornada com a janela aberta. */
 function journeyUrl(win: string | null): string {
-  if (win === "missoes" || win === "bestiario" || win === "mapa") return `/jornada/?tab=${win}`;
-  if (win === "mochila" || win === "equipamento" || win === "habilidades") return `/jornada/?tab=ficha&win=${win}`;
-  return "/jornada/";
+  return isWin(win) ? `/jornada/?win=${win}` : "/jornada/";
 }
 function Evolution() {
   useEffect(() => {

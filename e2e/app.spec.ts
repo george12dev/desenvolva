@@ -11,7 +11,7 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
   await expect(nav).toHaveText(["Início", "Treinar", "Laboratório", "Jornada", "Biblioteca"]);
-  await expect(page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("link")).toHaveCount(6);
+  await expect(page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("button")).toHaveCount(6);
   await expect(page.getByText("Seus seis caminhos")).toBeHidden();
   await page.getByText("Ver mais").click();
   await expect(page.getByText("Seus seis caminhos")).toBeVisible();
@@ -78,7 +78,6 @@ test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo"
   await expect(page.locator(".charstrip")).toContainText(/Nv base \d+ · Aprendiz Nv \d+/);
   await page.goto("/evolucao/?tab=jornada"); // endereço antigo: vai para a Jornada
   await expect(page).toHaveURL(/\/jornada\//);
-  await expect(page.getByRole("tab", { name: "Ficha" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { name: "Aprendiz" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Personagem: Aprendiz" })).toBeVisible();
   await page.goto("/perfil/");
@@ -151,7 +150,7 @@ test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page 
 test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar um mentor", async ({ page }) => {
   await enter(page);
   await page.goto("/evolucao/?tab=personagem&win=missoes"); // endereço antigo: vai para Jornada › Missões
-  await expect(page.getByRole("tab", { name: "Missões" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("region", { name: "Janela Missões" })).toBeVisible();
   await page.getByRole("button", { name: "Escolher um chefe" }).click();
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("radio", { name: "Jardim da Autovalorização" }).click();
@@ -189,7 +188,8 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
   await page.goto("/jornada/");
-  await expect(page.getByRole("tab", { name: /Mochila/ })).toHaveAttribute("aria-selected", "true");
+  await page.locator("#hot-mochila").click();
+  await expect(page.getByRole("region", { name: "Janela Mochila" })).toBeVisible();
   await page.getByRole("tab", { name: "Equip", exact: true }).click();
   await expect(page.getByRole("button", { name: /Bastão de Aprendiz/ })).toBeVisible();
   await page.getByRole("tab", { name: "Diversos" }).click();
@@ -198,8 +198,16 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
   await page.keyboard.press("Escape");
   await page.keyboard.press("Alt+KeyS");
   await expect(page.getByRole("heading", { name: "Árvore de habilidades" })).toBeVisible();
-  await page.keyboard.press("Alt+KeyB"); // fora da Ficha: troca a parte da Jornada
-  await expect(page.getByRole("tab", { name: "Bestiário" })).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Alt+KeyB"); // uma janela por vez: troca para o Bestiário
+  await expect(page.getByRole("region", { name: "Janela Bestiário" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Janela Habilidades" })).toHaveCount(0);
+  await page.keyboard.press("Escape"); // Esc fecha a janela
+  await expect(page.getByRole("region", { name: "Janela Bestiário" })).toHaveCount(0);
+  await page.goto("/treinar/"); // a barra de janelas está em todas as páginas
+  await page.locator("#hot-missoes").click();
+  await expect(page.getByRole("heading", { name: "Mentores" })).toBeVisible();
+  await page.getByRole("button", { name: "Fechar janela Missões" }).click();
+  await expect(page.getByRole("region", { name: "Janela Missões" })).toHaveCount(0);
 });
 
 test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async ({ page }) => {

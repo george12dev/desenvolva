@@ -12,6 +12,9 @@ export async function enter(page: Page) {
   const skip = page.getByRole("button", { name: "Pular e começar" });
   if (await skip.isVisible({ timeout: 1500 }).catch(() => false)) await skip.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  // dica da barra de janelas (só na primeira vez)
+  const ok = page.getByRole("button", { name: "Entendi" });
+  if (await ok.isVisible({ timeout: 1000 }).catch(() => false)) await ok.click();
 }
 
 export const xpOnHome = async (page: Page) => Number(await page.locator(".lvstrip .gold").innerText());

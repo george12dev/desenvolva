@@ -15,6 +15,11 @@ import { GuideCard, QuestLog, useGuide } from "./guide";
 import { useApp } from "./app-context";
 import { shownWindows } from "@desenvolva/shared";
 import { Icon } from "./ui";
+import { Mark, useMarks, useSeeWhile } from "./marks";
+import type { MarkPlace } from "@desenvolva/shared";
+
+/** Janelas que têm sinal próprio "!" (o Mapa usa o dos mentores). */
+const WIN_MARK: Partial<Record<WinId, MarkPlace>> = { mochila: "mochila", equipamento: "equipamento", habilidades: "habilidades" };
 
 export const WINDOWS = [
   { id: "mochila", label: "Mochila", icon: "bag", key: "E", hint: "Pergaminhos, itens, cartas e lembranças" },
@@ -124,6 +129,8 @@ function WindowFrame() {
   if (!open) return null;
   const w = WIN_BY_ID[open];
   return (
+    <>
+    <SeeWin id={open} />
     <section ref={ref} className="rowin fade-in" role="region" aria-label={`Janela ${w.label}`} tabIndex={-1} data-win={open}>
       <header className="rowin-bar">
         <Icon n={w.icon} />
@@ -133,8 +140,10 @@ function WindowFrame() {
       </header>
       <div className="rowin-body" key={open}><Body id={open} /></div>
     </section>
+    </>
   );
 }
+function SeeWin({ id }: { id: WinId }) { useSeeWhile(WIN_MARK[id] ?? null, true); return null; }
 
 const HINT_KEY = "desenvolva.janelas.dica";
 /** Barra fixa de atalhos, como a de um RPG: sempre no mesmo lugar. Na primeira vez, uma dica explica como usar. */
@@ -146,6 +155,9 @@ function Hotbar() {
   const list = WINDOWS.filter(w => shown.includes(w.id) || open === w.id);
   const more = list.length < WINDOWS.length;
   const mark = Object.values(marks).includes("?") ? "?" : Object.values(marks).length ? "!" : null;
+  const { on } = useMarks();
+  const has = (id: WinId) => open !== id && !!WIN_MARK[id] && on.has(WIN_MARK[id]!);
+  const hiddenMark = WINDOWS.some(w => !list.includes(w) && has(w.id));
   const keyLabel = useKeyLabel();
   const [hint, setHint] = useState(false);
   useEffect(() => { try { setHint(!localStorage.getItem(HINT_KEY)); } catch { setHint(false); } }, []);
@@ -164,11 +176,13 @@ function Hotbar() {
           <button key={w.id} id={`hot-${w.id}`} type="button" className={open === w.id ? "on" : ""} aria-pressed={open === w.id}
             aria-keyshortcuts={`Alt+${w.key}`} title={`${w.label}: ${w.hint} (${keyLabel(w.key)})`} onClick={() => { toggle(w.id); if (hint) done(); }}>
             <Icon n={w.icon} /><span className="hl">{w.label}</span><kbd aria-hidden>{w.key}</kbd>
+            {has(w.id) && <Mark place={WIN_MARK[w.id]!} />}
             {w.id === "mapa" && mark && <span className={`hot-mark ${mark === "?" ? "q" : ""}`} aria-label={mark === "?" ? "recompensa para receber" : "um mentor tem algo para você"}>{mark}</span>}
           </button>
         ))}
         {more && <button type="button" id="hot-todas" title="As outras janelas aparecem quando um mentor apresentar cada uma. Toque para mostrar todas agora." onClick={() => setAllWindows(true)}>
           <Icon n="plus" /><span className="hl">Todas</span>
+          {hiddenMark && <span className="hot-mark calm" role="img" aria-label="uma janela escondida tem algo para você">!</span>}
         </button>}
       </nav>
     </div>

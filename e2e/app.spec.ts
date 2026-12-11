@@ -23,6 +23,15 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await expect(page.getByText("Seus seis caminhos")).toBeVisible();
 });
 
+test("sinal ! na aba que tem algo para fazer, e some ao abrir", async ({ page }) => {
+  await enter(page);
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  // no Início, o próprio Início não tem sinal
+  await expect(nav.getByRole("link", { name: /Início/ }).getByRole("img", { name: "a meta de hoje está esperando" })).toHaveCount(0);
+  await nav.getByRole("link", { name: /Treinar/ }).click();
+  await expect(nav.getByRole("link", { name: /Início/ }).getByRole("img", { name: "a meta de hoje está esperando" })).toBeVisible();
+});
+
 test("concluir a missão sugerida concede XP", async ({ page }) => {
   await enter(page);
   const before = await xpOnHome(page);

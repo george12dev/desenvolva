@@ -15,3 +15,4 @@ export { SEED } from "./seed";
 export * from "./day-plan";
 export * from "./path";
 export * from "./guide";
+export * from "./marks";

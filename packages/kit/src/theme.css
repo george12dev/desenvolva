@@ -502,6 +502,10 @@ details.more:not([open]){padding-bottom:4px}
 .hot-mark{position:absolute;top:-7px;left:50%;transform:translateX(-50%);min-width:16px;height:16px;padding:0 4px;border-radius:6px;display:grid;place-items:center;font:700 11px/1 var(--fh);color:#2a1c06;background:var(--gold2);border:2px solid #3a2a10;animation:npcbob 1.4s ease-in-out infinite}
 .hot-mark.q{background:#7fd6c0}
 @media(prefers-reduced-motion:reduce){.hot-mark{animation:none}}
+/* sinal "algo para fazer" nas abas e janelas: o mesmo do Mapa, mas parado (só o dos mentores balança) */
+.hot-mark.calm{animation:none}
+.nav-ic{position:relative;display:inline-flex}
+.nav-ic .hot-mark{top:-6px;left:auto;right:-11px;transform:none}
 
 /* Carregando: botão tocado (data-busy), barra no topo e aviso de lentidão */
 [data-busy]{cursor:progress;pointer-events:none;opacity:.8}

@@ -109,6 +109,22 @@ export function MonsterSprite({ m, size = 64, known = true }: { m: Monster; size
   return <PixelArt parts={known ? parts : parts.map(p => ({ ...p, c: "#2a2e42" }))} size={size} label={known ? `Monstro: ${m.name}` : `Monstro ainda não encontrado: ${m.name}`} />;
 }
 
+/** Chefe de região: um guardião grande, com chifres dourados, na cor da habilidade da região. */
+export function BossSprite({ color, size = 88, label }: { color: string; size?: number; label: string }) {
+  const d = shade(color, 0.62), a = "#e7c67e";
+  const parts: Px[] = [
+    { x: 3, y: 0, w: 2, h: 3, c: a }, { x: 12, y: 0, w: 2, h: 3, c: a },
+    { x: 0, y: 7, w: 2, h: 5, c: d }, { x: 15, y: 7, w: 2, h: 5, c: d },
+    { x: 3, y: 2, w: 11, h: 3, c: color }, { x: 2, y: 4, w: 13, h: 9, c: color }, { x: 3, y: 13, w: 11, h: 1, c: d },
+    { x: 4, y: 14, w: 3, h: 1, c: d }, { x: 10, y: 14, w: 3, h: 1, c: d },
+    { x: 4, y: 6, w: 3, h: 1, c: d, o: false }, { x: 10, y: 6, w: 3, h: 1, c: d, o: false },
+    { x: 5, y: 7, w: 2, h: 2, c: "#ffffff", o: false }, { x: 10, y: 7, w: 2, h: 2, c: "#ffffff", o: false },
+    { x: 6, y: 8, w: 1, h: 1, c: OUT, o: false }, { x: 11, y: 8, w: 1, h: 1, c: OUT, o: false },
+    { x: 7, y: 11, w: 3, h: 1, c: d, o: false }, { x: 6, y: 9, w: 5, h: 1, c: shade(color, 0.85), o: false }
+  ];
+  return <PixelArt parts={parts} size={size} label={label} />;
+}
+
 /* ---------- mentores ---------- */
 const MENTOR_HAT: Record<string, RpgClass["hat"]> = { lia: "erudito", tome: "andarilho", rui: "sentinela", seneca: "aprendiz", epicteto: "aprendiz", marco: "guardiao",
   nina: "aprendiz", iara: "andarilho", bento: "erudito", yara: "sentinela", otto: "alquimista", cora: "menestrel", davi: "guardiao" };

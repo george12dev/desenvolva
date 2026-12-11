@@ -2,16 +2,23 @@
 /* Chefes e mentores. Um chefe é uma situação real que VOCÊ escolhe, dividida em degraus.
    A "vida" do chefe são degraus, nunca o quanto de ansiedade você sentiu. Nada aqui tem prazo. */
 import { useState } from "react";
-import { BOSS_TEMPLATES, CLASS_BY_ID, MENTOR_BY_ID, ITEM_BY_ID, bossHp, mentorsFor, questStatus, type Boss, type Mentor } from "@desenvolva/shared";
+import { BOSS_TEMPLATES, CLASS_BY_ID, DROP_BY_ID, ITEMS, MENTOR_BY_ID, MONSTERS, ITEM_BY_ID, bossHp, mentorsFor, questStatus, type Boss, type Mentor } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { useChar } from "./character";
 import { GearTips } from "./equipment";
-import { ItemIcon, MentorSprite } from "./pixel";
+import { BossSprite, DropIcon, ItemIcon, MentorSprite, MonsterSprite } from "./pixel";
+import { ThoughtSheet } from "./bestiary";
 import { Bar, Icon } from "./ui";
 
 const REGION_IDS = ["floresta", "vale", "montanhas", "jardim", "templo", "horizonte"] as const;
 type RegionId = (typeof REGION_IDS)[number];
+
+/** Cor do chefe: a da habilidade ligada à região. */
+function useBossColor() {
+  const { content } = useApp();
+  return (region: string) => content.skills.find(s => s.id === content.regions.find(r => r.id === region)?.skill)?.color ?? "#d9707a";
+}
 
 function useRegionNames() {
   const { content } = useApp();
@@ -157,24 +164,54 @@ export function StepSheet({ boss, index }: { boss: Boss; index: number }) {
 function BossSheet({ id }: { id: string }) {
   const { state, sheet, run, closeSheet } = useApp();
   const names = useRegionNames();
+  const color = useBossColor();
+  const c = useChar();
   const [confirm, setConfirm] = useState(false);
   const b = state.rpg.bosses.find(x => x.id === id);
   if (!b) return <p className="mut">Este chefe não existe mais.</p>;
   const hp = bossHp(b);
+  const cur = b.defeatedTs ? -1 : b.steps.findIndex(s => !s.doneTs);
+  const loot = ITEMS.filter(i => i.source.k === "boss" && i.source.region === b.region);
+  const pedra = DROP_BY_ID.pedra;
+  const near = MONSTERS.filter(m => m.regions.includes(b.region)).slice(0, 3);
   const drop = () => run(api(`/rpg/bosses/${b.id}`, { method: "DELETE" }), "Chefe deixado de lado. O que você ganhou fica.").then(ok => ok && closeSheet());
   return (
     <>
-      <p className="xs mut">Chefe · {names[b.region] ?? b.region}</p>
-      <h2>{b.title}</h2>
-      <div style={{ margin: "10px 0 4px" }}><Bar pct={(hp / b.steps.length) * 100} color="#d9707a" /></div>
-      <p className="xs mut">{b.defeatedTs ? "Vencido. Você pode enfrentar os degraus de novo quando quiser." : `Faltam ${hp} de ${b.steps.length} degraus.`}</p>
-      <div className="list" style={{ marginTop: 10 }}>{b.steps.map((s, i) => (
-        <button key={i} className="li" onClick={() => sheet(<StepSheet boss={b} index={i} />)}>
+      <p className="xs bosstag">Chefe da região · {names[b.region] ?? b.region}</p>
+      <div className="row bosshead">
+        <span className="stage"><BossSprite color={color(b.region)} size={80} label={`Chefe: ${b.title}`} /></span>
+        <h2>{b.title}</h2>
+      </div>
+      <div className="hpbar" aria-hidden="true">{b.steps.map((s, i) => <i key={i} className={s.doneTs ? "" : "on"} />)}</div>
+      <p className="xs mut" style={{ marginTop: 6 }}>{b.defeatedTs ? "Vencido. Você pode enfrentar os degraus de novo quando quiser." : `Faltam ${hp} de ${b.steps.length} degraus. Sem tempo limite.`}</p>
+
+      <h3 style={{ fontSize: 15, margin: "18px 0 8px" }}>Degraus</h3>
+      <div className="bosssteps">{b.steps.map((s, i) => i === cur ? (
+        <button key={i} className="stepnow" onClick={() => sheet(<StepSheet boss={b} index={i} />)}>
+          <span className="row" style={{ alignItems: "flex-start" }}><span className="n">{i + 1}</span><b>{s.text}</b></span>
+          <span className="btn pri full">Enfrentar este degrau</span>
+        </button>
+      ) : (
+        <button key={i} className={`li ${s.doneTs ? "done" : ""}`} onClick={() => sheet(<StepSheet boss={b} index={i} />)}>
           <span className="ic"><Icon n={s.doneTs ? "check" : "step"} /></span>
-          <div className="tx"><b style={{ whiteSpace: "normal" }}>{s.text}</b><span>{s.doneTs ? "Enfrentado · tentar de novo" : "Enfrentar"}</span></div>
-          <Icon n="arrow" />
+          <div className="tx"><b style={{ whiteSpace: "normal" }}>{s.text}</b><span>{s.doneTs ? "Enfrentado · tentar de novo" : "Mais adiante"}</span></div>
         </button>
       ))}</div>
+      <p className="xs dim" style={{ marginTop: 8 }}>Degrau grande demais? Tudo bem escolher outro chefe com degraus menores. Voltar a um degrau já enfrentado também conta.</p>
+
+      {(loot.length > 0 || c.needsBoss) && <div className="card flat bossloot">
+        <h3 style={{ fontSize: 15, marginBottom: 8 }}>Ao vencer o chefe</h3>
+        {loot.map(i => <div key={i.id} className="row" style={{ alignItems: "center", gap: 10 }}><ItemIcon slot={i.slot} color={i.color} size={32} /><span className="sm">{i.name}{i.sockets ? ` [${i.sockets}]` : ""}</span></div>)}
+        {c.needsBoss && <p className="sm" style={{ marginTop: 6 }}><Icon n="spark" /> Libera a segunda classe.</p>}
+        {pedra && <p className="xs mut" style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}><DropIcon shape={pedra.shape} color={pedra.color} size={20} /> Cada degrau enfrentado deixa uma {pedra.name} na mochila.</p>}
+      </div>}
+
+      {near.length > 0 && <div style={{ marginTop: 16 }}>
+        <h3 style={{ fontSize: 15, marginBottom: 8 }}>Costumam aparecer perto dele</h3>
+        <div className="row wrap" style={{ gap: 6 }}>{near.map(m => <span key={m.id} className="chip"><MonsterSprite m={m} size={22} />{m.name}</span>)}</div>
+        <button className="btn sm" style={{ marginTop: 10 }} onClick={() => sheet(<ThoughtSheet />)}><Icon n="eye" />Um monstro apareceu? Registrar</button>
+      </div>}
+
       <div style={{ marginTop: 16 }}>{confirm
         ? <div className="row" style={{ gap: 8 }}><button className="btn sm" onClick={drop}>Sim, deixar de lado</button><button className="btn sm" onClick={() => setConfirm(false)}>Manter</button></div>
         : <button className="link xs" onClick={() => setConfirm(true)}>Deixar este chefe de lado</button>}</div>
@@ -185,6 +222,7 @@ function BossSheet({ id }: { id: string }) {
 export function WorldPanel() {
   const { state, sheet } = useApp();
   const names = useRegionNames();
+  const bossColor = useBossColor();
   const c = useChar();
   const bosses = state.rpg.bosses;
   return (
@@ -199,7 +237,7 @@ export function WorldPanel() {
       <p className="mut sm" style={{ marginBottom: 12 }}>Um chefe é uma situação real que você escolhe, dividida em degraus. A vida dele são os degraus que faltam, não o que você sente.{c.needsBoss ? " Vencer um chefe libera a segunda classe." : ""}</p>
       {bosses.length ? <div className="list">{bosses.map(b => (
         <button key={b.id} className="li" onClick={() => sheet(<BossSheet id={b.id} />)}>
-          <span className="ic"><Icon n={b.defeatedTs ? "trophy" : "target"} /></span>
+          <span className="ic" style={{ width: 44, height: 44 }}><BossSprite color={bossColor(b.region)} size={40} label="" /></span>
           <div className="tx"><b>{b.title}</b><span>{names[b.region] ?? b.region} · {b.defeatedTs ? "vencido" : `${bossHp(b)} de ${b.steps.length} degraus`}</span>
             {!b.defeatedTs && <div style={{ marginTop: 6 }}><Bar pct={(bossHp(b) / b.steps.length) * 100} color="#d9707a" /></div>}</div>
         </button>

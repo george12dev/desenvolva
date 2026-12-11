@@ -378,3 +378,19 @@ details.more:not([open]){padding-bottom:4px}
 .runes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .runes li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(108,196,176,.08);border:1px solid rgba(108,196,176,.25)}
 .runes q{display:block;font-size:14px;line-height:1.45}
+
+/* Chefe da região: resistência em degraus, degrau atual em destaque */
+.bosstag{color:#ef8f8f;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.bosshead{align-items:center;gap:14px;margin-top:10px}
+.bosshead .stage{flex:none;width:92px;height:92px;border-radius:16px;background:rgba(255,255,255,.04);display:grid;place-items:center}
+.hpbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:14px}
+.hpbar i{height:10px;border-radius:99px;background:rgba(255,255,255,.07)}
+.hpbar i.on{background:linear-gradient(90deg,#ef8f8f,#f0a36b)}
+.bosssteps{display:grid;gap:8px}
+.bosssteps .li{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.bosssteps .li.done b{color:var(--mut)}
+.stepnow{display:grid;gap:12px;text-align:left;padding:14px;border-radius:16px;color:var(--ink);font:inherit;cursor:pointer;border:1px solid rgba(217,181,106,.35);background:radial-gradient(400px 160px at 100% 0,rgba(217,181,106,.12),transparent 70%),var(--card2)}
+.stepnow .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:rgba(217,181,106,.14);border:1px solid rgba(217,181,106,.45);color:var(--gold2)}
+.stepnow b{font-weight:600;line-height:1.35;font-size:16px}
+.stepnow:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.bossloot{margin-top:16px}

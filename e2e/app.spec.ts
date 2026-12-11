@@ -160,6 +160,9 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await expect(page.locator(".toast")).toContainText("Chefe escolhido");
   await page.getByRole("button", { name: new RegExp(title) }).click();
   await expect(dlg).toContainText("Faltam 3 de 3 degraus");
+  await expect(dlg).toContainText("Enfrentar este degrau"); // o degrau atual em destaque
+  await expect(dlg).toContainText("Ao vencer o chefe");
+  await expect(dlg).toContainText("Costumam aparecer perto dele");
   await dlg.getByRole("button", { name: /Notar quando eu desvio/ }).click();
   await dlg.getByLabel("O que você previa que ia acontecer?").fill("Vou parecer arrogante");
   await dlg.getByRole("button", { name: "Registrar o degrau" }).click();

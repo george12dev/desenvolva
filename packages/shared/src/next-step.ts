@@ -132,7 +132,8 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
   const leastIsRare = styles[least] < Math.max(...Object.values(styles));
   const target = targetDifficulty(s, now);
   const mentors = mentorConds(s);
-  const prio = new Set<string>(s.profile.priorities);
+  // Com todas (ou nenhuma) marcadas, destaque não distingue nada: não pesa nem vira motivo.
+  const prio = new Set<string>(s.profile.priorities.length < content.skills.length ? s.profile.priorities : []);
   const skillName = Object.fromEntries(content.skills.map(k => [k.id, k.name]));
 
   const lastDone = (c: Candidate) => c.kind === "activity"
@@ -184,4 +185,17 @@ export function pickNextStep(s: UserState, content: Content, now = Date.now(), o
   const n = s.profile.reroll?.day === day ? s.profile.reroll.n : 0;
   const index = n % list.length;
   return { step: list[index], index, total: list.length };
+}
+
+/** Quantas práticas você concluiu hoje (missões, mindfulness, experimentos, degraus de chefe).
+    Serve só para o Início saber que a missão do dia já foi feita e oferecer "mais uma" ou "parar por hoje".
+    Não conta leituras nem anotações, não vira meta e não pesa contra ninguém. */
+export function practicedToday(s: UserState, now = Date.now()): number {
+  const tz = s.profile.timezone;
+  const today = dayKey(now, tz);
+  const isToday = (ts: number | null | undefined) => ts != null && dayKey(ts, tz) === today;
+  return s.completions.filter(c => isToday(c.ts)).length
+    + s.mindfulness.filter(m => isToday(m.ts)).length
+    + s.experiments.filter(e => e.status === "concluido" && isToday(e.doneTs ?? e.ts)).length
+    + (s.rpg?.bosses ?? []).reduce((n, b) => n + b.steps.filter(x => isToday(x.doneTs)).length, 0);
 }

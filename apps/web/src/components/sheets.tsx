@@ -324,7 +324,7 @@ export function Onboarding() {
   const [prio, setPrio] = useState<SkillId[]>(state.profile.priorities);
   // Já vem com o nome da conta (Google), mas nunca por cima de um nome salvo.
   const [name, setName] = useState(initialName(state.profile.name, accountName));
-  const toggle = (id: SkillId) => setPrio(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id].slice(-3)));
+  const toggle = (id: SkillId) => setPrio(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
   const done = async (tour: boolean) => {
     await savePrefs({ name: name.trim(), priorities: prio, onboarded: true });
     closeSheet();
@@ -338,8 +338,9 @@ export function Onboarding() {
       <p className="principle" style={{ marginBottom: 18 }}>{content.principle}</p>
       <div className="stack">
         <label className="f">Como quer ser chamado? (opcional)<input type="text" value={name} onChange={e => setName(e.target.value)} maxLength={40} autoComplete="off" /></label>
-        <div><p className="sm mut" style={{ marginBottom: 8 }}>Por onde quer começar? (até 3)</p>
-          <div className="chips">{content.skills.map(s => <button key={s.id} type="button" className={`chip ${prio.includes(s.id) ? "sel" : ""}`} onClick={() => toggle(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div></div>
+        <div><p className="sm mut" style={{ marginBottom: 8 }}>O que quer desenvolver? Marque quantas quiser, até todas.</p>
+          <div className="chips">{content.skills.map(s => <button key={s.id} type="button" className={`chip ${prio.includes(s.id) ? "sel" : ""}`} onClick={() => toggle(s.id)} aria-pressed={prio.includes(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div>
+          <p className="xs dim" style={{ marginTop: 6 }}>Todas as áreas ficam abertas, marcadas ou não. Marcar só dá um empurrão nas sugestões.</p></div>
         <div className="row wrap"><button className="btn pri" onClick={() => done(true)}>Fazer o tour</button><button className="btn" onClick={() => done(false)}>Pular e começar</button></div>
         <button className="link" style={{ textAlign: "left" }} onClick={() => sheet(<ImportSheet after={() => done(false)} />)}>Já usava a versão anterior? Importar meus dados</button>
         <p className="xs dim">Este app é uma ferramenta de prática e não substitui acompanhamento profissional. Seus registros ficam privados.</p>

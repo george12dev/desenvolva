@@ -253,6 +253,16 @@ details.more:not([open]){padding-bottom:4px}
 .next .why{display:flex;gap:8px;align-items:flex-start;margin:0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);color:var(--mut,inherit)}
 .next .why .i{flex:none;margin-top:2px}
 .home{max-width:720px}
+/* Checklist "Seu dia" */
+.daylist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.daylist li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.daylist li.now{border-color:var(--line2)}
+.daylist li .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.daylist li .tx b{font-weight:600;line-height:1.3}
+.daylist li .ck{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line2);color:var(--mut)}
+.daylist li.done .ck{background:var(--teal);border-color:var(--teal);color:#0b1020}
+.daylist li.done .tx b{color:var(--mut)}
+.daylist li .btn{flex:none}
 .switch{position:relative;width:52px;height:30px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.06);padding:0;flex:none;transition:background .2s}
 .switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:transform .2s,background .2s}
 .switch.on{background:rgba(217,181,106,.25);border-color:rgba(217,181,106,.6)}

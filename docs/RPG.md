@@ -80,3 +80,9 @@ Motor de regras determinístico, sem IA e sem sorteio. `rankNextSteps` devolve a
 3. Dificuldade: nunca acima da escolhida no perfil; um degrau mais leve depois de 7+ dias sem registrar nada ou de um experimento marcado como difícil na última semana.
 
 Não lê crença nem ansiedade, não mexe em XP e os textos não cobram (há teste para isso). Ponto de extensão: `extraScore`, uma pontuação opcional somada a cada candidato.
+
+Prioridades ("áreas em destaque"): quantas quiser, de nenhuma a todas. Só dão um empurrão; com todas marcadas, deixam de pesar.
+
+## Seu dia (`packages/shared/src/day-plan.ts`)
+
+O Início mostra um checklist curto: a missão (o próximo passo acima), uma pausa de atenção plena e a ideia do dia. A lista é calculada sobre o histórico de antes de hoje, então não muda enquanto você marca; cada item se marca sozinho pelo que foi registrado hoje. Um item feito já conta. Depois da missão, duas saídas que valem o mesmo: "Mais uma missão" (mostra a próxima sugestão) ou "Parar por hoje" (fecha o dia; guardado só no aparelho, até o dia virar). Nada disso dá ou tira XP.

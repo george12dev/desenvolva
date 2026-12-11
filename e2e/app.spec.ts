@@ -2,9 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { enter, suggestedMission, xpOnHome } from "./helpers";
 
-test("Início mostra um único próximo passo e 4 abas", async ({ page }) => {
+test("Início mostra o checklist do dia e 4 abas", async ({ page }) => {
   await enter(page);
-  await expect(page.getByText("Seu próximo passo")).toBeVisible();
+  await expect(page.getByText("Seu dia", { exact: true })).toBeVisible();
+  await expect(page.locator(".daylist li")).toHaveCount(3);
   await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
@@ -22,6 +23,35 @@ test("concluir a missão sugerida concede XP", async ({ page }) => {
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
   await expect.poll(() => xpOnHome(page)).toBeGreaterThan(before);
+});
+
+test("checklist do dia: a missão se marca sozinha, depois mais uma ou parar por hoje", async ({ page }) => {
+  await enter(page);
+  await (await suggestedMission(page)).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
+  await page.getByRole("button", { name: "Registrar participação" }).click();
+  await expect(page.locator(".toast")).toContainText("XP");
+  const day = page.locator(".next.day");
+  await expect(day.locator('li[data-kind="mission"]')).toHaveClass(/done/);
+  await page.getByRole("button", { name: "Parar por hoje" }).click();
+  await expect(day).toContainText("Dia encerrado");
+  await page.reload();
+  await expect(page.locator(".next.day")).toContainText("Dia encerrado");
+  await page.getByRole("button", { name: "Mudei de ideia, quero continuar" }).click();
+  await expect(page.getByText("Mais uma, se quiser")).toBeVisible();
+  await expect(page.locator(".next[data-kind]")).toBeVisible();
+});
+
+test("dá para marcar todas as áreas em destaque", async ({ page }) => {
+  await enter(page);
+  await page.goto("/perfil/");
+  const chips = page.locator(".chips").first().getByRole("button");
+  await expect(chips).toHaveCount(6);
+  const n = 6;
+  for (let i = 0; i < n; i++) if ((await chips.nth(i).getAttribute("aria-pressed")) !== "true") await chips.nth(i).click();
+  for (let i = 0; i < n; i++) await expect(chips.nth(i)).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  for (let i = 0; i < n; i++) await expect(chips.nth(i)).toHaveAttribute("aria-pressed", "true");
 });
 
 test("sem internet, a ação fica na fila e é enviada quando a conexão volta", async ({ page, context }) => {

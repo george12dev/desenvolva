@@ -8,7 +8,8 @@ const rating = (max: number) => z.number().int().min(0).max(max).nullable();
 
 export const prefsInput = z.object({
   name: text(40).optional(),
-  priorities: z.array(skill).max(3).optional(),
+  // Áreas em destaque: quantas quiser (todas ou nenhuma). Só dão um empurrão nas sugestões.
+  priorities: z.array(skill).max(skill.options.length).optional(),
   frequency: z.number().int().min(1).max(7).optional(),
   difficulty: z.number().int().min(1).max(3).optional(),
   xpConfig: z.record(xpType, z.number().int().min(0).max(200)).optional(),

@@ -12,15 +12,12 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
-  await expect(nav).toHaveText(["Início", "Treinar", "Laboratório", "Jornada", "Biblioteca"]);
-  // no começo, só o Kit de bolso, Missões e Mapa (o resto aparece quando um mentor apresenta) e "Todas"
-  const bar = page.getByRole("navigation", { name: "Janelas do personagem" }).getByRole("button");
-  await expect(bar).toHaveText([/Kit de bolso/, /Missões/, /Mapa/, /Todas/]);
-  await page.locator("#hot-todas").click();
-  await expect(bar).toHaveCount(6);
-  await expect(page.getByText("Seus seis caminhos")).toBeHidden();
+  await expect(nav).toHaveText(["Hoje", /Mapa/, "Praticar", "Personagem"]);
+  // sem barra de janelas por cima das páginas: um caminho para cada coisa
+  await expect(page.getByRole("navigation", { name: "Janelas do personagem" })).toHaveCount(0);
+  await expect(page.getByText("Atividades recentes")).toBeHidden();
   await page.getByText("Ver mais").click();
-  await expect(page.getByText("Seus seis caminhos")).toBeVisible();
+  await expect(page.getByText("Atividades recentes")).toBeVisible();
 });
 
 test("a meta de hoje diz qual habilidade cada item treina e quando usar", async ({ page }) => {
@@ -36,10 +33,10 @@ test("a meta de hoje diz qual habilidade cada item treina e quando usar", async 
 test("sinal ! na aba que tem algo para fazer, e some ao abrir", async ({ page }) => {
   await enter(page);
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
-  // no Início, o próprio Início não tem sinal
-  await expect(nav.getByRole("link", { name: /Início/ }).getByRole("img", { name: "a meta de hoje está esperando" })).toHaveCount(0);
-  await nav.getByRole("link", { name: /Treinar/ }).click();
-  await expect(nav.getByRole("link", { name: /Início/ }).getByRole("img", { name: "a meta de hoje está esperando" })).toBeVisible();
+  // em Hoje, a própria aba não tem sinal
+  await expect(nav.getByRole("link", { name: /Hoje/ }).getByRole("img", { name: "a meta de hoje está esperando" })).toHaveCount(0);
+  await nav.getByRole("link", { name: /Praticar/ }).click();
+  await expect(nav.getByRole("link", { name: /Hoje/ }).getByRole("img", { name: "a meta de hoje está esperando" })).toBeVisible();
 });
 
 test("concluir a missão sugerida concede XP", async ({ page }) => {
@@ -128,11 +125,11 @@ test("sem internet, a ação fica na fila e é enviada quando a conexão volta",
 
 test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo", async ({ page }) => {
   await enter(page);
-  await expect(page.locator(".charstrip")).toContainText(/Nv base \d+ · Aprendiz Nv \d+/);
+  await expect(page.locator(".charstrip")).toContainText(/Nível \d+ · Aprendiz/);
   await page.goto("/evolucao/?tab=jornada"); // endereço antigo: vai para a Jornada
   await expect(page).toHaveURL(/\/jornada\//);
   await expect(page.getByRole("heading", { name: "Aprendiz" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Personagem: Aprendiz" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Personagem: Aprendiz" }).first()).toBeVisible();
   await page.goto("/perfil/");
   const sw = page.getByRole("switch", { name: "RPG discreto" });
   await sw.click();
@@ -157,8 +154,9 @@ test("Kit de bolso: atalhos de um toque e técnicas por momento, sem pontos", as
   await expect(dlg.getByTestId("when-to-use")).toBeVisible();
   await expect(dlg.getByRole("button", { name: /Desbloquear|ponto/ })).toHaveCount(0);
   await expect(dlg.getByRole("button", { name: "Praticar agora" })).toBeVisible();
-  await page.goto("/jornada/?win=habilidades"); // a mesma coisa na janela da barra
-  await expect(page.getByRole("region", { name: "Janela Kit de bolso" })).toBeVisible();
+  await page.goto("/jornada/?win=habilidades"); // endereço antigo: vai para Personagem › Kit de bolso
+  await expect(page).toHaveURL(/tab=kit/);
+  await expect(page.getByTestId("pocket-kit")).toBeVisible();
   await page.getByRole("button", { name: "Um pensamento apareceu" }).click();
   await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
 });
@@ -182,7 +180,8 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
 
 test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page }) => {
   await enter(page);
-  await page.goto("/jornada/?tab=ficha&win=equipamento");
+  await page.goto("/jornada/?tab=ficha&win=equipamento"); // endereço antigo: vai para Personagem › Mochila
+  await expect(page).toHaveURL(/tab=mochila/);
   await page.getByText("Itens", { exact: true }).click();
   await page.getByRole("button", { name: /Bastão de Aprendiz/ }).last().click();
   const dlg = page.getByRole("dialog");
@@ -194,8 +193,9 @@ test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page 
 
 test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar um mentor", async ({ page }) => {
   await enter(page);
-  await page.goto("/evolucao/?tab=personagem&win=missoes"); // endereço antigo: vai para Jornada › Missões
-  await expect(page.getByRole("region", { name: "Janela Missões" })).toBeVisible();
+  await page.goto("/evolucao/?tab=personagem&win=missoes"); // endereço antigo: vai para o Mapa
+  await expect(page).toHaveURL(/\/mapa\//);
+  await expect(page.getByRole("heading", { name: "Chefes" })).toBeVisible();
   await page.getByRole("button", { name: "Escolher um chefe" }).click();
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("radio", { name: "Jardim da Autovalorização" }).click();
@@ -222,41 +222,34 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await expect(accept).toBeHidden();
   await expect(dlg).toContainText("No fim: Colar");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("heading", { name: "Diário de missões" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Suas missões" })).toBeVisible();
   await expect(page.locator(".quest", { hasText: "Sêneca" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Mudança de classe" })).toBeVisible();
 });
 
-test("mochila: abas com o que foi ganho e lembranças de práticas reais; janelas por atalho", async ({ page }) => {
+test("personagem: mochila com o que foi ganho, Kit de bolso e Bestiário em abas; Mapa na barra", async ({ page }) => {
   await enter(page);
   await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
-  await page.goto("/jornada/");
-  const all = page.locator("#hot-todas"); // as janelas aparecem quando um mentor apresenta, ou todas de uma vez
-  await expect(page.locator("#hot-mapa")).toBeVisible();
-  if (await all.isVisible()) await all.click();
-  await page.locator("#hot-mochila").click();
-  await expect(page.getByRole("region", { name: "Janela Mochila" })).toBeVisible();
+  // a pergunta dos monstrinhos pode aparecer depois de concluir: um toque pula
+  const none = page.getByRole("button", { name: "Nenhum", exact: true });
+  if (await none.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await none.click();
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Personagem/ }).click();
+  await expect(page.getByRole("tab", { name: "Mochila", selected: true })).toBeVisible();
   await page.getByRole("tab", { name: "Equip", exact: true }).click();
-  await expect(page.getByRole("button", { name: /Bastão de Aprendiz/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Bastão de Aprendiz/ }).first()).toBeVisible();
   await page.getByRole("tab", { name: "Diversos" }).click();
   await page.getByRole("button", { name: /Pegada de Viajante, quantidade \d+/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Cai sempre que você concluir uma missão");
   await page.keyboard.press("Escape");
-  await page.keyboard.press("Alt+KeyK");
-  await expect(page.getByRole("region", { name: "Janela Kit de bolso" })).toBeVisible();
-  await page.keyboard.press("Alt+KeyB"); // uma janela por vez: troca para o Bestiário
-  await expect(page.getByRole("region", { name: "Janela Bestiário" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Janela Kit de bolso" })).toHaveCount(0);
-  await page.keyboard.press("Escape"); // Esc fecha a janela
-  await expect(page.getByRole("region", { name: "Janela Bestiário" })).toHaveCount(0);
-  await page.goto("/treinar/"); // a barra de janelas está em todas as páginas
-  await page.locator("#hot-missoes").click();
+  await page.getByRole("tab", { name: "Kit", exact: true }).click();
+  await expect(page.getByTestId("pocket-kit")).toBeVisible();
+  await page.getByRole("tab", { name: "Bestiário" }).click();
+  await expect(page.getByRole("button", { name: "Um monstro apareceu agora" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Mapa/ }).click();
   await expect(page.getByRole("heading", { name: "Mentores" })).toBeVisible();
-  await page.getByRole("button", { name: "Fechar janela Missões" }).click();
-  await expect(page.getByRole("region", { name: "Janela Missões" })).toHaveCount(0);
 });
 
 test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async ({ page }) => {
@@ -289,20 +282,19 @@ test("guia pelos NPCs: a meta de hoje traz a Nina, ela oferece a missão e o di�
   // aceitar já conta na meta de hoje; a tarefa seguinte aparece como extra, sem cobrança
   await expect(item).toHaveClass(/done/);
   await expect(page.getByTestId("guide-pointer")).toContainText("Tarefa de Instrutora Nina: Primeiro passo");
-  await page.locator("#hot-mapa").click();
-  const win = page.getByRole("region", { name: "Janela Mapa" });
-  await expect(win.getByTestId("guide-card")).toBeVisible();
-  await expect(win.getByRole("heading", { name: "Diário de missões" })).toBeVisible();
-  await expect(win.locator(".quest", { hasText: "Primeiro passo" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Mapa/ }).click();
+  await expect(page.getByTestId("guide-card")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Suas missões" })).toBeVisible();
+  await expect(page.locator(".quest", { hasText: "Primeiro passo" })).toBeVisible();
 });
 
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {
   await enter(page);
-  await page.goto("/treinar/");
-  await page.locator("#tab-missoes").focus();
+  await page.goto("/biblioteca/");
+  await page.locator("#tab-conteudos").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#tab-mindfulness")).toBeFocused();
-  await expect(page.getByRole("tabpanel")).toContainText("Mindfulness aqui não é para esvaziar a mente");
+  await expect(page.locator("#tab-estoicismo")).toBeFocused();
+  await expect(page.getByRole("tabpanel")).toContainText("Estoicismo aqui não é engolir emoções");
   await page.goto("/");
   const start = await suggestedMission(page);
   await start.focus(); await page.keyboard.press("Enter");
@@ -318,7 +310,7 @@ test("galeria da arte: classes e monstros animados em 8 direções", async ({ pa
   await expect(page.getByRole("img", { name: "Monstro: Holofote" })).toHaveCount(13);
 });
 
-for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/laboratorio/", "/jornada/", "/jornada/?tab=missoes", "/jornada/?tab=bestiario", "/jornada/?tab=mapa", "/biblioteca/", "/evolucao/", "/perfil/"]) {
+for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/laboratorio/", "/mapa/", "/jornada/", "/jornada/?tab=kit", "/jornada/?tab=bestiario", "/jornada/?tab=conquistas", "/biblioteca/", "/evolucao/", "/perfil/"]) {
   test(`acessibilidade sem violações: ${path}`, async ({ page }) => {
     await enter(page);
     await page.goto(path);

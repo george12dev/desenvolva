@@ -5,13 +5,14 @@ import { api } from "@/lib/api";
 import { useTab } from "@/lib/use-tab";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
-import { TabPanel, Tabs } from "@/components/tabs";
+import { TabPanel } from "@/components/tabs";
+import { PracticeNav } from "@/components/practice-nav";
 import { ActCard, ActivitySheet, InventorySheet, JournalSheet, LessonSheet } from "@/components/sheets";
 import { MindPlayer } from "@/components/mind";
 import { ago, DIFF, Empty, Icon, PageHead, SkillIcon, startOfDay } from "@/components/ui";
 
 const TABS = ["missoes", "mindfulness", "autoestima"] as const;
-const ITEMS: [typeof TABS[number], string][] = [["missoes", "Missões"], ["mindfulness", "Mindfulness"], ["autoestima", "Autoestima"]];
+const ITEMS: [typeof TABS[number], string][] = [["missoes", "Tarefas"], ["mindfulness", "Atenção plena"], ["autoestima", "Autoestima"]];
 
 function Missions() {
   const { state, content, ACT, SK, sheet, run } = useApp();
@@ -23,7 +24,7 @@ function Missions() {
   return (
     <>
       {active.length > 0 && <><h2 className="sec-t" style={{ marginTop: 0 }}>Em andamento</h2><div className="grid2">{active.map(q => <ActCard key={q.activityId} a={ACT[q.activityId]} />)}</div></>}
-      <div className="hd" style={{ marginTop: active.length ? 26 : 0 }}><h2>Sugestões de hoje</h2><button className="link" onClick={reroll}><Icon n="shuffle" /> Trocar sugestões</button></div>
+      <div className="hd" style={{ marginTop: active.length ? 26 : 0 }}><h2>Sugestões de tarefas</h2><button className="link" onClick={reroll}><Icon n="shuffle" /> Trocar sugestões</button></div>
       <div className="grid2">{recommend(state, content, "diaria", 2).map((a, i) => <ActCard key={a.id} a={a} primary={i === 0} />)}</div>
       <h2 className="sec-t">Da semana</h2>
       <div className="grid2">{recommend(state, content, "semanal", 1).map(a => <ActCard key={a.id} a={a} />)}</div>
@@ -35,7 +36,7 @@ function Missions() {
         <div style={{ marginTop: 14 }}><Challenges /></div>
       </details>
       <details className="more">
-        <summary>Todas as atividades ({content.activities.length})</summary>
+        <summary>Todas as tarefas ({content.activities.length})</summary>
         <div style={{ marginTop: 14 }}>
       <div className="chips" style={{ marginBottom: 12 }}>
         <button className={`chip ${!fs ? "sel" : ""}`} onClick={() => setFs("")}>Todas</button>
@@ -123,12 +124,12 @@ function Esteem() {
 
 function Train() {
   const [tab, setTab] = useTab("missoes", TABS);
-  // o Laboratório ganhou aba própria; links antigos (?tab=laboratorio) vão para lá
+  // o Laboratório tem página própria dentro de Praticar; links antigos (?tab=laboratorio) vão para lá
   useEffect(() => { if (new URLSearchParams(location.search).get("tab") === "laboratorio") location.replace("/laboratorio/"); }, []);
   return (
     <>
-      <PageHead title="Treinar" sub="Escolha uma coisa que fizer sentido hoje. Nada aqui é obrigatório." />
-      <Tabs value={tab} onChange={setTab} items={ITEMS} label="Tipos de prática" />
+      <PageHead title="Praticar" sub="Para fazer por conta própria, quando quiser. Nada aqui é obrigatório." />
+      <PracticeNav current={tab} onLocal={setTab} />
       <TabPanel key={tab} tab={tab} label={ITEMS.find(([k]) => k === tab)![1]}>{tab === "missoes" ? <Missions /> : tab === "mindfulness" ? <Mind /> : <Esteem />}</TabPanel>
     </>
   );

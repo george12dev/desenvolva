@@ -23,7 +23,7 @@ export function ActCard({ a, primary, reroll }: { a: Activity; primary?: boolean
       <div className="row" style={{ alignItems: "flex-start" }}><SkillIcon skill={SK[a.skills[0]]} /><div style={{ flex: 1 }}><h3>{a.name}</h3><p className="mut sm" style={{ marginTop: 4 }}>{a.desc}</p></div></div>
       <div className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span><span className="chip">{a.period === "diaria" ? "Diária" : "Semanal"}</span><span className="chip gold">+{xp} XP</span></div>
       <div className="row wrap">
-        <button className={`btn ${primary ? "pri" : "blue"} sm`} onClick={() => sheet(<ActivitySheet id={a.id} />)}>{primary ? "Ver missão" : "Ver"}</button>
+        <button className={`btn ${primary ? "pri" : "blue"} sm`} onClick={() => sheet(<ActivitySheet id={a.id} />)}>{primary ? "Ver tarefa" : "Ver"}</button>
         {q?.status === "active" ? (
           <>
             <button className="btn sm" onClick={() => sheet(<CompleteSheet id={a.id} />)}><Icon n="check" />Concluir</button>

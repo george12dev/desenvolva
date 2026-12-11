@@ -13,7 +13,6 @@ import { MindPlayer } from "@/components/mind";
 import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
 import { DropIcon, MentorSprite } from "@/components/pixel";
-import { Attributes } from "@/components/ficha";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { GuidePointer, NpcTalk, useGuide } from "@/components/guide";
 import { SkillHint } from "@/components/skill-hint";
@@ -87,7 +86,7 @@ function useDayChoice(day: string): [DayChoice, (c: DayChoice) => void] {
 
 /** Item da meta: os do plano do dia e, com o RPG visível, a conversa com o NPC (a mesma do Mapa). */
 type Row = DayItem | { kind: "npc"; id: string; title: string; done: boolean; talk: GuideTalk };
-const KIND_LABEL: Record<Row["kind"], string> = { mission: "Missão", npc: "Conversa", mind: "Pausa de atenção plena", idea: "Ideia do dia" };
+const KIND_LABEL: Record<Row["kind"], string> = { mission: "Tarefa", npc: "Conversa", mind: "Pausa de atenção plena", idea: "Ideia do dia" };
 const KIND_ICON: Record<Row["kind"], string> = { mission: "target", npc: "user", mind: "wave", idea: "book" };
 
 /** Quem "entrega" a missão: o mentor da região ligada à habilidade principal dela (ou à região do chefe). */
@@ -149,7 +148,7 @@ function Today() {
             <li key={x.kind} className={`${x.done ? "done" : ""} ${!rest && x === next ? "now" : ""}`} data-kind={x.kind}>
               <span className="ck" aria-hidden="true">{x.done ? <Icon n="check" /> : i + 1}</span>
               <div className="tx">{x.kind === "mission" && !x.done && giver
-                  ? <span className="xs mut giver"><MentorSprite m={giver.mentor} size={28} /> Missão de {giver.mentor.name} · {giver.region.name}</span>
+                  ? <span className="xs mut giver"><MentorSprite m={giver.mentor} size={28} /> Tarefa de {giver.mentor.name} · {giver.region.name}</span>
                   : x.kind === "npc" ? <span className="xs mut giver"><MentorSprite m={x.talk.npc} size={28} /> Conversa com {x.talk.npc.name}{x.done ? " · feito" : x.talk.mark ? ` (${x.talk.mark})` : ""}</span>
                   : <span className="xs mut"><Icon n={KIND_ICON[x.kind]} /> {KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span>}<b>{x.title}</b>
                 {x.kind === "mission" && !x.done && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
@@ -162,16 +161,16 @@ function Today() {
           ))}
         </ul>
         {m && !rest && <div className="row between wrap">
-          <button className="link sm" onClick={() => run(api("/me/reroll", { method: "POST" }))}><Icon n="shuffle" /> Outra sugestão de missão</button>
+          <button className="link sm" onClick={() => run(api("/me/reroll", { method: "POST" }))}><Icon n="shuffle" /> Outra sugestão de tarefa</button>
           <Link className="link sm" href="/treinar/">Escolher outra coisa</Link>
         </div>}
         {rest ? <>
           <p className="mut sm">Você praticou hoje e escolheu parar. Isso também é cuidar de si. Amanhã aparece uma nova meta, e nada se perde se você não vier.</p>
           <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={() => setChoice("more")}>Mudei de ideia, quero continuar</button>
         </> : choice === "more" && mission?.done ? null : any ? <>
-          <p className="sm">{all ? "Tudo feito. Pode parar por aqui, ou fazer mais uma se der vontade." : "Não precisa fazer tudo. Pode seguir a lista, fazer outra missão ou parar por hoje."}</p>
+          <p className="sm">{all ? "Tudo feito. Pode parar por aqui, ou fazer mais uma se der vontade." : "Não precisa fazer tudo. Pode seguir a lista, fazer outra tarefa ou parar por hoje."}</p>
           <div className="row wrap">
-            {mission?.done && <button className={`btn ${all ? "pri" : ""}`} onClick={() => setChoice("more")}><Icon n="plus" />Mais uma missão</button>}
+            {mission?.done && <button className={`btn ${all ? "pri" : ""}`} onClick={() => setChoice("more")}><Icon n="plus" />Mais uma tarefa</button>}
             <button className="btn" onClick={() => setChoice("rest")}><Icon n="check" />Parar por hoje</button>
           </div>
           <p className="xs dim">As escolhas valem o mesmo. Nada se perde em dias sem prática.</p>
@@ -236,7 +235,6 @@ function Home() {
       <ReminderInvite />
       <details className="more">
         <summary>Ver mais</summary>
-        <Attributes title="Seus seis caminhos" note={false} />
         <div className="card" style={{ marginTop: 16 }}><div className="hd"><h3>Atividades recentes</h3><Link className="link" href="/evolucao/">Ver evolução</Link></div><Feed items={feed(state.xp, 5)} skills={SK} />
           <p className="xs dim" style={{ marginTop: 10 }}>Nos últimos 7 dias: {wkActs} atividades. Isso é só um retrato, não uma meta.</p></div>
       </details>

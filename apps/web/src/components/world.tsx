@@ -256,7 +256,7 @@ function ClassPreview() {
   );
 }
 
-export function WorldPanel() {
+export function WorldPanel({ scene = true }: { scene?: boolean } = {}) {
   const { state, sheet } = useApp();
   const names = useRegionNames();
   const bossColor = useBossColor();
@@ -264,13 +264,13 @@ export function WorldPanel() {
   const bosses = state.rpg.bosses;
   return (
     <>
-      <TrainingGround />
+      {scene && <TrainingGround />}
       <QuestLog />
-      <h2 className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
+      <h2 id="mentores" className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
       <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem três missões curtas, sem prazo, que terminam num item. Comece pelo Campo de Treino.</p>
       <Mentors />
       <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
-        <h2 className="sec-t" style={{ margin: 0 }}>Chefes</h2>
+        <h2 id="chefes" className="sec-t" style={{ margin: 0 }}>Chefes</h2>
         <button className="btn sm" onClick={() => sheet(<NewBossSheet />)}><Icon n="plus" />Escolher um chefe</button>
       </div>
       <p className="mut sm" style={{ marginBottom: 12 }}>Um chefe é uma situação real que você escolhe, dividida em degraus. A vida dele são os degraus que faltam, não o que você sente.{c.needsBoss ? " Vencer um chefe libera a segunda classe." : ""}</p>

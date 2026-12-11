@@ -5,6 +5,7 @@ import { Shell } from "@/components/shell";
 import { TabPanel, Tabs } from "@/components/tabs";
 import { AddBookSheet, BookSheet, LessonSheet, MODULES, StoicSheet } from "@/components/sheets";
 import { Bar, Icon, PageHead, SkillIcon } from "@/components/ui";
+import { PracticeNav } from "@/components/practice-nav";
 
 const TABS = ["conteudos", "estoicismo", "livros"] as const;
 
@@ -14,7 +15,8 @@ function Library() {
   const authors = [...new Set(content.stoic.map(s => s.author))];
   return (
     <>
-      <PageHead title="Biblioteca" sub="Conteúdos curtos, filosofia prática e seu registro de leitura." />
+      <PageHead title="Praticar" sub="Ler: conteúdos curtos, filosofia prática e seu registro de leitura." />
+      <PracticeNav current="ler" />
       <Tabs value={tab} onChange={setTab} items={[["conteudos", "Conteúdos"], ["estoicismo", "Estoicismo"], ["livros", "Livros"]]} label="Seções da biblioteca" />
       <TabPanel key={tab} tab={tab} label={{ conteudos: "Conteúdos", estoicismo: "Estoicismo", livros: "Livros" }[tab]}>
         {tab === "conteudos" && Object.entries(MODULES).filter(([m]) => content.lessons.some(l => l.module === m)).map(([m, name]) => (

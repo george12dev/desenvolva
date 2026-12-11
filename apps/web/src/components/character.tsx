@@ -24,7 +24,7 @@ export function CharStrip() {
       <Link href="/jornada/" className="charlink" aria-label={`Ver personagem: ${c.cls.name}, nível de base ${c.base.n}, nível de classe ${c.job.n}`}>
         <span className="mini"><CharacterSprite cls={c.cls} size={44} still gear={gear} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="row between"><b>Nv base {c.base.n} · {c.cls.name} Nv {c.job.n}</b><span className="sm"><b className="gold">{c.total}</b> <span className="mut">XP</span></span></div>
+          <div className="row between"><b>Nível {c.base.n} · {c.cls.name}</b><span className="sm"><b className="gold">{c.total}</b> <span className="mut">XP</span></span></div>
           <Bar pct={c.job.pct} color={c.cls.palette.accent} />
           <span className="xs mut">{c.title.cur.name}</span>
         </div>
@@ -66,7 +66,6 @@ export function CharacterPanel() {
         </div>
       </div>
       <div className="row wrap" style={{ marginTop: 14, gap: 8 }}>
-        <span className="chip"><Icon n="star" />{c.skillPoints} {c.skillPoints === 1 ? "ponto" : "pontos"} de habilidade</span>
         {c.cls.tier < 2 && !c.canAdvance && (c.needsBoss && c.job.n >= ADVANCE_AT[1] ? <span className="chip">Vença um chefe para liberar a segunda classe</span> : <span className="chip">Próxima classe no nível {ADVANCE_AT[c.cls.tier]}</span>)}
       </div>
       {c.canAdvance && <button className="btn pri full" style={{ marginTop: 14 }} onClick={() => sheet(<ClassChoice />)}><Icon n="spark" />{c.cls.tier === 0 ? "Escolher minha classe" : "Escolher a segunda classe"}</button>}

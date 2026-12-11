@@ -1,7 +1,10 @@
 "use client";
-/* Início: um único próximo passo. O resto fica recolhido em "Ver mais" para não competir pela atenção. */
+/* Início: o checklist "Seu dia" (uma missão, uma pausa e a ideia do dia), que se marca sozinho.
+   Um item feito já conta. Depois, duas saídas que valem o mesmo: "mais uma missão" (mostra a próxima
+   sugestão) ou "parar por hoje" (fecha o dia sem culpa). O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
-import { levelInfo, pickNextStep, skillLevel, skillPoints } from "@desenvolva/shared";
+import { useEffect, useState } from "react";
+import { appPath, dayKey, dayPlan, levelInfo, pickNextStep, practicedToday, skillLevel, skillPoints, type DayItem, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -9,29 +12,39 @@ import { NewExperiment } from "@/components/lab";
 import { MindPlayer } from "@/components/mind";
 import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
-import { ActivitySheet, LessonSheet, MODULES, StoicSheet } from "@/components/sheets";
-import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon, startOfDay } from "@/components/ui";
+import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
+import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
 const DEST: Record<string, string> = { atencao: "/treinar/?tab=missoes", mindful: "/treinar/?tab=mindfulness", estima: "/treinar/?tab=autoestima", confianca: "/treinar/?tab=laboratorio", coragem: "/treinar/?tab=missoes", autonomia: "/biblioteca/?tab=estoicismo" };
 
-function NextStep() {
-  const { state, content, SK, ACT, sheet, run } = useApp();
-  const { step, total } = pickNextStep(state, content);
-  if (!step) return <div className="card next" data-tour="mission"><p className="mut">Nenhuma sugestão agora. Explore em <Link href="/treinar/">Praticar</Link>.</p></div>;
-  const a = step.kind === "quest" || step.kind === "activity" ? ACT[step.id] : null;
-  const planned = step.kind === "experiment" ? state.experiments.find(e => e.id === step.id) : null;
-  const boss = step.kind === "boss" ? state.rpg.bosses.find(b => b.id === step.id) : null;
-  const open = () => {
+const stepLabel = (step: Step) => step.kind === "experiment" ? "Registrar agora" : step.kind === "quest" ? "Continuar" : step.kind === "boss" ? "Ver o degrau" : "Começar";
+
+/** Abre a folha certa para um passo sugerido (experimento, degrau, prática ou missão). */
+function useOpenStep() {
+  const { state, sheet } = useApp();
+  return (step: Step) => {
+    const planned = step.kind === "experiment" ? state.experiments.find(e => e.id === step.id) : null;
+    const boss = step.kind === "boss" ? state.rpg.bosses.find(b => b.id === step.id) : null;
     if (planned) sheet(<NewExperiment existing={planned} />);
     else if (boss && step.step != null) sheet(<StepSheet boss={boss} index={step.step} />);
     else if (step.kind === "mind") sheet(<MindPlayer id={step.id} mins={5} />);
     else sheet(<ActivitySheet id={step.id} />);
   };
-  const label = step.kind === "experiment" ? "Registrar agora" : step.kind === "quest" ? "Continuar" : step.kind === "boss" ? "Ver o degrau" : "Começar";
+}
+
+function NextStep({ extra, onRest }: { extra?: boolean; onRest?: () => void }) {
+  const { state, content, SK, ACT, run } = useApp();
+  const openStep = useOpenStep();
+  const { step, total } = pickNextStep(state, content);
+  if (!step) return <div className="card next" data-tour="mission"><p className="mut">Nenhuma sugestão agora. Explore em <Link href="/treinar/">Praticar</Link>.</p></div>;
+  const a = step.kind === "quest" || step.kind === "activity" ? ACT[step.id] : null;
+  const planned = step.kind === "experiment" ? state.experiments.find(e => e.id === step.id) : null;
+  const open = () => openStep(step);
+  const label = stepLabel(step);
   const skill = a ? SK[a.skills[0]] : step.kind === "mind" ? SK.mindful : null;
   return (
     <div className="card glow next" data-tour="mission" data-kind={step.kind} data-id={`${step.id}:${step.step ?? ""}`}>
-      <p className="xs mut">Seu próximo passo</p>
+      <p className="xs mut">{extra ? "Mais uma, se quiser" : "Seu próximo passo"}</p>
       <div className="row" style={{ alignItems: "flex-start" }}>
         {skill && <SkillIcon skill={skill} />}
         <div style={{ flex: 1 }}>
@@ -46,7 +59,108 @@ function NextStep() {
         {total > 1 ? <button className="link sm" onClick={() => run(api("/me/reroll", { method: "POST" }))}><Icon n="shuffle" /> Outra sugestão</button> : <span />}
         <Link className="link sm" href="/treinar/">Escolher outra coisa</Link>
       </div>
-      <p className="xs dim">Sem obrigação. Fazer, trocar ou deixar para depois são escolhas igualmente válidas.</p>
+      {extra && onRest ? <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={onRest}><Icon n="check" /> Parar por hoje</button>
+        : <p className="xs dim">Sem obrigação. Fazer, trocar ou deixar para depois são escolhas igualmente válidas.</p>}
+    </div>
+  );
+}
+
+type DayChoice = "more" | "rest" | null;
+/** Escolha do dia ("mais uma" ou "parar por hoje"), guardada só neste aparelho e só até o dia virar. */
+function useDayChoice(day: string): [DayChoice, (c: DayChoice) => void] {
+  const key = `desenvolva:dia:${day}`;
+  const [choice, setChoice] = useState<DayChoice>(null);
+  useEffect(() => { try { const v = localStorage.getItem(key); setChoice(v === "more" || v === "rest" ? v : null); } catch { setChoice(null); } }, [key]);
+  const set = (c: DayChoice) => { setChoice(c); try { if (c) localStorage.setItem(key, c); else localStorage.removeItem(key); } catch { /* sem armazenamento: vale só nesta visita */ } };
+  return [choice, set];
+}
+
+const KIND_LABEL: Record<DayItem["kind"], string> = { mission: "Missão", mind: "Pausa de atenção plena", idea: "Ideia do dia" };
+const KIND_ICON: Record<DayItem["kind"], string> = { mission: "target", mind: "wave", idea: "book" };
+
+/** Meta de hoje (checklist "Seu dia"). Os itens se marcam sozinhos quando você registra a prática. */
+function Today() {
+  const { state, content, ACT, sheet, run } = useApp();
+  const openStep = useOpenStep();
+  const now = Date.now();
+  const items = dayPlan(state, content, now);
+  const doneN = items.filter(x => x.done).length;
+  const any = practicedToday(state, now) > 0 || doneN > 0;
+  const [choice, setChoice] = useDayChoice(dayKey(now, state.profile.timezone));
+  const mission = items.find(x => x.kind === "mission");
+  const all = items.length > 0 && doneN === items.length;
+  const next = items.find(x => !x.done);
+  const rest = choice === "rest";
+  const open = (x: DayItem) => {
+    if (x.kind === "mission" && x.step) openStep(x.step);
+    else if (x.kind === "mind") sheet(<MindPlayer id={x.id} mins={5} />);
+    else if (x.kind === "idea") sheet(x.idea === "stoic" ? <StoicSheet id={x.id} /> : <LessonSheet id={x.id} />);
+  };
+  const btnLabel = (x: DayItem) => x.kind === "mission" && x.step ? stepLabel(x.step) : x.kind === "mind" ? "Praticar" : "Ler";
+  if (!items.length) return <NextStep />;
+  const m = mission && !mission.done ? mission.step : undefined;
+  const a = m && (m.kind === "quest" || m.kind === "activity") ? ACT[m.id] : null;
+  return (
+    <>
+      <div className={`card next day ${rest ? "" : "glow"}`} data-tour="mission" data-state={rest ? "rest" : all ? "all" : any ? "some" : "none"}
+        data-kind={m?.kind} data-id={m ? `${m.id}:${m.step ?? ""}` : undefined}>
+        <div className="row between"><p className="xs mut">Meta de hoje</p><span className="chip" aria-label={`${doneN} de ${items.length} feitos`}>{doneN} de {items.length}</span></div>
+        <Bar pct={(doneN / items.length) * 100} color="var(--teal)" />
+        <h2>{rest ? "Dia encerrado. Bom descanso." : all ? "Dia completo." : any ? "Já conta. Quer seguir?" : "Hoje, nesta ordem"}</h2>
+        <ul className="daylist">
+          {items.map((x, i) => (
+            <li key={x.kind} className={`${x.done ? "done" : ""} ${!rest && x === next ? "now" : ""}`} data-kind={x.kind}>
+              <span className="ck" aria-hidden="true">{x.done ? <Icon n="check" /> : i + 1}</span>
+              <div className="tx"><span className="xs mut"><Icon n={KIND_ICON[x.kind]} /> {KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span><b>{x.title}</b>
+                {x.kind === "mission" && !x.done && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
+                {x.kind === "mission" && !x.done && a && <span className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span></span>}</div>
+              {!x.done && !rest && <button className={`btn sm ${x === next ? "pri" : ""}`} onClick={() => open(x)}>{btnLabel(x)}</button>}
+            </li>
+          ))}
+        </ul>
+        {m && !rest && <div className="row between wrap">
+          <button className="link sm" onClick={() => run(api("/me/reroll", { method: "POST" }))}><Icon n="shuffle" /> Outra sugestão de missão</button>
+          <Link className="link sm" href="/treinar/">Escolher outra coisa</Link>
+        </div>}
+        {rest ? <>
+          <p className="mut sm">Você praticou hoje e escolheu parar. Isso também é cuidar de si. Amanhã aparece uma nova meta, e nada se perde se você não vier.</p>
+          <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={() => setChoice("more")}>Mudei de ideia, quero continuar</button>
+        </> : choice === "more" && mission?.done ? null : any ? <>
+          <p className="sm">{all ? "Tudo feito. Pode parar por aqui, ou fazer mais uma se der vontade." : "Não precisa fazer tudo. Pode seguir a lista, fazer outra missão ou parar por hoje."}</p>
+          <div className="row wrap">
+            {mission?.done && <button className={`btn ${all ? "pri" : ""}`} onClick={() => setChoice("more")}><Icon n="plus" />Mais uma missão</button>}
+            <button className="btn" onClick={() => setChoice("rest")}><Icon n="check" />Parar por hoje</button>
+          </div>
+          <p className="xs dim">As escolhas valem o mesmo. Nada se perde em dias sem prática.</p>
+        </> : <p className="xs dim">Comece pelo 1. Se não der tudo, tudo bem: cada item feito já conta, e nada se perde.</p>}
+      </div>
+      {choice === "more" && mission?.done && <NextStep extra onRest={() => setChoice("rest")} />}
+    </>
+  );
+}
+
+/** Seu caminho no app: a ordem sugerida para conhecer tudo, um passo por vez. Nada fica bloqueado. */
+function AppPath() {
+  const { state } = useApp();
+  const p = appPath(state);
+  if (p.next < 0) return null; // já conhece tudo: o dia a dia é a meta de hoje
+  const nx = p.steps[p.next];
+  return (
+    <div className="card flat apppath" data-testid="app-path" style={{ marginTop: 14 }}>
+      <div className="row between"><p className="xs mut">Seu caminho no app</p><span className="chip">{p.doneN} de {p.steps.length}</span></div>
+      <div className="row" style={{ alignItems: "center" }}>
+        <div style={{ flex: 1, minWidth: 0 }}><p className="xs mut">Próximo para conhecer</p><b>{nx.title}</b><p className="sm mut">{nx.text}</p></div>
+        <Link className="btn sm" href={nx.href}>Ir</Link>
+      </div>
+      <details className="pathall"><summary className="link sm">Ver a ordem completa</summary>
+        <ol className="daylist" style={{ marginTop: 10 }}>{p.steps.map((x, i) => (
+          <li key={x.id} className={`${x.done ? "done" : ""} ${i === p.next ? "now" : ""}`}>
+            <span className="ck" aria-hidden="true">{x.done ? <Icon n="check" /> : i + 1}</span>
+            <div className="tx"><b>{x.title}</b><span className="xs mut">{x.text}</span></div>
+            {!x.done && <Link className="btn sm" href={x.href}>Ir</Link>}
+          </li>))}</ol>
+        <p className="xs dim" style={{ marginTop: 8 }}>É só uma ordem sugerida. Pode pular, fazer fora de ordem ou deixar para depois: nada fica bloqueado.</p>
+      </details>
     </div>
   );
 }
@@ -57,16 +171,13 @@ function Home() {
   const h = new Date().getHours();
   const greet = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   const pts = skillPoints(state);
-  const dayN = Math.floor(startOfDay(Date.now()) / 864e5);
-  const isSt = dayN % 2 === 1 && content.stoic.length > 0;
-  const st = content.stoic[dayN % Math.max(1, content.stoic.length)];
-  const ls = content.lessons[dayN % Math.max(1, content.lessons.length)];
   const wk = state.xp.filter(t => t.ts > Date.now() - 7 * 864e5 && t.src !== "read");
   const wkActs = new Set(wk.map(t => t.src + t.ref + new Date(t.ts).toDateString())).size;
   return (
     <div className="home">
       <div className="page-h fade-in"><h1>{greet}{state.profile.name ? `, ${state.profile.name}` : ""}.</h1><p>Uma coisa de cada vez.</p></div>
-      <NextStep />
+      <Today />
+      <AppPath />
       {!state.profile.rpgHidden ? <CharStrip /> : <Link className="card flat lvstrip" href="/evolucao/?tab=personagem" data-tour="level">
         <span className="lvn" style={{ borderColor: L.cur.color, color: L.cur.color }}>{L.n}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -86,12 +197,6 @@ function Home() {
             </Link>
           ); })}
         </div>
-        {(st || ls) && <div className="card" style={{ marginTop: 16 }}>
-          <div className="hd"><h3>{isSt ? "Conceito do dia" : "Ideia do dia"}</h3><span className="chip">{isSt ? st.author : MODULES[ls.module]}</span></div>
-          <p className="quote">{isSt ? st.concept : ls.title}</p>
-          <p className="mut sm" style={{ margin: "8px 0 12px" }}>{isSt ? st.explain : ls.body[0]}</p>
-          <button className="btn blue sm" onClick={() => sheet(isSt ? <StoicSheet id={st.id} /> : <LessonSheet id={ls.id} />)}>Ler e refletir</button>
-        </div>}
         <div className="card" style={{ marginTop: 16 }}><div className="hd"><h3>Atividades recentes</h3><Link className="link" href="/evolucao/">Ver evolução</Link></div><Feed items={feed(state.xp, 5)} skills={SK} />
           <p className="xs dim" style={{ marginTop: 10 }}>Nos últimos 7 dias: {wkActs} atividades. Isso é só um retrato, não uma meta.</p></div>
       </details>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildContent, DAY, NEW_CHARACTER, pickNextStep, rankNextSteps, styleCounts, targetDifficulty, NEXT_STEP_MAX, dayKey } from "../src";
+import { buildContent, DAY, NEW_CHARACTER, pickNextStep, practicedToday, rankNextSteps, prefsInput, styleCounts, targetDifficulty, NEXT_STEP_MAX, dayKey } from "../src";
 import type { Experiment, UserState } from "../src";
 
 const content = buildContent(null);
@@ -146,5 +146,33 @@ describe("próximo passo", () => {
     const r = rankNextSteps(s, content, NOW, { extraScore: c => (c.id === pick ? 100 : 0) });
     expect(r[0].id).toBe(pick);
     expect(r[0].reason.length).toBeGreaterThan(10);
+  });
+});
+
+describe("todas as áreas em destaque", () => {
+  it("dá para marcar as seis áreas (ou nenhuma)", () => {
+    const all = content.skills.map(k => k.id);
+    expect(prefsInput.safeParse({ priorities: all }).success).toBe(true);
+    expect(prefsInput.safeParse({ priorities: [] }).success).toBe(true);
+  });
+
+  it("com todas marcadas, nenhuma sugestão usa 'prioridade' como motivo", () => {
+    const s = base();
+    s.profile.priorities = content.skills.map(k => k.id);
+    expect(rankNextSteps(s, content, NOW).some(x => x.why === "priority")).toBe(false);
+  });
+});
+
+describe("missão do dia feita", () => {
+  it("conta só práticas concluídas hoje, no fuso da pessoa", () => {
+    const s = base();
+    expect(practicedToday(s, NOW)).toBe(0);
+    s.completions.push({ activityId: "a1", ts: NOW - DAY } as never);
+    s.reads["l1"] = NOW;
+    expect(practicedToday(s, NOW)).toBe(0);
+    s.completions.push({ activityId: "a2", ts: NOW - 60_000 } as never);
+    s.mindfulness.push({ practiceId: "m1", ts: NOW - 30_000 } as never);
+    s.experiments.push(exp({ id: "e1", doneTs: NOW - 1000 }), exp({ id: "e2", status: "planejado", doneTs: null, ts: NOW }));
+    expect(practicedToday(s, NOW)).toBe(3);
   });
 });

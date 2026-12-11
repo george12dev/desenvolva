@@ -18,6 +18,10 @@ export const xpOnHome = async (page: Page) => Number(await page.locator(".lvstri
 
 /** Botão do próximo passo do Início quando ele é uma missão (pede "outra sugestão" até chegar numa). */
 export async function suggestedMission(page: Page) {
+  // com a missão do checklist feita, o Início pergunta antes de mostrar outra
+  const more = page.getByRole("button", { name: /^(Mais uma missão|Mudei de ideia, quero continuar)$/ });
+  await expect(page.locator(".next").first()).toBeVisible();
+  if (await more.isVisible()) await more.click();
   const card = page.locator(".next[data-kind]");
   for (let i = 0; i < 8; i++) {
     await expect(card).toBeVisible();

@@ -99,7 +99,7 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
   );
 }
 
-function MonsterSheet({ id }: { id: string }) {
+export function MonsterSheet({ id }: { id: string }) {
   const { state, sheet, run } = useApp();
   const b = bestiary(state.rpg).find(x => x.monster.id === id)!;
   const m = b.monster;

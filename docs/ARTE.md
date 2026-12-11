@@ -28,6 +28,19 @@ Galeria viva com todas as classes e monstros, em 8 direções e todas as ações
 - `apps/web/src/components/pixel.tsx`: `CharSprite`, `MonSprite`, `BossSprite`, `MentorSprite` (e os ícones de itens,
   que continuam em SVG 16x16). Em tamanhos pequenos, mostra só o busto.
 
+## Cenários 2.5D
+
+- `apps/web/src/lib/sprite/iso.ts`: chão isométrico 2:1 (ladrilhos de 32x16: grama, terra batida, calçamento, água),
+  bordas do terreno com espessura (efeito de diorama) e objetos com volume e sombra (árvore, pinheiro, arbusto, boneco de
+  treino, cerca, placa, poste, caixote, pedras, flores). Temas de cor por região.
+- `apps/web/src/components/iso-scene.tsx`: palco num `<canvas>`, com ordenação por profundidade (x + y da grade), sprites
+  andando em 8 direções conforme o movimento, e toque num mentor ou monstro para abrir a ficha. Para leitores de tela, a
+  cena tem descrição e os mesmos atalhos viram botões abaixo dela.
+- `apps/web/src/components/scenes.tsx`: **Campo de Treino** (janela Missões: o seu personagem treina num boneco, a
+  Instrutora Nina e o mestre da classe ficam por perto) e a **região da sua classe** (janela Mapa: o mentor da região e os
+  monstros que você já encontrou flutuando por ali).
+- Nada de controle, pontuação ou perda: o personagem passeia sozinho. Com "reduzir movimento", a cena fica parada.
+
 ## Fontes consultadas (técnica, não arte)
 
 - Estrutura de animação dos sprites de Ragnarok (ações, quadros, camadas, âncoras e tempo por quadro), só como estudo:

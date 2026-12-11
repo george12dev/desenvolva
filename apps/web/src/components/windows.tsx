@@ -10,6 +10,7 @@ import { SkillTree } from "./skill-tree";
 import { Bestiary } from "./bestiary";
 import { WorldPanel } from "./world";
 import { JourneyView } from "./journey-view";
+import { RegionScene } from "./scenes";
 import { Icon } from "./ui";
 
 export const WINDOWS = [
@@ -31,7 +32,7 @@ function Body({ id }: { id: WinId }): ReactNode {
     case "habilidades": return <SkillTree />;
     case "bestiario": return <Bestiary />;
     case "missoes": return <WorldPanel />;
-    case "mapa": return <JourneyView />;
+    case "mapa": return <><RegionScene /><JourneyView /></>;
   }
 }
 

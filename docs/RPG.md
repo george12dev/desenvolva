@@ -18,7 +18,7 @@ Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo re
 - Nível de base (1 a 99): `12 · (n − 1)^1,75` de XP total. Nível de classe: `20 · (n − 1)^1,6` de XP desde que a classe começou.
 - O XP de classe é derivado: `XP total − class_xp_base` (gravado na tabela `characters` quando a classe começa). Assim nenhuma rota de XP precisa saber da classe.
 - Pontos de habilidade: 1 por nível de classe acima do 1 (Aprendiz dá 9).
-- Catálogo e curvas: `packages/shared/src/rpg.ts`. Sprites em pixel art desenhados em código: `apps/web/src/components/pixel.tsx`.
+- Catálogo e curvas: `packages/shared/src/rpg.ts`. Sprites em pixel art desenhados em código, animados em 8 direções: `apps/web/src/lib/sprite/` e `apps/web/src/components/pixel.tsx` (detalhes em `docs/ARTE.md`).
 
 ## Árvore de habilidades (fase 2)
 

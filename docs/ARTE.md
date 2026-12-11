@@ -1,0 +1,45 @@
+# Arte do jogo (sprites 2.5D)
+
+Referência de estilo: RPGs 2.5D clássicos, como Ragnarok Online, em que personagens e monstros são
+**sprites 2D em pixel art, animados quadro a quadro**, por cima de cenários com aparência 3D.
+Toda a arte daqui é **original e desenhada em código**: nenhum sprite, nome ou arquivo de outro jogo é usado.
+
+Galeria viva com todas as classes e monstros, em 8 direções e todas as ações: **`/sobre/sprites/`**.
+
+## Como funciona
+
+- `apps/web/src/lib/sprite/raster.ts`: rasterizador sem DOM. Formas (elipse, cápsula, polígono) viram pixels numa
+  grade pequena. Cada pixel recebe um tom de uma rampa de 4 cores pela **normal da superfície** contra uma luz do alto
+  à esquerda (é o que dá o aspecto "pré-renderizado 3D" desses sprites). Rampas com desvio de matiz (sombra puxa para
+  roxo, luz para amarelo). **Contorno colorido** (a cor escura da peça vizinha, não preto puro) e linhas internas onde uma
+  peça passa por cima de outra. Sombra no chão semitransparente.
+- `apps/web/src/lib/sprite/rig.ts`: esqueleto dos sprites.
+  - **Personagem chibi** (~2,5 cabeças): cabeça grande, olhos de 2x4 pixels com brilho, franja e mechas calculadas pela
+    normal da esfera (por isso o mesmo código desenha frente, 3/4, perfil e costas), chapéu por classe, capa na segunda
+    classe, arma na mão direita, cores do equipamento.
+  - **Monstros** = padrões de pensamento: espíritos que flutuam (corpo-cabeça redondo, cauda de fumaça, bracinhos) com a
+    marca de cada padrão (holofote, antenas, bola de cristal, roteiro, chifres, concha, metade escura, dedo em riste,
+    espelho, etiqueta, peneira, borracha, termômetro, saco). Chefes usam o mesmo corpo, maior, com chifres dourados.
+  - **8 direções** (s, se, e, ne, n, nw, w, sw): 5 desenhadas e 3 espelhadas, como nos jogos clássicos.
+  - **Ações**: parado (respira e pisca), andando, atacando (preparo, golpe, acompanhamento, volta), ferido (clarão),
+    sentado; monstros também "sumindo" (o padrão se desfaz em brilhos, nunca morte).
+- `apps/web/src/components/sprite.tsx`: `<canvas>` pequeno ampliado com `image-rendering: pixelated`, quadros
+  guardados em cache e trocados por tempo. Com "reduzir movimento", fica parado no primeiro quadro.
+- `apps/web/src/components/pixel.tsx`: `CharSprite`, `MonSprite`, `BossSprite`, `MentorSprite` (e os ícones de itens,
+  que continuam em SVG 16x16). Em tamanhos pequenos, mostra só o busto.
+
+## Fontes consultadas (técnica, não arte)
+
+- Estrutura de animação dos sprites de Ragnarok (ações, quadros, camadas, âncoras e tempo por quadro), só como estudo:
+  [Ragnarok Research Lab: ACT](https://ragnarokresearchlab.github.io/file-formats/act),
+  [Animation Systems](https://ragnarokresearchlab.github.io/rendering/animation-systems),
+  [RagnarokFileFormats](https://github.com/rdw-archive/RagnarokFileFormats/blob/master/README.MD),
+  [rAthena wiki: Acts](https://github-wiki-see.page/m/Jeybla/rathena/wiki/Acts).
+- Contorno e sombreado em pixel art: [Lospec: pixel art outlines](https://lospec.com/articles/pixel-art-outlines),
+  [Lospec: outlines usando cor](https://lospec.com/articles/pixel-art-outlines-part-2-using-color),
+  [selective outlines](https://itch.io/t/2422252/pixel-tutorial-selective-outlines),
+  [Pixnote: shading & lighting](https://pixnote.net/en/learn/shading).
+- Isométrico 2:1 (cenários): [Pixel Parmesan: fundamentals of isometric pixel art](https://pixelparmesan.com/fundamentals-of-isometric-pixel-art/),
+  [SLYNYRD Pixelblog 41: isometric](https://www.slynyrd.com/blog/2022/11/28/pixelblog-41-isometric-pixel-art).
+- Pixels nítidos no navegador e folhas de sprite: [MDN: crisp pixel art](https://developer.mozilla.org/en-US/docs/Games/Techniques/Crisp_pixel_art_look),
+  [Josh Comeau: sprites](https://www.joshwcomeau.com/animation/sprites/).

@@ -5,7 +5,9 @@ import { EQUIP_SLOTS, ITEMS, MENTORS, charInfo, itemVisibleFor, mentorsFor, ITEM
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import type { Gear } from "./pixel";
-import { ItemIcon, MonsterSprite } from "./pixel";
+import { CharSprite, ItemIcon, MonsterSprite } from "./pixel";
+import { useState } from "react";
+import { DIRS, type Anim, type Dir } from "@/lib/sprite/rig";
 import { MindPlayer } from "./mind";
 import { ActivitySheet, StoicSheet } from "./sheets";
 import { Icon } from "./ui";
@@ -19,6 +21,25 @@ export function useGear(): Gear {
     if (it && state.rpg.items[it.id] && !g[it.slot]) g[it.slot] = it.color;
   }
   return g;
+}
+
+/** Boneco no meio da janela, como nas janelas de equipamento dos RPGs: mostra o visual atual, gira e testa um golpe. */
+function Doll() {
+  const { state } = useApp();
+  const gear = useGear();
+  const [dir, setDir] = useState<Dir>("s");
+  const [anim, setAnim] = useState<Anim>("idle");
+  const cls = charInfo(state).cls;
+  return (
+    <div className="doll">
+      <CharSprite key={anim + dir} cls={cls} gear={gear} size={150} dir={dir} anim={anim} loop={anim === "idle" || anim === "walk"} onEnd={() => setAnim("idle")} />
+      <div className="row" style={{ gap: 6 }}>
+        <button type="button" className="btn sm" onClick={() => setDir(DIRS[(DIRS.indexOf(dir) + 1) % 8])} aria-label="Girar o personagem">Girar</button>
+        <button type="button" className="btn sm" onClick={() => setAnim(anim === "walk" ? "idle" : "walk")} aria-pressed={anim === "walk"}>Andar</button>
+        <button type="button" className="btn sm" onClick={() => setAnim("attack")}>Golpe</button>
+      </div>
+    </div>
+  );
 }
 
 /** Dicas do equipamento num momento de prática (some no RPG discreto ou sem equipamento). */
@@ -132,6 +153,8 @@ export function EquipmentPanel() {
         <h2 className="sec-t" style={{ margin: 0 }}>Equipamento</h2>
         <span className="chip">{owned.length} de {visible.length} itens</span>
       </div>
+      <div className="equipdoll">
+      <Doll />
       <div className="slots">{EQUIP_SLOTS.map(s => {
         const it = ITEM_BY_ID[state.rpg.equipment[s.id]];
         // encaixes à vista: a carta encaixada pelo nome, ou um quadradinho tracejado por encaixe vazio
@@ -147,6 +170,7 @@ export function EquipmentPanel() {
           </button>
         );
       })}</div>
+      </div>
       {shortcuts.length > 0 && <div className="row wrap" style={{ marginTop: 10, gap: 8 }}>{shortcuts.map(i => <button key={i.id} className="btn sm" onClick={() => short(i)}><Icon n="play" />{i.shortcut!.label}</button>)}</div>}
       <details className="card flat" style={{ marginTop: 12 }}>
         <summary style={{ cursor: "pointer", minHeight: 32 }}><b>Itens</b> <span className="mut sm">(todos têm origem conhecida, nada é sorteado)</span></summary>

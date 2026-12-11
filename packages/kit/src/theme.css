@@ -453,3 +453,14 @@ details.more:not([open]){padding-bottom:4px}
   .hotbar button{font-size:12px;min-height:54px}
   .rowin{left:auto;right:24px;top:72px;bottom:96px;width:min(620px,calc(100vw - 230px - 48px))}
 }
+
+/* Sprites animados (canvas ampliado sem suavizar) */
+.sprite{display:block;image-rendering:pixelated;image-rendering:crisp-edges;flex:none}
+.gal{display:grid;gap:12px}
+.galrow{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+.galrow figure{margin:0;text-align:center}
+/* Janela Equipar: boneco no meio, espaços em volta */
+.equipdoll{display:grid;gap:12px}
+.doll .row{flex-wrap:wrap;justify-content:center}
+.doll{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:16px;background:radial-gradient(closest-side,rgba(231,198,126,.14),transparent 75%),rgba(0,0,0,.18);border:1px solid var(--line)}
+@media(min-width:560px){.equipdoll{grid-template-columns:220px minmax(0,1fr);align-items:start}.equipdoll .slots{grid-template-columns:repeat(2,1fr)}}

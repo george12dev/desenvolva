@@ -237,6 +237,13 @@ test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) =>
   await expect(start).toBeFocused();
 });
 
+test("galeria da arte: classes e monstros animados em 8 direções", async ({ page }) => {
+  await page.goto("/sobre/sprites/");
+  await expect(page.getByRole("heading", { name: "Arte do jogo" })).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByRole("img", { name: "Personagem: Aprendiz" }).first()).toBeVisible();
+  await expect(page.getByRole("img", { name: "Monstro: Holofote" })).toHaveCount(13);
+});
+
 for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/laboratorio/", "/jornada/", "/jornada/?tab=missoes", "/jornada/?tab=bestiario", "/jornada/?tab=mapa", "/biblioteca/", "/evolucao/", "/perfil/"]) {
   test(`acessibilidade sem violações: ${path}`, async ({ page }) => {
     await enter(page);

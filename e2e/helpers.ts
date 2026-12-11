@@ -11,7 +11,11 @@ export async function enter(page: Page) {
   await expect(nav).toBeVisible({ timeout: 20_000 });
   const skip = page.getByRole("button", { name: "Pular e começar" });
   if (await skip.isVisible({ timeout: 1500 }).catch(() => false)) await skip.click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // a tela de boas-vindas pode surgir um pouco depois (primeira compilação): pula quando aparecer
+  await expect(async () => {
+    if (await skip.isVisible()) await skip.click();
+    await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
   // dica da barra de janelas (só na primeira vez)
   const ok = page.getByRole("button", { name: "Entendi" });
   if (await ok.isVisible({ timeout: 1000 }).catch(() => false)) await ok.click();

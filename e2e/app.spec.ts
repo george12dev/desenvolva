@@ -133,6 +133,7 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   await page.goto("/jornada/?tab=bestiario");
   await page.getByRole("button", { name: /Remoedor/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Mandei a mensagem"); // na carta (ou entre as respostas, se a carta já existia)
+  await expect(page.getByRole("dialog")).toContainText("Efeito da carta");
 });
 
 test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page }) => {
@@ -205,6 +206,8 @@ test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async 
   await page.keyboard.press("Escape");
   await page.goto("/jornada/?tab=bestiario");
   await expect(page.getByRole("button", { name: /Termômetro/ })).toBeVisible();
+  await page.getByRole("button", { name: "Um monstro apareceu agora" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
 });
 
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {

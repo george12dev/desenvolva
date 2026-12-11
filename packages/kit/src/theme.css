@@ -394,3 +394,14 @@ details.more:not([open]){padding-bottom:4px}
 .stepnow b{font-weight:600;line-height:1.35;font-size:16px}
 .stepnow:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .bossloot{margin-top:16px}
+
+/* Bestiário: carta grande com o efeito (a sua resposta) */
+.bigcard{margin:0 auto;max-width:320px;padding:9px;border-radius:20px;background:linear-gradient(160deg,#e7c67e,#a8853f);box-shadow:0 18px 40px -18px rgba(217,181,106,.6)}
+.bigcard .in{border-radius:13px;background:linear-gradient(180deg,var(--card2),var(--card));padding:12px;display:grid;gap:10px}
+.bigcard .nm{font-family:var(--fh);font-weight:600;font-size:17px}
+.bigcard .art{height:132px;border-radius:10px;display:grid;place-items:center;background:radial-gradient(160px 100px at 50% 40%,color-mix(in srgb,var(--mc) 30%,transparent),transparent 70%),#0e1324}
+.bigcard figcaption{display:grid;gap:8px}
+.bigcard .effect{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:rgba(108,196,176,.1);border:1px solid rgba(108,196,176,.3)}
+.bigcard .effect .lab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.bigcard q{font-size:15px;line-height:1.45;quotes:"“" "”"}
+.beast.card-on{border-color:rgba(217,181,106,.45)}

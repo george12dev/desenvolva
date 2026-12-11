@@ -213,7 +213,7 @@ test("mochila: abas com o que foi ganho e lembranças de práticas reais; janela
 test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async ({ page }) => {
   await enter(page);
   await page.goto("/jornada/?tab=missoes");
-  await page.getByRole("button", { name: /Instrutora Nina/ }).click();
+  await page.getByRole("button", { name: "Instrutora Nina", exact: true }).click(); // atalho da cena 2.5D do Campo de Treino
   await expect(page.getByRole("dialog")).toContainText("Fita de Aprendiz");
   await page.keyboard.press("Escape");
   await page.goto("/jornada/?tab=bestiario");

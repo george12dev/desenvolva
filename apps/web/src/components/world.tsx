@@ -10,6 +10,7 @@ import { GearTips } from "./equipment";
 import { BossSprite, CharacterSprite, DropIcon, ItemIcon, MentorSprite, MonsterSprite } from "./pixel";
 import { ThoughtSheet } from "./bestiary";
 import { Bar, Icon } from "./ui";
+import { TrainingGround } from "./scenes";
 
 const REGION_IDS = ["floresta", "vale", "montanhas", "jardim", "templo", "horizonte"] as const;
 type RegionId = (typeof REGION_IDS)[number];
@@ -34,7 +35,7 @@ function useActiveQuests() {
 /** Limite suave: com 3 ativas o app sugere focar nelas, mas não bloqueia (não há como pausar uma missão). */
 const ACTIVE_SOFT_MAX = 3;
 
-function MentorSheet({ id }: { id: string }) {
+export function MentorSheet({ id }: { id: string }) {
   const { state, run } = useApp();
   const m = MENTOR_BY_ID[id];
   const st = questStatus(state, m, state.rpg.quests[m.id]);
@@ -291,6 +292,7 @@ export function WorldPanel() {
   const bosses = state.rpg.bosses;
   return (
     <>
+      <TrainingGround />
       <ActiveQuests />
       <h2 className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
       <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem três missões curtas, sem prazo, que terminam num item. Comece pelo Campo de Treino.</p>

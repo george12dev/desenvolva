@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { dayKey, EMPTY_GUIDE, guideDay, guideMarks, guideNow, ITEM_BY_ID, MENTOR_BY_ID, questLog, type GuideAction, type GuideMemory, type GuideTalk, type QuestLogEntry } from "@desenvolva/shared";
+import { dayKey, dayPlan, EMPTY_GUIDE, guideDay, guideDayPin, guideMarks, guideNow, ITEM_BY_ID, MENTOR_BY_ID, questLog, type GuideAction, type GuideMemory, type GuideTalk, type QuestLogEntry } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ClassChoice } from "./character";
@@ -48,10 +48,10 @@ export function useGuide() {
     now: guideNow(state, mem, today),
     marks: guideMarks(state, mem, today),
     log: questLog(state, mem, today),
-    /** a conversa de NPC da meta de hoje (fixa no dia) */
-    day: guideDay(state, mem, today),
-    /** guarda a conversa de agora como item do dia, se ainda não houver um para hoje */
-    pinDay: () => write(uid, m => { if (m.day?.date === today) return m; const d = guideDay(state, m, today); return d ? { ...m, day: d.pin } : m; }),
+    /** a conversa de NPC da meta de hoje (fixa no dia); planDone: o resto da meta já está completo */
+    day: (planDone: boolean) => guideDay(state, mem, today, planDone),
+    /** guarda a conversa de agora como item do dia (ou "nenhuma", se a meta já estava completa) */
+    pinDay: (planDone: boolean) => write(uid, m => { const p = guideDayPin(state, m, today, planDone); return p ? { ...m, day: p } : m; }),
     seen: (id: string) => add("seen", id),
     heard: (id: string) => add("heard", id),
     later: (id: string) => write(uid, m => ({ ...m, later: { ...m.later, [id]: today } })),
@@ -161,8 +161,11 @@ export function useNpcClick() {
 /* ---------- Início: quem procurar ---------- */
 /** Aviso curto abaixo da meta de hoje: qual NPC procurar e por quê. Leva ao Mapa, onde o NPC está com "!". */
 export function GuidePointer() {
-  const { sheet } = useApp();
-  const { now, day } = useGuide();
+  const { sheet, state, content } = useApp();
+  const g = useGuide();
+  const { now } = g;
+  const plan = dayPlan(state, content);
+  const day = g.day(plan.length > 0 && plan.every(x => x.done));
   const { show } = useWindows();
   if (!now || now.stage === "livre") return null;
   if (day && !day.done && day.talk.id === now.id) return null; // já está na meta de hoje

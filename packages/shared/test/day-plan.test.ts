@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildContent, dayPlan, NEW_CHARACTER, DAY } from "../src";
+import { buildContent, dayPlan, MENTORS, NEW_CHARACTER, DAY } from "../src";
 import type { UserState } from "../src";
 
 const content = buildContent(null);
@@ -36,4 +36,29 @@ describe("seu dia (checklist)", () => {
     s.reads[id] = NOW - DAY;
     expect(dayPlan(s, content, NOW)[2].done).toBe(false);
   });
+
+  it("aceitar missão de NPC, ler, anotar ou registrar pensamento hoje não troca a missão do dia", () => {
+    const before = dayPlan(base(), content, NOW).map(x => x.id);
+    for (const m of MENTORS) {
+      const s = base();
+      s.rpg.quests[m.id] = { startedTs: NOW - 1000, doneTs: null };
+      expect(dayPlan(s, content, NOW).map(x => x.id)).toEqual(before);
+    }
+    const s = base();
+    for (const x of content.stoic) s.reads[x.id] = NOW - 100;
+    for (const x of content.lessons) s.reads[x.id] = NOW - 100;
+    s.rpg.thoughts.push({ id: "t", ts: NOW - 50, monsterId: "remoedor", thought: "", response: "x", kind: "acao" });
+    s.journal.push({ id: "j", ts: NOW - 40 } as never);
+    s.inventory.push({ id: "i", ts: NOW - 30 } as never);
+    expect(dayPlan(s, content, NOW).map(x => x.id)).toEqual(before);
+  });
+
+  it("a hora do dia não troca a missão", () => {
+    const morning = Date.UTC(2026, 11, 10, 10); // 7h em São Paulo
+    const night = Date.UTC(2026, 11, 11, 2); // 23h em São Paulo, mesmo dia
+    const s = base();
+    s.completions.push({ id: "z", ts: Date.UTC(2026, 11, 3, 12), activityId: "a1", note: "", safety: false, repeat: false });
+    expect(dayPlan(s, content, night).map(x => x.id)).toEqual(dayPlan(s, content, morning).map(x => x.id));
+  });
 });
+

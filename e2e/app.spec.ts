@@ -233,6 +233,9 @@ test("personagem: mochila com o que foi ganho, Kit de bolso e Bestiário em abas
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
+  // a pergunta dos monstrinhos pode aparecer depois de concluir: um toque pula
+  const none = page.getByRole("button", { name: "Nenhum", exact: true });
+  if (await none.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await none.click();
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Personagem/ }).click();
   await expect(page.getByRole("tab", { name: "Mochila", selected: true })).toBeVisible();
   await page.getByRole("tab", { name: "Equip", exact: true }).click();

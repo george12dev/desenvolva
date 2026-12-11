@@ -10,6 +10,7 @@ import { Shell } from "@/components/shell";
 import { Confirm, ImportSheet } from "@/components/sheets";
 import { DIFF, Icon, PageHead } from "@/components/ui";
 import { RemindersCard } from "@/components/reminders";
+import { monsterAskOn, setMonsterAsk } from "@/lib/monster-ask";
 
 function Profile() {
   const { state, content, savePrefs, sheet, closeSheet, toast, startTour, accountName } = useApp();
@@ -17,6 +18,7 @@ function Profile() {
   const p = state.profile;
   const [name, setName] = useState(p.name);
   const [xp, setXp] = useState<Record<string, number>>({ ...p.xpConfig });
+  const [ask, setAsk] = useState(monsterAskOn);
 
   const exportJson = async () => {
     try {
@@ -58,6 +60,10 @@ function Profile() {
             <div><p className="sm">RPG discreto</p><p className="xs dim">Esconde classe, níveis de RPG e personagem. A prática e o XP continuam iguais.</p></div>
             <button type="button" role="switch" aria-checked={p.rpgHidden} className={`switch ${p.rpgHidden ? "on" : ""}`} onClick={() => savePrefs({ rpgHidden: !p.rpgHidden })} aria-label="RPG discreto"><i /></button>
           </div>
+          {!p.rpgHidden && <div className="row between" style={{ gap: 12 }}>
+            <div><p className="sm">Perguntar sobre monstrinhos ao concluir</p><p className="xs dim">Depois de uma missão, pausa ou experimento, pergunta se algum padrão de pensamento apareceu. Só neste aparelho.</p></div>
+            <button type="button" role="switch" aria-checked={ask} className={`switch ${ask ? "on" : ""}`} onClick={() => { setMonsterAsk(!ask); setAsk(!ask); }} aria-label="Perguntar sobre monstrinhos ao concluir"><i /></button>
+          </div>}
           <div className="row wrap"><button className="btn blue" onClick={startTour}><Icon n="help" />Rever o tour</button><button className="btn ghost" onClick={async () => { await signOut(); router.replace("/entrar/"); }}><Icon n="logout" />Sair</button></div>
         </div>
         <form className="card stack" onSubmit={saveXp}><h3>Valores de XP</h3>

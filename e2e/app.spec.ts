@@ -60,6 +60,7 @@ test("checklist do dia: a missão se marca sozinha, depois mais uma ou parar por
   await expect(page.locator(".toast")).toContainText("XP");
   const day = page.locator(".next.day");
   await expect(day.locator('li[data-kind="mission"]')).toHaveClass(/done/);
+  await page.getByRole("button", { name: "Nenhum", exact: true }).click(); // pergunta dos monstrinhos: um toque pula
   await page.getByRole("button", { name: "Parar por hoje" }).click();
   await expect(day).toContainText("Dia encerrado");
   await page.reload();
@@ -67,6 +68,33 @@ test("checklist do dia: a missão se marca sozinha, depois mais uma ou parar por
   await page.getByRole("button", { name: "Mudei de ideia, quero continuar" }).click();
   await expect(page.getByText("Mais uma, se quiser")).toBeVisible();
   await expect(page.locator(".next[data-kind]")).toBeVisible();
+});
+
+test("ao concluir, pergunta se algum monstrinho apareceu e abre o registro dele", async ({ page }) => {
+  await enter(page);
+  await (await suggestedMission(page)).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
+  await page.getByRole("button", { name: "Registrar participação" }).click();
+  const dlg = page.getByRole("dialog");
+  await expect(dlg.getByRole("heading", { name: "Algum destes monstrinhos apareceu?" })).toBeVisible();
+  await expect(dlg.getByRole("group", { name: "Monstros que podem ter aparecido" }).getByRole("button")).toHaveCount(3);
+  await dlg.getByRole("button", { name: "Foi outro" }).click();
+  await expect(dlg).toContainText("Qual monstro apareceu?");
+  await dlg.getByRole("button", { name: /Holofote/ }).click();
+  await expect(dlg.getByRole("region", { name: "Passo 1: O pensamento" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  // "não perguntar mais" desliga, e o Perfil liga de novo
+  await page.goto("/");
+  await (await suggestedMission(page)).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
+  await page.getByRole("button", { name: "Registrar participação" }).click();
+  await dlg.getByRole("button", { name: "Não perguntar mais" }).click();
+  await expect(dlg).toHaveCount(0);
+  await page.goto("/perfil/");
+  const sw = page.getByRole("switch", { name: "Perguntar sobre monstrinhos ao concluir" });
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
 });
 
 test("dá para marcar todas as áreas em destaque", async ({ page }) => {
@@ -184,6 +212,7 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await dlg.getByLabel("O que você previa que ia acontecer?").fill("Vou parecer arrogante");
   await dlg.getByRole("button", { name: "Registrar o degrau" }).click();
   await expect(page.locator(".toast").first()).toContainText("Degrau enfrentado");
+  await page.getByRole("button", { name: "Nenhum", exact: true }).click();
   await page.getByRole("button", { name: new RegExp(title) }).click();
   await expect(dlg).toContainText("Faltam 2 de 3 degraus");
   await page.keyboard.press("Escape");

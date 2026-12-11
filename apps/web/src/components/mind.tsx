@@ -116,7 +116,7 @@ function MindLog({ id, planned, secs }: { id: string; planned: number; secs: num
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setBusy(true);
     const note = String(new FormData(e.currentTarget).get("note") || "").trim();
-    await reward(act("/mindfulness", { practiceId: id, plannedSecs: planned, secs: Math.max(secs, 30), note }), "Prática registrada.");
+    await reward(act("/mindfulness", { practiceId: id, plannedSecs: planned, secs: Math.max(secs, 30), note }), "Prática registrada.", { ask: "pausa" });
     setBusy(false);
   };
   return (

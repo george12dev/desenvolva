@@ -1,7 +1,8 @@
 "use client";
 /* Bestiário e Cartas de Aprendizado. Monstros são padrões de pensamento, nunca pessoas. */
 import { useState, type ReactNode } from "react";
-import { ITEM_BY_ID, MONSTERS, MONSTER_BY_ID, bestiary, capReached, type Monster, type ThoughtRecord } from "@desenvolva/shared";
+import { ITEM_BY_ID, MONSTERS, MONSTER_BY_ID, bestiary, capReached, monstersToAsk, type Monster, type MonsterAskCtx, type ThoughtRecord } from "@desenvolva/shared";
+import { setMonsterAsk } from "@/lib/monster-ask";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { MonsterSprite } from "./pixel";
@@ -131,6 +132,32 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
           <p className="xs dim">{capped ? "Você já ganhou o XP de pensamentos de hoje. O registro é guardado do mesmo jeito." : "Vale XP de reflexão (até 3 por dia), qualquer que seja a resposta. O que conta é nomear e responder, não sentir menos ansiedade."}</p>
         </Step>
       </div>
+    </>
+  );
+}
+
+/** Depois de concluir algo: algum destes monstrinhos apareceu? Um toque para pular. */
+export function MonsterAsk({ ctx }: { ctx: MonsterAskCtx }) {
+  const { state, sheet, closeSheet, toast } = useApp();
+  const list = monstersToAsk(ctx, state.rpg.thoughts);
+  const off = () => { setMonsterAsk(false); closeSheet(); toast("Tudo bem, não pergunto mais. Dá para ligar de novo no Perfil.", "check", 3600); };
+  return (
+    <>
+      <p className="xs mut">Antes de seguir · só se quiser</p>
+      <h2>Algum destes monstrinhos apareceu?</h2>
+      <p className="mut sm" style={{ margin: "6px 0 14px" }}>Pode ter sido antes, durante ou depois. Dar nome ao pensamento e escrever uma frase vale XP de reflexão.</p>
+      <div className="stack" role="group" aria-label="Monstros que podem ter aparecido" style={{ gap: 8 }}>{list.map(m => (
+        <button key={m.id} type="button" className="mopt" onClick={() => sheet(<ThoughtSheet monsterId={m.id} />)}>
+          <MonsterSprite m={m} size={48} />
+          <span className="tx"><b>{m.name}</b><span>“{m.says[0]}”</span></span>
+        </button>
+      ))}</div>
+      <div className="row wrap" style={{ marginTop: 14, gap: 8 }}>
+        <button className="btn" onClick={() => sheet(<ThoughtSheet />)}>Foi outro</button>
+        <button className="btn" onClick={closeSheet}>Nenhum</button>
+        <button className="btn" onClick={closeSheet}>Agora não</button>
+      </div>
+      <button className="link xs" style={{ marginTop: 12 }} onClick={off}>Não perguntar mais</button>
     </>
   );
 }

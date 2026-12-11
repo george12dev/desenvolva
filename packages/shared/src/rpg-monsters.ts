@@ -102,3 +102,24 @@ export function bestiary(rpg: { thoughts: ThoughtRecord[]; cards: Record<string,
     return { monster: m, known: recs.length > 0, records: recs, card };
   });
 }
+
+/** Depois de concluir algo, o app pergunta se algum monstro apareceu.
+    Cada tipo de conclusão tem os padrões mais prováveis para aquela situação. */
+export type MonsterAskCtx = "social" | "casa" | "experimento" | "pausa" | "chefe";
+const ASK_BASE: Record<MonsterAskCtx, string[]> = {
+  social: ["holofote", "leitor", "vidente"],
+  casa: ["critico", "deveria", "remoedor"],
+  experimento: ["vidente", "leitor", "ensaiador"],
+  pausa: ["remoedor", "critico", "termometro"],
+  chefe: ["vidente", "holofote", "tudo"]
+};
+const ASK_RECENT_MS = 30 * 864e5;
+
+/** Até 3 monstros para a pergunta. Se a pessoa nomeou outro monstro nos últimos 30 dias,
+    o mais recente entra no lugar do último da lista: os padrões dela aparecem primeiro. */
+export function monstersToAsk(ctx: MonsterAskCtx, thoughts: ThoughtRecord[], now = Date.now()): Monster[] {
+  const ids = [...ASK_BASE[ctx]];
+  const recent = [...thoughts].filter(t => now - t.ts < ASK_RECENT_MS && MONSTER_BY_ID[t.monsterId]).sort((a, b) => b.ts - a.ts)[0];
+  if (recent && !ids.includes(recent.monsterId)) ids[ids.length - 1] = recent.monsterId;
+  return ids.map(id => MONSTER_BY_ID[id]);
+}

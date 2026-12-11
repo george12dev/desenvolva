@@ -16,3 +16,4 @@ export * from "./day-plan";
 export * from "./path";
 export * from "./guide";
 export * from "./marks";
+export * from "./voice-guide";

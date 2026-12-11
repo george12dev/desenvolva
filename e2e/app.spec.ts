@@ -297,15 +297,22 @@ for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?ta
   });
 }
 
-test("mindfulness: voz guiada lê os passos, pausa, lembra a escolha e avisa o fim", async ({ page }) => {
-  // Motor de fala falso: guarda o que seria dito (o Chromium de teste não tem vozes).
+test("mindfulness: voz guiada escolhe a voz mais natural, fala com pausas, lembra a escolha e avisa o fim", async ({ page }) => {
+  // Motor de fala falso: guarda o que seria dito e com qual voz (o Chromium de teste não tem vozes).
   await page.addInitScript(() => {
-    const said: string[] = [];
-    (window as unknown as { __said: string[] }).__said = said;
-    class U { text: string; lang = ""; voice = null; rate = 1; pitch = 1; volume = 1; constructor(t: string) { this.text = t; } }
+    const said: string[] = [], voices: string[] = [];
+    Object.assign(window, { __said: said, __voices: voices });
+    const list = [
+      { name: "Eddy (Português (Brasil))", lang: "pt-BR", localService: true },
+      { name: "Microsoft Maria - Portuguese (Brazil)", lang: "pt-BR", localService: true },
+      { name: "Google português do Brasil", lang: "pt-BR", localService: false },
+      { name: "Samantha", lang: "en-US", localService: true },
+    ];
+    class U { text: string; lang = ""; voice: { name: string } | null = null; rate = 1; pitch = 1; volume = 1; onend: (() => void) | null = null; constructor(t: string) { this.text = t; } }
     Object.defineProperty(window, "SpeechSynthesisUtterance", { value: U, configurable: true });
     Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
-      speak: (u: U) => { if (u.text) said.push(u.text); }, cancel: () => {}, getVoices: () => [], addEventListener: () => {},
+      speak: (u: U) => { if (u.text) { said.push(u.text); voices.push(u.voice?.name ?? ""); setTimeout(() => u.onend?.(), 300); } },
+      cancel: () => {}, getVoices: () => list, addEventListener: () => {}, removeEventListener: () => {},
     } });
   });
   await page.clock.install();
@@ -314,12 +321,21 @@ test("mindfulness: voz guiada lê os passos, pausa, lembra a escolha e avisa o f
   await page.getByRole("button", { name: "Respirar" }).click();
   const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(" | "));
   await page.clock.runFor(2000);
-  await expect.poll(said).toContain("Pode fechar os olhos");
-  await expect.poll(said).toContain("Sente-se ou fique de pé");
-  await page.clock.runFor(30_000); // 3 min em 7 passos: o 2º passo começa por volta de 26 s
-  await expect.poll(said).toContain("Perceba o ar entrando e saindo");
+  await expect.poll(said).toContain("Vamos começar");
+  // frase por frase, com pausas: a instrução só chega depois da abertura
+  await page.clock.runFor(10_000);
+  await expect.poll(said).toContain("Encontre uma posição confortável.");
+  expect(await page.evaluate(() => (window as unknown as { __voices: string[] }).__voices[0])).toBe("Google português do Brasil");
+  await expect(page.getByText("Voz: Google português do Brasil")).toBeVisible();
+  await page.clock.runFor(20_000); // 3 min em 7 passos: o 2º passo começa por volta de 26 s
+  await expect.poll(said).toContain("Agora, perceba o ar entrando");
+  // trocar de voz fica lembrado neste aparelho
+  await page.getByRole("button", { name: "Ouvir outra voz" }).click();
+  await expect(page.getByText("Voz: Maria")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("desenvolva.voz-guiada.voz"))).toBe("Microsoft Maria - Portuguese (Brazil)");
+  await expect(page.getByText(/voz fica mais natural/)).toBeVisible();
   await page.getByRole("button", { name: "Pausar" }).click();
-  await expect.poll(said).toContain("Pausado.");
+  await expect.poll(said).toContain("Vamos fazer uma pausa.");
   await page.getByRole("button", { name: "Continuar" }).click();
   // desligar fica lembrado neste aparelho
   await page.getByRole("button", { name: "Voz guiada ligada" }).click();
@@ -328,6 +344,7 @@ test("mindfulness: voz guiada lê os passos, pausa, lembra a escolha e avisa o f
   await page.getByRole("button", { name: "Voz guiada desligada" }).click();
   await page.clock.runFor(160_000);
   await expect(page.getByRole("heading", { name: "Prática concluída" })).toBeVisible();
+  await page.clock.runFor(10_000);
   await expect.poll(said).toContain("abra os olhos devagar");
 });
 

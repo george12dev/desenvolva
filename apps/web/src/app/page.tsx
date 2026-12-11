@@ -15,6 +15,7 @@ import { CharStrip } from "@/components/character";
 import { DropIcon, MentorSprite } from "@/components/pixel";
 import { Attributes } from "@/components/ficha";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
+import { GuidePointer } from "@/components/guide";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
 
@@ -203,7 +204,7 @@ function Home() {
         <Icon n="arrow" />
       </Link>}
       <Today />
-      <AppPath />
+      {state.profile.rpgHidden ? <AppPath /> : <GuidePointer />}
       <details className="more">
         <summary>Ver mais</summary>
         <Attributes title="Seus seis caminhos" note={false} />

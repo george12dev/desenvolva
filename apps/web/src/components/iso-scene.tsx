@@ -13,6 +13,8 @@ export interface SceneActor {
   wander?: boolean; dir?: Dir; label: string; onClick?: () => void;
   /** treina num boneco: anda até ele e dá golpes de vez em quando */
   trainAt?: [number, number];
+  /** marcador em cima da cabeça: "!" conversa nova, "?" voltar para receber */
+  mark?: "!" | "?";
 }
 export interface SceneProp { kind: PropKind; x: number; y: number; seed?: number; accent?: string }
 export interface SceneDef { cols: number; rows: number; theme: keyof typeof THEMES; tile: (x: number, y: number) => Tile; props: SceneProp[]; actors: SceneActor[]; blocked?: (x: number, y: number) => boolean }
@@ -39,6 +41,17 @@ function dirOf(dx: number, dy: number): Dir {
   const a = (Math.atan2(vy, vx) * 180) / Math.PI; // 0 = direita, 90 = baixo
   const D: Dir[] = ["e", "se", "s", "sw", "w", "nw", "n", "ne"];
   return D[((Math.round(a / 45) % 8) + 8) % 8];
+}
+/* Balão de pixel com "!" ou "?" (glifos 3x5), como nos RPGs clássicos. */
+const GLYPH: Record<"!" | "?", string[]> = { "!": [".#.", ".#.", ".#.", "...", ".#."], "?": ["##.", "..#", ".#.", "...", ".#."] };
+function drawMark(ctx: CanvasRenderingContext2D, m: "!" | "?", cx: number, top: number) {
+  const w = 9, h = 11, x = Math.round(cx - w / 2), y = Math.round(top - h);
+  ctx.fillStyle = "#3a2a10"; ctx.fillRect(x - 1, y, w + 2, h); ctx.fillRect(x, y - 1, w, h + 2); // contorno
+  ctx.fillStyle = m === "?" ? "#9fe3d2" : "#f3d48b"; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = m === "?" ? "#d8fff5" : "#fff3c4"; ctx.fillRect(x + 1, y + 1, w - 2, 2); // brilho
+  ctx.fillStyle = "#3a2a10"; ctx.fillRect(Math.round(cx) - 1, y + h + 1, 3, 1); ctx.fillRect(Math.round(cx), y + h + 2, 1, 1); // ponta
+  ctx.fillStyle = "#2a1c06";
+  GLYPH[m].forEach((row, j) => [...row].forEach((c, i) => { if (c === "#") ctx.fillRect(x + 3 + i, y + 3 + j, 1, 1); }));
 }
 const rnd = (s: number) => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };
 
@@ -110,6 +123,13 @@ export function IsoScene({ def, label }: { def: SceneDef; label: string }) {
         list.push({ depth: l.x + l.y + 0.01, fn: () => ctx.drawImage(fr, Math.round(sx - fr.width / 2), Math.round(sy + TH / 2 + 4 - fr.height)) });
       }
       list.sort((a, b) => a.depth - b.depth).forEach(d => d.fn());
+      // marcadores por cima de tudo, com um pulinho
+      const bob = reduced ? 0 : Math.round(Math.sin(performance.now() / 260) * 1.5);
+      for (const l of live.current) if (l.a.mark) {
+        const fr = framesOf(l.a, l.dir, l.anim)[0];
+        const [sx, sy] = toScreen(l.x, l.y);
+        drawMark(ctx, l.a.mark, sx, sy + TH / 2 + 4 - fr.height + 6 + bob);
+      }
     };
     const loop = (t: number) => {
       if (!alive) return;
@@ -142,7 +162,7 @@ export function IsoScene({ def, label }: { def: SceneDef; label: string }) {
         style={{ width: "100%", maxWidth: W * 3 + "px", aspectRatio: `${W} / ${H}`, cursor: clickable.length ? "pointer" : undefined }} />
       {clickable.length > 0 && (
         <figcaption className="iso-cap">
-          {clickable.map(a => <button key={a.id} type="button" className="chip" onClick={a.onClick}>{a.label}</button>)}
+          {clickable.map(a => <button key={a.id} type="button" className={`chip ${a.mark ? "sel" : ""}`} onClick={a.onClick} aria-label={a.mark ? `${a.label} (${a.mark === "?" ? "recompensa para receber" : "tem algo para você"})` : undefined}>{a.mark && <b aria-hidden>{a.mark}</b>}{a.label}</button>)}
         </figcaption>
       )}
     </figure>

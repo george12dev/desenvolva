@@ -1,6 +1,6 @@
 "use client";
 import { recommend } from "@desenvolva/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useTab } from "@/lib/use-tab";
 import { useApp } from "@/components/app-context";
@@ -8,11 +8,10 @@ import { Shell } from "@/components/shell";
 import { TabPanel, Tabs } from "@/components/tabs";
 import { ActCard, ActivitySheet, InventorySheet, JournalSheet, LessonSheet } from "@/components/sheets";
 import { MindPlayer } from "@/components/mind";
-import { LabView } from "@/components/lab-view";
 import { ago, DIFF, Empty, Icon, PageHead, SkillIcon, startOfDay } from "@/components/ui";
 
-const TABS = ["missoes", "laboratorio", "mindfulness", "autoestima"] as const;
-const ITEMS: [typeof TABS[number], string][] = [["missoes", "Missões"], ["laboratorio", "Laboratório"], ["mindfulness", "Mindfulness"], ["autoestima", "Autoestima"]];
+const TABS = ["missoes", "mindfulness", "autoestima"] as const;
+const ITEMS: [typeof TABS[number], string][] = [["missoes", "Missões"], ["mindfulness", "Mindfulness"], ["autoestima", "Autoestima"]];
 
 function Missions() {
   const { state, content, ACT, SK, sheet, run } = useApp();
@@ -124,11 +123,13 @@ function Esteem() {
 
 function Train() {
   const [tab, setTab] = useTab("missoes", TABS);
+  // o Laboratório ganhou aba própria; links antigos (?tab=laboratorio) vão para lá
+  useEffect(() => { if (new URLSearchParams(location.search).get("tab") === "laboratorio") location.replace("/laboratorio/"); }, []);
   return (
     <>
-      <PageHead title="Praticar" sub="Escolha uma coisa que fizer sentido hoje. Nada aqui é obrigatório." />
+      <PageHead title="Treinar" sub="Escolha uma coisa que fizer sentido hoje. Nada aqui é obrigatório." />
       <Tabs value={tab} onChange={setTab} items={ITEMS} label="Tipos de prática" />
-      <TabPanel key={tab} tab={tab} label={ITEMS.find(([k]) => k === tab)![1]}>{tab === "missoes" ? <Missions /> : tab === "laboratorio" ? <LabView /> : tab === "mindfulness" ? <Mind /> : <Esteem />}</TabPanel>
+      <TabPanel key={tab} tab={tab} label={ITEMS.find(([k]) => k === tab)![1]}>{tab === "missoes" ? <Missions /> : tab === "mindfulness" ? <Mind /> : <Esteem />}</TabPanel>
     </>
   );
 }

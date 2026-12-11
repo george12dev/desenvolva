@@ -10,9 +10,10 @@ import { LOCAL_MODE } from "@/lib/auth";
 
 export const NAV = [
   { href: "/", label: "Início", icon: "home", tour: "nav-inicio" },
-  { href: "/treinar/", label: "Praticar", icon: "target", tour: "nav-praticar" },
-  { href: "/biblioteca/", label: "Biblioteca", icon: "book", tour: "nav-biblioteca" },
-  { href: "/evolucao/", label: "Evolução", icon: "chart", tour: "nav-evolucao" }
+  { href: "/treinar/", label: "Treinar", icon: "target", tour: "nav-treinar" },
+  { href: "/laboratorio/", label: "Laboratório", icon: "flask", tour: "nav-laboratorio" },
+  { href: "/jornada/", label: "Jornada", icon: "map", tour: "nav-jornada" },
+  { href: "/biblioteca/", label: "Biblioteca", icon: "book", tour: "nav-biblioteca" }
 ];
 
 export function Shell({ children }: { children: ReactNode }) {

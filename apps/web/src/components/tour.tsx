@@ -7,8 +7,8 @@ const STEPS: { sel?: string; title: string; text: string }[] = [
   { title: "Boas-vindas", text: "Um tour rápido, em 6 passos. Você pode pular quando quiser." },
   { sel: "[data-tour=mission]", title: "Meta de hoje", text: "Três coisas, nesta ordem, que se marcam sozinhas. Cada item feito já conta. Abaixo, o seu caminho no app mostra o que conhecer em seguida." },
   { sel: "[data-tour=level]", title: "Personagem e níveis", text: "Cada prática dá XP para o seu nível de base e para o da sua classe. Você ganha XP por participar e refletir, nunca por sentir menos ansiedade. Dias sem prática não tiram nada." },
-  { sel: "[data-tour=nav-praticar]", title: "Praticar", text: "Missões, o Laboratório de experimentos, mindfulness com timer e o diário de autoestima." },
-  { sel: "[data-tour=nav-evolucao]", title: "Biblioteca e Evolução", text: "Leituras curtas e estoicismo na Biblioteca. Em Evolução, seus gráficos, seu personagem, o mapa e as conquistas." },
+  { sel: "[data-tour=nav-treinar]", title: "Treinar e Laboratório", text: "Em Treinar, missões, mindfulness com timer e o diário de autoestima. No Laboratório, você testa uma previsão numa situação real." },
+  { sel: "[data-tour=nav-jornada]", title: "Jornada e Biblioteca", text: "Na Jornada ficam seu personagem, as missões dos mentores, o bestiário e o mapa. Na Biblioteca, leituras curtas e estoicismo." },
   { sel: "[data-tour=profile]", title: "Perfil", text: "Prioridades, lembretes, seus dados e este tour de novo, se quiser." }
 ];
 

@@ -31,13 +31,13 @@ function Body({ id }: { id: WinId }): ReactNode {
   }
 }
 
-/** Janela aberta guardada em ?win= (links diretos como /evolucao/?tab=personagem&win=habilidades). */
-function useWin() {
-  const [win, setWin] = useState<WinId>("mochila");
+/** Janela aberta guardada em ?win= (links diretos como /jornada/?tab=ficha&win=habilidades). */
+function useWin(ids: readonly WinId[]) {
+  const [win, setWin] = useState<WinId>(ids[0]);
   useEffect(() => {
     const w = new URLSearchParams(location.search).get("win");
-    if (w && WINDOWS.some(x => x.id === w)) setWin(w as WinId);
-  }, []);
+    if (w && ids.includes(w as WinId)) setWin(w as WinId);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const change = (w: WinId) => {
     setWin(w);
     const u = new URL(location.href); u.searchParams.set("win", w); history.replaceState(null, "", u);
@@ -45,8 +45,11 @@ function useWin() {
   return [win, change] as const;
 }
 
-export function CharacterWindows() {
-  const [win, setWin] = useWin();
+/** Barra de janelas. `ids` limita quais aparecem (a Ficha da Jornada mostra só Mochila, Equipar e Habilidades);
+    atalhos de janelas fora da lista ficam para quem montou a barra (a Jornada troca de parte). */
+export function CharacterWindows({ ids = WINDOWS.map(w => w.id) }: { ids?: readonly WinId[] }) {
+  const list = WINDOWS.filter(w => ids.includes(w.id));
+  const [win, setWin] = useWin(ids);
   const bar = useRef<HTMLDivElement>(null);
   const focus = (id: string) => requestAnimationFrame(() => bar.current?.querySelector<HTMLButtonElement>(`#win-tab-${id}`)?.focus());
   useEffect(() => {
@@ -54,7 +57,7 @@ export function CharacterWindows() {
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      const w = WINDOWS.find(x => e.code === `Key${x.key}`);
+      const w = list.find(x => e.code === `Key${x.key}`);
       if (!w) return;
       e.preventDefault(); setWin(w.id); focus(w.id);
     };
@@ -62,17 +65,17 @@ export function CharacterWindows() {
     return () => window.removeEventListener("keydown", onKey);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const arrows = (e: RKE) => {
-    const i = WINDOWS.findIndex(x => x.id === win);
-    const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? WINDOWS.length - 1 : null;
+    const i = list.findIndex(x => x.id === win);
+    const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : null;
     if (n === null) return;
     e.preventDefault();
-    const next = WINDOWS[(n + WINDOWS.length) % WINDOWS.length].id;
+    const next = list[(n + list.length) % list.length].id;
     setWin(next); focus(next);
   };
   return (
     <>
-      <div className="winbar" role="tablist" aria-label="Janelas do personagem" ref={bar} onKeyDown={arrows}>
-        {WINDOWS.map(w => (
+      <div className="winbar" role="tablist" aria-label="Janelas do personagem" ref={bar} onKeyDown={arrows} style={list.length < WINDOWS.length ? { gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` } : undefined}>
+        {list.map(w => (
           <button key={w.id} id={`win-tab-${w.id}`} role="tab" type="button" aria-selected={win === w.id} aria-controls={`win-panel-${w.id}`} tabIndex={win === w.id ? 0 : -1}
             className={win === w.id ? "on" : ""} onClick={() => setWin(w.id)} aria-keyshortcuts={`Alt+${w.key}`}>
             <Icon n={w.icon} /><span>{w.label}</span><kbd aria-hidden>Alt+{w.key}</kbd>

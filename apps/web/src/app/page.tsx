@@ -15,7 +15,7 @@ import { CharStrip } from "@/components/character";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
-const DEST: Record<string, string> = { atencao: "/treinar/?tab=missoes", mindful: "/treinar/?tab=mindfulness", estima: "/treinar/?tab=autoestima", confianca: "/treinar/?tab=laboratorio", coragem: "/treinar/?tab=missoes", autonomia: "/biblioteca/?tab=estoicismo" };
+const DEST: Record<string, string> = { atencao: "/treinar/?tab=missoes", mindful: "/treinar/?tab=mindfulness", estima: "/treinar/?tab=autoestima", confianca: "/laboratorio/", coragem: "/treinar/?tab=missoes", autonomia: "/biblioteca/?tab=estoicismo" };
 
 const stepLabel = (step: Step) => step.kind === "experiment" ? "Registrar agora" : step.kind === "quest" ? "Continuar" : step.kind === "boss" ? "Ver o degrau" : "Começar";
 
@@ -36,7 +36,7 @@ function NextStep({ extra, onRest }: { extra?: boolean; onRest?: () => void }) {
   const { state, content, SK, ACT, run } = useApp();
   const openStep = useOpenStep();
   const { step, total } = pickNextStep(state, content);
-  if (!step) return <div className="card next" data-tour="mission"><p className="mut">Nenhuma sugestão agora. Explore em <Link href="/treinar/">Praticar</Link>.</p></div>;
+  if (!step) return <div className="card next" data-tour="mission"><p className="mut">Nenhuma sugestão agora. Explore em <Link href="/treinar/">Treinar</Link>.</p></div>;
   const a = step.kind === "quest" || step.kind === "activity" ? ACT[step.id] : null;
   const planned = step.kind === "experiment" ? state.experiments.find(e => e.id === step.id) : null;
   const open = () => openStep(step);
@@ -178,7 +178,7 @@ function Home() {
       <div className="page-h fade-in"><h1>{greet}{state.profile.name ? `, ${state.profile.name}` : ""}.</h1><p>Uma coisa de cada vez.</p></div>
       <Today />
       <AppPath />
-      {!state.profile.rpgHidden ? <CharStrip /> : <Link className="card flat lvstrip" href="/evolucao/?tab=personagem" data-tour="level">
+      {!state.profile.rpgHidden ? <CharStrip /> : <Link className="card flat lvstrip" href="/jornada/" data-tour="level">
         <span className="lvn" style={{ borderColor: L.cur.color, color: L.cur.color }}>{L.n}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="row between"><b>{L.cur.name}</b><span className="sm"><b className="gold">{L.c.xp}</b> <span className="mut">XP</span></span></div>

@@ -21,7 +21,7 @@ export function CharStrip() {
   const gear = useGear();
   return (
     <div className="card flat lvstrip charstrip" data-tour="level">
-      <Link href="/evolucao/?tab=personagem" className="charlink" aria-label={`Ver personagem: ${c.cls.name}, nível de base ${c.base.n}, nível de classe ${c.job.n}`}>
+      <Link href="/jornada/" className="charlink" aria-label={`Ver personagem: ${c.cls.name}, nível de base ${c.base.n}, nível de classe ${c.job.n}`}>
         <span className="mini"><CharacterSprite cls={c.cls} size={44} still gear={gear} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="row between"><b>Nv base {c.base.n} · {c.cls.name} Nv {c.job.n}</b><span className="sm"><b className="gold">{c.total}</b> <span className="mut">XP</span></span></div>
@@ -45,7 +45,7 @@ function Meter({ label, lv, pct, toNext, color, cap }: { label: string; lv: numb
   );
 }
 
-/** Ficha do personagem (aba Personagem em Evolução). */
+/** Ficha do personagem (Jornada › Ficha). */
 export function CharacterPanel() {
   const { sheet } = useApp();
   const c = useChar();

@@ -1,6 +1,8 @@
 /* Cliente da API: adiciona o token, trata falta de conexão e traduz erros. */
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 
+const TIMEOUT_MS = 25000;
+
 export interface ApiInit { method?: string; body?: unknown; headers?: Record<string, string> }
 export type ApiFn = <T = unknown>(path: string, init?: ApiInit) => Promise<T>;
 
@@ -9,16 +11,22 @@ export function createApi(baseUrl: string | undefined, getToken: () => Promise<s
   return async function api<T = unknown>(path: string, init: ApiInit = {}): Promise<T> {
     const token = await getToken();
     let r: Response;
+    // sem resposta em 25 s: desiste e trata como falta de conexão (as ações têm Idempotency-Key, então reenviar não duplica)
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), TIMEOUT_MS) : null;
     try {
       r = await fetch(API_URL + "/v1" + path, {
+        signal: ctrl?.signal,
         method: init.method || (init.body ? "POST" : "GET"),
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...init.headers },
         body: init.body !== undefined ? JSON.stringify(init.body) : undefined
       });
     } catch {
-      throw new ApiError(0, "Sem conexão com o servidor. Verifique sua internet e tente de novo.");
+      if (timer) clearTimeout(timer);
+      throw new ApiError(0, ctrl?.signal.aborted ? "O servidor demorou demais para responder. Tente de novo em instantes." : "Sem conexão com o servidor. Verifique sua internet e tente de novo.");
     }
     const data = await r.json().catch(() => ({}));
+    if (timer) clearTimeout(timer);
     if (!r.ok) throw new ApiError(r.status, (data as { error?: string }).error || "Algo deu errado.");
     return data as T;
   };

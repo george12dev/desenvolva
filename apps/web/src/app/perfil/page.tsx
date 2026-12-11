@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { SkillId, XpType } from "@desenvolva/shared";
 import { api } from "@/lib/api";
+import { busy } from "@/lib/busy";
 import { LOCAL_MODE, signOut } from "@/lib/auth";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -19,7 +20,7 @@ function Profile() {
 
   const exportJson = async () => {
     try {
-      const data = await api("/export");
+      const data = await busy(api("/export"));
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
       a.download = `desenvolva-${new Date().toISOString().slice(0, 10)}.json`;
@@ -29,7 +30,7 @@ function Profile() {
   const wipe = () => sheet(<Confirm title="Excluir conta e dados?" yes="Excluir tudo"
     text="Todos os registros, XP, experimentos, diário e leituras serão apagados do servidor, junto com seu login. Não dá para desfazer. Se quiser, exporte antes."
     extra={<button className="btn" onClick={exportJson}><Icon n="down" />Exportar antes</button>}
-    onYes={async () => { try { await api("/me", { method: "DELETE" }); closeSheet(); await signOut(); router.replace("/entrar/"); } catch (e) { toast(e instanceof Error ? e.message : "Erro ao excluir.", "x"); } }} />);
+    onYes={async () => { try { await busy(api("/me", { method: "DELETE" })); closeSheet(); await signOut(); router.replace("/entrar/"); } catch (e) { toast(e instanceof Error ? e.message : "Erro ao excluir.", "x"); } }} />);
   const togglePrio = (id: SkillId) => savePrefs({ priorities: p.priorities.includes(id) ? p.priorities.filter(x => x !== id) : [...p.priorities, id] });
   const saveName = async (e: FormEvent) => { e.preventDefault(); await savePrefs({ name: name.trim() }); toast("Ajustes salvos."); };
   const saveXp = async (e: FormEvent) => { e.preventDefault(); const cfg = Object.fromEntries(Object.entries(xp).map(([k, v]) => [k, Math.max(0, Math.min(200, Math.round(v) || 0))])) as Record<XpType, number>; await savePrefs({ xpConfig: cfg }); toast("Valores de XP salvos."); };

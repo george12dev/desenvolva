@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { accountName, byId, ITEM_BY_ID, type ActionResult, type Activity, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
 import { api, apiDirect, ApiError, flushQueue, getContent, getState } from "@/lib/api";
 import { isQueued, onPending } from "@/lib/offline";
+import { busy } from "@/lib/busy";
 import { onAuthChange } from "@/lib/auth";
 import { useDialogFocus } from "@desenvolva/kit";
 import { Icon } from "./ui";
@@ -126,10 +127,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const reward = useCallback(async (p: Promise<ActionResult>, msg: string) => {
     try {
-      const r = await p;
+      // o botão tocado mostra "carregando" até o estado novo chegar
+      const r = await busy(async () => { const r = await p; if (!isQueued(r)) await refresh(); return r; });
       setSheetNode(null);
       if (isQueued(r)) { toast(QUEUED_MSG, "check", 3600); return r; }
-      await refresh();
       if (r.xp > 0) setBurst({ id: Date.now(), xp: r.xp });
       setTimeout(() => {
         toast(<span>{msg} {r.xp > 0 && <b>+{r.xp} XP</b>}</span>);
@@ -148,15 +149,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const run = useCallback(async (p: Promise<unknown>, msg?: string) => {
     try {
-      const r = await p;
+      const r = await busy(async () => { const r = await p; if (!isQueued(r)) await refresh(); return r; });
       if (isQueued(r)) { toast(QUEUED_MSG, "check", 3600); return true; }
-      await refresh(); if (msg) toast(msg); return true;
+      if (msg) toast(msg); return true;
     } catch (e) { fail(e); return false; }
   }, [refresh, toast, fail]);
 
   const savePrefs = useCallback(async (prefs: Partial<UserState["profile"]>) => {
     setState(s => (s ? { ...s, profile: { ...s.profile, ...prefs } } : s));
-    try { await api("/me", { method: "PATCH", body: prefs }); } catch (e) { fail(e); await refresh(); }
+    try { await busy(api("/me", { method: "PATCH", body: prefs })); } catch (e) { fail(e); await refresh(); }
   }, [fail, refresh]);
 
   const startTour = useCallback(() => { setSheetNode(null); router.push("/"); setTimeout(() => setTourOn(true), 350); }, [router]);

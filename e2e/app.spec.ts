@@ -316,3 +316,19 @@ test("mindfulness: voz guiada lê os passos, pausa, lembra a escolha e avisa o f
   await expect(page.getByRole("heading", { name: "Prática concluída" })).toBeVisible();
   await expect.poll(said).toContain("abra os olhos devagar");
 });
+
+test("botão tocado mostra carregando e ignora toques repetidos até a resposta", async ({ page }) => {
+  await enter(page);
+  let posts = 0;
+  await page.goto("/perfil/");
+  // servidor lento: segura cada ação por 1,5 s
+  await page.route("**/v1/me", async route => { if (route.request().method() === "PATCH") { posts++; await new Promise(r => setTimeout(r, 1500)); } await route.continue(); });
+  const btn = page.getByRole("button", { name: "Salvar" }).first();
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-busy", "true");
+  await expect(page.locator(".busybar")).toBeVisible();
+  await btn.click({ force: true }); // segundo toque enquanto carrega
+  await expect(btn).not.toHaveAttribute("aria-busy", "true", { timeout: 6000 });
+  await expect(page.locator(".busybar")).toHaveCount(0);
+  expect(posts).toBe(1);
+});

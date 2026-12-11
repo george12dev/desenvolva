@@ -2,12 +2,12 @@
 /* Chefes e mentores. Um chefe é uma situação real que VOCÊ escolhe, dividida em degraus.
    A "vida" do chefe são degraus, nunca o quanto de ansiedade você sentiu. Nada aqui tem prazo. */
 import { useState } from "react";
-import { BOSS_TEMPLATES, CLASS_BY_ID, DROP_BY_ID, ITEMS, MENTOR_BY_ID, MONSTERS, ITEM_BY_ID, bossHp, mentorsFor, questStatus, type Boss, type Mentor } from "@desenvolva/shared";
+import { ADVANCE_AT, BOSS_TEMPLATES, CLASSES, CLASS_BY_ID, DROP_BY_ID, ITEMS, MENTORS, MENTOR_BY_ID, MONSTERS, ITEM_BY_ID, bossHp, mentorsFor, questStatus, REPICK_DAYS, skillPoints, type Boss, type Mentor } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
-import { useChar } from "./character";
+import { ClassChoice, useChar } from "./character";
 import { GearTips } from "./equipment";
-import { BossSprite, DropIcon, ItemIcon, MentorSprite, MonsterSprite } from "./pixel";
+import { BossSprite, CharacterSprite, DropIcon, ItemIcon, MentorSprite, MonsterSprite } from "./pixel";
 import { ThoughtSheet } from "./bestiary";
 import { Bar, Icon } from "./ui";
 
@@ -26,10 +26,19 @@ function useRegionNames() {
 }
 
 /* ---------- mentores ---------- */
+/** Missões aceitas e ainda não concluídas. */
+function useActiveQuests() {
+  const { state } = useApp();
+  return MENTORS.map(m => ({ m, st: questStatus(state, m, state.rpg.quests[m.id]) })).filter(x => x.st.started && !x.st.done);
+}
+/** Limite suave: com 3 ativas o app sugere focar nelas, mas não bloqueia (não há como pausar uma missão). */
+const ACTIVE_SOFT_MAX = 3;
+
 function MentorSheet({ id }: { id: string }) {
   const { state, run } = useApp();
   const m = MENTOR_BY_ID[id];
   const st = questStatus(state, m, state.rpg.quests[m.id]);
+  const busy = useActiveQuests().length >= ACTIVE_SOFT_MAX;
   const reward = ITEM_BY_ID[m.reward];
   return (
     <>
@@ -54,7 +63,8 @@ function MentorSheet({ id }: { id: string }) {
         <ItemIcon slot={reward.slot} color={reward.color} size={40} locked={!st.done} />
         <span className="sm">{st.done ? <>Você ganhou <b>{reward.name}</b>. Está no seu equipamento.</> : <>No fim: <b>{reward.name}</b>.</>}</span>
       </div>
-      {!st.started && <button className="btn pri full" onClick={() => run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missões de ${m.name} aceitas.`)}>Aceitar as missões</button>}
+      {!st.started && busy && <p className="note sm" style={{ marginBottom: 10 }}>Você já tem {ACTIVE_SOFT_MAX} missões em andamento. Focar em poucas costuma ajudar; dá para aceitar esta mesmo assim.</p>}
+      {!st.started && <button className={`btn full ${busy ? "" : "pri"}`} onClick={() => run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missões de ${m.name} aceitas.`)}>{busy ? "Aceitar mesmo assim" : "Aceitar as missões"}</button>}
       <p className="xs dim" style={{ marginTop: 10 }}>Sem prazo. Conta o que você fizer depois de aceitar (leituras contam sempre).</p>
     </>
   );
@@ -219,6 +229,60 @@ function BossSheet({ id }: { id: string }) {
   );
 }
 
+/** Missões em andamento, no topo: a missão atual de cada mentor, o progresso e o item do fim. */
+function ActiveQuests() {
+  const { sheet } = useApp();
+  const list = useActiveQuests();
+  if (!list.length) return null;
+  return (
+    <section aria-labelledby="ativas-t">
+      <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
+        <h2 id="ativas-t" className="sec-t" style={{ margin: 0 }}>Missões ativas</h2>
+        <span className="chip">{list.length} de {ACTIVE_SOFT_MAX}</span>
+      </div>
+      <div className="quests">{list.map(({ m, st }) => {
+        const q = m.quests[st.step], p = st.progress[st.step], reward = ITEM_BY_ID[m.reward];
+        return (
+          <button key={m.id} className="quest" onClick={() => sheet(<MentorSheet id={m.id} />)}>
+            <span className="face"><MentorSprite m={m} size={44} /></span>
+            <span className="tx">
+              <span className="xs mut">{m.name} · missão {st.step + 1} de {m.quests.length}</span>
+              <b>{q.title}</b>
+              <span className="sm mut">{q.text}</span>
+              <span className="prog"><Bar pct={(Math.min(p.have, p.need) / p.need) * 100} color="var(--teal)" /><span className="xs mut">{Math.min(p.have, p.need)} / {p.need}</span></span>
+              {reward && <span className="xs gold">No fim: {reward.name}</span>}
+            </span>
+          </button>
+        );
+      })}</div>
+      <p className="xs dim" style={{ marginTop: 8 }}>Focar em até {ACTIVE_SOFT_MAX} costuma pesar menos. Missão parada não expira nem perde progresso.</p>
+    </section>
+  );
+}
+
+/** Prévia da mudança de classe para o Aprendiz: as seis classes e as que combinam com o que você mais pratica. */
+function ClassPreview() {
+  const { state, content, sheet } = useApp();
+  const c = useChar();
+  if (c.cls.tier !== 0) return null;
+  const pts = skillPoints(state);
+  const firsts = CLASSES.filter(x => x.tier === 1);
+  const score = (cls: (typeof firsts)[number]) => pts[content.regions.find(r => r.id === cls.region)?.skill ?? "atencao"] ?? 0;
+  const top = [...firsts].sort((a, b) => score(b) - score(a)).filter(x => score(x) > 0).slice(0, 2).map(x => x.id);
+  return (
+    <section className="card classprev" aria-labelledby="classe-t" style={{ marginTop: 26 }}>
+      <div className="hd"><h2 id="classe-t" style={{ fontSize: 18 }}>Mudança de classe</h2><span className="chip">Aprendiz Nv {c.job.n} / {ADVANCE_AT[0]}</span></div>
+      <Bar pct={Math.min(100, (c.job.n / ADVANCE_AT[0]) * 100)} color="var(--violet)" />
+      <p className="sm" style={{ margin: "10px 0 12px" }}>{c.canAdvance ? "Você já pode escolher um caminho." : `No nível ${ADVANCE_AT[0]} de Aprendiz você escolhe um caminho.`} Dá para refazer a escolha uma vez, em até {REPICK_DAYS} dias, sem perder nada.</p>
+      <div className="classgrid">{firsts.map(x => (
+        <span key={x.id} className={`classmini ${top.includes(x.id) ? "on" : ""}`}><CharacterSprite cls={x} size={36} still /><span><b>{x.name}</b><span className="xs mut">{x.archetype}</span></span></span>
+      ))}</div>
+      {top.length > 0 && <p className="xs" style={{ marginTop: 10, color: "#c8bdf5" }}>Pelo que você mais pratica, {top.map(id => CLASS_BY_ID[id].name).join(" e ")} combinam mais. É só uma sugestão.</p>}
+      {c.canAdvance && <button className="btn pri full" style={{ marginTop: 12 }} onClick={() => sheet(<ClassChoice />)}>Escolher minha classe</button>}
+    </section>
+  );
+}
+
 export function WorldPanel() {
   const { state, sheet } = useApp();
   const names = useRegionNames();
@@ -227,6 +291,7 @@ export function WorldPanel() {
   const bosses = state.rpg.bosses;
   return (
     <>
+      <ActiveQuests />
       <h2 className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
       <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem três missões curtas, sem prazo, que terminam num item. Comece pelo Campo de Treino.</p>
       <Mentors />
@@ -242,6 +307,7 @@ export function WorldPanel() {
             {!b.defeatedTs && <div style={{ marginTop: 6 }}><Bar pct={(bossHp(b) / b.steps.length) * 100} color="#d9707a" /></div>}</div>
         </button>
       ))}</div> : <p className="sm dim">Nenhum chefe ainda. Quando se sentir pronto, escolha um. Tem sugestões prontas para cada região.</p>}
+      <ClassPreview />
     </>
   );
 }

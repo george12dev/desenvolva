@@ -176,6 +176,10 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   if (await accept.isVisible()) await accept.click();
   await expect(accept).toBeHidden();
   await expect(dlg).toContainText("No fim: Colar");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "Missões ativas" })).toBeVisible();
+  await expect(page.locator(".quest", { hasText: "Sêneca" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mudança de classe" })).toBeVisible();
 });
 
 test("mochila: abas com o que foi ganho e lembranças de práticas reais; janelas por atalho", async ({ page }) => {

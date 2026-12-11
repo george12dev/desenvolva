@@ -307,45 +307,46 @@ for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?ta
   });
 }
 
-test("mindfulness: voz guiada escolhe a voz mais natural, fala com pausas, lembra a escolha e avisa o fim", async ({ page }) => {
-  // Motor de fala falso: guarda o que seria dito e com qual voz (o Chromium de teste não tem vozes).
+test("mindfulness: voz guiada toca os áudios gravados com pausas, usa a voz do aparelho só como reserva e avisa o fim", async ({ page }) => {
+  // Player falso: guarda qual áudio tocou e "termina" em 300 ms (ou dá erro se o arquivo não carregar).
+  // A fala do navegador também é falsa, para ver quando a reserva entra.
   await page.addInitScript(() => {
-    const said: string[] = [], voices: string[] = [];
-    Object.assign(window, { __said: said, __voices: voices });
-    const list = [
-      { name: "Eddy (Português (Brasil))", lang: "pt-BR", localService: true },
-      { name: "Microsoft Maria - Portuguese (Brazil)", lang: "pt-BR", localService: true },
-      { name: "Google português do Brasil", lang: "pt-BR", localService: false },
-      { name: "Samantha", lang: "en-US", localService: true },
-    ];
-    class U { text: string; lang = ""; voice: { name: string } | null = null; rate = 1; pitch = 1; volume = 1; onend: (() => void) | null = null; constructor(t: string) { this.text = t; } }
+    const played: string[] = [], said: string[] = [];
+    Object.assign(window, { __played: played, __said: said });
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      const src = this.src;
+      if (src.startsWith("data:")) return Promise.resolve();
+      played.push(src.replace(/^.*\/voz\//, ""));
+      fetch(src).then(r => r.ok ? setTimeout(() => this.dispatchEvent(new Event("ended")), 300) : this.dispatchEvent(new Event("error")),
+        () => this.dispatchEvent(new Event("error")));
+      return Promise.resolve();
+    };
+    HTMLMediaElement.prototype.pause = function () {};
+    class U { text: string; lang = ""; voice: unknown = null; rate = 1; onend: (() => void) | null = null; onerror: (() => void) | null = null; constructor(t: string) { this.text = t; } }
     Object.defineProperty(window, "SpeechSynthesisUtterance", { value: U, configurable: true });
     Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
-      speak: (u: U) => { if (u.text) { said.push(u.text); voices.push(u.voice?.name ?? ""); setTimeout(() => u.onend?.(), 300); } },
-      cancel: () => {}, getVoices: () => list, addEventListener: () => {}, removeEventListener: () => {},
+      speak: (u: U) => { if (u.text) { said.push(u.text); setTimeout(() => u.onend?.(), 300); } },
+      cancel: () => {}, getVoices: () => [{ name: "Luciana", lang: "pt-BR", localService: true }], addEventListener: () => {}, removeEventListener: () => {},
     } });
   });
+  // Um áudio que não carrega: essa frase sai pela voz do aparelho.
+  await page.route("**/voz/dora/486b49b5.mp3", r => r.fulfill({ status: 404, body: "" }));
   await page.clock.install();
   await enter(page);
   await page.goto("/jornada/");
   await page.getByRole("button", { name: "Respirar" }).click();
+  const played = () => page.evaluate(() => (window as unknown as { __played: string[] }).__played.join(" | "));
   const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(" | "));
+  await expect(page.getByText("Voz: Dora")).toBeVisible();
   await page.clock.runFor(2000);
-  await expect.poll(said).toContain("Vamos começar");
-  // frase por frase, com pausas: a instrução só chega depois da abertura
+  await expect.poll(played).toContain("dora/d6b5fc57.mp3"); // "Vamos começar."
+  // frase por frase, com pausas; a que não carregou vai para a reserva e a prática segue
   await page.clock.runFor(10_000);
-  await expect.poll(said).toContain("Encontre uma posição confortável.");
-  expect(await page.evaluate(() => (window as unknown as { __voices: string[] }).__voices[0])).toBe("Google português do Brasil");
-  await expect(page.getByText("Voz: Google português do Brasil")).toBeVisible();
+  await expect.poll(said).toBe("Encontre uma posição confortável.");
   await page.clock.runFor(20_000); // 3 min em 7 passos: o 2º passo começa por volta de 26 s
-  await expect.poll(said).toContain("Agora, perceba o ar entrando");
-  // trocar de voz fica lembrado neste aparelho
-  await page.getByRole("button", { name: "Ouvir outra voz" }).click();
-  await expect(page.getByText("Voz: Maria")).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("desenvolva.voz-guiada.voz"))).toBe("Microsoft Maria - Portuguese (Brazil)");
-  await expect(page.getByText(/voz fica mais natural/)).toBeVisible();
+  await expect.poll(played).toContain("dora/fa2676ee.mp3"); // "Agora, perceba o ar entrando…"
   await page.getByRole("button", { name: "Pausar" }).click();
-  await expect.poll(said).toContain("Vamos fazer uma pausa.");
+  await expect.poll(played).toContain("dora/7945b30e.mp3"); // "Vamos fazer uma pausa."
   await page.getByRole("button", { name: "Continuar" }).click();
   // desligar fica lembrado neste aparelho
   await page.getByRole("button", { name: "Voz guiada ligada" }).click();
@@ -355,7 +356,8 @@ test("mindfulness: voz guiada escolhe a voz mais natural, fala com pausas, lembr
   await page.clock.runFor(160_000);
   await expect(page.getByRole("heading", { name: "Prática concluída" })).toBeVisible();
   await page.clock.runFor(10_000);
-  await expect.poll(said).toContain("abra os olhos devagar");
+  await expect.poll(played).toContain("dora/c1a83e41.mp3"); // "Quando quiser, abra os olhos devagar."
+  expect(await said()).toBe("Encontre uma posição confortável.");
 });
 
 test("botão tocado mostra carregando e ignora toques repetidos até a resposta", async ({ page }) => {

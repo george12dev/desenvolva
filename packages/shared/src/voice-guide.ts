@@ -1,4 +1,5 @@
-/* Voz guiada do mindfulness: qual voz do aparelho usar e o que ela fala.
+/* Voz guiada do mindfulness: o que ela fala, os áudios gravados (voz neural Dora, Kokoro) e,
+   como reserva, qual voz do aparelho usar.
    Tudo aqui é puro (sem navegador) para poder ser testado. A fala em si fica em apps/web/src/lib/voice.ts.
 
    Qualidade das vozes pt-BR segundo a lista aberta do Readium (github.com/readium/speech, json/pt.json):
@@ -119,7 +120,6 @@ export const VOICE_LINES = {
   resume: ["Vamos continuar."],
   on: ["Voz ligada. Estou aqui com você."],
   end: ["Nossa prática terminou.", "Antes de abrir os olhos, perceba como você está agora.", "Quando quiser, abra os olhos devagar."],
-  sample: ["Olá. Esta é a voz que vai te acompanhar.", "Respire com calma."],
 };
 
 /** Pausa (ms) depois de uma frase: maior no fim de frase e depois de reticências, menor depois de vírgula. */
@@ -129,4 +129,35 @@ export function pauseAfter(sentence: string): number {
   if (/[.!?]$/.test(t)) return 1100;
   if (/[,:;]$/.test(t)) return 500;
   return 800;
+}
+
+/* ---------- Áudios gravados ----------
+   Cada frase falada tem um áudio pré-gerado (scripts/voice), nomeado pelo hash do texto.
+   O app toca o áudio quando ele existe e cai para a voz do aparelho quando não existe
+   (ex.: instrução editada no admin depois da geração) ou não carregou. */
+
+/** Texto normalizado de uma frase (é o que vira áudio). */
+export const clipText = (sentence: string) => sentence.replace(/\s+/g, " ").trim();
+
+/** Nome do arquivo do áudio de uma frase: FNV-1a de 32 bits do texto normalizado, em hexadecimal. */
+export function clipKey(sentence: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of clipText(sentence)) {
+    const c = ch.codePointAt(0)!;
+    h ^= c & 0xff; h = Math.imul(h, 0x01000193);
+    if (c > 0xff) { h ^= c >>> 8; h = Math.imul(h, 0x01000193); }
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/** Todas as frases que a voz pode falar numa prática (uma vez cada), na ordem em que aparecem. */
+export function practicePhrases(p: { name: string; cues: string[] }): string[] {
+  const lines = [...VOICE_LINES.intro(p.name), ...p.cues.flatMap(spokenCue), ...VOICE_LINES.paused, ...VOICE_LINES.resume, ...VOICE_LINES.on, ...VOICE_LINES.end];
+  return [...new Set(lines.flatMap(splitSentences).map(clipText))];
+}
+
+/** Todas as frases a gravar: as de cada prática, mais as falas fixas e as versões faladas conhecidas. */
+export function voicePhrases(practices: { name: string; cues: string[] }[]): string[] {
+  const all = [...practices.flatMap(practicePhrases), ...Object.values(SPOKEN).flat()];
+  return [...new Set(all.flatMap(splitSentences).map(clipText))];
 }

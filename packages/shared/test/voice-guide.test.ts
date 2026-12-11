@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { SEED, VOICE_LINES, pauseAfter, rankVoices, spokenCue, splitSentences, voiceScore } from "../src";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { SEED, VOICE_CLIPS, VOICE_LINES, clipKey, pauseAfter, practicePhrases, rankVoices, spokenCue, splitSentences, voicePhrases, voiceScore } from "../src";
+
+const PUBLIC = join(__dirname, "../../../apps/web/public");
 
 const v = (name: string, lang = "pt-BR", localService = true) => ({ name, lang, localService });
 
@@ -36,5 +40,22 @@ describe("voz guiada: o que é falado", () => {
     expect(pauseAfter("o ar entrando…")).toBeGreaterThan(pauseAfter("Fique com ele."));
     expect(pauseAfter("Fique com ele.")).toBeGreaterThan(pauseAfter("subindo,"));
     expect(VOICE_LINES.intro("Sons ao redor")[0]).toContain("Sons ao redor");
+  });
+});
+
+describe("voz guiada: áudios gravados", () => {
+  it("toda frase das práticas do conteúdo inicial tem áudio gravado (rode pnpm voice:generate se falhar)", () => {
+    const have = new Set(VOICE_CLIPS.keys);
+    for (const p of SEED.MINDFULNESS) for (const s of practicePhrases(p)) expect(have.has(clipKey(s)), s).toBe(true);
+  });
+  it("cada frase gravada tem um nome único e o arquivo existe", () => {
+    const phrases = voicePhrases(SEED.MINDFULNESS);
+    expect(new Set(phrases.map(clipKey)).size).toBe(phrases.length);
+    expect(VOICE_CLIPS.keys.length).toBe(phrases.length);
+    for (const k of VOICE_CLIPS.keys) expect(existsSync(join(PUBLIC, VOICE_CLIPS.dir, `${k}.mp3`)), k).toBe(true);
+  });
+  it("o nome do arquivo ignora espaços sobrando", () => {
+    expect(clipKey("  Respire  com calma. ")).toBe(clipKey("Respire com calma."));
+    expect(clipKey("Respire com calma.")).not.toBe(clipKey("Respire com calma!"));
   });
 });

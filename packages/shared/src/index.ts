@@ -17,3 +17,4 @@ export * from "./path";
 export * from "./guide";
 export * from "./marks";
 export * from "./voice-guide";
+export * from "./voice-clips";

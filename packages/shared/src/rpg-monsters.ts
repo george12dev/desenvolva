@@ -1,6 +1,6 @@
 /* Bestiário: monstros são padrões de pensamento que se repetem, nunca pessoas.
    Vencer um monstro = registrar o pensamento, dar nome ao padrão e escrever uma visão alternativa
-   ou uma ação feita mesmo assim. O XP vem do registro (com limite diário), nunca de sentir menos ansiedade.
+   ou uma ação feita mesmo assim (ou, se a situação nem aconteceu, o que percebeu). O XP vem do registro (com limite diário), nunca de sentir menos ansiedade.
    A primeira vitória sobre cada monstro dá a carta dele, com a sua própria resposta. */
 
 export interface Monster {
@@ -92,7 +92,7 @@ export const MONSTERS: Monster[] = [
 ];
 export const MONSTER_BY_ID: Record<string, Monster> = Object.fromEntries(MONSTERS.map(m => [m.id, m]));
 
-export interface ThoughtRecord { id: string; ts: number; monsterId: string; thought: string; response: string; kind: "visao" | "acao" }
+export interface ThoughtRecord { id: string; ts: number; monsterId: string; thought: string; response: string; kind: "visao" | "acao" | "nada" }
 
 /** Bestiário: conhecido, quantas vezes e a resposta da carta. Sem gráfico de frequência. */
 export function bestiary(rpg: { thoughts: ThoughtRecord[]; cards: Record<string, string> }) {

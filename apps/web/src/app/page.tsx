@@ -4,7 +4,7 @@
    sugestão) ou "parar por hoje" (fecha o dia sem culpa). O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { appPath, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type NextStep as Step } from "@desenvolva/shared";
+import { appPath, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -15,7 +15,7 @@ import { CharStrip } from "@/components/character";
 import { DropIcon, MentorSprite } from "@/components/pixel";
 import { Attributes } from "@/components/ficha";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
-import { GuidePointer } from "@/components/guide";
+import { GuidePointer, NpcTalk, useGuide } from "@/components/guide";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 
 
@@ -77,8 +77,10 @@ function useDayChoice(day: string): [DayChoice, (c: DayChoice) => void] {
   return [choice, set];
 }
 
-const KIND_LABEL: Record<DayItem["kind"], string> = { mission: "Missão", mind: "Pausa de atenção plena", idea: "Ideia do dia" };
-const KIND_ICON: Record<DayItem["kind"], string> = { mission: "target", mind: "wave", idea: "book" };
+/** Item da meta: os do plano do dia e, com o RPG visível, a conversa com o NPC (a mesma do Mapa). */
+type Row = DayItem | { kind: "npc"; id: string; title: string; done: boolean; talk: GuideTalk };
+const KIND_LABEL: Record<Row["kind"], string> = { mission: "Missão", npc: "Conversa", mind: "Pausa de atenção plena", idea: "Ideia do dia" };
+const KIND_ICON: Record<Row["kind"], string> = { mission: "target", npc: "user", mind: "wave", idea: "book" };
 
 /** Quem "entrega" a missão: o mentor da região ligada à habilidade principal dela (ou à região do chefe). */
 function useGiver(step: Step | undefined) {
@@ -98,24 +100,32 @@ function Today() {
   const { state, content, ACT, sheet, run } = useApp();
   const openStep = useOpenStep();
   const now = Date.now();
-  const items = dayPlan(state, content, now);
+  const guide = useGuide();
+  const plan = dayPlan(state, content, now);
+  // a conversa com o NPC entra logo depois da missão e fica fixa até o dia virar
+  const npc: Row | null = guide.day ? { kind: "npc", id: guide.day.talk.id, title: guide.day.title, done: guide.day.done, talk: guide.day.talk } : null;
+  const items: Row[] = npc ? [...plan.slice(0, 1), npc, ...plan.slice(1)] : plan;
+  const pinDay = guide.pinDay;
+  const needPin = !!guide.day && guide.mem.day?.date !== guide.today;
+  useEffect(() => { if (needPin) pinDay(); }, [needPin]); // eslint-disable-line react-hooks/exhaustive-deps
   const doneN = items.filter(x => x.done).length;
   const any = practicedToday(state, now) > 0 || doneN > 0;
   const [choice, setChoice] = useDayChoice(dayKey(now, state.profile.timezone));
-  const mission = items.find(x => x.kind === "mission");
+  const mission = plan.find(x => x.kind === "mission");
   const all = items.length > 0 && doneN === items.length;
   const next = items.find(x => !x.done);
   const rest = choice === "rest";
-  const open = (x: DayItem) => {
-    if (x.kind === "mission" && x.step) openStep(x.step);
+  const open = (x: Row) => {
+    if (x.kind === "npc") sheet(<NpcTalk talk={x.talk} />);
+    else if (x.kind === "mission" && x.step) openStep(x.step);
     else if (x.kind === "mind") sheet(<MindPlayer id={x.id} mins={5} />);
     else if (x.kind === "idea") sheet(x.idea === "stoic" ? <StoicSheet id={x.id} /> : <LessonSheet id={x.id} />);
   };
-  const btnLabel = (x: DayItem) => x.kind === "mission" && x.step ? stepLabel(x.step) : x.kind === "mind" ? "Praticar" : "Ler";
+  const btnLabel = (x: Row) => x.kind === "npc" ? "Falar" : x.kind === "mission" && x.step ? stepLabel(x.step) : x.kind === "mind" ? "Praticar" : "Ler";
   const m = mission && !mission.done ? mission.step : undefined;
   const a = m && (m.kind === "quest" || m.kind === "activity") ? ACT[m.id] : null;
   const giver = useGiver(m);
-  if (!items.length) return <NextStep />;
+  if (!plan.length) return <NextStep />;
   return (
     <>
       <div className={`card next day ${rest ? "" : "glow"}`} data-tour="mission" data-state={rest ? "rest" : all ? "all" : any ? "some" : "none"}
@@ -129,6 +139,7 @@ function Today() {
               <span className="ck" aria-hidden="true">{x.done ? <Icon n="check" /> : i + 1}</span>
               <div className="tx">{x.kind === "mission" && !x.done && giver
                   ? <span className="xs mut giver"><MentorSprite m={giver.mentor} size={28} /> Missão de {giver.mentor.name} · {giver.region.name}</span>
+                  : x.kind === "npc" ? <span className="xs mut giver"><MentorSprite m={x.talk.npc} size={28} /> Conversa com {x.talk.npc.name}{x.done ? " · feito" : x.talk.mark ? ` (${x.talk.mark})` : ""}</span>
                   : <span className="xs mut"><Icon n={KIND_ICON[x.kind]} /> {KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span>}<b>{x.title}</b>
                 {x.kind === "mission" && !x.done && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
                 {x.kind === "mission" && !x.done && a && <span className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span>

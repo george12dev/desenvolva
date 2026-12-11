@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { dayKey, EMPTY_GUIDE, guideMarks, guideNow, ITEM_BY_ID, MENTOR_BY_ID, questLog, type GuideAction, type GuideMemory, type GuideTalk, type QuestLogEntry } from "@desenvolva/shared";
+import { dayKey, EMPTY_GUIDE, guideDay, guideMarks, guideNow, ITEM_BY_ID, MENTOR_BY_ID, questLog, type GuideAction, type GuideMemory, type GuideTalk, type QuestLogEntry } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ClassChoice } from "./character";
@@ -25,7 +25,7 @@ function read(uid: string): GuideMemory {
   const c = cache.get(uid);
   if (c && c.raw === raw) return c.v;
   let v: GuideMemory = EMPTY_GUIDE;
-  try { if (raw) { const p = JSON.parse(raw); v = { seen: p.seen ?? [], heard: p.heard ?? [], later: p.later ?? {}, allWindows: !!p.allWindows }; } } catch { /* cópia inválida */ }
+  try { if (raw) { const p = JSON.parse(raw); v = { seen: p.seen ?? [], heard: p.heard ?? [], later: p.later ?? {}, allWindows: !!p.allWindows, day: p.day }; } } catch { /* cópia inválida */ }
   cache.set(uid, { raw, v });
   return v;
 }
@@ -48,6 +48,10 @@ export function useGuide() {
     now: guideNow(state, mem, today),
     marks: guideMarks(state, mem, today),
     log: questLog(state, mem, today),
+    /** a conversa de NPC da meta de hoje (fixa no dia) */
+    day: guideDay(state, mem, today),
+    /** guarda a conversa de agora como item do dia, se ainda não houver um para hoje */
+    pinDay: () => write(uid, m => { if (m.day?.date === today) return m; const d = guideDay(state, m, today); return d ? { ...m, day: d.pin } : m; }),
     seen: (id: string) => add("seen", id),
     heard: (id: string) => add("heard", id),
     later: (id: string) => write(uid, m => ({ ...m, later: { ...m.later, [id]: today } })),
@@ -158,9 +162,10 @@ export function useNpcClick() {
 /** Aviso curto abaixo da meta de hoje: qual NPC procurar e por quê. Leva ao Mapa, onde o NPC está com "!". */
 export function GuidePointer() {
   const { sheet } = useApp();
-  const { now } = useGuide();
+  const { now, day } = useGuide();
   const { show } = useWindows();
   if (!now || now.stage === "livre") return null;
+  if (day && !day.done && day.talk.id === now.id) return null; // já está na meta de hoje
   return (
     <div className="card flat guideptr" data-testid="guide-pointer" style={{ marginTop: 14 }}>
       <span className="npc-face sm"><MentorSprite m={now.npc} size={48} />{now.mark && <span className={`npc-mark ${now.mark === "?" ? "q" : ""}`} aria-hidden>{now.mark}</span>}</span>

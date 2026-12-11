@@ -24,7 +24,12 @@ export interface GuideMemory {
   later: Record<string, string>;
   /** mostrar todas as janelas na barra, sem esperar um NPC apresentar */
   allWindows?: boolean;
+  /** a conversa de NPC que entrou na meta de hoje (fixa até o dia virar) */
+  day?: GuideDayPin;
 }
+
+/** Conversa de NPC guardada como item da meta do dia: qual era e em que ponto estava quando entrou. */
+export interface GuideDayPin { date: string; id: string; sig: string; title: string }
 export const EMPTY_GUIDE: GuideMemory = { seen: [], heard: [], later: {} };
 
 export type GuideAction =
@@ -204,4 +209,38 @@ export function shownWindows(s: UserState, mem: GuideMemory): GuideWin[] {
   if (s.rpg.thoughts.length > 0 || (nina.started && (nina.done || nina.step >= 2))) out.push("bestiario");
   out.push("missoes", "mapa");
   return out;
+}
+
+/* ---------- a conversa do NPC como item da meta de hoje ---------- */
+/** Reconstrói uma conversa pelo id (missão de um mentor ou apresentação), no ponto em que está agora. */
+export function talkById(s: UserState, mem: GuideMemory, today: string, id: string): GuideTalk | null {
+  if (id.startsWith("missao:")) { const m = MENTOR_BY_ID[id.slice(7)]; return m ? chainTalk({ s, mem, today }, m) : null; }
+  if (id.startsWith("intro:")) { const x = INTROS.find(i => i.id === id.slice(6)); return x ? introTalk(s, x) : null; }
+  return null;
+}
+
+/** Em que ponto uma conversa está. Qualquer avanço (aceitar, um passo da tarefa, receber, abrir a parte
+    apresentada) muda a assinatura, e isso marca o item do dia como feito. */
+function talkSig(s: UserState, mem: GuideMemory, t: GuideTalk): string {
+  if (t.id.startsWith("intro:")) { const x = INTROS.find(i => i.id === t.id.slice(6)); return x && (mem.seen.includes(x.id) || x.done(s)) ? "feito" : "aberta"; }
+  const st = questStatus(s, t.npc, s.rpg.quests[t.npc.id]);
+  const have = st.started && !st.done ? st.progress[st.step].have : 0;
+  return `${t.stage}:${st.step}:${have}`;
+}
+
+export interface GuideDayItem { talk: GuideTalk; title: string; done: boolean; pin: GuideDayPin }
+
+/** O item "conversa com o NPC" da meta de hoje. É a conversa de agora no primeiro momento do dia e fica
+    fixa até o dia virar, para a lista não mudar enquanto você marca. Conta como feito com qualquer avanço
+    nela; o que vier depois aparece como extra no aviso "quem procurar". Sem nada pendente, não há item. */
+export function guideDay(s: UserState, mem: GuideMemory, today: string): GuideDayItem | null {
+  if (s.profile.rpgHidden) return null;
+  const p = mem.day?.date === today ? mem.day : null;
+  if (p) {
+    const t = talkById(s, mem, today, p.id);
+    if (t) return { talk: t, title: p.title, done: talkSig(s, mem, t) !== p.sig, pin: p };
+  }
+  const now = guideNow(s, mem, today);
+  if (!now || now.stage === "livre") return null;
+  return { talk: now, title: now.pointer, done: false, pin: { date: today, id: now.id, sig: talkSig(s, mem, now), title: now.pointer } };
 }

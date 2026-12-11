@@ -7,6 +7,7 @@ import { Icon } from "./ui";
 import { Onboarding } from "./sheets";
 import { Tour } from "./tour";
 import { LOCAL_MODE } from "@/lib/auth";
+import { WindowsProvider } from "./windows";
 
 export const NAV = [
   { href: "/", label: "Início", icon: "home", tour: "nav-inicio" },
@@ -26,7 +27,8 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [state.profile.onboarded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="app">
+    <WindowsProvider enabled={!state.profile.rpgHidden}>
+    <div className={`app ${state.profile.rpgHidden ? "" : "has-hotbar"}`}>
       <a className="skip" href="#main">Pular para o conteúdo</a>
       <header className="top">
         <Link className="brand" href="/" style={{ textDecoration: "none", color: "inherit" }}><b><Icon n="compass" /></b>DESENVOLVA</Link>
@@ -47,5 +49,6 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
       {tourOn && <Tour />}
     </div>
+    </WindowsProvider>
   );
 }

@@ -13,7 +13,6 @@ import { MindPlayer } from "@/components/mind";
 import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
 import { DropIcon, MentorSprite } from "@/components/pixel";
-import { WINDOWS } from "@/components/windows";
 import { Attributes } from "@/components/ficha";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
@@ -185,19 +184,6 @@ function AppPath() {
   );
 }
 
-/** Atalhos para as janelas do personagem na Jornada. */
-const WIN_HREF: Record<string, string> = { mochila: "/jornada/?tab=ficha&win=mochila", equipamento: "/jornada/?tab=ficha&win=equipamento", habilidades: "/jornada/?tab=ficha&win=habilidades", bestiario: "/jornada/?tab=bestiario", missoes: "/jornada/?tab=missoes", mapa: "/jornada/?tab=mapa" };
-function Windows() {
-  return (
-    <section aria-labelledby="home-janelas" style={{ marginTop: 18 }}>
-      <h2 id="home-janelas" className="sec-t" style={{ margin: "0 0 4px" }}>Janelas</h2>
-      <nav className="winbar" aria-label="Janelas do personagem">
-        {WINDOWS.map(w => <Link key={w.id} href={WIN_HREF[w.id]}><Icon n={w.icon} /><span>{w.label}</span></Link>)}
-      </nav>
-    </section>
-  );
-}
-
 function Home() {
   const { state, content, SK, sheet } = useApp();
   const L = levelInfo(state, content.levels);
@@ -218,7 +204,6 @@ function Home() {
       </Link>}
       <Today />
       <AppPath />
-      {!state.profile.rpgHidden && <Windows />}
       <details className="more">
         <summary>Ver mais</summary>
         <Attributes title="Seus seis caminhos" note={false} />

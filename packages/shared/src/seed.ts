@@ -3,6 +3,7 @@
    sugestões vão para o banco (tabela content_items) pelo seed e podem ser editados
    na área de administração. Atributos, níveis, regiões, tipos de XP e conquistas
    ficam aqui porque as regras do jogo dependem deles. */
+import { MORE_ACTIVITIES } from "./seed-more";
 import type { Achievement, Activity, CatalogBook, InventoryCat, Lesson, Level, Practice, Region, Skill, Stoic, XpType } from "./types";
 
 export const SEED = (() => {
@@ -73,7 +74,7 @@ export const SEED = (() => {
       explore: "Desafios livres que misturam tudo o que você praticou.", unlock: "Abre com as cinco regiões exploradas e o nível Praticante." }
   ];
 
-  const CONTEXTS: Record<string, string> = { rua: "Rua e passeios", comercio: "Lojas e serviços", trabalho: "Trabalho e estudo", social: "Amigos e grupos", show: "Shows e festas", casa: "Em casa" };
+  const CONTEXTS: Record<string, string> = { rua: "Rua e passeios", comercio: "Lojas e serviços", trabalho: "Trabalho e estudo", social: "Amigos e grupos", show: "Shows e festas", casa: "Em casa", online: "Online e mensagens", familia: "Família" };
 
   /* Atividades: missões e desafios. period: diaria | semanal. diff: 1 leve, 2 moderada, 3 intensa */
   const ACTIVITIES: Activity[] = [
@@ -165,7 +166,8 @@ export const SEED = (() => {
     { id: "f2", module: "F", name: "Revisão do dia, sem tribunal", skills: ["autonomia", "estima"], type: "reflexao", period: "diaria", diff: 1, dur: 5, ctx: "casa",
       desc: "Uma revisão curta à noite, com curiosidade e não com julgamento.",
       goal: "Aprender com o dia sem transformar a revisão em autocrítica.",
-      steps: ["O que fiz hoje alinhado aos meus valores?", "Onde agi pela aprovação dos outros?", "O que eu gostaria de experimentar amanhã?", "Termine com algo que você reconhece em si."] }
+      steps: ["O que fiz hoje alinhado aos meus valores?", "Onde agi pela aprovação dos outros?", "O que eu gostaria de experimentar amanhã?", "Termine com algo que você reconhece em si."] },
+    ...MORE_ACTIVITIES
   ];
 
   const MINDFULNESS: Practice[] = [

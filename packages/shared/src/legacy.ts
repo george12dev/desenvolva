@@ -9,7 +9,7 @@ export interface ImportPayload {
   readingLogs: ReadingLog[]; readingNotes: ReadingNote[]; achievements: Record<string, number>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 type Any = any;
 const s = (v: unknown, max = 5000) => String(v ?? "").slice(0, max);
 const n = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);

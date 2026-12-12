@@ -8,23 +8,27 @@ Pergunta-guia de todas as decisões: **isto ajuda a viver com mais liberdade, ou
 
 ## 1. Arquitetura da informação
 
-Navegação principal (barra inferior no celular, lateral no desktop), com 6 seções e uma área secundária:
+Quatro abas (barra inferior no celular, lateral no desktop), um sino e o Perfil:
 
 | Seção | O que contém |
 |---|---|
-| **Início** | Um único próximo passo (missão em andamento, resultado de experimento pendente ou sugestão), com botão grande para começar; faixa compacta de nível e XP; o resto (6 caminhos, ideia do dia, atividades recentes) recolhido em "Ver mais" |
-| **Praticar** | Abas: *Missões* (sugestões de hoje e da semana, para depois; desafios graduais e lista completa recolhidos), *Laboratório* (experimentos de TCC em 10 etapas, padrões, aprendizados), *Mindfulness* (6 práticas em 2, 5 ou 10 min com timer guiado), *Autoestima* (Inventário de Valor, diário, reflexões) |
-| **Biblioteca** | Conteúdos dos módulos A a F (resumos originais), Estoicismo (Epicteto, Marco Aurélio, Sêneca: conceito, explicação, aplicação, pergunta, ação), Livros (progresso, registros de leitura, anotações, conceitos favoritos, reflexões ligadas à vida real) |
-| **Evolução** | Abas *Resumo* e *Jornada e níveis* (mapa das 6 regiões, atributos, níveis, conquistas). Resumo: indicadores, gráficos por área, frequência de mindfulness, registros de autoestima e confiança, comportamentos de segurança identificados x experimentados, **Previsão x Realidade**, histórico de XP (auditoria) |
-| *Perfil* (ícone no topo) e *Admin* (só administradores) | Nome, áreas prioritárias, frequência desejada, dificuldade, valores de XP, exportar JSON, importar da versão anterior, rever o tour, sair, excluir conta, apoio profissional |
+| **Hoje** (`/`) | *Meta de hoje*: checklist do dia (missão, pausa de atenção plena, ideia do dia e a conversa com o NPC da vez), estável no dia e que nunca volta atrás. Depois: "Mais uma tarefa" ou "Parar por hoje", sem culpa. Botão "Momento difícil?" (Kit de bolso + CVV 188). Após 3 dias sem prática, um cartão de recomeço com pausa de 2 min. Um só nível visível |
+| **Mapa** (`/mapa/`) | Centro da jornada: NPCs guiam um passo por vez (Nina enquanto Aprendiz, depois o mestre da classe; Epicteto, Sêneca, Rui e Marco apresentam o resto), Diário de missões, regiões, níveis e conquistas. *Modo jogo* (mundo aberto, opcional, desligado por padrão) está **congelado**: fica como está, sem evoluir |
+| **Praticar** | Faixa com Tarefas, Atenção plena, Autoestima (`/treinar/`), Laboratório (`/laboratorio/`, experimentos de TCC) e Ler (`/biblioteca/`: módulos, estoicos, livros) |
+| **Personagem** (`/jornada/`) | Ficha (boneco, Aparência e Atributos em janela, Evolução) + abas Mochila, Kit de bolso (técnicas por momento: antes, na hora, depois) e Bestiário (monstrinhos = padrões de pensamento; cartas) |
+| *Sino* (topo) | Notificações numa lista só (mentores, meta, missão, experimento, classe, mochila) e o estado do lembrete. Substituiu os "!" nas abas |
+| *Perfil* e *Admin* | Perfil: nome, prioridades, lembretes, aparência, exportar JSON, falar com o responsável, sair, excluir conta. Admin (app separado, `apps/admin`): conteúdo, XP, importação do v1, mensagens, contagem de uso, galeria de sprites |
+
+Páginas públicas: `/sobre/`, `/privacidade/` (com o formulário de contato) e `/termos/`. Na primeira entrada, aceite do uso de dados sensíveis (LGPD, versão em `CONSENT_VERSION`).
 
 ## 2. Fluxos principais
 
-1. **Fazer uma missão:** Início → missão sugerida → instruções → "Concluir" → registro opcional de aprendizado → +XP com microanimação. Alternativas sempre visíveis: *trocar sugestão* e *deixar para depois* (sem penalidade).
-2. **Experimento (fluxo central):** Laboratório → Novo → situação → previsão → crença (0–100, opcional) → comportamentos de segurança → comportamento a experimentar → experimento gradual → salvar como *planejado* → depois: *registrar resultado* → fatos observados vs. interpretações → aprendizado → comparação previsão x resultado. XP por realizar e por refletir, nunca pelo resultado emocional.
-3. **Mindfulness:** Praticar → prática → duração → timer com instruções que mudam com o tempo → encerrar quando quiser → registro opcional. Encerrar antes conta como prática.
-4. **Autoestima:** Inventário de Valor (6 categorias) e diário com notas opcionais 0–10 de autoestima e confiança como *registro subjetivo*, sem XP ligado ao número.
-5. **Leitura:** Biblioteca → livro → registrar páginas/capítulos → nota, conceito favorito ou reflexão ligada a uma atividade.
+1. **Fazer o dia:** Hoje → Meta de hoje → item → instruções → "Concluir" → registro opcional de aprendizado → +XP → pergunta opcional "Algum destes monstrinhos apareceu?" (abre o registro de pensamento em 3 passos). Missões de NPC começam no Mapa (falar → aceitar → tarefas).
+2. **Tarefa avulsa:** Praticar → Tarefas → tarefa sugerida → instruções → "Concluir" → registro opcional de aprendizado → +XP com microanimação. Alternativas sempre visíveis: *trocar sugestão* e *deixar para depois* (sem penalidade).
+3. **Experimento (fluxo central):** Laboratório → Novo → situação → previsão → crença (0–100, opcional) → comportamentos de segurança → comportamento a experimentar → experimento gradual → salvar como *planejado* → depois: *registrar resultado* → fatos observados vs. interpretações → aprendizado → comparação previsão x resultado. XP por realizar e por refletir, nunca pelo resultado emocional.
+4. **Atenção plena:** Praticar → prática → duração → timer com instruções que mudam com o tempo (com voz gravada, para praticar de olhos fechados) → encerrar quando quiser → registro opcional. Encerrar antes conta como prática.
+5. **Autoestima:** Inventário de Valor (6 categorias) e diário com notas opcionais 0–10 de autoestima e confiança como *registro subjetivo*, sem XP ligado ao número.
+6. **Leitura:** Praticar → Ler → livro → registrar páginas/capítulos → nota, conceito favorito ou reflexão ligada a uma atividade.
 
 ## 3. Identidade visual
 
@@ -59,17 +63,17 @@ Um único objeto de estado, versionado, com coleções. Cada entidade tem `id` e
 
 ## 5. Gamificação (regras)
 
-- XP padrão: mindfulness 20, reflexão 15, leitura 15, experimento 40, redução de comportamento de segurança 30, registro de aprendizado 20. Tudo editável no Perfil.
+- XP padrão: mindfulness 20, reflexão 15, leitura 15, experimento 40, redução de comportamento de segurança 30, registro de aprendizado 20. Editável só no admin (mudar o próprio XP tiraria o sentido do número).
 - **Nunca** há XP por "menos ansiedade" ou "menos medo", e **nunca** se perde XP. Nível alcançado não regride.
 - Níveis exigem XP **e** experiências (ex.: Praticante pede 1 experimento e 3 práticas de mindfulness), nunca estados emocionais.
 - Sem streaks: a evolução mostra "dias com prática nas últimas 4 semanas", apenas informativo. Existe a conquista **Recomeço**, por voltar depois de uma pausa.
 - Regiões do mapa se abrem por exploração (ex.: o primeiro experimento abre as Montanhas da Coragem), e todas podem ser consultadas desde o início.
 
-## 6. Escopo do MVP
+## 6. Escopo
 
-Os 12 itens do pedido: dashboard, XP e níveis, seis atributos, missões, mindfulness, laboratório TCC, diário de autoestima e confiança, biblioteca, leitura, gráficos de evolução, mapa básico e persistência. Na v2 entram também: backend com login, conteúdo editável (/admin), tour guiado, PWA e importação do v1.
+Feito: o MVP (dashboard, XP e níveis, seis atributos, missões, mindfulness com voz gravada, laboratório TCC, autoestima, biblioteca e leitura, evolução, mapa), a v2 (API com login, admin, tour, PWA, importação do v1), o RPG (classes, Kit de bolso, Bestiário, Mochila, chefes, mentores e NPCs), lembretes por push e a preparação para outras pessoas (LGPD, contato, termos, contagem anônima de uso).
 
-Para versões futuras: assistente reflexivo com IA, notificações, integrações, recursos sociais, contas multiusuário com backend.
+Congelado (fica como está, sem evoluir): modo jogo e mundo aberto. Fora de escopo: ranking, social, streaks e novos sistemas de RPG.
 
 ## 7. Decisões técnicas (v2)
 
@@ -82,39 +86,52 @@ Para versões futuras: assistente reflexivo com IA, notificações, integraçõe
 - **Limites diários** (fuso do usuário) evitam XP repetitivo: diário 3/dia, inventário 1/dia, leitura 2/dia, anotações 3/dia. A leitura de um conteúdo rende XP uma vez.
 - **Auth**: o frontend usa Supabase Auth (Google e e-mail/senha). A API valida o JWT pelas chaves públicas (JWKS) do projeto, ou pelo segredo legado se `SUPABASE_JWT_SECRET` estiver definido.
 - **Frontend estático** (Next.js `output: "export"`) com PWA (manifest + service worker que guarda só a casca, nunca dados).
+- **Estado numa ida ao banco**: `loadState` (`services/game.ts`) busca perfil, personagem e as 20 tabelas do usuário numa única consulta (um `json_agg` por tabela) e converte as linhas com as colunas do próprio esquema (`rowsFromJson`). Uma ação carrega o estado antes e depois (2 consultas de estado) e **devolve o estado novo** em `state`; o app usa direto, sem pedir `/v1/state` de novo.
+- **API em módulos**: `app.ts` só tem o que vale para todas as rotas (Server-Timing e log, CORS, erros, banco por pedido, login, limite, transação das ações). As rotas ficam em `src/routes/` por assunto (`public`, `me`, `rpg`, `practice`, `push`, `admin`) e o que compartilham em `routes/kit.ts`.
+- **Lembretes sem fila externa**: o cron do Workers (a cada 15 min) filtra em memória quem está no horário e atende em lotes de 8 em paralelo (`Promise.allSettled`, até 4 conexões): uma falha não para as outras. Cada pessoa é marcada antes do envio, então nada se repete no ciclo seguinte. Se um dia não couber num cron, o próximo passo é dividir por faixa de horário, ainda sem fila.
+- **Conteúdo**: cache em memória por isolate, conferido no banco no máximo a cada 5 s (versão = última alteração + quantidade); `/v1/content` responde com ETag.
+- **Qualidade**: `pnpm typecheck`, `pnpm lint` (ESLint + typescript-eslint na API, no shared e nos scripts), `pnpm test` (Vitest; a API testa com PGlite) e e2e com Playwright (+ axe). Tudo no CI; o deploy só roda depois do CI verde na `main`.
 
 ## 8. Rotas da API (`/v1`)
 
 | Método | Rota | O que faz |
 |---|---|---|
-| GET | `/content` | Conteúdo completo (público, cache de 60 s) |
+| GET | `/health`, `/health/db` | API no ar; `/health/db` confere o banco e diz o tempo (`dbMs`) |
+| GET | `/content` | Conteúdo completo (público, ETag) |
+| POST | `/client-errors`, `/usage`, `/contact` | Sem login: erros do navegador, contagem anônima de uso (dia, evento, quantidade), "Falar com o responsável" |
 | GET | `/state` | Estado completo do usuário |
-| PATCH | `/me` | Preferências (nome, prioridades, frequência, dificuldade, XP, preferidas, fuso, onboarding, tour) |
+| PATCH | `/me` | Preferências (nome, prioridades, frequência, dificuldade, preferidas, fuso, onboarding, tour, lembrete) |
+| POST | `/me/consent` | Aceite do uso de dados sensíveis |
 | POST | `/me/reroll` | Troca as sugestões do dia |
 | GET | `/export` | Exporta todos os dados em JSON |
 | DELETE | `/me` | Exclui todos os dados (e o login, com a service role) |
 | POST | `/import` | Importa o JSON do app v1 (idempotente) |
 | POST | `/activities/:id/complete` | Conclui missão (nota, redução de segurança, repetir) |
 | PUT/DELETE | `/quests/:id` | Aceita, adia ou remove missão |
-| POST | `/experiments` | Planeja experimento |
-| POST | `/experiments/complete` | Planeja e conclui de uma vez |
-| POST | `/experiments/:id/result` | Registra o resultado |
+| POST | `/experiments`, `/experiments/complete`, `/experiments/:id/result` | Planeja; planeja e conclui; registra o resultado |
 | DELETE | `/experiments/:id` | Apaga experimento |
-| POST | `/mindfulness` | Registra prática |
-| POST | `/journal` | Registro no diário ou reflexão |
+| POST | `/mindfulness`, `/journal`, `/reads/:id` | Prática, diário/reflexão, conteúdo estudado |
 | POST/DELETE | `/inventory(/:id)` | Inventário de Valor |
-| POST | `/reads/:id` | Marca lição ou conteúdo estoico como estudado |
-| POST/PATCH/DELETE | `/books(/:id)` | Livros |
-| POST | `/books/:id/logs` | Registro de leitura |
-| POST | `/books/:id/notes` | Anotação, conceito favorito ou reflexão |
-| GET | `/admin/content` | Lista conteúdo (admin) |
-| PUT/DELETE | `/admin/content/:type/:id` | Cria, edita ou remove (admin) |
-| POST | `/admin/content/reorder` | Reordena (admin) |
+| POST/PATCH/DELETE | `/books(/:id)`; POST `/books/:id/logs`, `/books/:id/notes` | Livros, registros de leitura e anotações |
+| POST | `/rpg/class`, `/rpg/class/repick`, `/rpg/skills/:id` | Classe, reescolha (7 dias), habilidade |
+| POST/DELETE | `/rpg/thoughts(/:id)`; PUT `/rpg/cards/:monsterId` | Registrar pensamento; carta do monstro |
+| PUT | `/rpg/equipment`, `/rpg/sockets` | Equipar; encaixar cartas |
+| POST/DELETE | `/rpg/bosses(/:id)`; POST `/rpg/bosses/:id/steps/:i` | Chefes (situações reais) e degraus |
+| POST | `/rpg/quests/:mentorId` | Aceita a missão de um mentor |
+| GET/PUT/DELETE | `/push/key`, `/push`; POST `/push/test`, `/reminder/rest` | Notificações e "parar por hoje" |
+| GET/PUT/DELETE/POST | `/admin/content…`, `/admin/messages…`, `/admin/usage` | Admin: conteúdo, mensagens, uso |
 
-Toda ação que pode render XP responde `{ xp, achievements, levelUp }`.
+Toda ação que pode render XP responde `{ xp, achievements, levelUp, rpg, state }`. Ações vindas da fila offline levam `X-Client-Time` e `Idempotency-Key`.
 
-## 9. Próximos passos sugeridos
+## 9. Operação e observabilidade
 
-- Assistente reflexivo com IA (fora do núcleo, sem diagnóstico nem prescrição).
-- Lembretes opcionais e gentis (push via PWA).
-- Testes end-to-end com Playwright no CI.
+- **Server-Timing** (`app;dur=ms`) em toda resposta: dá para ver o tempo de cada pedido no DevTools.
+- **Logs** (Workers Logs, `[observability]` no `wrangler.toml`): o Cloudflare já registra cada chamada; a API acrescenta uma linha JSON só para pedidos lentos (≥ 1,5 s) ou com erro 5xx, com o padrão da rota (`/v1/books/:id`), nunca ids nem dados da pessoa. O cron registra `{"msg":"lembretes","checked","due","sent","failed","ms"}`.
+- **Erros**: API, app e admin mandam erros para o log e, se `SENTRY_DSN` estiver definido, para o Sentry (rota e `CF-Ray` junto, para achar a chamada). Falhas de lembrete também.
+- **Saúde**: `/health` (deploy) e `/health/db` (banco e tempo de resposta).
+
+## 10. Próximos passos sugeridos
+
+- Assistente reflexivo com IA (fora do núcleo, sem diagnóstico nem prescrição); o motor do próximo passo já reserva `extraScore` para isso.
+- Lint também no app e no admin (precisa das regras de React/Next).
+- Se o número de pessoas crescer muito: estado por partes (só o que a tela usa) e lembretes por faixa de horário.

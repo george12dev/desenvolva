@@ -14,9 +14,17 @@ Galeria viva com todas as classes e monstros, em 8 direções e todas as ações
   roxo, luz para amarelo). **Contorno colorido** (a cor escura da peça vizinha, não preto puro) e linhas internas onde uma
   peça passa por cima de outra. Sombra no chão semitransparente.
 - `apps/web/src/lib/sprite/rig.ts`: esqueleto dos sprites.
-  - **Personagem chibi** (~2,5 cabeças): cabeça grande, olhos de 2x4 pixels com brilho, franja e mechas calculadas pela
-    normal da esfera (por isso o mesmo código desenha frente, 3/4, perfil e costas), chapéu por classe, capa na segunda
-    classe, arma na mão direita, cores do equipamento.
+  - **Personagem chibi** (~2,5 a 2,8 cabeças), com **três corpos** que a pessoa escolhe em Personagem › Aparência
+    (junto com 4 tons de pele; fica no aparelho, `lib/appearance.ts`):
+    - masculino: ombros largos, pescoço, cabeça um pouco menor, cabelo curto espetado, olhos menores com sobrancelha;
+    - neutro (padrão): no meio, cabelo médio até a orelha;
+    - feminino: cintura marcada, cabelo comprido, olhos grandes com cílios.
+    Cabelo, rosto e chapéu são calculados pela normal da esfera (o mesmo código desenha frente, 3/4, perfil e costas).
+  - **Kit por classe** (`KIT` em `rig.ts`), para cada classe ter silhueta própria: Aprendiz espada curta e bolsa,
+    Andarilho cajado de caminhada, mochila e cachecol, Erudito casaco longo, livro e cajado com cristal, Sentinela capuz,
+    arco e aljava, Alquimista avental, frasco e óculos, Menestrel alaúde nas costas e florete, Guardião elmo com pluma,
+    ombreiras, escudo e espada. As segundas classes herdam o kit da primeira; capa na segunda classe.
+  - **Mentores**: corpo que combina com o nome e barba nos mestres mais velhos (Sêneca, Epicteto, Marco, Bento, Otto).
   - **Monstros** = padrões de pensamento: espíritos que flutuam (corpo-cabeça redondo, cauda de fumaça, bracinhos) com a
     marca de cada padrão (holofote, antenas, bola de cristal, roteiro, chifres, concha, metade escura, dedo em riste,
     espelho, etiqueta, peneira, borracha, termômetro, saco). Chefes usam o mesmo corpo, maior, com chifres dourados.

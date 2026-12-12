@@ -3,7 +3,7 @@
    Pública (fica em /sobre/), útil para revisar a arte. */
 import { CLASSES, MONSTERS } from "@desenvolva/shared";
 import { CharSprite, MonSprite } from "@/components/pixel";
-import { DIRS, type Anim } from "@/lib/sprite/rig";
+import { BODIES, DIRS, SKINS, type Anim } from "@/lib/sprite/rig";
 
 const CHAR_ANIMS: Anim[] = ["idle", "walk", "attack", "hurt", "sit"];
 const MON_ANIMS: Anim[] = ["idle", "walk", "attack", "hurt", "die"];
@@ -14,6 +14,14 @@ export default function Page() {
     <main style={{ padding: 20, maxWidth: 1200, margin: "0 auto" }}>
       <h1 style={{ fontSize: 26 }}>Arte do jogo</h1>
       <p className="mut sm">Pixel art original, desenhada em código. Personagens e monstros em 8 direções (5 desenhadas, 3 espelhadas) e várias ações, quadro a quadro.</p>
+      <h2 className="sec-t">Corpos e tons de pele</h2>
+      <p className="mut sm">Cada pessoa escolhe o corpo (masculino, neutro ou feminino) e o tom de pele em Personagem › Aparência.</p>
+      <div className="gal">{BODIES.map(b => (
+        <section key={b} className="card flat" style={{ padding: 12 }}>
+          <h3 style={{ fontSize: 15, marginBottom: 6 }}>{b === "masc" ? "Masculino" : b === "fem" ? "Feminino" : "Neutro"}</h3>
+          <div className="galrow">{CLASSES.filter(c => c.tier === 1).map(c => <CharSprite key={c.id} cls={c} appearance={{ body: b, skin: 0 }} dir="se" size={104} />)}</div>
+          <div className="galrow">{SKINS.map((_, i) => <CharSprite key={i} cls={CLASSES[0]} appearance={{ body: b, skin: i }} dir="s" size={104} />)}</div>
+        </section>))}</div>
       <h2 className="sec-t">Classes</h2>
       <div className="gal">{CLASSES.map(c => (
         <section key={c.id} className="card flat" style={{ padding: 12 }}>

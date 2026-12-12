@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import { accountName, byId, ITEM_BY_ID, type ActionResult, type Activity, type MonsterAskCtx, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
 import { api, apiDirect, ApiError, flushQueue, getContent, getState } from "@/lib/api";
-import { isQueued, onPending } from "@/lib/offline";
+import { isQueued, onPending, setQueueOwner } from "@/lib/offline";
+import { clearLocalData, readCache, writeCache } from "@/lib/local-data";
 import { busy } from "@/lib/busy";
 import { onAuthChange } from "@/lib/auth";
 import { useDialogFocus } from "@desenvolva/kit";
@@ -35,7 +36,6 @@ interface Ctx extends Maps {
   /** Nome vindo da conta de login (Google), para sugerir no campo de nome. "" quando não há. */
   accountName: string;
 }
-const CACHE_KEY = "desenvolva.cache";
 const QUEUED_MSG = "Guardado neste aparelho. Envio quando a internet voltar.";
 const C = createContext<Ctx | null>(null);
 export const useApp = () => { const c = useContext(C); if (!c) throw new Error("useApp fora do provider"); return c; };
@@ -60,11 +60,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const isAuthPage = ["/entrar", "/sobre", "/privacidade"].some(p => path?.startsWith(p)); // páginas abertas sem login
 
   useEffect(() => onAuthChange(s => setSession(s)), []);
+  // dados guardados neste aparelho pertencem a uma conta; sem ninguém conectado, são apagados
+  const uid = session === "local" ? "local" : (session as { user?: { id?: string } } | null | undefined)?.user?.id ?? null;
+  const uidRef = useRef<string | null>(null);
+  uidRef.current = uid;
+  useEffect(() => {
+    if (session === null) clearLocalData();
+    else if (uid) setQueueOwner(uid);
+  }, [session, uid]);
 
   const refresh = useCallback(async () => {
     try {
       const s = await getState(); setState(s); setOffline(false);
-      try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); localStorage.setItem(CACHE_KEY, JSON.stringify({ ...c, state: s })); } catch { /* sem espaço */ }
+      if (uidRef.current) writeCache(uidRef.current, { state: s });
     } catch (e) { if (e instanceof ApiError && e.status === 0) setOffline(true); else throw e; }
   }, []);
 
@@ -75,18 +83,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     Promise.all([getContent(), getState()])
       .then(([c, s]) => {
         if (!alive) return; setContent(c); setState(s); setError(null); setOffline(false);
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ content: c, state: s })); } catch { /* sem espaço */ }
+        if (uid) writeCache(uid, { content: c, state: s });
       })
       .catch((e: unknown) => {
         if (!alive) return;
         if (e instanceof ApiError && e.status === 401) { router.replace("/entrar/"); return; }
         if (e instanceof ApiError && e.status === 0) {
-          try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (c?.content && c?.state) { setContent(c.content); setState(c.state); setOffline(true); return; } } catch { /* cópia inválida */ }
+          const c = uid ? readCache(uid) : null;
+          if (c) { setContent(c.content); setState(c.state); setOffline(true); return; }
         }
         setError(e instanceof Error ? e.message : "Erro ao carregar");
       });
     return () => { alive = false; };
-  }, [session, isAuthPage, router]);
+  }, [session, uid, isAuthPage, router]);
 
   // fuso do usuário para os limites diários
   useEffect(() => {

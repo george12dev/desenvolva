@@ -123,6 +123,21 @@ test("sem internet, a ação fica na fila e é enviada quando a conexão volta",
   await expect.poll(() => xpOnHome(page)).toBeGreaterThan(before);
 });
 
+test("dados deste aparelho são da conta: ações de outra conta não são enviadas e Sair apaga tudo", async ({ page }) => {
+  await enter(page);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("desenvolva.cache") || "{}").uid)).toBe("local");
+  // uma ação de outra conta deixada na fila deste aparelho nunca vai para a conta atual
+  await page.evaluate(() => localStorage.setItem("desenvolva.fila", JSON.stringify([{ key: "x1", path: "/inventory", method: "POST", body: { category: "qualidades", text: "de outra conta" }, ts: Date.now(), uid: "outra-conta" }])));
+  await page.reload();
+  await expect(page.getByRole("navigation", { name: "Navegação principal" })).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("desenvolva.fila"))).toBe("[]");
+  await expect(page.locator(".banner.soft")).toHaveCount(0);
+  await page.goto("/perfil/");
+  await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page).toHaveURL(/\/entrar\/$/);
+  expect(await page.evaluate(() => [localStorage.getItem("desenvolva.cache"), localStorage.getItem("desenvolva.fila")])).toEqual([null, null]);
+});
+
 test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo", async ({ page }) => {
   await enter(page);
   await expect(page.locator(".charstrip")).toContainText(/Nível \d+/);

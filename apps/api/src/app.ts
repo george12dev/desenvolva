@@ -30,6 +30,8 @@ export interface AppDeps {
   defer?: (c: Context, p: Promise<unknown>) => void;
 }
 type Vars = { db: Db; user: AuthUser };
+/** Sinal interno para desfazer a transação de uma ação que terminou em erro. */
+const ROLLBACK = new Error("rollback");
 
 async function body<T>(c: Context, s: ZodType<T>): Promise<T> {
   let raw: unknown;
@@ -117,14 +119,32 @@ export function createApp(deps: AppDeps) {
     const now = Date.now();
     return Number.isFinite(t) && t > now - 7 * 864e5 && t <= now + 60_000 ? new Date(Math.min(t, now)) : null;
   };
+  /* Ações (tudo que não é GET) rodam numa transação: ou tudo que a ação grava fica salvo
+     (XP, conquistas, nível, itens), ou nada fica. Erro ou resposta de erro desfaz tudo.
+     A chave da fila offline é gravada primeiro, dentro da mesma transação: um reenvio
+     simultâneo espera esta terminar e então vê a chave (não duplica); se esta falhar, a chave some junto. */
   app.use("/v1/*", async (c, next) => {
-    const key = c.req.header("Idempotency-Key");
-    if (!key || c.req.method === "GET" || key.length > 100) return next();
-    const k = `${uid(c)}:${key}`;
-    const [seen] = await c.var.db.select({ key: schema.appliedRequests.key }).from(schema.appliedRequests).where(eq(schema.appliedRequests.key, k));
-    if (seen) return c.json({ xp: 0, achievements: [], levelUp: null, duplicate: true });
-    await next();
-    if (c.res.ok) await c.var.db.insert(schema.appliedRequests).values({ key: k, userId: uid(c) }).onConflictDoNothing();
+    if (c.req.method === "GET" || c.req.method === "OPTIONS" || c.req.method === "HEAD") return next();
+    const raw = c.req.header("Idempotency-Key");
+    const key = raw && raw.length <= 100 ? `${uid(c)}:${raw}` : null;
+    const outer = c.var.db;
+    let duplicate = false;
+    try {
+      await outer.transaction(async tx => {
+        c.set("db", tx as unknown as Db);
+        if (key) {
+          const ins = await tx.insert(schema.appliedRequests).values({ key, userId: uid(c) }).onConflictDoNothing().returning({ key: schema.appliedRequests.key });
+          if (!ins.length) { duplicate = true; return; }
+        }
+        await next();
+        if (c.error || !c.res.ok) throw ROLLBACK;
+      });
+    } catch (e) {
+      if (e !== ROLLBACK) throw e;
+    } finally {
+      c.set("db", outer);
+    }
+    if (duplicate) return c.json({ xp: 0, achievements: [], levelUp: null, duplicate: true });
   });
 
   /* ---------- estado e perfil ---------- */

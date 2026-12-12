@@ -3,20 +3,33 @@
    conexão volta, com a hora original (X-Client-Time) e uma chave única (Idempotency-Key) para não duplicar. */
 import { ApiError, type ApiFn, type ApiInit } from "@desenvolva/kit";
 
-export interface Pending { key: string; path: string; method: string; body?: unknown; ts: number }
-const KEY = "desenvolva.fila";
+/** uid: dono da ação. Uma ação nunca é enviada na conta de outra pessoa que entrar neste aparelho. */
+export interface Pending { key: string; path: string; method: string; body?: unknown; ts: number; uid?: string }
+export const QUEUE_KEY = "desenvolva.fila";
+const KEY = QUEUE_KEY;
 const listeners = new Set<(n: number) => void>();
+let owner: string | null = null;
+/** Define a conta atual (null ao sair). Ações de outra conta guardadas aqui são descartadas. */
+export function setQueueOwner(uid: string | null) {
+  owner = uid;
+  if (uid) { const all = all_(); const mine = all.filter(p => !p.uid || p.uid === uid); if (mine.length !== all.length) save(mine); else notify(); }
+}
+const notify = () => { const n = pending().length; listeners.forEach(l => l(n)); };
 
 /** Ações que não fazem sentido guardar para depois (dependem de resposta na hora). */
 // escolhas do personagem dependem do estado atual: precisam de conexão
 const NO_QUEUE = [/^\/import$/, /^\/me\/reroll$/, /^\/push/, /^\/export$/, /^\/rpg\/(class|skills|cards|equipment|sockets|quests|bosses$|bosses\/[^/]+$)/];
 
-export function pending(): Pending[] {
+function all_(): Pending[] {
   try { return JSON.parse(localStorage.getItem(KEY) || "[]") as Pending[]; } catch { return []; }
 }
+/** Ações esperando conexão da conta atual (as antigas, sem dono, contam como da conta atual). */
+export function pending(): Pending[] {
+  return all_().filter(p => !!owner && (!p.uid || p.uid === owner));
+}
 function save(list: Pending[]) {
-  localStorage.setItem(KEY, JSON.stringify(list));
-  listeners.forEach(l => l(list.length));
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* sem armazenamento */ }
+  notify();
 }
 export function onPending(cb: (n: number) => void) { listeners.add(cb); cb(pending().length); return () => { listeners.delete(cb); }; }
 
@@ -30,11 +43,11 @@ export function withOffline(base: ApiFn): ApiFn {
   return async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
     const method = init.method || (init.body ? "POST" : "GET");
     if (method === "GET" || method === "DELETE" && path === "/me" || NO_QUEUE.some(r => r.test(path))) return base<T>(path, init);
-    const item: Pending = { key: newKey(), path, method, body: init.body, ts: Date.now() };
+    const item: Pending = { key: newKey(), path, method, body: init.body, ts: Date.now(), uid: owner ?? undefined };
     try {
       return await base<T>(path, { ...init, method, headers: { ...init.headers, "Idempotency-Key": item.key } });
     } catch (e) {
-      if (e instanceof ApiError && e.status === 0) { save([...pending(), item]); return QUEUED as T; }
+      if (e instanceof ApiError && e.status === 0 && owner) { save([...all_(), item]); return QUEUED as T; }
       throw e;
     }
   };
@@ -55,7 +68,7 @@ export async function flush(base: ApiFn): Promise<{ sent: number; dropped: numbe
         if (e instanceof ApiError && (e.status === 0 || e.status >= 500 || e.status === 401 || e.status === 429)) break;
         dropped++;
       }
-      save(pending().filter(p => p.key !== it.key));
+      save(all_().filter(p => p.key !== it.key));
     }
   } finally { flushing = false; }
   return { sent, dropped };

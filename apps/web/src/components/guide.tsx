@@ -108,7 +108,7 @@ export function NpcTalk({ talk }: { talk: GuideTalk }) {
           {reward && <ItemIcon slot={reward.slot} color={reward.color} size={40} />}
           <span className="sm">Você recebeu <b>{reward?.name ?? "um item"}</b>. Já está na sua Mochila.</span>
         </div>
-        <ClaimNext />
+        <button className="btn pri full" onClick={closeSheet}>Concluir missão</button>
       </> : <>
         <div className="npc-say" aria-live="polite"><p>{talk.lines[i]}</p>
           {talk.lines.length > 1 && <span className="xs dim npc-pg">{i + 1} / {talk.lines.length}</span>}</div>
@@ -130,14 +130,6 @@ export function NpcTalk({ talk }: { talk: GuideTalk }) {
 function CurrentTalk() {
   const { now } = useGuide();
   return now ? <NpcTalk key={now.id + now.stage} talk={now} /> : null;
-}
-
-/** Depois de receber: a próxima conversa, se houver (sem precisar fechar e procurar). */
-function ClaimNext() {
-  const { sheet, closeSheet } = useApp();
-  const { now } = useGuide();
-  if (!now || now.stage === "livre") return <button className="btn full" onClick={closeSheet}>Até mais</button>;
-  return <button className="btn pri full" onClick={() => sheet(<NpcTalk talk={now} />)}>{now.npc.name}{now.mark ? ` (${now.mark})` : ""}: próxima conversa</button>;
 }
 
 function MissionLink({ id }: { id: string }) {

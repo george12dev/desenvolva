@@ -4,7 +4,7 @@ Referência de estilo: RPGs 2.5D clássicos, como Ragnarok Online, em que person
 **sprites 2D em pixel art, animados quadro a quadro**, por cima de cenários com aparência 3D.
 Toda a arte daqui é **original e desenhada em código**: nenhum sprite, nome ou arquivo de outro jogo é usado.
 
-Galeria viva com todas as classes e monstros, em 8 direções e todas as ações: **`/sobre/sprites/`**.
+Galeria viva com todas as classes e monstros, em 8 direções e todas as ações: **`/arte/`** (só para administradores).
 
 ## Como funciona
 

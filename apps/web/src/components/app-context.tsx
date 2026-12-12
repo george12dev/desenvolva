@@ -2,7 +2,7 @@
 /* Estado global do app: sessão, conteúdo, estado do usuário, folhas (modais), toasts e recompensas. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { accountName, byId, ITEM_BY_ID, type ActionResult, type Activity, type MonsterAskCtx, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
+import { accountName, byId, ITEM_BY_ID, needsConsent, USAGE_SCREEN, type ActionResult, type Activity, type MonsterAskCtx, type Content, type Lesson, type Practice, type Skill, type Stoic, type UserState } from "@desenvolva/shared";
 import { api, apiDirect, ApiError, flushQueue, getContent, getState } from "@/lib/api";
 import { isQueued, onPending, setQueueOwner } from "@/lib/offline";
 import { clearLocalData, readCache, writeCache } from "@/lib/local-data";
@@ -13,6 +13,8 @@ import { Icon } from "./ui";
 import { ClassChoice } from "./character";
 import { MonsterAsk } from "./bestiary";
 import { takeMonsterAsk } from "@/lib/monster-ask";
+import { track } from "@/lib/usage";
+import { ConsentGate } from "./consent";
 
 interface Maps { SK: Record<string, Skill>; ACT: Record<string, Activity>; MP: Record<string, Practice>; LS: Record<string, Lesson>; ST: Record<string, Stoic> }
 interface Ctx extends Maps {
@@ -57,7 +59,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useDialogFocus(sheetRef, !!sheetNode);
   const toastQ = useRef<{ node: ReactNode; icon: string; ms: number }[]>([]);
   const toastBusy = useRef(false);
-  const isAuthPage = ["/entrar", "/sobre", "/privacidade"].some(p => path?.startsWith(p)); // páginas abertas sem login
+  const isAuthPage = ["/entrar", "/sobre", "/privacidade", "/termos"].some(p => path?.startsWith(p)); // páginas abertas sem login
 
   useEffect(() => onAuthChange(s => setSession(s)), []);
   // dados guardados neste aparelho pertencem a uma conta; sem ninguém conectado, são apagados
@@ -104,6 +106,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
     return () => { alive = false; };
   }, [session, uid, isAuthPage, router]);
+
+  // contagem anônima: uma visita por tela aberta (só o nome da tela)
+  const consented = !!state && !needsConsent(state.profile);
+  useEffect(() => {
+    if (!consented || !path) return;
+    const e = USAGE_SCREEN[path.endsWith("/") ? path : path + "/"];
+    if (e) track(e);
+  }, [path, consented]);
 
   // fuso do usuário para os limites diários
   useEffect(() => {
@@ -156,14 +166,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast(<span>{msg} {r.xp > 0 && <b>+{r.xp} XP</b>}</span>);
         for (const a of r.achievements) toast(<span>Conquista: <b>{a.name}</b></span>, "trophy", 3000);
         const rpgOn = !state?.profile.rpgHidden;
-        if (rpgOn && r.rpg?.base) toast(<span>Nível de base <b>{r.rpg.base}</b></span>, "spark", 2600);
-        if (rpgOn && r.rpg?.job) toast(<span>Nível de classe <b>{r.rpg.job}</b></span>, "spark", 2600);
+        // um só nível visível: o de base ("Nível N"); o de classe fica só na ficha do Personagem
+        if (rpgOn && r.rpg?.base) toast(<span>Nível <b>{r.rpg.base}</b></span>, "spark", 2600);
         if (rpgOn) for (const id of r.rpg?.items ?? []) toast(<span>Item novo: <b>{ITEM_BY_ID[id]?.name ?? id}</b></span>, "star", 3000);
         // uma tela de recompensa por vez: título novo tem prioridade; a escolha de classe espera a próxima
-        if (r.levelUp && content) setTimeout(() => setSheetNode(<LevelUp n={r.levelUp!} content={content} close={() => setSheetNode(null)} />), 1200);
+        if (r.levelUp && content) setTimeout(() => setSheetNode(<LevelUp n={r.levelUp!} content={content} number={!rpgOn} close={() => setSheetNode(null)} />), 1200);
         else if (rpgOn && r.rpg?.advance) setTimeout(() => setSheetNode(<ClassChoice />), 1200);
         // concluiu algo: pergunta uma vez se algum monstro apareceu (só se nenhuma outra janela abriu)
-        else if (rpgOn && opts?.ask && takeMonsterAsk(opts.ask)) { const ctx = opts.ask; setTimeout(() => setSheetNode(cur => cur ?? <MonsterAsk ctx={ctx} />), 1200); }
+        else if (rpgOn && opts?.ask && takeMonsterAsk(opts.ask)) { const ctx = opts.ask; track("monstro:pergunta-vista"); setTimeout(() => setSheetNode(cur => cur ?? <MonsterAsk ctx={ctx} />), 1200); }
       }, r.xp > 0 ? 500 : 0);
       return r;
     } catch (e) { fail(e); return null; }
@@ -197,6 +207,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   if (error) return <div className="loading"><div style={{ textAlign: "center", maxWidth: 360 }}><p style={{ marginBottom: 14 }}>{error}</p><button className="btn pri" onClick={() => location.reload()}>Tentar de novo</button></div></div>;
   if (!content || !state || !maps) return <div className="loading"><div className="spinner" aria-label="Carregando" /></div>;
 
+  // aceite de dados sensíveis (LGPD) antes de qualquer outra tela
+  if (needsConsent(state.profile)) return <ConsentGate onDone={refresh} />;
+
   const meta = session && typeof session === "object" ? (session as { user?: { user_metadata?: Record<string, unknown> } }).user?.user_metadata : null;
   const value: Ctx = { ...maps, content, state, refresh, reward, run, sheet, closeSheet, toast, savePrefs, startTour, tourOn, setTourOn, offline, pendingCount, accountName: accountName(meta) };
   return (
@@ -226,11 +239,12 @@ function Burst({ xp, done }: { xp: number; done: () => void }) {
   );
 }
 
-function LevelUp({ n, content, close }: { n: number; content: Content; close: () => void }) {
+/** Título novo. Com o RPG visível, o número do título não aparece: o único número visível é o Nível do personagem. */
+function LevelUp({ n, content, number, close }: { n: number; content: Content; number: boolean; close: () => void }) {
   const L = content.levels[n - 1];
   return (
     <div style={{ textAlign: "center", padding: "10px 0 4px" }}>
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><span className="lvl" style={{ border: 0, display: "block", padding: 0 }}><span className="n" style={{ width: 72, height: 72, fontSize: 30, borderColor: L.color, color: L.color, margin: "0 auto" }}>{n}</span></span></div>
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><span className="lvl" style={{ border: 0, display: "block", padding: 0 }}><span className="n" style={{ width: 72, height: 72, fontSize: 30, borderColor: L.color, color: L.color, margin: "0 auto" }}>{number ? n : <Icon n="star" />}</span></span></div>
       <p className="mut sm">Novo título na jornada</p>
       <h2 style={{ fontSize: 28, margin: "6px 0 10px" }}>{L.name}</h2>
       <p className="mut">{L.desc}</p>

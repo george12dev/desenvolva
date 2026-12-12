@@ -344,7 +344,7 @@ export function Onboarding() {
           <div className="chips">{content.skills.map(s => <button key={s.id} type="button" className={`chip ${prio.includes(s.id) ? "sel" : ""}`} onClick={() => toggle(s.id)} aria-pressed={prio.includes(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div>
           <p className="xs dim" style={{ marginTop: 6 }}>Todas as áreas ficam abertas, marcadas ou não. Marcar só dá um empurrão nas sugestões.</p></div>
         <div className="row wrap"><button className="btn pri" onClick={() => done(true)}>Fazer o tour</button><button className="btn" onClick={() => done(false)}>Pular e começar</button></div>
-        <button className="link" style={{ textAlign: "left" }} onClick={() => sheet(<ImportSheet after={() => done(false)} />)}>Já usava a versão anterior? Importar meus dados</button>
+        {state.profile.isAdmin && <button className="link" style={{ textAlign: "left" }} onClick={() => sheet(<ImportSheet after={() => done(false)} />)}>Já usava a versão anterior? Importar meus dados</button>}
         <p className="xs dim">Este app é uma ferramenta de prática e não substitui acompanhamento profissional. Seus registros ficam privados.</p>
       </div>
     </>

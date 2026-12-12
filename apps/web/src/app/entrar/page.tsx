@@ -76,7 +76,7 @@ export default function Login() {
         {mode === "entrar" ? <><button className="link" onClick={() => setMode("criar")}>Criar conta</button><button className="link" onClick={() => setMode("esqueci")}>Esqueci a senha</button></>
           : <button className="link" onClick={() => setMode("entrar")}>Já tenho conta</button>}
       </div>
-      <p className="xs dim">Seus registros são privados. Este app não substitui acompanhamento profissional. <a className="link" href="/sobre/">Sobre</a> · <a className="link" href="/privacidade/">Privacidade</a></p>
+      <p className="xs dim">Seus registros são privados. Este app não substitui acompanhamento profissional. <a className="link" href="/sobre/">Sobre</a> · <a className="link" href="/privacidade/">Privacidade</a> · <a className="link" href="/termos/">Termos</a></p>
     </div></main>
   );
 }

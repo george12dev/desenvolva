@@ -10,7 +10,9 @@ export const metadata: Metadata = {
   description: "Uma jornada para viver com mais liberdade.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
-  appleWebApp: { capable: true, title: "DESENVOLVA", statusBarStyle: "black-translucent" }
+  appleWebApp: { capable: true, title: "DESENVOLVA", statusBarStyle: "black-translucent" },
+  // Google Search Console: prova que o domínio é seu (pedido para publicar o login do Google). Ver docs/OAUTH-GOOGLE.md
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } } : {})
 };
 export const viewport: Viewport = { themeColor: "#0b0f1d", width: "device-width", initialScale: 1, viewportFit: "cover" };
 

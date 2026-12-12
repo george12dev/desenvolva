@@ -244,9 +244,9 @@ function ClassPreview() {
   const top = [...firsts].sort((a, b) => score(b) - score(a)).filter(x => score(x) > 0).slice(0, 2).map(x => x.id);
   return (
     <section className="card classprev" aria-labelledby="classe-t" style={{ marginTop: 26 }}>
-      <div className="hd"><h2 id="classe-t" style={{ fontSize: 18 }}>Mudança de classe</h2><span className="chip">Nível de Aprendiz {c.job.n} / {ADVANCE_AT[0]}</span></div>
+      <div className="hd"><h2 id="classe-t" style={{ fontSize: 18 }}>Mudança de classe</h2><span className="chip">{c.canAdvance ? "Pronto" : `${Math.min(99, Math.round((c.job.n / ADVANCE_AT[0]) * 100))}% do caminho`}</span></div>
       <Bar pct={Math.min(100, (c.job.n / ADVANCE_AT[0]) * 100)} color="var(--violet)" />
-      <p className="sm" style={{ margin: "10px 0 12px" }}>{c.canAdvance ? "Você já pode escolher um caminho." : `No nível ${ADVANCE_AT[0]} de Aprendiz você escolhe um caminho.`} Dá para refazer a escolha uma vez, em até {REPICK_DAYS} dias, sem perder nada.</p>
+      <p className="sm" style={{ margin: "10px 0 12px" }}>{c.canAdvance ? "Você já pode escolher um caminho." : "Continue praticando: quando a barra encher, você escolhe um caminho."} Dá para refazer a escolha uma vez, em até {REPICK_DAYS} dias, sem perder nada.</p>
       <div className="classgrid">{firsts.map(x => (
         <span key={x.id} className={`classmini ${top.includes(x.id) ? "on" : ""}`}><CharacterSprite cls={x} size={36} still /><span><b>{x.name}</b><span className="xs mut">{x.archetype}</span></span></span>
       ))}</div>

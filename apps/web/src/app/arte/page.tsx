@@ -1,7 +1,9 @@
 "use client";
 /* Galeria da arte do jogo: cada classe e cada monstro em 8 direções e em todas as ações (folha de sprites viva).
-   Pública (fica em /sobre/), útil para revisar a arte. */
+   Ferramenta de desenvolvimento: só quem administra vê (antes ficava pública em /sobre/sprites/). */
+import Link from "next/link";
 import { CLASSES, MONSTERS } from "@desenvolva/shared";
+import { useApp } from "@/components/app-context";
 import { CharSprite, MonSprite } from "@/components/pixel";
 import { BODIES, DIRS, SKINS, type Anim } from "@/lib/sprite/rig";
 
@@ -10,6 +12,10 @@ const MON_ANIMS: Anim[] = ["idle", "walk", "attack", "hurt", "die"];
 const NAMES: Record<string, string> = { idle: "Parado", walk: "Andando", attack: "Atacando", hurt: "Ferido", sit: "Sentado", die: "Sumindo" };
 
 export default function Page() {
+  const { state } = useApp();
+  if (!state.profile.isAdmin) return (
+    <main className="auth"><div className="card stack"><h1 style={{ fontSize: 22 }}>Página não encontrada</h1><Link className="btn pri" href="/">Voltar ao início</Link></div></main>
+  );
   return (
     <main style={{ padding: 20, maxWidth: 1200, margin: "0 auto" }}>
       <h1 style={{ fontSize: 26 }}>Arte do jogo</h1>

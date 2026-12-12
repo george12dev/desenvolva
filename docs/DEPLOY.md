@@ -16,7 +16,7 @@ Em **GitHub → Settings → Secrets and variables → Actions**:
 | Variável | `CLOUDFLARE_ACCOUNT_ID` | ID da conta Cloudflare |
 | Variável | `SUPABASE_URL` | `https://SEU-PROJETO.supabase.co` |
 | Variável | `SUPABASE_ANON_KEY` | chave `anon` (pública) |
-| Variável | `CONTACT_EMAIL` | Opcional: e-mail de contato mostrado em `/privacidade/` |
+| Variável | `GOOGLE_SITE_VERIFICATION` | Opcional: código do Google Search Console (só o valor de `content`), para publicar o login do Google. Veja [OAUTH-GOOGLE.md](OAUTH-GOOGLE.md) |
 | Variável | `ADMIN_EMAILS` | e-mails que podem abrir o admin, separados por vírgula |
 
 ## O que cada workflow faz

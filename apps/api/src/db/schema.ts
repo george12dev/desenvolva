@@ -25,6 +25,9 @@ export const profiles = pgTable("profiles", {
   /** Dia (no fuso do usuário) e horários já enviados, "AAAA-MM-DD:12". Sem ":", vale só o primeiro horário (formato antigo). */
   reminderSent: text("reminder_sent").notNull().default(""),
   rpgHidden: boolean("rpg_hidden").notNull().default(false),
+  /** Aceite do uso de dados sensíveis (LGPD, art. 11): quando e qual versão do texto. Sem aceite, o app não abre. */
+  consentAt: timestamp("consent_at", { withTimezone: true, mode: "date" }),
+  consentVersion: smallint("consent_version"),
   createdAt: ts("created_at")
 });
 
@@ -129,6 +132,25 @@ export const appliedRequests = pgTable("applied_requests", {
   userId: uuid("user_id").notNull(),
   createdAt: ts("created_at")
 });
+
+/** Mensagens do formulário "Falar com o responsável" (LGPD: canal com o controlador, sem mostrar e-mail).
+    user_id fica vazio quando quem escreve não está conectado; reply_to só se a pessoa quiser resposta. */
+export const contactMessages = pgTable("contact_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id"),
+  topic: text("topic").notNull(),
+  message: text("message").notNull(),
+  replyTo: text("reply_to"),
+  createdAt: ts("created_at"),
+  handledAt: timestamp("handled_at", { withTimezone: true, mode: "date" })
+}, t => [index("contact_messages_created_idx").on(t.createdAt)]);
+
+/** Contagem anônima de uso: só (dia, evento, quantidade). Nenhum id de pessoa, aparelho ou IP. */
+export const usageCounts = pgTable("usage_counts", {
+  day: text("day").notNull(),
+  event: text("event").notNull(),
+  count: integer("count").notNull().default(0)
+}, t => [primaryKey({ columns: [t.day, t.event] })]);
 
 export const xpTransactions = pgTable("xp_transactions", {
   id: text("id").primaryKey(),
@@ -264,4 +286,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests] as const;
+export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests, contactMessages] as const;

@@ -1,8 +1,7 @@
-/* Moldura das páginas públicas (Sobre e Privacidade), abertas sem login. */
+/* Moldura das páginas públicas (Sobre, Privacidade e Termos), abertas sem login. */
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui";
 
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
 
 export function PublicPage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -14,6 +13,7 @@ export function PublicPage({ title, children }: { title: string; children: React
         <a className="link" href="/entrar/">Entrar</a>
         <a className="link" href="/sobre/">Sobre</a>
         <a className="link" href="/privacidade/">Privacidade</a>
+        <a className="link" href="/termos/">Termos</a>
       </nav>
     </article></main>
   );

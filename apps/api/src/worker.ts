@@ -50,7 +50,8 @@ export default {
   },
   /** Cron (wrangler.toml): envia os lembretes que estão no horário. */
   async scheduled(_ev: ScheduledController, env: Env, ctx: ExecutionContext) {
-    const { db, close } = createPgDb(env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL);
-    ctx.waitUntil(sendDueReminders(db, env).then(r => console.log("lembretes", r)).finally(close));
+    // algumas conexões para os lotes em paralelo dos lembretes
+    const { db, close } = createPgDb(env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL, { max: 4 });
+    ctx.waitUntil(sendDueReminders(db, env).then(r => console.log(JSON.stringify({ msg: "lembretes", ...r }))).finally(close));
   }
 };

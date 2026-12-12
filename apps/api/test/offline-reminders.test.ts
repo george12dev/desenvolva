@@ -175,6 +175,18 @@ describe("envio de push", () => {
     const after = dayPlan(await loadState(db, U4), await getContent(db), day3.getTime());
     expect(after.every(i => i.done)).toBe(true);
     expect((await sendDueReminders(db, env, day3)).sent).toBe(0);
+    // várias pessoas no mesmo horário: lotes em paralelo (aqui de 2) atendem todas, uma vez só
+    const many = Array.from({ length: 5 }, (_, i) => `55555555-5555-4555-8555-00000000000${i}`);
+    for (const id of many) {
+      await db.insert(schema.profiles).values({ id, email: null, timezone: "America/Sao_Paulo", reminder: { enabled: true, time: "19:00", days: [3] } });
+      await db.insert(schema.pushSubscriptions).values({ userId: id, endpoint: `https://push.test/many/${id}`, p256dh, auth });
+    }
+    got.length = 0;
+    const day4 = new Date("2026-12-30T22:10:00Z");
+    const run = await sendDueReminders(db, env, day4, 2);
+    expect(run).toMatchObject({ due: 6, sent: 6, failed: 0 }); // as 5 novas + U4
+    expect(got).toHaveLength(6);
+    expect((await sendDueReminders(db, env, day4, 2)).due).toBe(0);
     globalThis.fetch = realFetch;
   });
 });

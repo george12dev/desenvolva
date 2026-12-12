@@ -59,8 +59,8 @@ export async function pushToUser(db: Db, env: PushEnv, userId: string, msg: Push
   const keys = await vapidKeys(db, env);
   if (!keys) return 0;
   const subs = await db.select().from(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.userId, userId));
-  let ok = 0;
-  for (const s of subs) {
+  // aparelhos da mesma pessoa em paralelo
+  const res = await Promise.all(subs.map(async s => {
     try {
       const req = await buildPushHTTPRequest({
         privateJWK: keys.privateJWK,
@@ -69,11 +69,13 @@ export async function pushToUser(db: Db, env: PushEnv, userId: string, msg: Push
       });
       const r = await fetch(req.endpoint, { method: "POST", headers: req.headers, body: req.body });
       if (r.status === 404 || r.status === 410) await db.delete(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.endpoint, s.endpoint));
-      else if (r.ok) ok++;
+      else if (r.ok) return 1;
       else console.error("push recusado", r.status, await r.text().catch(() => ""));
     } catch (e) {
       console.error("push falhou", e instanceof Error ? e.message : e);
     }
-  }
+    return 0;
+  }));
+  const ok = res.reduce<number>((a, b) => a + b, 0);
   return ok;
 }

@@ -20,9 +20,11 @@ describe("sprites dos personagens", () => {
       const g = drawCharacter({ ...c.palette, hat: c.hat, body, cape: c.tier === 2 }, d, a, 1);
       expect(g.w).toBe(CHAR_W);
       // nada encostado na borda de cima (chapéu ou cabelo cortado)
-      for (let x = 0; x < g.w; x++) expect(g.col[x], `${c.id} ${body} ${d} ${a}`).toBeNull();
+      // (um expect por quadro, não por pixel: milhares de expects passavam dos 5 s no CI)
+      const top = g.col.slice(0, g.w).findIndex(px => px != null);
+      expect(top, `${c.id} ${body} ${d} ${a}`).toBe(-1);
     }
-  });
+  }, 30_000);
   it("o corpo masculino tem ombros mais largos que o feminino, e o neutro fica no meio", () => {
     const m = shoulderWidth(look("aprendiz", "masc")), n = shoulderWidth(look("aprendiz", "neutro")), f = shoulderWidth(look("aprendiz", "fem"));
     expect(m).toBeGreaterThan(f);

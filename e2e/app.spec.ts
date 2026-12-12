@@ -30,13 +30,22 @@ test("a meta de hoje diz qual habilidade cada item treina e quando usar", async 
   await expect(dlg.getByRole("button", { name: "Praticar agora" })).toBeVisible();
 });
 
-test("sinal ! na aba que tem algo para fazer, e some ao abrir", async ({ page }) => {
+test("notificações: o sino junta o que está esperando, numa lista só, e leva até lá", async ({ page }) => {
   await enter(page);
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
-  // em Hoje, a própria aba não tem sinal
-  await expect(nav.getByRole("link", { name: /Hoje/ }).getByRole("img", { name: "a meta de hoje está esperando" })).toHaveCount(0);
+  // nenhuma aba tem "!" agora
+  await expect(nav.locator(".hot-mark")).toHaveCount(0);
+  // em Hoje, a meta de hoje não precisa de aviso
+  await page.getByRole("button", { name: /^Notificações/ }).click();
+  await expect(page.getByRole("dialog")).not.toContainText("A meta de hoje está esperando");
+  await expect(page.getByRole("dialog")).toContainText("Lembrete no celular");
+  await page.keyboard.press("Escape");
   await nav.getByRole("link", { name: /Praticar/ }).click();
-  await expect(nav.getByRole("link", { name: /Hoje/ }).getByRole("img", { name: "a meta de hoje está esperando" })).toBeVisible();
+  // a conversa da Nina (e, se o dia ainda não começou, a meta de hoje) estão na lista; cada linha leva até lá
+  await page.getByRole("button", { name: "Notificações: há algo esperando por você" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /Instrutora Nina quer falar com você/ }).click();
+  await expect(page).toHaveURL(/\/mapa\/$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("concluir a missão sugerida concede XP", async ({ page }) => {
@@ -198,7 +207,6 @@ test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page 
   await enter(page);
   await page.goto("/jornada/?tab=ficha&win=equipamento"); // endereço antigo: vai para Personagem › Mochila
   await expect(page).toHaveURL(/tab=mochila/);
-  await page.getByText("Itens", { exact: true }).click();
   await page.getByRole("button", { name: /Bastão de Aprendiz/ }).last().click();
   const dlg = page.getByRole("dialog");
   if (await dlg.getByRole("button", { name: "Guardar" }).isVisible()) await dlg.getByRole("button", { name: "Guardar" }).click();
@@ -243,7 +251,7 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await expect(page.getByRole("heading", { name: "Mudança de classe" })).toBeVisible();
 });
 
-test("personagem: mochila com o que foi ganho, Kit de bolso e Bestiário em abas; Mapa na barra", async ({ page }) => {
+test("personagem: três abas (Mochila sem abas dentro, Kit de bolso, Bestiário); Mapa na barra", async ({ page }) => {
   await enter(page);
   await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
@@ -254,13 +262,13 @@ test("personagem: mochila com o que foi ganho, Kit de bolso e Bestiário em abas
   if (await none.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await none.click();
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Personagem/ }).click();
   await expect(page.getByRole("tab", { name: "Mochila", selected: true })).toBeVisible();
-  await page.getByRole("tab", { name: "Equip", exact: true }).click();
+  await expect(page.getByRole("tab")).toHaveCount(3);
   await expect(page.getByRole("button", { name: /Bastão de Aprendiz/ }).first()).toBeVisible();
-  await page.getByRole("tab", { name: "Diversos" }).click();
+  await expect(page.getByRole("heading", { name: "Lembranças" })).toBeVisible();
   await page.getByRole("button", { name: /Pegada de Viajante, quantidade \d+/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Cai sempre que você concluir uma missão");
   await page.keyboard.press("Escape");
-  await page.getByRole("tab", { name: "Kit", exact: true }).click();
+  await page.getByRole("tab", { name: "Kit de bolso" }).click();
   await expect(page.getByTestId("pocket-kit")).toBeVisible();
   await page.getByRole("tab", { name: "Bestiário" }).click();
   await expect(page.getByRole("button", { name: "Um monstro apareceu agora" })).toBeVisible();
@@ -327,7 +335,7 @@ test("galeria da arte: classes e monstros animados em 8 direções", async ({ pa
   await expect(page.getByRole("img", { name: "Monstro: Holofote" })).toHaveCount(13);
 });
 
-for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/laboratorio/", "/mapa/", "/jornada/", "/jornada/?tab=kit", "/jornada/?tab=bestiario", "/jornada/?tab=conquistas", "/biblioteca/", "/evolucao/", "/perfil/"]) {
+for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/laboratorio/", "/mapa/", "/jornada/", "/jornada/?tab=kit", "/jornada/?tab=bestiario", "/biblioteca/", "/evolucao/", "/perfil/"]) {
   test(`acessibilidade sem violações: ${path}`, async ({ page }) => {
     await enter(page);
     await page.goto(path);

@@ -1,17 +1,10 @@
 "use client";
-/* Mochila: inventário em abas, como nos RPGs clássicos (Equipamento, Cartas, Diversos).
+/* Mochila › Lembranças: o que cai de cada coisa registrada.
    Tudo vem do que você já registrou. Nada é sorteado, comprado ou gasto, e nada dá bônus de XP. */
-import { useState } from "react";
-import { EQUIP_SLOTS, ITEMS, MONSTER_BY_ID, bagDrops, type Drop, type DropRecord } from "@desenvolva/shared";
+import { MONSTER_BY_ID, bagDrops, type Drop, type DropRecord } from "@desenvolva/shared";
 import { useApp } from "./app-context";
-import { DropIcon, ItemIcon } from "./pixel";
-import { TabPanel, Tabs } from "./tabs";
-import { ItemSheet } from "./equipment";
-import { LearningCard } from "./bestiary";
-import { Icon, fmtD } from "./ui";
-
-type BagTab = "equip" | "cartas" | "diversos";
-const TABS: [BagTab, string][] = [["equip", "Equip"], ["cartas", "Cartas"], ["diversos", "Diversos"]];
+import { DropIcon } from "./pixel";
+import { fmtD } from "./ui";
 
 function DropSheet({ drop, records }: { drop: Drop; records: DropRecord[] }) {
   const { ACT, MP, state } = useApp();
@@ -52,39 +45,21 @@ function Cell({ onClick, label, qty, children, dim }: { onClick: () => void; lab
   );
 }
 
+/** Lembranças: o que cai de cada coisa que você faz. Itens ficam no Equipamento e cartas no Bestiário. */
 export function BagPanel() {
   const { state, sheet } = useApp();
-  const [tab, setTab] = useState<BagTab>("equip");
-  const owned = ITEMS.filter(i => state.rpg.items[i.id]);
-  const equipped = new Set(EQUIP_SLOTS.map(s => state.rpg.equipment[s.id]).filter(Boolean));
-  const cards = Object.entries(state.rpg.cards).map(([mid, tid]) => ({ mid, rec: state.rpg.thoughts.find(t => t.id === tid) })).filter(c => c.rec && MONSTER_BY_ID[c.mid]);
   const drops = bagDrops(state);
-  const total = owned.length + cards.length + drops.reduce((a, d) => a + d.qty, 0);
   return (
-    <section className="card win" aria-labelledby="win-mochila">
-      <div className="row between" style={{ marginBottom: 10 }}>
-        <h2 id="win-mochila" className="win-t"><Icon n="bag" />Mochila</h2>
-        <span className="chip">{total} {total === 1 ? "coisa guardada" : "coisas guardadas"}</span>
-      </div>
-      <Tabs value={tab} onChange={setTab} items={TABS} label="Abas da mochila" />
-      <TabPanel key={tab} tab={tab} label={TABS.find(t => t[0] === tab)![1]}>
-        {tab === "equip" && (owned.length ? <Grid>{owned.map(i => (
-          <Cell key={i.id} label={i.name + (equipped.has(i.id) ? " (equipado)" : "")} onClick={() => sheet(<ItemSheet id={i.id} />)}>
-            <ItemIcon slot={i.slot} color={i.color} size={36} />{equipped.has(i.id) && <span className="eq" aria-hidden>E</span>}
+    <section aria-labelledby="win-mochila">
+      <h2 id="win-mochila" className="sec-t" style={{ margin: "22px 0 10px" }}>Lembranças</h2>
+      {drops.length ? <Grid>{drops.map(d => {
+        const m = d.drop.monsterId ? MONSTER_BY_ID[d.drop.monsterId] : null;
+        return (
+          <Cell key={d.drop.id} label={d.drop.name} qty={d.qty} onClick={() => sheet(<DropSheet drop={d.drop} records={d.records} />)}>
+            <DropIcon shape={d.drop.shape} color={d.drop.color} accent={m?.look.accent} size={36} />
           </Cell>
-        ))}</Grid> : <p className="sm mut">Nenhum item ainda. O primeiro chega com o seu primeiro passo.</p>)}
-        {tab === "cartas" && (cards.length ? <div className="stack" style={{ gap: 8 }}>{cards.map(c => <LearningCard key={c.mid} monsterId={c.mid} rec={c.rec!} small />)}</div>
-          : <p className="sm mut">Sem cartas ainda. Vença um monstro no Bestiário e a carta dele, com a sua resposta, fica guardada aqui.</p>)}
-        {tab === "diversos" && (drops.length ? <Grid>{drops.map(d => {
-          const m = d.drop.monsterId ? MONSTER_BY_ID[d.drop.monsterId] : null;
-          return (
-            <Cell key={d.drop.id} label={d.drop.name} qty={d.qty} onClick={() => sheet(<DropSheet drop={d.drop} records={d.records} />)}>
-              <DropIcon shape={d.drop.shape} color={d.drop.color} accent={m?.look.accent} size={36} />
-            </Cell>
-          );
-        })}</Grid> : <p className="sm mut">Aqui caem lembranças de tudo o que você faz: uma Folha Serena a cada mindfulness, um Fragmento de Coragem a cada experimento, a lembrança de cada monstro vencido.</p>)}
-      </TabPanel>
-      <p className="xs dim" style={{ marginTop: 12 }}>Nada aqui é sorteado, comprado ou gasto. Itens não dão bônus de XP.</p>
+        );
+      })}</Grid> : <p className="sm mut">Aqui caem lembranças de tudo o que você faz: uma Folha Serena a cada mindfulness, um Fragmento de Coragem a cada experimento, a lembrança de cada monstro vencido.</p>}
     </section>
   );
 }

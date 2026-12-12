@@ -9,6 +9,7 @@ import { CharSprite, CharacterSprite } from "./pixel";
 import { useAppearance } from "@/lib/appearance";
 import { SKINS, type Body } from "@/lib/sprite/rig";
 import { useGear } from "./equipment";
+import { Attributes } from "./ficha";
 import { Bar, Icon, fmtD } from "./ui";
 
 export function useChar() {
@@ -73,10 +74,24 @@ export function CharacterPanel() {
       </div>
       {c.canAdvance && <button className="btn pri full" style={{ marginTop: 14 }} onClick={() => sheet(<ClassChoice />)}><Icon n="spark" />{c.cls.tier === 0 ? "Escolher minha classe" : "Escolher a segunda classe"}</button>}
       {c.canRepick && <p className="xs mut" style={{ marginTop: 12 }}>Mudou de ideia? Você pode <button className="link xs" onClick={() => sheet(<ClassChoice repick />)}>refazer a escolha uma vez</button> até {fmtD(c.repickUntil)}.</p>}
-      <AppearancePicker cls={c.cls} />
-      <p className="xs dim" style={{ marginTop: 12 }}>Toda prática vale igual para qualquer classe. A classe muda a história e o visual, nunca o que você pode fazer.</p>
+      <div className="row wrap" style={{ marginTop: 14, gap: 8 }}>
+        <button type="button" className="btn sm" onClick={() => sheet(<AppearanceSheet />)}><Icon n="user" />Aparência</button>
+        <button type="button" className="btn sm" onClick={() => sheet(<AttributesSheet />)}><Icon n="chart" />Atributos</button>
+        <Link className="btn sm" href="/evolucao/"><Icon n="step" />Evolução</Link>
+      </div>
     </div>
   );
+}
+
+/** Aparência numa janela própria, para a ficha ficar curta. */
+function AppearanceSheet() {
+  const c = useChar();
+  return (<><h2>Aparência</h2><p className="mut sm" style={{ margin: "6px 0 4px" }}>Toda prática vale igual para qualquer classe. A classe e a aparência mudam só o visual.</p><AppearancePicker cls={c.cls} /></>);
+}
+
+/** Os seis atributos, numa janela (antes ficavam numa aba "Conquistas" junto com regiões e níveis). */
+function AttributesSheet() {
+  return <Attributes title="Atributos" />;
 }
 
 const BODY_NAMES: [Body, string][] = [["masc", "Masculino"], ["neutro", "Neutro"], ["fem", "Feminino"]];

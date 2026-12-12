@@ -1,6 +1,6 @@
 # Receber a recompensa conclui a missão
 
-> Status: feita · Data: 2026-12-12 · PR: #
+> Status: feita · Data: 2026-12-12 · PR: #59
 
 ## Por quê
 "A próxima conversa da Instrutora Nina, depois de receber a recompensa, não faz nada. O ideal era concluir a missão e pronto."

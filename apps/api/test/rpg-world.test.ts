@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { beforeAll, describe, expect, it } from "vitest";
-import { bossHp, charInfo, seedItems, type UserState } from "@desenvolva/shared";
+import { bossHp, seedItems, type UserState } from "@desenvolva/shared";
 import { createApp } from "../src/app";
 import * as schema from "../src/db/schema";
 import type { Db } from "../src/db";
@@ -57,7 +57,6 @@ describe("chefes", () => {
     expect(r.json.rpg.items).toContain("botas-vale");
     const s = await state();
     expect(s.rpg.bosses[0].defeatedTs).toBeGreaterThan(0);
-    expect(charInfo(s).needsBoss).toBe(false);
   });
   it("desistir de um chefe mantém itens e XP", async () => {
     const xp = (await state()).xp.length;

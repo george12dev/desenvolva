@@ -2,11 +2,10 @@
 /* Chefes e mentores. Um chefe é uma situação real que VOCÊ escolhe, dividida em degraus.
    A "vida" do chefe são degraus, nunca o quanto de ansiedade você sentiu. Nada aqui tem prazo. */
 import { useState } from "react";
-import { ADVANCE_AT, BOSS_TEMPLATES, CLASSES, CLASS_BY_ID, DROP_BY_ID, ITEMS, MENTORS, MENTOR_BY_ID, MONSTERS, ITEM_BY_ID, bossHp, mentorsFor, questStatus, REPICK_DAYS, skillPoints, type Boss, type Mentor } from "@desenvolva/shared";
+import { ADVANCE_AT, BOSS_TEMPLATES, CLASSES, CLASS_BY_ID, ITEMS, MENTORS, MENTOR_BY_ID, MONSTERS, ITEM_BY_ID, bossHp, mentorsFor, questStatus, REPICK_DAYS, skillPoints, type Boss, type Mentor } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ClassChoice, useChar } from "./character";
-import { GearTips } from "./equipment";
 import { BossSprite, CharacterSprite, DropIcon, ItemIcon, MentorSprite, MonsterSprite } from "./pixel";
 import { ThoughtSheet } from "./bestiary";
 import { Bar, Icon } from "./ui";
@@ -63,7 +62,7 @@ export function MentorSheet({ id }: { id: string }) {
       })}</div>
       <div className="note row" style={{ margin: "14px 0", alignItems: "center" }}>
         <ItemIcon slot={reward.slot} color={reward.color} size={40} locked={!st.done} />
-        <span className="sm">{st.done ? <>Você ganhou <b>{reward.name}</b>. Está no seu equipamento.</> : <>No fim: <b>{reward.name}</b>.</>}</span>
+        <span className="sm">{st.done ? <>Você ganhou <b>{reward.name}</b>. Já está no visual do seu personagem.</> : <>No fim: <b>{reward.name}</b>.</>}</span>
       </div>
       {!st.started && busy && <p className="note sm" style={{ marginBottom: 10 }}>Você já tem {ACTIVE_SOFT_MAX} missões em andamento. Focar em poucas costuma ajudar; dá para aceitar esta mesmo assim.</p>}
       {!st.started && <button className={`btn full ${busy ? "" : "pri"}`} onClick={() => run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missão de ${m.name} aceita.`)}>{busy ? "Aceitar mesmo assim" : "Aceitar a missão"}</button>}
@@ -162,7 +161,6 @@ export function StepSheet({ boss, index }: { boss: Boss; index: number }) {
       <p className="xs mut">{boss.title} · degrau {index + 1}</p>
       <h2>{step.text}</h2>
       <p className="mut sm" style={{ margin: "6px 0 4px" }}>Vale ir com ansiedade. O que conta é tentar e olhar o que aconteceu de verdade. Se o degrau parecer grande demais, tudo bem escolher outro chefe com degraus menores.</p>
-      <GearTips context="experiment" />
       <div className="stack" style={{ marginTop: 14 }}>
         <label className="f">O que você previa que ia acontecer?<textarea value={prediction} onChange={e => setPrediction(e.target.value)} maxLength={1000} required /></label>
         <label className="f">O que aconteceu de fato? (opcional)<textarea value={facts} onChange={e => setFacts(e.target.value)} maxLength={2000} /></label>
@@ -179,14 +177,12 @@ export function BossSheet({ id }: { id: string }) {
   const { state, sheet, run, closeSheet } = useApp();
   const names = useRegionNames();
   const color = useBossColor();
-  const c = useChar();
   const [confirm, setConfirm] = useState(false);
   const b = state.rpg.bosses.find(x => x.id === id);
   if (!b) return <p className="mut">Este chefe não existe mais.</p>;
   const hp = bossHp(b);
   const cur = b.defeatedTs ? -1 : b.steps.findIndex(s => !s.doneTs);
   const loot = ITEMS.filter(i => i.source.k === "boss" && i.source.region === b.region);
-  const pedra = DROP_BY_ID.pedra;
   const near = MONSTERS.filter(m => m.regions.includes(b.region)).slice(0, 3);
   const drop = () => run(api(`/rpg/bosses/${b.id}`, { method: "DELETE" }), "Chefe deixado de lado. O que você ganhou fica.").then(ok => ok && closeSheet());
   return (
@@ -213,11 +209,9 @@ export function BossSheet({ id }: { id: string }) {
       ))}</div>
       <p className="xs dim" style={{ marginTop: 8 }}>Degrau grande demais? Tudo bem escolher outro chefe com degraus menores. Voltar a um degrau já enfrentado também conta.</p>
 
-      {(loot.length > 0 || c.needsBoss) && <div className="card flat bossloot">
+      {loot.length > 0 && <div className="card flat bossloot">
         <h3 style={{ fontSize: 15, marginBottom: 8 }}>Ao vencer o chefe</h3>
-        {loot.map(i => <div key={i.id} className="row" style={{ alignItems: "center", gap: 10 }}><ItemIcon slot={i.slot} color={i.color} size={32} /><span className="sm">{i.name}{i.sockets ? ` [${i.sockets}]` : ""}</span></div>)}
-        {c.needsBoss && <p className="sm" style={{ marginTop: 6 }}><Icon n="spark" /> Libera a segunda classe.</p>}
-        {pedra && <p className="xs mut" style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}><DropIcon shape={pedra.shape} color={pedra.color} size={20} /> Cada degrau enfrentado deixa uma {pedra.name} na mochila.</p>}
+        {loot.map(i => <div key={i.id} className="row" style={{ alignItems: "center", gap: 10 }}><ItemIcon slot={i.slot} color={i.color} size={32} /><span className="sm">{i.name}, uma peça nova no seu visual</span></div>)}
       </div>}
 
       {near.length > 0 && <div style={{ marginTop: 16 }}>
@@ -244,9 +238,9 @@ function ClassPreview() {
   const top = [...firsts].sort((a, b) => score(b) - score(a)).filter(x => score(x) > 0).slice(0, 2).map(x => x.id);
   return (
     <section className="card classprev" aria-labelledby="classe-t" style={{ marginTop: 26 }}>
-      <div className="hd"><h2 id="classe-t" style={{ fontSize: 18 }}>Mudança de classe</h2><span className="chip">{c.canAdvance ? "Pronto" : `${Math.min(99, Math.round((c.job.n / ADVANCE_AT[0]) * 100))}% do caminho`}</span></div>
+      <div className="hd"><h2 id="classe-t" style={{ fontSize: 18 }}>Escolha de classe</h2><span className="chip">{c.canAdvance ? "Pronto" : `${Math.min(99, Math.round((c.job.n / ADVANCE_AT[0]) * 100))}% do caminho`}</span></div>
       <Bar pct={Math.min(100, (c.job.n / ADVANCE_AT[0]) * 100)} color="var(--violet)" />
-      <p className="sm" style={{ margin: "10px 0 12px" }}>{c.canAdvance ? "Você já pode escolher um caminho." : "Continue praticando: quando a barra encher, você escolhe um caminho."} Dá para refazer a escolha uma vez, em até {REPICK_DAYS} dias, sem perder nada.</p>
+      <p className="sm" style={{ margin: "10px 0 12px" }}>{c.canAdvance ? "Você já pode escolher um caminho." : `Continue praticando: no Nível ${c.classOpensAt} você escolhe um caminho.`} Dá para refazer a escolha uma vez, em até {REPICK_DAYS} dias, sem perder nada.</p>
       <div className="classgrid">{firsts.map(x => (
         <span key={x.id} className={`classmini ${top.includes(x.id) ? "on" : ""}`}><CharacterSprite cls={x} size={36} still /><span><b>{x.name}</b><span className="xs mut">{x.archetype}</span></span></span>
       ))}</div>
@@ -267,13 +261,13 @@ export function WorldPanel({ scene = true }: { scene?: boolean } = {}) {
       {scene && <TrainingGround />}
       <QuestLog />
       <h2 id="mentores" className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
-      <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem uma missão de três tarefas curtas, sem prazo, que termina num item. Comece pelo Campo de Treino.</p>
+      <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem uma missão de três tarefas curtas, sem prazo, que termina numa peça nova para o seu visual. Comece pelo Campo de Treino.</p>
       <Mentors />
       <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
         <h2 id="chefes" className="sec-t" style={{ margin: 0 }}>Chefes</h2>
         <button className="btn sm" onClick={() => sheet(<NewBossSheet />)}><Icon n="plus" />Escolher um chefe</button>
       </div>
-      <p className="mut sm" style={{ marginBottom: 12 }}>Um chefe é uma situação real que você escolhe, dividida em degraus. A vida dele são os degraus que faltam, não o que você sente.{c.needsBoss ? " Vencer um chefe libera a segunda classe." : ""}</p>
+      <p className="mut sm" style={{ marginBottom: 12 }}>Um chefe é uma situação real que você escolhe, dividida em degraus. A vida dele são os degraus que faltam, não o que você sente.</p>
       {bosses.length ? <div className="list">{bosses.map(b => (
         <button key={b.id} className="li" onClick={() => sheet(<BossSheet id={b.id} />)}>
           <span className="ic" style={{ width: 44, height: 44 }}><BossSprite color={bossColor(b.region)} size={40} label="" /></span>

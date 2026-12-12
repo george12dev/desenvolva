@@ -7,7 +7,6 @@ import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { MonsterSprite } from "./pixel";
 import { Icon, ago } from "./ui";
-import { GearTips } from "./equipment";
 
 /** Carta: o monstro e a sua resposta a ele. */
 export function LearningCard({ monsterId, rec, small }: { monsterId: string; rec: ThoughtRecord; small?: boolean }) {
@@ -25,11 +24,8 @@ export function LearningCard({ monsterId, rec, small }: { monsterId: string; rec
   );
 }
 
-/** Carta grande (Bestiário): o monstro e, como efeito, a sua resposta.
-    Mostra também em que item ela está encaixada. */
+/** Carta grande (Bestiário): o monstro e, como efeito, a sua resposta, para reler quando ele voltar. */
 function BigCard({ m, rec, wins }: { m: Monster; rec: ThoughtRecord; wins: number }) {
-  const { state } = useApp();
-  const where = Object.entries(state.rpg.sockets).filter(([, mid]) => mid === m.id).map(([k]) => ITEM_BY_ID[k.split(":")[0]]).filter(Boolean);
   return (
     <figure className="bigcard" style={{ ["--mc" as string]: m.look.body }}>
       <div className="in">
@@ -38,7 +34,6 @@ function BigCard({ m, rec, wins }: { m: Monster; rec: ThoughtRecord; wins: numbe
         <figcaption>
           <span className="xs mut">{m.pattern}</span>
           <span className="effect"><span className="lab">Efeito da carta · sua resposta</span><q>{rec.response}</q><span className="xs mut">{KIND_LABEL[rec.kind] ?? KIND_LABEL.visao}</span></span>
-          <span className="xs mut">{where.length ? `Encaixada em: ${where.map(i => i!.name).join(", ")}` : "Ainda não encaixada. Itens com encaixe, em Equipar, recebem cartas."}</span>
         </figcaption>
       </div>
     </figure>
@@ -108,7 +103,6 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
       </div>
       <p className="mut sm">{m.desc}</p>
       {!monsterId && <button className="link sm" onClick={() => setMid("")}>Trocar de monstro</button>}
-      <GearTips context="thought" />
       <div className="stack" style={{ marginTop: 14 }}>
         <Step n={1} title="O pensamento">
           <label className="f">O que passou na sua cabeça? Pode pular.

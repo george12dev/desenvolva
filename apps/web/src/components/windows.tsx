@@ -1,13 +1,13 @@
 "use client";
 /* As antigas "janelas" do personagem viraram lugares fixos: o Mapa (NPCs, missões e chefes) e as abas do
-   Personagem (Equipamento e Mochila, Kit de bolso, Bestiário, Conquistas). Não há mais barra de janelas por cima
+   Personagem (Kit de bolso e Bestiário). Não há mais barra de janelas por cima
    das páginas: um caminho para cada coisa. `useWindows().show(id)` e links antigos com `?win=` levam ao lugar novo. */
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 export const WINDOWS = [
-  { id: "mochila", label: "Mochila", href: "/jornada/?tab=mochila" },
-  { id: "equipamento", label: "Equipamento", href: "/jornada/?tab=mochila" },
+  { id: "mochila", label: "Personagem", href: "/jornada/" },
+  { id: "equipamento", label: "Personagem", href: "/jornada/" },
   { id: "habilidades", label: "Kit de bolso", href: "/jornada/?tab=kit" },
   { id: "bestiario", label: "Bestiário", href: "/jornada/?tab=bestiario" },
   { id: "missoes", label: "Missões", href: "/mapa/#chefes" },

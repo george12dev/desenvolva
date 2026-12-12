@@ -2,19 +2,18 @@
 /* Personagem: ficha (classe, nível de base e de classe) e escolha de classe. */
 import { useState } from "react";
 import Link from "next/link";
-import { ADVANCE_AT, AREAS, CLASS_BY_ID, charInfo, levelInfo, type RpgClass } from "@desenvolva/shared";
+import { AREAS, CLASS_BY_ID, charInfo, type RpgClass } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { CharSprite, CharacterSprite } from "./pixel";
 import { useAppearance } from "@/lib/appearance";
 import { SKINS, type Body } from "@/lib/sprite/rig";
-import { useGear } from "./equipment";
-import { Attributes } from "./ficha";
+import { LookPanel, useGear } from "./equipment";
 import { Bar, Icon, fmtD } from "./ui";
 
 export function useChar() {
-  const { state, content } = useApp();
-  return { ...charInfo(state), title: levelInfo(state, content.levels), hidden: state.profile.rpgHidden };
+  const { state } = useApp();
+  return { ...charInfo(state), hidden: state.profile.rpgHidden };
 }
 
 /** Faixa compacta do Início: personagem, níveis e um aviso quando há classe para escolher. */
@@ -40,44 +39,32 @@ export function CharStrip() {
   );
 }
 
-function Meter({ label, lv, pct, toNext, color, cap }: { label: string; lv: number; pct: number; toNext: number; color: string; cap: number }) {
-  return (
-    <div className="meter">
-      <div className="row between"><span className="sm mut">{label}</span><b>Nv {lv}<span className="xs mut"> / {cap}</span></b></div>
-      <Bar pct={pct} color={color} />
-      <span className="xs dim">{toNext ? `${toNext} XP até o próximo nível` : "Nível máximo desta etapa"}</span>
-    </div>
-  );
-}
-
-/** Ficha do personagem (Jornada › Ficha). */
+/** Ficha do personagem: classe, o Nível (o único número) e as peças ganhas. */
 export function CharacterPanel() {
   const { sheet } = useApp();
   const c = useChar();
   const gear = useGear();
-  const first = c.cls.tier === 2 && CLASS_BY_ID[c.cls.parent ?? ""];
   return (
     <div className="card charsheet">
       <div className="charhead">
         <div className="stage"><CharacterSprite cls={c.cls} size={128} gear={gear} /></div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p className="xs mut">{c.cls.tier === 0 ? "Começo da jornada" : c.cls.tier === 1 ? "Primeira classe" : `Segunda classe${first ? `, depois de ${first.name}` : ""}`}</p>
+          <p className="xs mut">{c.cls.tier === 0 ? "Começo da jornada" : "Sua classe"}</p>
           <h2 style={{ fontSize: 26 }}>{c.cls.name}</h2>
-          <p className="mut sm">{c.cls.archetype}. Título: <b style={{ color: "var(--ink)", fontWeight: 500 }}>{c.title.cur.name}</b></p>
-          <div className="stack" style={{ gap: 12, marginTop: 14 }}>
-            <Meter label="Nível de base" lv={c.base.n} pct={c.base.pct} toNext={c.base.toNext} color="var(--gold)" cap={99} />
-            <Meter label={`Nível de ${c.cls.name}`} lv={c.job.n} pct={c.job.pct} toNext={c.job.toNext} color={c.cls.palette.accent} cap={c.cls.tier === 0 ? 10 : c.cls.tier === 1 ? 50 : 70} />
+          <p className="mut sm">{c.cls.archetype}.</p>
+          <div className="meter" style={{ marginTop: 14 }}>
+            <div className="row between"><span className="sm mut">Nível</span><b>{c.base.n}</b></div>
+            <Bar pct={c.base.pct} color="var(--gold)" />
+            <span className="xs dim">{c.base.toNext ? `${c.base.toNext} XP até o nível ${c.base.n + 1}` : "Nível máximo"}</span>
           </div>
         </div>
       </div>
-      <div className="row wrap" style={{ marginTop: 14, gap: 8 }}>
-        {c.cls.tier < 2 && !c.canAdvance && (c.needsBoss && c.job.n >= ADVANCE_AT[1] ? <span className="chip">Vença um chefe para liberar a segunda classe</span> : <span className="chip">Próxima classe no nível {ADVANCE_AT[c.cls.tier]}</span>)}
-      </div>
-      {c.canAdvance && <button className="btn pri full" style={{ marginTop: 14 }} onClick={() => sheet(<ClassChoice />)}><Icon n="spark" />{c.cls.tier === 0 ? "Escolher minha classe" : "Escolher a segunda classe"}</button>}
+      {c.cls.tier === 0 && !c.canAdvance && <div className="row wrap" style={{ marginTop: 14, gap: 8 }}><span className="chip">Escolha de classe no Nível {c.classOpensAt}</span></div>}
+      {c.canAdvance && <button className="btn pri full" style={{ marginTop: 14 }} onClick={() => sheet(<ClassChoice />)}><Icon n="spark" />Escolher minha classe</button>}
       {c.canRepick && <p className="xs mut" style={{ marginTop: 12 }}>Mudou de ideia? Você pode <button className="link xs" onClick={() => sheet(<ClassChoice repick />)}>refazer a escolha uma vez</button> até {fmtD(c.repickUntil)}.</p>}
+      <LookPanel />
       <div className="row wrap" style={{ marginTop: 14, gap: 8 }}>
         <button type="button" className="btn sm" onClick={() => sheet(<AppearanceSheet />)}><Icon n="user" />Aparência</button>
-        <button type="button" className="btn sm" onClick={() => sheet(<AttributesSheet />)}><Icon n="chart" />Atributos</button>
         <Link className="btn sm" href="/evolucao/"><Icon n="step" />Evolução</Link>
       </div>
     </div>
@@ -88,11 +75,6 @@ export function CharacterPanel() {
 function AppearanceSheet() {
   const c = useChar();
   return (<><h2>Aparência</h2><p className="mut sm" style={{ margin: "6px 0 4px" }}>Toda prática vale igual para qualquer classe. A classe e a aparência mudam só o visual.</p><AppearancePicker cls={c.cls} /></>);
-}
-
-/** Os seis atributos, numa janela (antes ficavam numa aba "Conquistas" junto com regiões e níveis). */
-function AttributesSheet() {
-  return <Attributes title="Atributos" />;
 }
 
 const BODY_NAMES: [Body, string][] = [["masc", "Masculino"], ["neutro", "Neutro"], ["fem", "Feminino"]];
@@ -146,9 +128,9 @@ export function ClassChoice({ repick }: { repick?: boolean }) {
   };
   return (
     <>
-      <p className="xs mut">{repick ? "Reescolha única" : c.cls.tier === 0 ? "Nível 10 de Aprendiz" : `Nível ${c.job.n} de ${c.cls.name}`}</p>
+      <p className="xs mut">{repick ? "Reescolha única" : "Fim do tempo de Aprendiz"}</p>
       <h2>{repick ? "Refazer a escolha" : "Escolha sua classe"}</h2>
-      <p className="mut sm" style={{ margin: "6px 0 14px" }}>Toda classe pode praticar tudo e aprender a árvore inteira. Escolha pela história que combina com você. {repick ? "Esta é a única reescolha." : "A escolha é para valer, sem troca depois (só uma reescolha nos primeiros 7 dias)."}</p>
+      <p className="mut sm" style={{ margin: "6px 0 14px" }}>Toda classe pode praticar tudo. A classe muda a história, o visual e o mestre que te guia. Escolha pela que combina com você. {repick ? "Esta é a única reescolha." : "A escolha é para valer, sem troca depois (só uma reescolha nos primeiros 7 dias)."}</p>
       <div className="classgrid" role="group" aria-label="Classes disponíveis">{options.map(o => <ClassCard key={o.id} cls={o} sel={o.id === pick} onPick={() => setPick(o.id)} />)}</div>
       {sel && <div className="card flat" style={{ marginTop: 14 }}>
         <div className="row" style={{ alignItems: "flex-start" }}>

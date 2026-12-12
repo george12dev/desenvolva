@@ -45,7 +45,7 @@ describe("personagem", () => {
   it("não deixa escolher classe antes do nível 10 de Aprendiz", async () => {
     const r = await call("POST", "/v1/rpg/class", { classId: "andarilho" });
     expect(r.status).toBe(409);
-    expect(r.json.error).toMatch(/nível de classe 10/);
+    expect(r.json.error).toMatch(/escolha de classe abre no Nível \d+/);
   });
   it("uma ação avisa a subida de nível e quando a classe fica disponível", async () => {
     await addXp(jobXp(10) - 300 - 5);
@@ -80,21 +80,15 @@ describe("personagem", () => {
   it("não existe troca livre de classe", async () => {
     expect((await call("POST", "/v1/rpg/class", { classId: "erudito" })).status).toBe(422);
   });
-  it("avança para a segunda classe no nível 40 e guarda o nível final da primeira", async () => {
+  it("não há segunda classe: nem no nível 40, nem depois de vencer um chefe", async () => {
     await addXp(jobXp(42));
-    const blocked = await call("POST", "/v1/rpg/class", { classId: "paladino" });
-    expect(blocked.status).toBe(409);
-    expect(blocked.json.error).toMatch(/chefe/);
+    expect(charInfo(await state()).canAdvance).toBe(false);
     const b = await call("POST", "/v1/rpg/bosses", { region: "jardim", title: "Aceitar elogio", steps: ["um", "dois", "três"] });
     for (const i of [0, 1, 2]) expect((await call("POST", `/v1/rpg/bosses/${b.json.id}/steps/${i}`, { prediction: "vai dar errado" })).status).toBe(200);
     const r = await call("POST", "/v1/rpg/class", { classId: "paladino" });
-    expect(r.status).toBe(200);
-    const s = await state();
-    expect(s.rpg.character.firstClassId).toBe("guardiao");
-    expect(s.rpg.character.firstClassLevel).toBeGreaterThanOrEqual(42);
-    const i = charInfo(s);
-    expect(i.cls.tier).toBe(2);
-    expect(i.skillPoints).toBe(9 + (s.rpg.character.firstClassLevel! - 1));
+    expect(r.status).toBe(409);
+    expect(r.json.error).toMatch(/já está escolhida/);
+    expect((await state()).rpg.character.classId).toBe("guardiao");
   });
   it("esconde o RPG pelo perfil e apaga o personagem junto com a conta", async () => {
     await call("PATCH", "/v1/me", { rpgHidden: true });

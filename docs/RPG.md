@@ -2,6 +2,20 @@
 
 Design completo: documento "DESENVOLVA — Camada RPG (design)". Este arquivo resume as regras que o código segue.
 
+## RPG enxuto (2026-12-12)
+
+O RPG foi enxugado para ficar só com o que leva a uma prática real e uma camada leve de identidade.
+Análise e motivos: documento "RPG do Desenvolva: o que manter e o que retirar". Nada foi apagado do banco:
+tabelas, rotas e itens ganhos continuam; só deixaram de aparecer.
+
+- **Fica:** Nível (único número), Kit de bolso, monstrinhos e Bestiário com as cartas, chefes, NPCs e Diário de missões, Mapa, primeira classe, aparência, sprites (congelados), RPG discreto.
+- **Escondido:** atributos ("Áreas praticadas") e conquistas só na Evolução; modo jogo só liga no Perfil (o Mapa mostra apenas "Voltar ao mapa simples" quando está ligado).
+- **Saiu da tela:** Mochila (lembranças), tela de equipar com espaços, dicas de item e encaixe de cartas (o Álbum de Cartas segue sendo ganho, como visual), segunda classe e nível de classe, títulos (níveis com nome) e regiões com cadeado com o RPG visível.
+- **Visual automático:** cada item ganho veste sozinho o boneco; em cada espaço vale o item mais novo (`autoGear` em `apps/web/src/components/equipment.tsx`). A ficha lista as peças ganhas e de onde vieram.
+- **Classe:** escolhida uma vez, ao sair de Aprendiz, no Nível `CLASS_OPENS_AT` (mesmo XP do nível 10 de Aprendiz). `charInfo().canAdvance` só vale para Aprendiz; a API recusa segunda classe (409). Quem já tinha segunda classe continua com ela.
+- **Títulos:** só existem no RPG discreto, onde são o único nível. Com o RPG visível, a tela de título novo não abre.
+- As seções abaixo descrevem o desenho original; onde elas falam de equipar, Mochila, segunda classe ou dicas de item, vale o que está aqui.
+
 ## Regras que nunca mudam
 
 - Todo avanço vem de fazer e registrar uma prática real. Nunca de dizer que sentiu menos ansiedade.

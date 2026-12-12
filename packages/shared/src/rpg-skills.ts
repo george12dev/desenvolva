@@ -5,6 +5,7 @@
    Nada aqui mexe em XP: habilidades são um retrato do que você treina e liberam variações mais profundas. */
 import type { AreaId } from "./rpg";
 import type { UserState } from "./types";
+import { MORE_ACTIVITY_SKILL } from "./seed-more";
 
 /** De onde vem o uso de uma técnica (registros que já existem no app). */
 export type UseRule =
@@ -57,8 +58,12 @@ const WHEN: Record<string, [string, string]> = {
   compaixao: ["acabar de errar ou passar vergonha", "Pergunte: “o que eu diria a um amigo agora?” e diga isso a si."]
 };
 
+/** Tarefas novas (seed-more) que também contam como uso de cada técnica. */
+const MORE_USES: Record<string, string[]> = {};
+for (const [act, sk] of Object.entries(MORE_ACTIVITY_SKILL)) (MORE_USES[sk] ??= []).push(act);
+
 const S = (id: string, area: AreaId, name: string, desc: string, levels: RpgSkill["levels"], uses: UseRule[], practice: RpgSkill["practice"]): RpgSkill =>
-  ({ id, area, name, desc, levels, uses, when: WHEN[id]![0], example: WHEN[id]![1], practice });
+  ({ id, area, name, desc, levels, uses: MORE_USES[id] ? [...uses, { k: "act", ids: MORE_USES[id]! }] : uses, when: WHEN[id]![0], example: WHEN[id]![1], practice });
 
 export const SKILLS: RpgSkill[] = [
   S("cronista", "atencao", "Olhar de Cronista", "Descrever o ambiente como um cronista: cores, sons, detalhes, em vez de checar a si mesmo.", [

@@ -1,5 +1,5 @@
 "use client";
-import { recommend } from "@desenvolva/shared";
+import { NEW_MODULES, recommend } from "@desenvolva/shared";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useTab } from "@/lib/use-tab";
@@ -36,6 +36,10 @@ function Missions() {
         <div style={{ marginTop: 14 }}><Challenges /></div>
       </details>
       <details className="more">
+        <summary>Comunicação, corpo, autocompaixão e valores</summary>
+        <div style={{ marginTop: 14 }}><NewAreas /></div>
+      </details>
+      <details className="more">
         <summary>Todas as tarefas ({content.activities.length})</summary>
         <div style={{ marginTop: 14 }}>
       <div className="chips" style={{ marginBottom: 12 }}>
@@ -51,6 +55,20 @@ function Missions() {
       ))}</div></div>
         </div>
       </details>
+    </>
+  );
+}
+
+/** Áreas novas (docs/specs/novas-areas.md): um filtro por área e as tarefas dela. Fica recolhido. */
+function NewAreas() {
+  const { content } = useApp();
+  const mods = Object.entries(NEW_MODULES) as [string, string][];
+  const [m, setM] = useState(mods[0]![0]);
+  const list = content.activities.filter(a => a.module === m);
+  return (
+    <>
+      <div className="chips" style={{ marginBottom: 12 }}>{mods.map(([id, name]) => <button key={id} className={`chip ${m === id ? "sel" : ""}`} aria-pressed={m === id} onClick={() => setM(id)}>{name}</button>)}</div>
+      {list.length ? <div className="grid2">{list.map(a => <ActCard key={a.id} a={a} />)}</div> : <Empty>As tarefas desta área chegam em breve.</Empty>}
     </>
   );
 }

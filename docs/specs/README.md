@@ -23,6 +23,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Uso só por maiores de 18](maiores-de-18.md) | decidida |
 | [Arquitetura](arquitetura.md) | feita |
 | [Receber a recompensa conclui a missão](recompensa-npc.md) | feita |
+| [Quatro áreas novas de prática](novas-areas.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

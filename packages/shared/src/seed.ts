@@ -4,6 +4,7 @@
    na área de administração. Atributos, níveis, regiões, tipos de XP e conquistas
    ficam aqui porque as regras do jogo dependem deles. */
 import { MORE_ACTIVITIES } from "./seed-more";
+import { AREA_ACTIVITIES } from "./seed-areas";
 import type { Achievement, Activity, CatalogBook, InventoryCat, Lesson, Level, Practice, Region, Skill, Stoic, XpType } from "./types";
 
 export const SEED = (() => {
@@ -167,7 +168,8 @@ export const SEED = (() => {
       desc: "Uma revisão curta à noite, com curiosidade e não com julgamento.",
       goal: "Aprender com o dia sem transformar a revisão em autocrítica.",
       steps: ["O que fiz hoje alinhado aos meus valores?", "Onde agi pela aprovação dos outros?", "O que eu gostaria de experimentar amanhã?", "Termine com algo que você reconhece em si."] },
-    ...MORE_ACTIVITIES
+    ...MORE_ACTIVITIES,
+    ...AREA_ACTIVITIES
   ];
 
   const MINDFULNESS: Practice[] = [

@@ -75,7 +75,7 @@ export const socketInput = z.object({ itemId: z.string().max(40), index: z.numbe
 
 /* ---------- conteúdo editável ---------- */
 const id = z.string().trim().min(1).max(40).regex(/^[a-z0-9_-]+$/i, "Use letras, números, - ou _");
-const moduleId = z.enum(["A", "B", "C", "D", "E", "F"]);
+const moduleId = z.enum(["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]);
 export const contentSchemas = {
   activity: z.object({
     id, module: moduleId, name: text(120).min(1), skills: z.array(skill).min(1), type: xpType,

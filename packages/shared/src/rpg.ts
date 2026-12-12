@@ -11,7 +11,7 @@ import type { Boss, QuestProgress } from "./rpg-world";
 
 export type ClassTier = 0 | 1 | 2;
 /** Áreas da árvore de habilidades (todas as classes têm todas). */
-export type AreaId = "atencao" | "mindful" | "estoico" | "experimento" | "conversa" | "esponta" | "estima";
+export type AreaId = "atencao" | "mindful" | "estoico" | "experimento" | "conversa" | "esponta" | "estima" | "comunica" | "corpo" | "autocomp" | "valores";
 export const AREAS: { id: AreaId; name: string; color: string }[] = [
   { id: "atencao", name: "Atenção externa", color: "#7aa2f7" },
   { id: "mindful", name: "Mindfulness", color: "#a08ce6" },
@@ -19,8 +19,15 @@ export const AREAS: { id: AreaId; name: string; color: string }[] = [
   { id: "experimento", name: "Experimentos", color: "#d9b56a" },
   { id: "conversa", name: "Conversa", color: "#f0a36b" },
   { id: "esponta", name: "Espontaneidade", color: "#ef8f8f" },
-  { id: "estima", name: "Autoestima", color: "#e0a3b8" }
+  { id: "estima", name: "Autoestima", color: "#e0a3b8" },
+  // áreas novas (docs/specs/novas-areas.md): só prática, sem região nem técnica própria no Kit
+  { id: "comunica", name: "Comunicação", color: "#f2c46b" },
+  { id: "corpo", name: "Corpo e sono", color: "#8fc7e8" },
+  { id: "autocomp", name: "Autocompaixão", color: "#d7a0d9" },
+  { id: "valores", name: "Valores e propósito", color: "#9ccf8a" }
 ];
+/** Áreas novas: só entram no balanço "menos praticada" depois da primeira tarefa feita nelas. */
+export const NEW_AREAS: AreaId[] = ["comunica", "corpo", "autocomp", "valores"];
 
 export interface Palette { skin: string; hair: string; outfit: string; dark: string; accent: string; boots: string }
 export interface RpgClass {

@@ -3,12 +3,13 @@
 import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
+import { sql } from "drizzle-orm";
 import { schema, type Db } from "./db";
 import type { Verifier } from "./auth";
 import { ensureProfile } from "./services/game";
 import type { PushEnv } from "./services/push";
 import { memoryLimiter, type Limiter } from "./services/limits";
-import { reportError, type MonitorEnv } from "./services/monitor";
+import { logError, logRequest, reportError, type MonitorEnv } from "./services/monitor";
 import { uid, type Kit, type Vars } from "./routes/kit";
 import { publicRoutes } from "./routes/public";
 import { meRoutes } from "./routes/me";
@@ -37,6 +38,16 @@ export function createApp(deps: AppDeps) {
   const ip = (c: Context) => c.req.header("CF-Connecting-IP") || c.req.header("X-Forwarded-For")?.split(",")[0].trim() || "local";
   const kit: Kit = { deps, limits, ip };
 
+  /* Observabilidade: tempo de cada pedido no cabeçalho Server-Timing (aparece no DevTools)
+     e uma linha de log para os lentos e os que deram erro (logRequest). */
+  app.use("*", async (c, next) => {
+    const t0 = Date.now();
+    await next();
+    const ms = Date.now() - t0;
+    c.header("Server-Timing", `app;dur=${ms}`);
+    logRequest({ method: c.req.method, route: c.req.routePath, status: c.res.status, ms, ray: c.req.header("CF-Ray") });
+  });
+
   app.use("*", async (c, next) => {
     const origins = (deps.env(c).WEB_ORIGIN || "http://localhost:3000").split(",").map(s => s.trim());
     return cors({ origin: o => (origins.includes(o) || origins.includes("*") ? o : origins[0]), allowHeaders: ["Authorization", "Content-Type", "X-Client-Time", "Idempotency-Key"], allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], maxAge: 600 })(c, next);
@@ -45,12 +56,24 @@ export function createApp(deps: AppDeps) {
   app.onError((err, c) => {
     if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
     const user = (c.var as Partial<Vars>).user;
-    const p = reportError(deps.env(c), { source: "api", message: err.message, stack: err.stack, path: c.req.path, method: c.req.method, userId: user?.id });
+    const p = reportError(deps.env(c), { source: "api", message: err.message, stack: err.stack, path: c.req.path, route: c.req.routePath, method: c.req.method, userId: user?.id, ray: c.req.header("CF-Ray") });
     if (deps.defer) deps.defer(c, p); else p.catch(() => {});
     return c.json({ error: "Algo deu errado do nosso lado. Já fomos avisados; tente de novo em instantes." }, 500);
   });
 
   app.get("/health", c => c.json({ ok: true }));
+  /** Confere o banco também e diz quanto ele levou para responder. */
+  app.get("/health/db", async c => {
+    const { db, close } = deps.db(c);
+    const t0 = Date.now();
+    try {
+      await db.execute(sql`select 1`);
+      return c.json({ ok: true, dbMs: Date.now() - t0 });
+    } catch (e) {
+      logError({ source: "api", message: `health/db: ${e instanceof Error ? e.message : String(e)}`, route: "/health/db" });
+      return c.json({ ok: false }, 503);
+    } finally { if (close) { const p = close(); if (deps.defer) deps.defer(c, p); else await p; } }
+  });
 
   // banco por requisição
   app.use("/v1/*", async (c, next) => {

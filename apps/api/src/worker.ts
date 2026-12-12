@@ -3,6 +3,7 @@ import { createApp } from "./app";
 import { supabaseVerifier } from "./auth";
 import { createPgDb } from "./db/postgres";
 import { sendDueReminders } from "./services/reminders";
+import { reportError } from "./services/monitor";
 import { bindingLimiter, memoryLimiter, type RateLimitBinding } from "./services/limits";
 
 export interface Env {
@@ -52,6 +53,12 @@ export default {
   async scheduled(_ev: ScheduledController, env: Env, ctx: ExecutionContext) {
     // algumas conexões para os lotes em paralelo dos lembretes
     const { db, close } = createPgDb(env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL, { max: 4 });
-    ctx.waitUntil(sendDueReminders(db, env).then(r => console.log(JSON.stringify({ msg: "lembretes", ...r }))).finally(close));
+    ctx.waitUntil(sendDueReminders(db, env)
+      .then(async r => {
+        console.log(JSON.stringify({ level: "info", msg: "lembretes", ...r }));
+        if (r.failed) await reportError(env, { source: "cron", message: `lembretes: ${r.failed} de ${r.due} falharam` });
+      })
+      .catch(e => reportError(env, { source: "cron", message: `lembretes: ${e instanceof Error ? e.message : String(e)}`, stack: e instanceof Error ? e.stack : undefined }))
+      .finally(close));
   }
 };

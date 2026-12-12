@@ -105,8 +105,9 @@ describe("guia da jornada pelos NPCs", () => {
     const s = base();
     expect(shownWindows(s, mem())).toEqual(["habilidades", "missoes", "mapa"]);
     ninaDone(s);
-    expect(shownWindows(s, mem({ heard: ["nina"] }))).toEqual(expect.arrayContaining(["mochila", "equipamento", "bestiario"]));
-    expect(shownWindows(base(), mem({ allWindows: true }))).toHaveLength(6);
+    expect(shownWindows(s, mem({ heard: ["nina"] }))).toEqual(expect.arrayContaining(["bestiario"]));
+    expect(shownWindows(s, mem({ heard: ["nina"] }))).not.toContain("mochila"); // a Mochila saiu
+    expect(shownWindows(base(), mem({ allWindows: true }))).toHaveLength(4);
   });
 
   it("os textos não cobram", () => {

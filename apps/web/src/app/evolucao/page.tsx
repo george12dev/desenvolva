@@ -51,7 +51,7 @@ function Summary() {
           <div className="row wrap xs mut" style={{ gap: 14, marginTop: 10 }}><span><span className="dot" style={{ background: "rgba(160,140,230,.8)" }} /> Mindfulness</span><span><span className="dot" style={{ background: "rgba(122,162,247,.5)" }} /> Outras práticas</span></div></div>
         <div className="card"><h3 style={{ marginBottom: 10 }}>Áreas praticadas</h3>
           {content.skills.map(s => <div key={s.id} className="hbar"><span>{s.short}</span><span className="t"><i style={{ width: `${(pts[s.id] / mxp) * 100}%`, background: s.color }} /></span><span className="v">{pts[s.id]}</span></div>)}
-          <p className="xs dim" style={{ marginTop: 6 }}>Pontos de prática por atributo.</p></div>
+          <p className="xs dim" style={{ marginTop: 6 }}>Quanto você praticou cada área. Serve para ver o equilíbrio, não é nota.</p></div>
         <div className="card"><h3 style={{ marginBottom: 12 }}>Atividades por semana</h3>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 140 }}>{weeks.map(w => (
             <div key={w.start} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, height: "100%", justifyContent: "flex-end" }}>
@@ -70,6 +70,15 @@ function Summary() {
               <span className="chip">{v} identificado{v > 1 ? "s" : ""}</span><span className={`chip ${tried[k] ? "sel" : ""}`}>{tried[k] || 0} experimentado{(tried[k] || 0) === 1 ? "" : "s"}</span></div>
           ))}</div> : <p className="mut sm">Ainda sem registros.</p>}
           <p className="xs mut" style={{ marginTop: 8 }}>Nas tarefas, você também marcou {state.completions.filter(d => d.safety).length} reduções intencionais.</p></div>
+      </div>
+      <h2 className="sec-t" id="conquistas">Conquistas</h2>
+      <div className="ach">
+        {content.achievements.map(a => (
+          <div key={a.id} className={state.achievements[a.id] ? "" : "off"}>
+            <span style={{ color: state.achievements[a.id] ? "var(--gold2)" : "var(--dim)" }}><Icon n={state.achievements[a.id] ? "trophy" : "lock"} /></span>
+            <div><b>{a.name}</b><span>{a.desc}</span></div>
+          </div>
+        ))}
       </div>
       <h2 className="sec-t">Pergunta da quinzena</h2>
       <CheckinHistory />

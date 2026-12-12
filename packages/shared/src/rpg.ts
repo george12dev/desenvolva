@@ -122,6 +122,10 @@ function levelOf(xp: number, curve: (n: number) => number, cap: number) {
 export const baseLevel = (total: number) => levelOf(total, baseXp, BASE_CAP);
 export const jobLevel = (xp: number, tier: ClassTier) => levelOf(xp, jobXp, JOB_CAPS[tier]);
 
+/** Nível (de base) em que a escolha de classe abre: o mesmo XP do nível 10 de Aprendiz.
+    O nível de classe não aparece mais na tela; o único número visível é o Nível. */
+export const CLASS_OPENS_AT = baseLevel(jobXp(ADVANCE_AT[0])).n;
+
 /* ---------- personagem ---------- */
 export interface Character {
   classId: string;
@@ -167,14 +171,12 @@ export function charInfo(s: Pick<UserState, "xp"> & { rpg: RpgState }, now = Dat
     (cls.tier === 2 ? job.n - 1 : 0);
   const spent = Object.values(s.rpg.skills ?? {}).reduce((a, b) => a + b, 0);
   const pointsFree = Math.max(0, skillPoints - spent);
-  const options = CLASSES.filter(c => c.parent === cls.id);
-  const bossDefeated = (s.rpg.bosses ?? []).some(b => b.defeatedTs);
-  /** A segunda classe pede nível 40 e um chefe vencido. */
-  const needsBoss = cls.tier === 1 && !bossDefeated;
-  const canAdvance = cls.tier < 2 && job.n >= ADVANCE_AT[cls.tier] && !needsBoss;
+  /** A classe é escolhida uma vez, ao sair de Aprendiz. Não há segunda classe nova (quem já tem uma, mantém). */
+  const options = cls.tier === 0 ? CLASSES.filter(c => c.parent === cls.id) : [];
+  const canAdvance = cls.tier === 0 && job.n >= ADVANCE_AT[0];
   const repickUntil = ch.classAt + REPICK_DAYS * 864e5;
   const canRepick = cls.tier === 1 && !ch.repickUsed && now < repickUntil;
-  return { cls, base, job, total, skillPoints, pointsFree, options, canAdvance, needsBoss, canRepick, repickUntil };
+  return { cls, base, job, total, skillPoints, pointsFree, options, canAdvance, canRepick, repickUntil, classOpensAt: CLASS_OPENS_AT };
 }
 
 /** Diferença de níveis entre dois momentos (para avisos de subida). */

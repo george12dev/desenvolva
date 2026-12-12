@@ -16,7 +16,7 @@ Quatro abas (barra inferior no celular, lateral no desktop), um sino e o Perfil:
 | **Mapa** (`/mapa/`) | Centro da jornada: NPCs guiam um passo por vez (Nina enquanto Aprendiz, depois o mestre da classe; Epicteto, Sêneca, Rui e Marco apresentam o resto), Diário de missões, regiões, níveis e conquistas. *Modo jogo* (mundo aberto, opcional, desligado por padrão) está **congelado**: fica como está, sem evoluir |
 | **Praticar** | Faixa com Tarefas, Atenção plena, Autoestima (`/treinar/`), Laboratório (`/laboratorio/`, experimentos de TCC) e Ler (`/biblioteca/`: módulos, estoicos, livros) |
 | **Personagem** (`/jornada/`) | Ficha (boneco, Aparência e Atributos em janela, Evolução) + abas Mochila, Kit de bolso (técnicas por momento: antes, na hora, depois) e Bestiário (monstrinhos = padrões de pensamento; cartas) |
-| *Sino* (topo) | Notificações numa lista só (mentores, meta, missão, experimento, classe, mochila) e o estado do lembrete. Substituiu os "!" nas abas |
+| *Sino* (topo) | Notificações numa lista só (mentores, meta, missão, experimento, classe) e o estado do lembrete. Substituiu os "!" nas abas |
 | *Perfil* e *Admin* | Perfil: nome, prioridades, lembretes, aparência, exportar JSON, falar com o responsável, sair, excluir conta. Admin (app separado, `apps/admin`): conteúdo, XP, importação do v1, mensagens, contagem de uso, galeria de sprites |
 
 Páginas públicas: `/sobre/`, `/privacidade/` (com o formulário de contato) e `/termos/`. Na primeira entrada, aceite do uso de dados sensíveis (LGPD, versão em `CONSENT_VERSION`).
@@ -115,7 +115,7 @@ Congelado (fica como está, sem evoluir): modo jogo e mundo aberto. Fora de esco
 | POST/PATCH/DELETE | `/books(/:id)`; POST `/books/:id/logs`, `/books/:id/notes` | Livros, registros de leitura e anotações |
 | POST | `/rpg/class`, `/rpg/class/repick`, `/rpg/skills/:id` | Classe, reescolha (7 dias), habilidade |
 | POST/DELETE | `/rpg/thoughts(/:id)`; PUT `/rpg/cards/:monsterId` | Registrar pensamento; carta do monstro |
-| PUT | `/rpg/equipment`, `/rpg/sockets` | Equipar; encaixar cartas |
+| PUT | `/rpg/equipment`, `/rpg/sockets` | Equipar; encaixar cartas (sem tela desde o RPG enxuto; ficam por compatibilidade) |
 | POST/DELETE | `/rpg/bosses(/:id)`; POST `/rpg/bosses/:id/steps/:i` | Chefes (situações reais) e degraus |
 | POST | `/rpg/quests/:mentorId` | Aceita a missão de um mentor |
 | GET/PUT/DELETE | `/push/key`, `/push`; POST `/push/test`, `/reminder/rest` | Notificações e "parar por hoje" |

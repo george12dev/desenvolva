@@ -5,6 +5,7 @@ export * from "./content";
 export * from "./legacy";
 export * from "./rpg";
 export * from "./rpg-skills";
+export * from "./kit-situations";
 export * from "./rpg-monsters";
 export * from "./rpg-items";
 export * from "./rpg-world";

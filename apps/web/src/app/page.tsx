@@ -4,7 +4,7 @@
    feito, duas saídas que valem o mesmo: "mais uma tarefa" (mostra a próxima sugestão) ou "parar por hoje". O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { appPath, comeback, dayKey, dayPlan, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
+import { appPath, KIT_SITUATIONS, comeback, dayKey, dayPlan, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -265,9 +265,9 @@ function Home() {
       </Link>}
       {back ? <Comeback onFull={setCbSeen} /> : <Today />}
       {!back && <CheckinCard />}
-      <button className="card flat kitbtn" data-testid="kit-button" onClick={() => { track("hoje:kit"); sheet(<KitSheet />); }}>
+      <button className="card flat kitbtn hl" data-testid="kit-button" onClick={() => { track("hoje:kit"); sheet(<KitSheet />); }}>
         <span className="ic"><Icon n="wave" /></span>
-        <span className="tx"><b>Momento difícil?</b><span className="sm mut">Abra o Kit de bolso: respirar, um pensamento, técnicas para a hora.</span></span>
+        <span className="tx"><b>Momento difícil? Kit de bolso</b><span className="sm mut">Respirar agora ou dicas para {KIT_SITUATIONS.length} situações do dia a dia.</span></span>
         <Icon n="arrow" />
       </button>
       {/* no recomeço, só a porta pequena e o kit: o resto volta depois do primeiro registro */}

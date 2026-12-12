@@ -179,18 +179,31 @@ test("Kit de bolso: atalhos de um toque e técnicas por momento, sem pontos", as
   await page.getByTestId("kit-button").click(); // do Início, mesmo sem janelas
   const dlg = page.getByRole("dialog");
   await expect(dlg.getByRole("heading", { name: "Kit de bolso" })).toBeVisible();
-  await expect(dlg.getByRole("heading", { name: "Antes de uma situação" })).toBeVisible();
+  await expect(dlg.getByRole("heading", { name: "Por situação" })).toBeVisible();
   await expect(dlg.getByRole("button", { name: "Respirar" })).toBeVisible();
+  // tudo recolhido: nenhuma situação ou momento aberto
+  await expect(dlg.locator("details.kitrow[open]")).toHaveCount(0);
+  await dlg.getByText("Ficar vermelho, tremer ou suar").click();
+  await expect(dlg.getByText("Posso sentir isso e continuar.").first()).toBeVisible();
+  // abrir outro fecha o anterior
+  await dlg.getByText("Na hora: a ansiedade subiu").click();
+  await expect(dlg.locator("details.kitrow[open]")).toHaveCount(1);
   await dlg.getByRole("button", { name: /Varredura Corporal/ }).click();
   await expect(dlg.getByRole("heading", { name: "Varredura Corporal" })).toBeVisible();
   await expect(dlg.getByTestId("when-to-use")).toBeVisible();
   await expect(dlg.getByRole("button", { name: /Desbloquear|ponto/ })).toHaveCount(0);
   await expect(dlg.getByRole("button", { name: "Praticar agora" })).toBeVisible();
+  await expect(dlg.getByTestId("more-examples").locator("li")).toHaveCount(2);
   await page.goto("/jornada/?win=habilidades"); // endereço antigo: vai para Personagem › Kit de bolso
   await expect(page).toHaveURL(/tab=kit/);
   await expect(page.getByTestId("pocket-kit")).toBeVisible();
   await page.getByRole("button", { name: "Um pensamento apareceu" }).click();
   await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
+  await page.keyboard.press("Escape");
+  // destaque: o Kit abre do topo de qualquer página
+  await page.goto("/treinar/");
+  await page.getByTestId("kit-top").click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Kit de bolso" })).toBeVisible();
 });
 
 test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {

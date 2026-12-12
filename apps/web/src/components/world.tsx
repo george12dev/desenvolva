@@ -175,7 +175,7 @@ export function StepSheet({ boss, index }: { boss: Boss; index: number }) {
   );
 }
 
-function BossSheet({ id }: { id: string }) {
+export function BossSheet({ id }: { id: string }) {
   const { state, sheet, run, closeSheet } = useApp();
   const names = useRegionNames();
   const color = useBossColor();

@@ -9,9 +9,12 @@ import { GuideCard } from "@/components/guide";
 import { GuideScene } from "@/components/scenes";
 import { WorldPanel } from "@/components/world";
 import { JourneyView } from "@/components/journey-view";
+import { OpenWorld } from "@/components/open-world";
+import { useGameMode } from "@/lib/game-mode";
 
 function MapPage() {
   const { state } = useApp();
+  const [game, setGame] = useGameMode();
   if (state.profile.rpgHidden) return (
     <>
       <PageHead title="Mapa" sub="Regiões e o caminho até aqui." />
@@ -23,7 +26,10 @@ function MapPage() {
     <>
       <PageHead title="Mapa" sub="Com quem falar, suas missões e seus chefes." />
       <GuideCard />
-      <GuideScene />
+      {game ? <OpenWorld /> : <GuideScene />}
+      <p className="xs" style={{ margin: "8px 0 0", textAlign: "center" }}>
+        <button type="button" className="link xs" onClick={() => setGame(!game)}>{game ? "Voltar ao mapa simples" : "Modo jogo: andar pelo mundo aberto"}</button>
+      </p>
       <WorldPanel scene={false} />
       <details className="more" style={{ marginTop: 18 }}>
         <summary>Regiões e níveis</summary>

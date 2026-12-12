@@ -104,3 +104,10 @@ A jornada é conduzida como conversa com NPCs, um passo de cada vez. O guia prin
 - Apresentações somem quando a parte já foi usada ou com "Já sei usar". "Agora não" adia até amanhã. Nada fica bloqueado e nada dá ou tira XP.
 - `shownWindows`: a barra mostra só as janelas que um NPC já apresentou ou que você já usou (Missões e Mapa sempre). Atalhos de teclado e a Jornada abrem todas, e "Todas as janelas" mostra todas na barra.
 - A memória do guia (visto, recebido, adiado, todas as janelas) fica no aparelho (`localStorage`). Com o RPG discreto, o guia some e volta "Seu caminho no app".
+
+## Modo jogo: mundo aberto (opcional)
+
+- Liga em Perfil (Modo jogo) ou no próprio Mapa ("Modo jogo: andar pelo mundo aberto"). Começa desligado, fica só no aparelho (`localStorage`, `apps/web/src/lib/game-mode.ts`) e some com o RPG discreto.
+- O Mapa troca a cena pequena por um mundo contínuo de 60x60 ladrilhos: Campo de Treino no centro, as 6 regiões em volta e dois lagos nos cantos de baixo (`packages/shared/src/open-world.ts`, determinístico e testado). Câmera segue o personagem, só a parte visível é desenhada, minimapa no canto.
+- Tocar no chão anda até lá (A*, sem cortar quina); tocar num NPC, monstrinho conhecido ou chefe ativo leva até ele e abre a mesma ficha de sempre. Setas/WASD andam e Enter fala com quem está perto. Com "reduzir movimento", chega na hora.
+- Os botões "Ir até ..." embaixo do mundo levam aos NPCs com "!" ou "?": o caminho curto continua. Andar não dá nem tira XP.

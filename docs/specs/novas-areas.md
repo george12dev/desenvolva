@@ -1,6 +1,6 @@
 # Quatro áreas novas de prática
 
-> Status: feita · Data: 2026-12-12 · PR: (este)
+> Status: feita · Data: 2026-12-12 · PR: #60
 
 ## Por quê
 George aprovou ampliar a prática, sempre ligada à ansiedade social: comunicação, corpo e sono, autocompaixão, valores e propósito.

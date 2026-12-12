@@ -22,6 +22,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Aceite de dados sensíveis](aceite-de-dados.md) | feita |
 | [Uso só por maiores de 18](maiores-de-18.md) | decidida |
 | [Arquitetura](arquitetura.md) | feita |
+| [Quatro áreas novas de prática](novas-areas.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

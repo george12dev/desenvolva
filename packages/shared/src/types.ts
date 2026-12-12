@@ -5,7 +5,7 @@ import type { Checkin } from "./checkin";
 export type SkillId = "atencao" | "mindful" | "estima" | "confianca" | "coragem" | "autonomia";
 export type XpType = "mindfulness" | "reflexao" | "leitura" | "experimento" | "seguranca" | "aprendizado" | "pratica";
 export type CountKey = "experiments" | "mindfulness" | "learnings" | "areas" | "inventory" | "reads" | "xp";
-export type ModuleId = "A" | "B" | "C" | "D" | "E" | "F";
+export type ModuleId = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J";
 
 export interface Skill { id: SkillId; name: string; short: string; color: string; icon: string; desc: string }
 export interface Level { n: number; name: string; xp: number; color: string; desc: string; conds: { k: CountKey; min: number; label: string }[] }

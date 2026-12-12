@@ -2,7 +2,7 @@
 /* Folhas (modais) de detalhe e formulários. */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { initialName, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type SkillId } from "@desenvolva/shared";
+import { initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type SkillId } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
@@ -10,7 +10,7 @@ import { NewExperiment } from "./lab";
 import { StepSkill } from "./skill-hint";
 
 
-export const MODULES: Record<string, string> = { A: "Atenção externa", B: "Mindfulness", C: "TCC e experimentos", D: "Autoestima", E: "Confiança e espontaneidade", F: "Autonomia e estoicismo" };
+export const MODULES: Record<string, string> = { A: "Atenção externa", B: "Mindfulness", C: "TCC e experimentos", D: "Autoestima", E: "Confiança e espontaneidade", F: "Autonomia e estoicismo", ...NEW_MODULES };
 
 /* ---------- cartão de missão ---------- */
 export function ActCard({ a, primary, reroll }: { a: Activity; primary?: boolean; reroll?: () => void }) {

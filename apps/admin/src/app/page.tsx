@@ -24,7 +24,7 @@ interface Row { type: ContentType; id: string; data: Record<string, unknown>; so
 type F = { k: string; label: string; kind: "text" | "textarea" | "number" | "select" | "skills" | "list" | "bool"; opts?: [string, string][] };
 
 const LABEL: Record<ContentType, string> = { activity: "Missões", practice: "Mindfulness", lesson: "Lições", stoic: "Estoicismo", book: "Livros", reflection: "Reflexões", safety: "Comport. de segurança" };
-const MOD: [string, string][] = ["A", "B", "C", "D", "E", "F"].map(m => [m, m]);
+const MOD: [string, string][] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"].map(m => [m, m]);
 
 function fields(type: ContentType, ctx: Record<string, string>, xp: Record<string, { label: string }>): F[] {
   const id: F = { k: "id", label: "Identificador (único, sem espaços)", kind: "text" };

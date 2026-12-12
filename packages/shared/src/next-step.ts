@@ -12,13 +12,13 @@
    Ponto de extensão: `rankNextSteps` aceita `extraScore`, uma função opcional que soma pontos a um
    candidato (por exemplo, vinda de uma camada de IA). O motor continua decidindo e explicando. */
 import { byId, dayKey, DAY, isReturn } from "./rules";
-import { AREAS, type AreaId } from "./rpg";
+import { AREAS, NEW_AREAS, type AreaId } from "./rpg";
 import { SKILLS } from "./rpg-skills";
 import { MENTOR_BY_ID, bossHp, questStatus, type QuestCond } from "./rpg-world";
 import type { Content, ModuleId, UserState } from "./types";
 
 export type NextStepKind = "experiment" | "quest" | "boss" | "activity" | "mind";
-export type NextStepWhy = "pending" | "quest" | "boss" | "gentle" | "style" | "revisit" | "new" | "priority" | "favorite" | "mentor" | "default";
+export type NextStepWhy = "pending" | "quest" | "boss" | "gentle" | "style" | "revisit" | "new" | "priority" | "favorite" | "mentor" | "newArea" | "default";
 
 export interface NextStep {
   kind: NextStepKind;
@@ -41,11 +41,18 @@ const STYLE_WINDOW = 30 * DAY;
 const REVISIT_AFTER = 14 * DAY;
 const TOO_RECENT = 2 * DAY;
 
-const MODULE_STYLE: Record<ModuleId, AreaId> = { A: "atencao", B: "mindful", C: "experimento", D: "estima", E: "conversa", F: "estoico" };
+const MODULE_STYLE: Record<ModuleId, AreaId> = {
+  A: "atencao", B: "mindful", C: "experimento", D: "estima", E: "conversa", F: "estoico",
+  G: "comunica", H: "corpo", I: "autocomp", J: "valores"
+};
+/** Dia da semana (0 = domingo) em que uma área nova ainda não praticada é sugerida. Um por semana, sem cobrança. */
+export const NEW_AREA_WEEKDAY = 3;
 const AREA_NAME = Object.fromEntries(AREAS.map(a => [a.id, a.name])) as Record<AreaId, string>;
 
 /** Estilo de prática de uma atividade: a técnica da árvore que a usa como prática principal, depois qualquer uso, depois o módulo. */
 export function activityStyle(activityId: string, module: ModuleId): AreaId {
+  // áreas novas: a área é a do módulo, mesmo que a tarefa também treine uma técnica do Kit
+  if (NEW_AREAS.includes(MODULE_STYLE[module])) return MODULE_STYLE[module];
   const main = SKILLS.find(k => k.practice.kind === "activity" && k.practice.id === activityId);
   if (main) return main.area;
   const any = SKILLS.find(k => k.uses.some(u => u.k === "act" && u.ids.includes(activityId)));
@@ -66,6 +73,21 @@ export function styleCounts(s: UserState, content: Content, now: number): Record
   for (const [id, ts] of Object.entries(s.reads)) if (stoic.has(id) && ts >= since) n.estoico++;
   for (const t of s.rpg?.thoughts ?? []) if (t.ts >= since) n.mindful++;
   return n;
+}
+
+/** Áreas novas que a pessoa nunca praticou (em todo o histórico), na ordem de AREAS. */
+export function newAreasToMeet(s: UserState, content: Content): AreaId[] {
+  const act = byId(content.activities);
+  const met = new Set(s.completions.filter(c => act[c.activityId]).map(c => activityStyle(c.activityId, act[c.activityId].module)));
+  return NEW_AREAS.filter(a => !met.has(a));
+}
+
+/** No dia do convite (um por semana), a área nova sugerida; gira entre as que faltam conhecer. Fora dele, null. */
+export function newAreaInvite(s: UserState, content: Content, now: number): AreaId | null {
+  const dayN = Math.floor(Date.parse(dayKey(now, s.profile.timezone)) / DAY);
+  if ((dayN + 4) % 7 !== NEW_AREA_WEEKDAY) return null; // dia 0 (1/1/1970) foi uma quinta
+  const left = newAreasToMeet(s, content);
+  return left.length ? left[Math.floor(dayN / 7) % left.length]! : null;
 }
 
 /** Dificuldade-alvo: a que você escolheu, um degrau mais leve depois de uma pausa ou de algo que você marcou como difícil. */
@@ -128,8 +150,13 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
 
   const styles = styleCounts(s, content, now);
   const offered = new Set(pool.map(c => c.style));
-  const least = AREAS.map(a => a.id).filter(id => offered.has(id)).sort((a, b) => styles[a] - styles[b])[0];
-  const leastIsRare = styles[least] < Math.max(...Object.values(styles));
+  // Área nova nunca praticada fica fora do balanço (com zero, ela ganharia sempre e inundaria o dia).
+  // Ela aparece pelo convite semanal; depois da primeira tarefa, entra no balanço como as outras.
+  const toMeet = new Set(newAreasToMeet(s, content));
+  const balanced = AREAS.map(a => a.id).filter(id => offered.has(id) && !toMeet.has(id));
+  const least = balanced.sort((a, b) => styles[a] - styles[b])[0];
+  const leastIsRare = !!least && styles[least] < Math.max(...balanced.map(id => styles[id]));
+  const invite = newAreaInvite(s, content, now);
   const target = targetDifficulty(s, now);
   const mentors = mentorConds(s);
   // Com todas (ou nenhuma) marcadas, destaque não distingue nada: não pesa nem vira motivo.
@@ -147,6 +174,7 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
     if (c.diff > target.diff) sc -= 3 * (c.diff - target.diff); // nunca empurra para cima
     else sc -= (target.diff - c.diff) * 0.6;
     if (target.gentle && c.diff <= target.diff) why.push({ w: "gentle", pts: 2.2, text: target.gentle === "pause" ? "Para retomar no seu ritmo, algo leve e curto." : "Algo mais leve, já que o último experimento você marcou como difícil." });
+    if (invite && c.style === invite) why.push({ w: "newArea", pts: 3, text: `${AREA_NAME[c.style]} é uma área nova no app. Se quiser conhecer, esta é uma boa porta de entrada.` });
     if (leastIsRare && c.style === least) why.push({ w: "style", pts: 2, text: `${AREA_NAME[c.style]} é o estilo que você menos praticou no último mês.` });
     if (last && now - last >= REVISIT_AFTER) why.push({ w: "revisit", pts: 1.4, text: `Você já fez isto há ${ago(now - last)}. Revisitar costuma mostrar o quanto já ficou mais fácil.` });
     if (!last) why.push({ w: "new", pts: 0.9, text: "É uma prática que você ainda não experimentou." });

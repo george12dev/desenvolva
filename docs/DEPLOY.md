@@ -2,6 +2,7 @@
 
 Tudo roda no plano grátis: **Supabase** (banco e login) e **Cloudflare** (API, app e admin).
 O GitHub Actions faz o deploy sozinho a cada push na `main`, **depois que o CI passa** naquele commit (se o CI falhar, nada vai ao ar). Nenhum segredo fica no código.
+Se o GitHub Actions estiver parado, veja [DEPLOY-MANUAL.md](DEPLOY-MANUAL.md).
 
 ## Configuração (uma vez)
 

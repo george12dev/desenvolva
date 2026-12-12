@@ -25,6 +25,10 @@ packages/
 
 Mais detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
+## Specs
+
+Toda funcionalidade nova começa por uma spec curta em [docs/specs/](docs/specs/README.md), antes do código. As decisões já tomadas estão lá.
+
 ## Rodar localmente (sem nenhuma conta)
 
 Requisitos: Node 20.9 ou mais novo (22 recomendado) e pnpm 10 (`corepack enable`).

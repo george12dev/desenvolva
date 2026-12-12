@@ -1,0 +1,29 @@
+# Specs
+
+Toda funcionalidade nova começa por uma spec curta aqui, **antes do código**. Cada conversa com o Claude começa sem lembrar das outras; a spec é o que guarda o contexto.
+
+## Como usar
+1. Copie [_modelo.md](_modelo.md) para `nome-da-funcionalidade.md` (minúsculas, hífens).
+2. Preencha em poucas linhas e adicione na tabela abaixo.
+3. O PR da funcionalidade cita a spec e atualiza o status dela.
+4. Mudou de ideia? Edite a spec. Ela vale mais que o código antigo.
+
+Regras gerais do produto ficam no [README](../../README.md#princípios-de-produto) e valem para todas as specs.
+
+## Índice
+
+| Spec | Status |
+|---|---|
+| [Personagem enxuto com 3 abas](personagem-enxuto.md) | feita |
+| [Notificações no lugar dos sinais](notificacoes.md) | feita |
+| [Modo jogo e mundo aberto](modo-jogo-congelado.md) | congelada |
+| Corte do RPG | em decisão (a spec vem com o PR do corte) |
+| [Pergunta da quinzena 0–10](quinzena.md) | feita |
+| [Aceite de dados sensíveis](aceite-de-dados.md) | feita |
+| [Uso só por maiores de 18](maiores-de-18.md) | decidida |
+| [Arquitetura](arquitetura.md) | feita |
+
+## Descartadas
+- Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).
+- Revisão semanal de 1 minuto.
+- Ranking, social, streaks e novos sistemas de RPG.

@@ -66,32 +66,40 @@ export function reminderText(items: DayItem[], seed: number): { title: string; b
   };
 }
 
-export async function sendDueReminders(db: Db, env: PushEnv, now = new Date()): Promise<{ checked: number; sent: number }> {
+/** Quantos usuários são atendidos ao mesmo tempo. Sem fila externa: lotes em paralelo dentro do próprio cron. */
+export const REMINDER_BATCH = 8;
+
+export interface ReminderRun { checked: number; due: number; sent: number; failed: number; ms: number }
+
+export async function sendDueReminders(db: Db, env: PushEnv, now = new Date(), batch = REMINDER_BATCH): Promise<ReminderRun> {
+  const t0 = Date.now();
   // limpeza das chaves da fila offline com mais de 30 dias
   await db.delete(schema.appliedRequests).where(lt(schema.appliedRequests.createdAt, new Date(now.getTime() - 30 * 864e5)));
-  if (!(await vapidKeys(db, env))) return { checked: 0, sent: 0 };
+  if (!(await vapidKeys(db, env))) return { checked: 0, due: 0, sent: 0, failed: 0, ms: Date.now() - t0 };
   const rows = await db.select({ id: schema.profiles.id, tz: schema.profiles.timezone, reminder: schema.profiles.reminder, sent: schema.profiles.reminderSent })
     .from(schema.profiles)
     .where(and(sql`(${schema.profiles.reminder}->>'enabled')::boolean = true`, sql`exists (select 1 from ${schema.pushSubscriptions} where ${schema.pushSubscriptions.userId} = ${schema.profiles.id})`));
-  let sent = 0;
-  let content: Awaited<ReturnType<typeof getContent>> | null = null;
-  for (const p of rows) {
-    const due = dueSlots(p.reminder, p.tz, now, p.sent);
-    if (!due.length) continue;
-    const today = dayKey(now.getTime(), p.tz);
-    // marca antes de enviar: se o envio falhar no meio, não repete no próximo ciclo
-    await db.update(schema.profiles).set({ reminderSent: markSent(today, [...sentSlots(p.sent, today), ...due]) }).where(eq(schema.profiles.id, p.id));
-    try {
-      content ??= await getContent(db);
+  // só quem está no horário agora (conta feita em memória, sem tocar no banco)
+  const due = rows.map(p => ({ ...p, slots: dueSlots(p.reminder, p.tz, now, p.sent) })).filter(p => p.slots.length);
+  if (!due.length) return { checked: rows.length, due: 0, sent: 0, failed: 0, ms: Date.now() - t0 };
+  const content = await getContent(db);
+  let sent = 0, failed = 0;
+  for (let i = 0; i < due.length; i += batch) {
+    const results = await Promise.allSettled(due.slice(i, i + batch).map(async p => {
+      const today = dayKey(now.getTime(), p.tz);
+      // marca antes de enviar: se o envio falhar no meio, não repete no próximo ciclo
+      await db.update(schema.profiles).set({ reminderSent: markSent(today, [...sentSlots(p.sent, today), ...p.slots]) }).where(eq(schema.profiles.id, p.id));
       const state = await loadState(db, p.id);
-      const text = reminderText(dayPlan(state, content, now.getTime()), Number(today.slice(-2)) + due[0] + p.id.charCodeAt(0));
-      if (!text) continue; // a meta de hoje já foi feita: não incomoda
-      sent += await pushToUser(db, env, p.id, { ...text, url: "/", tag: "lembrete" });
-    } catch (e) {
-      console.error("lembrete falhou", e instanceof Error ? e.message : e);
+      const text = reminderText(dayPlan(state, content, now.getTime()), Number(today.slice(-2)) + p.slots[0] + p.id.charCodeAt(0));
+      if (!text) return 0; // a meta de hoje já foi feita: não incomoda
+      return pushToUser(db, env, p.id, { ...text, url: "/", tag: "lembrete" });
+    }));
+    for (const r of results) {
+      if (r.status === "fulfilled") sent += r.value;
+      else { failed++; console.error("lembrete falhou", r.reason instanceof Error ? r.reason.message : r.reason); }
     }
   }
-  return { checked: rows.length, sent };
+  return { checked: rows.length, due: due.length, sent, failed, ms: Date.now() - t0 };
 }
 
 /** "Parar por hoje": nenhum lembrete mais neste dia. */

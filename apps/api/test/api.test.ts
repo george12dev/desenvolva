@@ -57,6 +57,9 @@ describe("API", () => {
     const s = await state();
     expect(s.xp).toHaveLength(3);
     expect(s.completions).toHaveLength(1);
+    // a resposta da ação já traz o estado novo, igual ao de /v1/state
+    expect(r.json.state).toEqual(s);
+    expect(typeof s.completions[0].ts).toBe("number");
   });
   it("nota de autoestima não muda o XP e há limite diário", async () => {
     const a = await call("POST", "/v1/journal", { text: "dia difícil", selfEsteem: 2, confidence: 1 });

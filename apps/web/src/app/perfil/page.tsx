@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import type { SkillId, XpType } from "@desenvolva/shared";
+import { focusOptions, type PriorityId, type XpType } from "@desenvolva/shared";
 import { api, flushQueue } from "@/lib/api";
 import { busy } from "@/lib/busy";
 import { LOCAL_MODE, signOut } from "@/lib/auth";
@@ -37,7 +37,7 @@ function Profile() {
     text="Todos os registros, XP, experimentos, diário e leituras serão apagados do servidor, junto com seu login. Não dá para desfazer. Se quiser, exporte antes."
     extra={<button className="btn" onClick={exportJson}><Icon n="down" />Exportar antes</button>}
     onYes={async () => { try { await busy(api("/me", { method: "DELETE" })); closeSheet(); await signOut(); router.replace("/entrar/"); } catch (e) { toast(e instanceof Error ? e.message : "Erro ao excluir.", "x"); } }} />);
-  const togglePrio = (id: SkillId) => savePrefs({ priorities: p.priorities.includes(id) ? p.priorities.filter(x => x !== id) : [...p.priorities, id] });
+  const togglePrio = (id: PriorityId) => savePrefs({ priorities: p.priorities.includes(id) ? p.priorities.filter(x => x !== id) : [...p.priorities, id] });
   const saveName = async (e: FormEvent) => { e.preventDefault(); await savePrefs({ name: name.trim() }); toast("Ajustes salvos."); };
   const saveXp = async (e: FormEvent) => { e.preventDefault(); const cfg = Object.fromEntries(Object.entries(xp).map(([k, v]) => [k, Math.max(0, Math.min(200, Math.round(v) || 0))])) as Record<XpType, number>; await savePrefs({ xpConfig: cfg }); toast("Valores de XP salvos."); };
 
@@ -53,7 +53,7 @@ function Profile() {
           </form>
           {p.email && <p className="xs mut">Conta: {p.email}</p>}
           <div><p className="sm mut" style={{ marginBottom: 8 }}>Áreas em destaque (quantas quiser)</p>
-            <div className="chips">{content.skills.map(s => <button key={s.id} type="button" className={`chip ${p.priorities.includes(s.id) ? "sel" : ""}`} onClick={() => togglePrio(s.id)} aria-pressed={p.priorities.includes(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div>
+            <div className="chips">{focusOptions(content.skills).map(s => <button key={s.id} type="button" className={`chip ${p.priorities.includes(s.id) ? "sel" : ""}`} onClick={() => togglePrio(s.id)} aria-pressed={p.priorities.includes(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div>
             <p className="xs dim" style={{ marginTop: 6 }}>Você pode praticar todas as áreas, sempre. Marcar só dá um empurrão nas sugestões.</p></div>
           <div><p className="sm mut" style={{ marginBottom: 8 }}>Frequência desejada (dias por semana)</p>
             <div className="chips">{[1, 2, 3, 4, 5, 6, 7].map(n => <button key={n} type="button" className={`chip ${p.frequency === n ? "sel" : ""}`} onClick={() => savePrefs({ frequency: n })}>{n}</button>)}</div>

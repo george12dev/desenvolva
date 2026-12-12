@@ -112,8 +112,8 @@ test("dá para marcar todas as áreas em destaque", async ({ page }) => {
   await enter(page);
   await page.goto("/perfil/");
   const chips = page.locator(".chips").first().getByRole("button");
-  await expect(chips).toHaveCount(6);
-  const n = 6;
+  await expect(chips).toHaveCount(10); // 6 habilidades + 4 áreas novas
+  const n = 10;
   for (let i = 0; i < n; i++) if ((await chips.nth(i).getAttribute("aria-pressed")) !== "true") await chips.nth(i).click();
   for (let i = 0; i < n; i++) await expect(chips.nth(i)).toHaveAttribute("aria-pressed", "true");
   await page.reload();

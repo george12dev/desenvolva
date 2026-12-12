@@ -12,7 +12,7 @@
    Ponto de extensão: `rankNextSteps` aceita `extraScore`, uma função opcional que soma pontos a um
    candidato (por exemplo, vinda de uma camada de IA). O motor continua decidindo e explicando. */
 import { byId, dayKey, DAY, isReturn } from "./rules";
-import { AREAS, NEW_AREAS, type AreaId } from "./rpg";
+import { AREAS, FOCUS_AREAS, NEW_AREAS, type AreaId } from "./rpg";
 import { SKILLS } from "./rpg-skills";
 import { MENTOR_BY_ID, bossHp, questStatus, type QuestCond } from "./rpg-world";
 import type { Content, ModuleId, UserState } from "./types";
@@ -160,7 +160,13 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
   const target = targetDifficulty(s, now);
   const mentors = mentorConds(s);
   // Com todas (ou nenhuma) marcadas, destaque não distingue nada: não pesa nem vira motivo.
-  const prio = new Set<string>(s.profile.priorities.length < content.skills.length ? s.profile.priorities : []);
+  const skillIds = new Set<string>(content.skills.map(k => k.id));
+  const chosenSkills = s.profile.priorities.filter(p => skillIds.has(p));
+  const allChosen = s.profile.priorities.length >= content.skills.length + FOCUS_AREAS.length;
+  const prio = new Set<string>([
+    ...(chosenSkills.length < content.skills.length ? chosenSkills : []),
+    ...(allChosen ? [] : s.profile.priorities.filter(p => !skillIds.has(p)))
+  ]);
   const skillName = Object.fromEntries(content.skills.map(k => [k.id, k.name]));
 
   const lastDone = (c: Candidate) => c.kind === "activity"
@@ -180,6 +186,8 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
     if (!last) why.push({ w: "new", pts: 0.9, text: "É uma prática que você ainda não experimentou." });
     const p = c.skills.find(k => prio.has(k));
     if (p) why.push({ w: "priority", pts: 1.5, text: `Treina ${skillName[p] ?? p}, uma das suas prioridades.` });
+    // área nova escolhida e ainda não praticada: puxa como o convite, todo dia, até a primeira tarefa
+    else if (prio.has(c.style)) why.push({ w: "priority", pts: toMeet.has(c.style) ? 3 : 1.5, text: `${AREA_NAME[c.style]} é uma das áreas que você escolheu.` });
     if (s.profile.favorites.includes(c.id)) why.push({ w: "favorite", pts: 1.2, text: "Está entre as suas favoritas." });
     const m = mentors.find(x => advances(c, x.cond));
     if (m) why.push({ w: "mentor", pts: 1.5, text: `Também avança a missão de ${m.name}.` });

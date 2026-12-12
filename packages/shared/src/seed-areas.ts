@@ -3,13 +3,16 @@
    Mesmo cuidado de seed-more: texto original e genérico, sem promessa clínica nem conselho médico,
    sem contato visual nem exposição forçada. Toda tarefa aceita uma versão menor.
    Vão para content_items pelo seed (ids novos entram em produção no próximo deploy). */
-import type { Activity, ModuleId } from "./types";
+import type { Activity, FocusAreaId, ModuleId } from "./types";
 
 type Base = Omit<Activity, "desc" | "goal" | "steps">;
 const T = (b: Base, desc: string, goal: string, steps: string[]): Activity => ({ ...b, desc, goal, steps });
 
 /** Módulos das áreas novas, com o nome mostrado no app. */
 export const NEW_MODULES: Record<Extract<ModuleId, "G" | "H" | "I" | "J">, string> = { G: "Comunicação", H: "Corpo e sono", I: "Autocompaixão", J: "Valores e propósito" };
+
+/** Área de cada módulo novo (a mesma usada no rodízio e em "Áreas em destaque"). */
+export const MODULE_AREA: Partial<Record<ModuleId, FocusAreaId>> = { G: "comunica", H: "corpo", I: "autocomp", J: "valores" };
 
 export const AREA_ACTIVITIES: Activity[] = [
   // G — Comunicação: começar conversas, dizer não, pedir ajuda

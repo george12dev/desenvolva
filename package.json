@@ -14,6 +14,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "lint": "eslint apps/api packages/shared scripts",
     "db:generate": "pnpm --filter @desenvolva/api db:generate",
     "db:migrate": "pnpm --filter @desenvolva/api db:migrate",
     "db:seed": "pnpm --filter @desenvolva/api db:seed",
@@ -30,9 +31,13 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "1.63.0",
     "concurrently": "9.2.5",
     "cross-env": "7.0.3",
-    "tsx": "^4.23.15"
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "tsx": "^4.23.15",
+    "typescript-eslint": "^8.75.0"
   }
 }

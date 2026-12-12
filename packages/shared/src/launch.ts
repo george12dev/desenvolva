@@ -41,7 +41,7 @@ export const USAGE_EVENTS = [
   // Hoje
   "hoje:item:mission", "hoje:item:npc", "hoje:item:mind", "hoje:item:idea",
   "hoje:mais-uma", "hoje:parar", "hoje:outra-sugestao", "hoje:escolher-outra",
-  "hoje:kit", "recomeco:visto", "recomeco:pausa", "recomeco:tarefa", "recomeco:meta-completa",
+  "hoje:kit", "topo:kit", "recomeco:visto", "recomeco:pausa", "recomeco:tarefa", "recomeco:meta-completa",
   // outros
   "modo-jogo:ligado", "monstro:pergunta-vista", "contato:enviado",
   "quinzena:respondida", "quinzena:agora-nao", "diario:pdf"

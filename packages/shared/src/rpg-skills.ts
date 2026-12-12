@@ -30,6 +30,8 @@ export interface RpgSkill {
   when: string;
   /** Um exemplo curto e genérico, que serve para muitas situações. */
   example: string;
+  /** Todos os exemplos (o primeiro é `example`), para a folha da técnica no Kit. */
+  examples: string[];
   /** Onde praticar no app. */
   practice: { kind: "activity" | "mind" | "stoic" | "lab" | "inventory" | "journal" | "thought"; id?: string };
 }
@@ -59,12 +61,37 @@ const WHEN: Record<string, [string, string]> = {
   compaixao: ["acabar de errar ou passar vergonha", "Pergunte: “o que eu diria a um amigo agora?” e diga isso a si."]
 };
 
+/** Mais exemplos por técnica (George pediu mais exemplos no Kit). Genéricos: servem para muitas situações. */
+const MORE_EXAMPLES: Record<string, [string, string]> = {
+  cronista: ["Num café, repare em um som de fundo e em uma textura.", "Chegando numa festa, procure três objetos da mesma cor."],
+  foco: ["Numa reunião, anote uma palavra do que está sendo dito.", "Comendo com alguém, preste atenção no gosto da comida."],
+  escuta: ["Guarde a palavra principal do que a pessoa disse.", "Antes de responder, pergunte algo sobre o que ela acabou de contar."],
+  ancora: ["Solte o ar mais devagar do que puxou, três vezes.", "No corredor ou no banheiro, um minuto só respirando antes de voltar."],
+  rotular: ["“Estou tendo o pensamento de que falei besteira.”", "Dê um apelido ao pensamento, como “o crítico”, e diga: “oi, crítico”."],
+  varredura: ["Solte os ombros e a mandíbula, um de cada vez.", "Note onde o corpo encosta na cadeira."],
+  onda: ["Dê uma nota de 0 a 10 para o desconforto e veja ela mudar em alguns minutos.", "Diga: “isso é desconfortável, não é perigoso”."],
+  dicotomia: ["Antes da entrevista: depende de mim chegar no horário e responder com calma.", "Numa folha, faça duas colunas: “depende de mim” e “não depende”."],
+  cima: ["Pense: quantas vezes você lembra do erro de outra pessoa?", "Imagine a cena vista de longe, como num filme."],
+  noite: ["Anote uma coisa que você enfrentou hoje, mesmo pequena.", "Lembre um momento do dia em que esteve presente."],
+  premeditatio: ["Se der branco, eu digo: “um segundo, perdi a ideia”.", "Se ninguém falar comigo, eu puxo assunto com uma pessoa."],
+  experimento: ["Previsão: “se eu perguntar, vão rir”. Teste com uma pergunta simples.", "Depois, anote o que aconteceu de verdade."],
+  escudo: ["Entre numa sala sem conferir a roupa no reflexo.", "Numa conversa, fale sem planejar a frase seguinte."],
+  previsao: ["Antes da ligação: medo 70. Depois: medo 30.", "Escreva o pior que imagina e confira depois se aconteceu."],
+  pergunta: ["“O que você mais gosta nisso?”", "“Como você começou com isso?”"],
+  revelacao: ["“É a minha primeira vez aqui.”", "Conte uma coisa simples que você fez no fim de semana."],
+  assunto: ["“Você sabe se aqui costuma demorar?”", "“Esse livro é bom? Estava pensando em ler.”"],
+  semensaio: ["Mande a mensagem sem reler cinco vezes.", "Responda “bom dia” do jeito que sair."],
+  imperfeicao: ["Envie o e-mail com uma vírgula fora do lugar.", "Saia de casa com o cabelo do jeito que está."],
+  inventario: ["Lembre algo difícil que você já conseguiu fazer.", "Escreva uma coisa que alguém já elogiou em você."],
+  compaixao: ["Coloque a mão no peito e diga: “foi difícil, e tudo bem”.", "Fale consigo no mesmo tom que falaria com um amigo."]
+};
+
 /** Tarefas novas (seed-more) que também contam como uso de cada técnica. */
 const MORE_USES: Record<string, string[]> = {};
 for (const [act, sk] of Object.entries({ ...MORE_ACTIVITY_SKILL, ...AREA_ACTIVITY_SKILL })) (MORE_USES[sk] ??= []).push(act);
 
 const S = (id: string, area: AreaId, name: string, desc: string, levels: RpgSkill["levels"], uses: UseRule[], practice: RpgSkill["practice"]): RpgSkill =>
-  ({ id, area, name, desc, levels, uses: MORE_USES[id] ? [...uses, { k: "act", ids: MORE_USES[id]! }] : uses, when: WHEN[id]![0], example: WHEN[id]![1], practice });
+  ({ id, area, name, desc, levels, uses: MORE_USES[id] ? [...uses, { k: "act", ids: MORE_USES[id]! }] : uses, when: WHEN[id]![0], example: WHEN[id]![1], examples: [WHEN[id]![1], ...(MORE_EXAMPLES[id] ?? [])], practice });
 
 export const SKILLS: RpgSkill[] = [
   S("cronista", "atencao", "Olhar de Cronista", "Descrever o ambiente como um cronista: cores, sons, detalhes, em vez de checar a si mesmo.", [

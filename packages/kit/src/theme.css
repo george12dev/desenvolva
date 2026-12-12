@@ -540,3 +540,19 @@ details.more:not([open]){padding-bottom:4px}
 /* Pergunta da quinzena: 11 botões de 0 a 10 que cabem no celular */
 .checkin .scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
 .checkin .scale .chip { justify-content: center; padding: 0; min-height: 40px; min-width: 0; }
+
+/* Kit de bolso: linhas recolhidas que abrem ao tocar, uma de cada vez */
+.kitrows{display:grid;gap:8px}
+.kitrow{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}
+.kitrow>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 26px 8px 0;position:relative}
+.kitrow>summary::-webkit-details-marker{display:none}
+.kitrow>summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.kitrow[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.kitrow[open]{padding-bottom:14px;border-color:rgba(160,140,230,.45)}
+.kitrow .list{margin:0 -4px}
+.kitphrases{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.45}
+/* destaque do Kit: no topo de toda página e no Início */
+.kitpill{height:44px;padding:0 14px;border-radius:14px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--ink);background:rgba(160,140,230,.16);border:1px solid rgba(160,140,230,.5);cursor:pointer}
+.kitpill .ic,.kitpill svg{color:var(--violet)}
+.kitbtn.hl{background:linear-gradient(120deg,rgba(160,140,230,.18),rgba(108,196,176,.10));border:1px solid rgba(160,140,230,.5)}
+.kitbtn.hl .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(160,140,230,.2)}

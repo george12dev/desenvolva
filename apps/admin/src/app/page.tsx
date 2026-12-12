@@ -128,7 +128,7 @@ const EVENT_LABEL: Record<UsageEvent, string> = {
   "tela:perfil": "Tela Perfil", "hoje:item:mission": "Hoje: abriu a tarefa", "hoje:item:npc": "Hoje: abriu a conversa do NPC",
   "hoje:item:mind": "Hoje: abriu a pausa", "hoje:item:idea": "Hoje: abriu a ideia do dia", "hoje:mais-uma": "Hoje: Mais uma tarefa",
   "hoje:parar": "Hoje: Parar por hoje", "hoje:outra-sugestao": "Hoje: Outra sugestão", "hoje:escolher-outra": "Hoje: Escolher outra coisa",
-  "hoje:kit": "Momento difícil? (Kit de bolso)", "recomeco:visto": "Recomeço: mostrado", "recomeco:pausa": "Recomeço: pausa de 2 min",
+  "hoje:kit": "Momento difícil? (Kit de bolso)", "topo:kit": "Kit de bolso pelo topo", "recomeco:visto": "Recomeço: mostrado", "recomeco:pausa": "Recomeço: pausa de 2 min",
   "recomeco:tarefa": "Recomeço: tarefa curta", "recomeco:meta-completa": "Recomeço: quis a meta completa",
   "modo-jogo:ligado": "Modo jogo ligado", "monstro:pergunta-vista": "Pergunta dos monstrinhos mostrada", "contato:enviado": "Mensagem de contato enviada",
   "quinzena:respondida": "Pergunta da quinzena respondida", "quinzena:agora-nao": "Pergunta da quinzena adiada", "diario:pdf": "Diário baixado em PDF"

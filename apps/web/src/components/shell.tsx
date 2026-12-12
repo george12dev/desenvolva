@@ -10,6 +10,8 @@ import { LOCAL_MODE } from "@/lib/auth";
 import { WindowsProvider } from "./windows";
 import { useSeeWhile } from "./marks";
 import { NotificationsButton } from "./notifications";
+import { KitSheet } from "./kit";
+import { track } from "@/lib/usage";
 import type { MarkPlace } from "@desenvolva/shared";
 
 /** Quatro lugares, um caminho para cada coisa. `also` = outras páginas que acendem a mesma aba.
@@ -43,6 +45,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="top">
         <Link className="brand" href="/" style={{ textDecoration: "none", color: "inherit" }}><b><Icon n="compass" /></b>DESENVOLVA</Link>
         <span className="sp" />
+        {/* Kit de bolso em destaque: um toque de qualquer página (George pediu mais destaque) */}
+        <button className="kitpill" data-testid="kit-top" aria-label="Kit de bolso" onClick={() => { track("topo:kit"); sheet(<KitSheet />); }}><Icon n="wave" /><span>Kit</span></button>
         <NotificationsButton here={here} />
         <Link className="iconbtn" href="/perfil/" aria-label="Perfil e ajustes" data-tour="profile"><Icon n="user" /></Link>
       </header>

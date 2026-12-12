@@ -4,7 +4,7 @@
    o "use quando" e um toque para praticar. Também guarda os atalhos de um toque e as suas runas (as suas
    respostas das cartas do Bestiário), para ler antes de uma situação difícil. Nada aqui mexe em XP. */
 import { useRouter } from "next/navigation";
-import { AREAS, KIT_MOMENTS, MONSTER_BY_ID, SKILL_BY_ID, skillUses, type RpgSkill } from "@desenvolva/shared";
+import { AREAS, KIT_MOMENTS, KIT_SITUATIONS, MONSTER_BY_ID, SKILL_BY_ID, skillUses, type RpgSkill } from "@desenvolva/shared";
 import { useApp } from "./app-context";
 import { MindPlayer } from "./mind";
 import { ThoughtSheet } from "./bestiary";
@@ -31,13 +31,9 @@ export function practiceAction(sk: RpgSkill, open: (node: React.ReactNode) => vo
   }
 }
 
-/** Atalhos de um toque e runas: para o momento difícil, sem precisar escolher técnica. */
+/** Atalhos de um toque: para o momento difícil, sem precisar escolher técnica. Sempre visíveis. */
 function Quick() {
-  const { state, sheet } = useApp();
-  const runes = Object.entries(state.rpg.cards)
-    .map(([mid, rid]) => ({ m: MONSTER_BY_ID[mid], rec: state.rpg.thoughts.find(t => t.id === rid) }))
-    .filter((r): r is { m: NonNullable<typeof r.m>; rec: NonNullable<typeof r.rec> } => !!r.m && !!r.rec)
-    .slice(0, 3);
+  const { sheet } = useApp();
   return (
     <section className="card hardmoment" aria-labelledby="kit-agora-t">
       <div className="hd"><h3 id="kit-agora-t" style={{ fontSize: 16 }}>Agora, num toque</h3><span className="chip">sem escolher nada</span></div>
@@ -46,36 +42,68 @@ function Quick() {
         <button className="btn" onClick={() => sheet(<MindPlayer id="m3" mins={3} />)}><Icon n="compass" />Sons ao redor</button>
         <button className="btn" onClick={() => sheet(<ThoughtSheet />)}><Icon n="eye" />Um pensamento apareceu</button>
       </div>
-      {runes.length > 0 && <>
-        <h4 className="sm" style={{ margin: "14px 0 8px" }}>Suas runas: o que você já respondeu</h4>
-        <ul className="runes">{runes.map(({ m, rec }) => (
-          <li key={m.id}><MonsterSprite m={m} size={32} /><div><span className="xs mut">Para o {m.name}</span><q>{rec.response}</q></div></li>
-        ))}</ul>
-      </>}
     </section>
   );
 }
 
-export function PocketKit() {
+/** Suas runas (respostas das cartas do Bestiário), recolhidas numa linha. */
+function Runes() {
+  const { state } = useApp();
+  const runes = Object.entries(state.rpg.cards)
+    .map(([mid, rid]) => ({ m: MONSTER_BY_ID[mid], rec: state.rpg.thoughts.find(t => t.id === rid) }))
+    .filter((r): r is { m: NonNullable<typeof r.m>; rec: NonNullable<typeof r.rec> } => !!r.m && !!r.rec);
+  if (runes.length === 0) return null;
+  return (
+    <details className="kitrow" name="kit">
+      <summary><b>Suas runas</b><span className="xs mut">O que você já respondeu aos monstrinhos ({runes.length})</span></summary>
+      <ul className="runes">{runes.map(({ m, rec }) => (
+        <li key={m.id}><MonsterSprite m={m} size={32} /><div><span className="xs mut">Para o {m.name}</span><q>{rec.response}</q></div></li>
+      ))}</ul>
+    </details>
+  );
+}
+
+/** Botões das técnicas que ajudam numa situação ou num momento. */
+function SkillList({ ids }: { ids: string[] }) {
   const { sheet } = useApp();
   return (
+    <div className="list">{ids.map(id => SKILL_BY_ID[id]).filter(Boolean).map(sk => (
+      <button key={sk.id} className="li" onClick={() => sheet(<SkillDetail id={sk.id} />)} data-skill={sk.id}>
+        <span className="ic"><ScrollIcon color={colorOf(sk)} size={30} /></span>
+        <div className="tx"><b>{sk.name}</b><span style={{ whiteSpace: "normal" }}>Quando {sk.when}.</span></div>
+        <Icon n="arrow" />
+      </button>
+    ))}</div>
+  );
+}
+
+/** Tudo recolhido: só os atalhos ficam abertos. Situações e momentos abrem ao tocar, um de cada vez
+    (`name` igual nos <details> = abrir um fecha o outro). Spec: docs/specs/kit-de-bolso.md */
+export function PocketKit() {
+  return (
     <div className="kit" data-testid="pocket-kit">
-      <p className="mut sm" style={{ margin: "0 0 12px" }}>Técnicas curtas para levar para fora do app. Todas abertas, sem pontos: escolha pelo momento e use quando precisar.</p>
+      <p className="mut sm" style={{ margin: "0 0 12px" }}>Dicas curtas para levar para fora do app. Toque na situação que você está vivendo.</p>
       <Quick />
-      {KIT_MOMENTS.map(mo => (
-        <section key={mo.id} className="kit-moment" aria-labelledby={`kit-${mo.id}`}>
-          <h3 id={`kit-${mo.id}`} className="sec-t" style={{ fontSize: 16, margin: "20px 0 2px" }}>{mo.title}</h3>
-          <p className="xs mut" style={{ margin: "0 0 8px" }}>{mo.hint}</p>
-          <div className="card flat"><div className="list">{mo.skills.map(id => SKILL_BY_ID[id]).filter(Boolean).map(sk => (
-            <button key={sk.id} className="li" onClick={() => sheet(<SkillDetail id={sk.id} />)} data-skill={sk.id}>
-              <span className="ic"><ScrollIcon color={colorOf(sk)} size={30} /></span>
-              <div className="tx"><b>{sk.name}</b><span style={{ whiteSpace: "normal" }}>Quando {sk.when}.</span></div>
-              <Icon n="arrow" />
-            </button>
-          ))}</div></div>
-        </section>
-      ))}
-      <p className="xs dim" style={{ marginTop: 14 }}>O Kit não muda o XP de nenhuma prática. É um lembrete do que você pode fazer.</p>
+      <h3 className="sec-t" style={{ fontSize: 16, margin: "20px 0 8px" }}>Por situação</h3>
+      <div className="kitrows" data-testid="kit-situations">{KIT_SITUATIONS.map(si => (
+        <details key={si.id} className="kitrow" name="kit" data-situation={si.id}>
+          <summary><b>{si.title}</b><span className="xs mut">{si.hint}</span></summary>
+          <ol className="variants">{si.steps.map((t, i) => <li key={i}><b>{i + 1}</b> <span>{t}</span></li>)}</ol>
+          <h4 className="sm" style={{ margin: "14px 0 6px" }}>Exemplos para usar</h4>
+          <ul className="kitphrases">{si.phrases.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          <h4 className="sm" style={{ margin: "14px 0 6px" }}>Técnicas que ajudam</h4>
+          <SkillList ids={si.skills} />
+        </details>
+      ))}</div>
+      <h3 className="sec-t" style={{ fontSize: 16, margin: "20px 0 8px" }}>Por momento</h3>
+      <div className="kitrows">{KIT_MOMENTS.map(mo => (
+        <details key={mo.id} className="kitrow" name="kit" data-moment={mo.id}>
+          <summary><b>{mo.title}</b><span className="xs mut">{mo.hint}</span></summary>
+          <SkillList ids={mo.skills} />
+        </details>
+      ))}</div>
+      <div className="kitrows" style={{ marginTop: 8 }}><Runes /></div>
+      <p className="xs dim" style={{ marginTop: 14 }}>O Kit não muda o XP de nenhuma prática e não substitui ajuda profissional. Em sofrimento intenso, ligue 188 (CVV, grátis, 24 horas) ou 192 (SAMU).</p>
     </div>
   );
 }
@@ -96,6 +124,10 @@ export function SkillDetail({ id }: { id: string }) {
       </div>
       <p className="mut" style={{ margin: "6px 0 0" }}>{sk.desc}</p>
       <WhenToUse skill={sk} />
+      {sk.examples.length > 1 && <>
+        <h4 className="sm" style={{ margin: "0 0 6px" }}>Mais exemplos</h4>
+        <ul className="kitphrases" data-testid="more-examples" style={{ marginBottom: 14 }}>{sk.examples.slice(1).map((t, i) => <li key={i}>{t}</li>)}</ul>
+      </>}
       {practice && <button className="btn pri full" onClick={practice}><Icon n="play" />Praticar agora</button>}
       <details className="more" style={{ marginTop: 14 }}>
         <summary>Para ir mais fundo</summary>

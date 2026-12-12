@@ -31,11 +31,43 @@ function view(dir: Dir, ox: number, oy: number) {
   };
 }
 
+/** Tipo de corpo que a pessoa escolhe (Personagem › Aparência). Muda ombros, altura, rosto e cabelo; nunca a classe nem o jogo. */
+export type Body = "masc" | "neutro" | "fem";
+export const BODIES: Body[] = ["masc", "neutro", "fem"];
+/** Tons de pele que a pessoa pode escolher. */
+export const SKINS = ["#f2c9a0", "#dcaa7c", "#b47c52", "#7a4f35"] as const;
+
 export interface CharLook {
   skin: string; hair: string; outfit: string; dark: string; accent: string; boots: string;
   hat: "aprendiz" | "andarilho" | "erudito" | "sentinela" | "alquimista" | "menestrel" | "guardiao";
+  body?: Body; beard?: boolean;
   cape?: boolean; robe?: boolean; weapon?: string; hatColor?: string; trinket?: string;
 }
+
+/** Proporções de cada corpo. Masculino: ombros largos, pescoço, cabeça um pouco menor, cabelo curto espetado,
+    olhos menores com sobrancelha. Feminino: cintura marcada, cabelo comprido, cílios. Neutro: no meio. */
+interface Build { head: [number, number]; sh: number; chest: number; waist: number; arm: number; leg: number; tall: number; hair: "short" | "medium" | "long" }
+const BUILD: Record<Body, Build> = {
+  masc: { head: [8.4, 8.1], sh: 7.4, chest: 6.1, waist: 5.1, arm: 2.4, leg: 2.6, tall: 2, hair: "short" },
+  neutro: { head: [8.7, 8.3], sh: 6.6, chest: 5.7, waist: 5, arm: 2.2, leg: 2.5, tall: 1, hair: "medium" },
+  fem: { head: [9, 8.5], sh: 6, chest: 5.4, waist: 4.4, arm: 2, leg: 2.4, tall: 0, hair: "long" }
+};
+
+/** O que cada classe carrega: arma na mão direita, algo nas costas ou na mão esquerda, e a roupa. Dá silhueta própria
+    a cada classe (como nos RPGs clássicos, em que se reconhece a classe de longe). As segundas classes herdam do chapéu. */
+type Weapon = "sword" | "stick" | "staff" | "flask" | "rapier";
+interface Kit { weapon: Weapon; back?: "pack" | "bow" | "lute"; left?: "book" | "shield"; coat?: boolean; apron?: boolean; pauldrons?: boolean; pouch?: boolean; scarf?: boolean }
+const KIT: Record<CharLook["hat"], Kit> = {
+  aprendiz: { weapon: "sword", pouch: true },
+  andarilho: { weapon: "stick", back: "pack", scarf: true },
+  erudito: { weapon: "staff", left: "book", coat: true },
+  sentinela: { weapon: "sword", back: "bow" },
+  alquimista: { weapon: "flask", apron: true, pouch: true },
+  menestrel: { weapon: "rapier", back: "lute", scarf: true },
+  guardiao: { weapon: "sword", left: "shield", pauldrons: true }
+};
+const WEAPON_COLOR: Record<Weapon, string> = { sword: "#c9d2e3", stick: "#8a5a3a", staff: "#7ad0e0", flask: "#7fd6a8", rapier: "#d9dee8" };
+const WOOD = "#8a5a3a", METAL = "#9aa6bd", LINEN = "#e6dcc4";
 
 interface Pose { bob: number; leg: number; arm: number; lean: number; handR?: [number, number, number]; hurt: boolean; sit: boolean; blink: boolean; swing: number }
 function charPose(anim: Anim, f: number): Pose {
@@ -60,72 +92,139 @@ export function drawCharacter(look: CharLook, dir: Dir, anim: Anim, frame: numbe
   const ox = CHAR_W / 2, oy = CHAR_H - 4;
   const P = charPose(anim, frame);
   const V = view(dir, ox, oy);
-  const R = { skin: ramp(look.skin), hair: ramp(look.hair), outfit: ramp(look.outfit), dark: ramp(look.dark), accent: ramp(look.accent), boots: ramp(look.boots), hat: ramp(look.hatColor ?? look.accent), hatD: ramp(look.hatColor ? mix(look.hatColor, "#000000", 0.3) : look.dark) };
-  g.groundShadow(ox, oy, 10, 3.2);
+  const B = BUILD[look.body ?? "neutro"], K = KIT[look.hat];
+  const R = { skin: ramp(look.skin), hair: ramp(look.hair), outfit: ramp(look.outfit), dark: ramp(look.dark), accent: ramp(look.accent), boots: ramp(look.boots),
+    hat: ramp(look.hatColor ?? look.accent), hatD: ramp(look.hatColor ? mix(look.hatColor, "#000000", 0.3) : look.dark),
+    metal: ramp(look.hatColor && look.hat === "guardiao" ? mix(look.hatColor, METAL, 0.5) : METAL), wood: ramp(WOOD), linen: ramp(LINEN) };
+  g.groundShadow(ox, oy, 10 + B.tall * 0.4, 3.2);
   const lean = P.lean, hy = P.bob;
   const at = (L: number, F: number, H: number) => [V.x(L, F + lean * (H / 30)), V.y(H - hy * (H > 10 ? 1 : 0))] as const;
+  const C = Math.abs(V.c), Sn = Math.abs(V.s);
+  /** meia-largura na tela de uma peça com largura lateral `lat` e profundidade `dep` (não some de perfil) */
+  const wid = (lat: number, dep = lat * 0.7) => lat * C + dep * Sn;
+  /** trapézio centrado no eixo do corpo: roupas compridas, capa, avental */
+  const slab = (H1: number, w1: number, H2: number, w2: number, r: Ramp, F = 0, n: [number, number, number] = [0, 0, 1], o?: { edge?: boolean }) => {
+    const [x1, y1] = at(0, F, H1), [x2, y2] = at(0, F, H2);
+    g.poly([[x1 - w1, y1], [x1 + w1, y1], [x2 + w2, y2], [x2 - w2, y2]], r, n, o);
+  };
+  const hipH = (P.sit ? 4 : 11) + B.tall * 0.5, shH = 18.5 + B.tall + (P.sit ? -6 : 0) * 0, headH = shH + 9.5;
+  const atk = (h: [number, number, number]): [number, number, number] => [h[0] + (B.sh - 6.6) * 0.5, h[1], h[2] + B.tall];
 
   type Item = { z: number; draw: () => void };
   const items: Item[] = [];
   // pernas e botas
   for (const side of [1, -1]) {
     const sw = P.leg * side * 2.6;
-    const hipH = P.sit ? 4 : 11, footF = P.sit ? 5 : sw, footH = P.sit ? 1.5 : 1.5 + Math.max(0, -P.leg * side) * (Math.abs(V.c) > 0.5 ? 1.2 : 0.5);
+    const footF = P.sit ? 5 : sw, footH = P.sit ? 1.5 : 1.5 + Math.max(0, -P.leg * side) * (C > 0.5 ? 1.2 : 0.5);
+    const hipL = side * (B.waist * 0.52);
     items.push({ z: V.z(side * 2.6, footF) - 0.5, draw: () => {
-      const [hx, hy2] = at(side * 2.7, 0, hipH), [fx, fy] = at(side * 2.8, footF, footH + 1.5);
-      g.capsule(hx, hy2, fx, fy, 2.4, look.robe ? R.dark : R.outfit);
-      const [bx, by] = at(side * 2.6, footF + 0.8, footH);
-      g.ellipse(bx, by, 2.6 + Math.abs(V.s) * 0.6, 1.9, R.boots);
+      const [hx, hy2] = at(hipL, 0, hipH), [fx, fy] = at(side * 2.8, footF, footH + 1.5);
+      g.capsule(hx, hy2, fx, fy, B.leg, look.robe ? R.dark : R.outfit, undefined, B.leg * 0.92);
+      const [bx, by] = at(side * 2.7, footF + 0.9, footH);
+      g.capsule(bx, by - 1.6, bx, by - 0.2, 2.2, R.boots); // cano da bota
+      g.ellipse(bx + V.s * 0.6, by, 2.7 + Sn * 0.9, 1.9, R.boots);
     } });
   }
-  // capa (segunda classe) atrás do corpo
+  // nas costas: mochila, arco ou alaúde (atrás do corpo de frente, por cima de costas)
+  const zBack = V.z(0, -4);
+  if (K.back === "pack") items.push({ z: zBack, draw: () => {
+    const [px, py] = at(0, -4.6, shH - 4.5);
+    g.ellipse(px, py, wid(4.4, 3), 5.2, R.wood);
+    g.ellipse(px, py + 2.5, wid(3.6, 2.4), 1.8, ramp(mix(WOOD, "#000000", 0.25)), { edge: false }, (_x, y) => y > py + 1.6);
+    const [ax, ay] = at(4.4, -4.8, shH + 0.2), [bx2, by2] = at(-4.4, -4.8, shH + 0.2);
+    g.capsule(ax, ay, bx2, by2, 1.9, ramp(look.accent)); // rolo de dormir em cima
+  } });
+  if (K.back === "bow") items.push({ z: zBack, draw: () => {
+    const p0 = at(5.8, -4, shH + 5), p1 = at(0.5, -5.6, shH - 4), p2 = at(-5, -4, shH - 13);
+    g.capsule(p0[0], p0[1], p2[0], p2[1], 0.35, ramp("#efe6cf"), { edge: false });
+    g.capsule(p0[0], p0[1], p1[0], p1[1], 0.95, R.wood); g.capsule(p1[0], p1[1], p2[0], p2[1], 0.95, R.wood);
+    const [qx, qy] = at(-3, -4.6, shH - 3); // aljava
+    g.capsule(qx, qy + 3, qx + V.s * 1.5 + 2, qy - 5, 1.7, R.dark);
+    for (const k of [0, 1.4]) g.px(qx + V.s * 1.5 + 2 + k - 0.5, qy - 6.5, "#f2f2f2");
+  } });
+  if (K.back === "lute") items.push({ z: zBack, draw: () => {
+    const [lx, ly] = at(-2.2, -4.6, shH - 7), [nx, ny] = at(4.4, -4.6, shH + 5);
+    g.capsule(lx, ly, nx, ny, 0.9, ramp(mix(WOOD, "#000000", 0.3)));
+    g.ellipse(nx, ny - 0.5, 1.4, 1.6, ramp(mix(WOOD, "#000000", 0.3)));
+    g.ellipse(lx, ly, wid(4, 2.4), 4.6, ramp("#c9874a"));
+    if (V.c < 0.2) g.ellipse(lx, ly - 0.5, 1.2, 1.2, ramp("#3a2318"), { edge: false });
+  } });
+  // capa (segunda classe e mentores) atrás do corpo
   if (look.cape) items.push({ z: V.z(0, -3), draw: () => {
-    const [lx, ly] = at(5.5, -2.5, 19), [rx2, ry2] = at(-5.5, -2.5, 19), [lb, lby] = at(7.5, -3.5, P.sit ? 2 : 3), [rb, rby] = at(-7.5, -3.5, P.sit ? 2 : 3);
     const wave = P.leg * 1.2;
-    g.poly([[lx, ly], [rx2, ry2], [rb - wave, rby], [(lb + rb) / 2, rby + 1], [lb - wave, lby]], R.dark, [0, 0.1, 0.9]);
+    const [x1, y1] = at(0, -3, shH + 0.6), [x2, y2] = at(-wave * 0.4, -3.6, P.sit ? 2 : 2.6);
+    const w1 = wid(B.sh - 1.2, 3.2), w2 = wid(B.sh + 1.4, 4.6);
+    g.poly([[x1 - w1, y1], [x1 + w1, y1], [x2 + w2 - wave, y2], [x2, y2 + 1], [x2 - w2 - wave, y2]], R.dark, [0, 0.1, 0.9]);
   } });
   // tronco
   items.push({ z: 0, draw: () => {
-    const [tx, ty] = at(0, 0, 15);
-    if (look.robe) {
-      const [a, ay] = at(5, 0, 19), [b, by] = at(-5, 0, 19), [c, cy] = at(-7, 0, 3), [d, dy] = at(7, 0, 3);
-      g.poly([[a, ay], [b, by], [c, cy], [d, dy]], R.outfit, [0, 0, 1]);
-      g.ellipse(tx, ty + 1, 5.6, 6.2, R.outfit, { edge: false });
-    } else g.ellipse(tx, ty, 6.3, 6.3, R.outfit);
+    const midH = (hipH + shH) / 2 + 0.8;
+    if (look.robe) slab(shH, wid(B.chest - 0.4), 2.6, wid(B.chest + 2.2), R.outfit);
+    else if (K.coat) slab(shH, wid(B.chest - 0.2), hipH - 5, wid(B.chest + 1.6), R.outfit);
+    // quadril e peito (ombros largos no corpo masculino, cintura marcada no feminino)
+    const [wx, wy] = at(0, 0, hipH + 1.4);
+    g.ellipse(wx, wy, wid(B.waist), 2.8, look.robe ? R.outfit : R.outfit);
+    const [tx, ty] = at(0, 0, midH);
+    g.ellipse(tx, ty, wid(B.chest, B.chest * 0.72), (shH - hipH) / 2 + 1.4, R.outfit);
+    const [s1x, s1y] = at(B.sh - 2.3, 0, shH - 1.2), [s2x, s2y] = at(-(B.sh - 2.3), 0, shH - 1.2);
+    g.capsule(s1x, s1y, s2x, s2y, 2.5, R.outfit, { edge: false });
+    // casaco aberto na frente
+    if ((K.coat || look.robe) && V.c > 0.15) { const [cx, cy] = at(0, 4, shH - 2), [dx, dy] = at(0, 4, look.robe ? 3.5 : hipH - 4.5); g.capsule(cx, cy, dx, dy, 0.45, R.dark, { edge: false }); }
+    // avental do alquimista
+    if (K.apron && V.c > -0.1) slab(shH - 2, wid(3.4, 0.6), hipH - 3.5, wid(4.4, 0.8), R.linen, 4.2, [0, 0.05, 1]);
     // cinto
-    const [bx, by] = at(0, 0, 11.5);
-    g.ellipse(bx, by, 6.3, 1.4, R.accent, { edge: false }, (_x, y) => y > by - 0.8);
-    if (V.c > 0.2) { // gola e botões na frente
-      const [cx, cy] = at(0, 3, 19.5);
+    const [bx, by] = at(0, 0, hipH + 0.8);
+    g.ellipse(bx, by, wid(B.waist + 0.5), 1.5, R.accent, { edge: false }, (_x, y) => y > by - 0.8);
+    if (K.pouch) { const [px, py] = at(-B.waist * 0.8, 1.6, hipH - 0.4); g.ellipse(px, py, 1.8, 2, R.wood); }
+    if (K.weapon === "flask") { const [px, py] = at(B.waist * 0.85, 1.4, hipH - 0.2); g.ellipse(px, py, 1.5, 1.7, ramp(look.accent)); g.px(px, py - 2, "#e6dcc4"); }
+    // gola, cachecol e ombreiras
+    if (K.scarf) { const [nx, ny] = at(0, 0.6, shH + 0.4); g.ellipse(nx, ny, wid(4.2, 3.4), 2, R.accent); if (V.c > 0.1) { const [ex, ey] = at(-1.6, 4, shH - 1); g.capsule(ex, ey, ex - V.s, ey + 4, 0.9, R.accent); } }
+    else if (V.c > 0.2) {
+      const [cx, cy] = at(0, 3, shH + 0.8);
       g.poly([[cx - 2.5, cy - 0.5], [cx + 2.5, cy - 0.5], [cx, cy + 2.5]], R.dark, [0, -0.2, 1], { edge: false });
-      if (look.trinket) g.px(cx + V.s * 1.5, cy + 3, look.trinket);
     }
+    if (look.trinket && V.c > 0.2) { const [cx, cy] = at(0, 4, shH - 2.4); g.px(cx + V.s * 1.5, cy, look.trinket); }
+    if (K.pauldrons) for (const side of [1, -1]) { const [px, py] = at(side * (B.sh - 1.4), 0, shH - 0.4); g.ellipse(px, py, 2.9, 2.3, R.metal); }
+  } });
+  // capuz caído nos ombros (sentinela)
+  if (look.hat === "sentinela") items.push({ z: 0.3, draw: () => { const [nx, ny] = at(0, -0.4, shH + 0.6); g.ellipse(nx, ny, wid(B.sh - 0.6, 4), 2.6, R.dark); } });
+  // pescoço (aparece no corpo masculino e neutro)
+  if (B.tall > 0) items.push({ z: 0.4, draw: () => { const [ax, ay] = at(0, 0.3, shH - 0.5), [bx, by] = at(0, 0.3, shH + 2.6); g.capsule(ax, ay, bx, by, 1.9, R.skin, { edge: false }); } });
+  // cabelo comprido caindo nas costas
+  if (B.hair === "long" && look.hat !== "sentinela" && look.hat !== "guardiao") items.push({ z: V.z(0, -3) + 0.2, draw: () => {
+    const [ax, ay] = at(0, -2.4, headH - 1), [bx, by] = at(0, -3, shH - 5);
+    g.capsule(ax, ay, bx, by, 5.6, R.hair, { soft: true }, 4.2);
   } });
   // braços
   for (const side of [1, -1]) {
     const isR = side === 1;
-    const handF = P.handR && isR ? P.handR[1] : P.arm * side * 3, handL = P.handR && isR ? P.handR[0] : 7, handH = P.handR && isR ? P.handR[2] : (P.sit ? 7 : 8.5) + Math.abs(P.arm) * 0.8;
-    const zf = V.z(side * 6, handF) + (P.handR && isR ? 1 : 0);
+    const hand = P.handR && isR ? atk(P.handR) : null;
+    const handF = hand ? hand[1] : P.arm * side * 3, handL = hand ? hand[0] : B.sh + 0.2, handH = hand ? hand[2] : (P.sit ? 7 : 8.5 + B.tall * 0.5) + Math.abs(P.arm) * 0.8;
+    const zf = V.z(side * 6, handF) + (hand ? 1 : 0);
     items.push({ z: zf, draw: () => {
-      const [sx, sy] = at(side * 5.4, 0, 18.5), [hx, hy3] = at(side * handL, handF, handH);
-      g.capsule(sx, sy, hx, hy3, 2.1, R.outfit, undefined, 1.7);
-      g.ellipse(hx, hy3 + 0.5, 1.7, 1.7, R.skin);
-      if (isR && look.weapon) {
-        // arma na mão direita: um bastão com ponteira; no golpe, gira para frente
-        const ang = P.handR ? [-2.2, -0.7, 0.4, -0.9][P.swing] : -1.25;
-        const fx = Math.cos(ang) * (V.s >= 0 ? 1 : -1), fy = Math.sin(ang);
-        const L1 = 11, ex = hx + fx * L1 * (Math.abs(V.s) * 0.8 + 0.4) - (1 - Math.abs(V.s)) * V.c * 3 * (P.handR ? 1 : 0), ey = hy3 + fy * L1;
-        const bx = hx - fx * 3, by = hy3 - fy * 3;
-        g.capsule(bx, by, ex, ey, 0.8, ramp("#8a5a3a"));
-        g.ellipse(ex, ey, 2.1, 2.1, ramp(look.weapon));
-        if (P.handR && P.swing === 1) for (let k = 0; k < 5; k++) g.px(ex - fx * (k + 2) + k * 0.3, ey - fy * (k + 2) - 2, mix("#fff6dc", look.weapon, k / 5));
+      const [sx, sy] = at(side * (B.sh - 1.7), 0, shH - 0.8), [hx, hy3] = at(side * handL, handF, handH);
+      g.capsule(sx, sy, hx, hy3, B.arm, R.outfit, undefined, B.arm * 0.82);
+      g.ellipse(hx, hy3 + 0.5, 1.8, 1.8, R.skin);
+      if (isR) drawWeapon(g, K.weapon, look.weapon ?? WEAPON_COLOR[K.weapon], R, V, hx, hy3, P);
+      if (!isR && K.left === "book") {
+        const k = V.s * 1.2;
+        g.poly([[hx - 2.6 + k, hy3 - 3.2], [hx + 2.6 + k, hy3 - 3.2], [hx + 2.6 + k, hy3 + 2], [hx - 2.6 + k, hy3 + 2]], R.dark, [0.2, -0.2, 0.95]);
+        g.poly([[hx - 1.8 + k, hy3 - 2.6], [hx + 2 + k, hy3 - 2.6], [hx + 2 + k, hy3 - 1.4], [hx - 1.8 + k, hy3 - 1.4]], ramp(look.accent), [0, 0, 1], { edge: false });
       }
     } });
   }
+  // escudo no braço esquerdo: por cima quando esse lado está virado para quem olha
+  if (K.left === "shield") items.push({ z: V.z(-7, 2) + 1.2, draw: () => {
+    const hand = P.handR ? -1.5 : P.arm * -3;
+    const [sx, sy] = at(-(B.sh + 1), hand + 1.4, 11 + B.tall);
+    const w = 3.8 + Sn * 1.2;
+    g.ellipse(sx, sy, w, 5.2, R.metal);
+    g.ellipse(sx, sy, w - 1.4, 3.2, ramp(look.accent), { edge: false });
+    g.capsule(sx, sy - 2.4, sx, sy + 2.4, 0.5, R.metal, { edge: false }); g.capsule(sx - w + 1.8, sy, sx + w - 1.8, sy, 0.5, R.metal, { edge: false });
+  } });
   // cabeça (sempre por cima do tronco)
-  items.push({ z: 0.6, draw: () => drawHead(g, look, R, V, at(0, 0.5, 28), P) });
+  items.push({ z: 0.6, draw: () => drawHead(g, look, B, R, V, at(0, 0.5, headH), P) });
   items.sort((a, b) => a.z - b.z).forEach(i => i.draw());
-  // mão da frente e chapéu largo podem cobrir a cabeça: já ficam na ordem certa pela profundidade
   g.outline();
   if (P.hurt) g.tint("#ff5a6e", frame % 2 ? 0.08 : 0.18);
   if (MIRRORED(dir)) g.mirror();
@@ -133,56 +232,130 @@ export function drawCharacter(look: CharLook, dir: Dir, anim: Anim, frame: numbe
 }
 
 type View = ReturnType<typeof view>;
-function drawHead(g: Grid, look: CharLook, R: Record<string, Ramp>, V: View, [hx, hy]: readonly [number, number], P: Pose) {
-  const rx = 9.2, ry = 8.6;
+type Rs = Record<string, Ramp>;
+
+/** Arma na mão direita. Parada, fica em pé ao lado do corpo; no ataque, gira para frente. */
+function drawWeapon(g: Grid, w: Weapon, color: string, R: Rs, V: View, hx: number, hy: number, P: Pose) {
+  const ang = P.handR ? [-2.2, -0.7, 0.4, -0.9][P.swing] : w === "staff" || w === "stick" ? -1.45 : -1.2;
+  const fx = Math.cos(ang) * (V.s >= 0 ? 1 : -1), fy = Math.sin(ang);
+  const reach = Math.abs(V.s) * 0.8 + 0.4, push = -(1 - Math.abs(V.s)) * V.c * 3 * (P.handR ? 1 : 0);
+  const end = (L: number) => [hx + fx * L * reach + push * (L / 10), hy + fy * L] as const;
+  if (w === "flask") {
+    const [ex, ey] = end(2.5);
+    g.capsule(ex, ey - 1.2, ex, ey - 3.4, 0.7, ramp("#e6dcc4"));
+    g.ellipse(ex, ey, 2.4, 2.4, ramp(color)); g.px(ex - 1, ey - 1, "#ffffff");
+  } else if (w === "staff" || w === "stick") {
+    const L = w === "staff" ? 13 : 14;
+    const [ex, ey] = end(L), bx = hx - fx * 6 * reach, by = hy - fy * 6;
+    g.capsule(bx, by, ex, ey, 0.85, R.wood);
+    if (w === "staff") { g.ellipse(ex, ey - 0.6, 2.3, 2.3, ramp(color)); g.px(ex - 0.8, ey - 1.5, "#ffffff"); }
+    else g.capsule(ex - 1.4 * (V.s >= 0 ? 1 : -1), ey + 0.4, ex + 0.4 * (V.s >= 0 ? 1 : -1), ey - 0.8, 1.1, R.wood);
+  } else {
+    const L = w === "rapier" ? 11 : 9, r = w === "rapier" ? 0.5 : 1;
+    const [gx, gy] = end(1.6), [ex, ey] = end(L);
+    g.capsule(hx - fx * 2 * reach, hy - fy * 2, gx, gy, 0.7, R.wood);
+    g.capsule(gx, gy, ex, ey, r, ramp(color), undefined, w === "rapier" ? 0.35 : 0.55);
+    const px = -fy * (V.s >= 0 ? 1 : -1), py = fx * (V.s >= 0 ? 1 : -1); // guarda, perpendicular à lâmina
+    g.capsule(gx - px * 2, gy - py * 2, gx + px * 2, gy + py * 2, 0.6, ramp("#c9a24a"));
+  }
+  if (P.handR && P.swing === 1) { const [ex, ey] = end(10); for (let k = 0; k < 5; k++) g.px(ex - fx * (k + 2) + k * 0.3, ey - fy * (k + 2) - 2, mix("#fff6dc", color, k / 5)); }
+}
+
+function drawHead(g: Grid, look: CharLook, B: Build, R: Rs, V: View, [hx, hy]: readonly [number, number], P: Pose) {
+  const [rx, ry] = B.head;
   const f = V.dirv(0, 0, 1); // para onde o rosto aponta, na tela
   const faceSeen = V.c > -0.25;
-  const helmet = look.hat === "guardiao", hood = false;
-  // cabelo atrás da cabeça (volume que passa da cabeça e cai na nuca)
-  g.ellipse(hx - V.s * 1.4, hy + 1.5, rx + 0.4, ry + 0.2, R.hair, { soft: true });
-  // rosto e cabelo pela normal da esfera: pele onde a superfície olha para frente e abaixo da franja
-  const fringe = (x: number) => { const k = Math.round(x - hx + 20); return [0.05, 0.22, 0.1, 0, 0.18, 0.28, 0.08][k % 7]; };
+  const helmet = look.hat === "guardiao", hood = look.hat === "sentinela";
+  const style = B.hair;
+  const facing = (n: [number, number, number]) => n[0] * f[0] + n[2] * f[2];
+  // franja irregular (mechas), um pouco diferente por estilo
+  const jag = style === "short" ? [0.06, -0.08, 0.1, -0.04, 0.12, -0.06, 0.04] : style === "medium" ? [0.05, 0.2, 0.08, 0, 0.16, 0.26, 0.06] : [0.05, 0.22, 0.1, 0, 0.18, 0.28, 0.08];
+  const fringe = (x: number) => jag[Math.round(x - hx + 20) % 7];
+  // volume de cabelo atrás da cabeça
+  if (!hood && !helmet) {
+    if (style === "long") g.ellipse(hx - V.s * 1.4, hy + 2, rx + 0.6, ry + 0.8, R.hair, { soft: true });
+    else if (style === "medium") g.ellipse(hx - V.s * 1.3, hy + 1.2, rx + 0.4, ry + 0.2, R.hair, { soft: true });
+  }
+  // cabelo curto: volume espetado em volta do alto da cabeça (pontas em dente de serra, penteadas para trás)
+  if (style === "short" && !hood && !helmet) {
+    const sweep = V.s >= 0 ? 1 : -1, ox2 = -V.s * 0.8;
+    g.fill(hx - rx - 4, hy - ry - 4, hx + rx + 4, hy + 1, (x, y) => {
+      const dx = (x - hx - ox2) / rx, dy = (y - hy) / ry;
+      if (dy > -0.12) return null;
+      const th = Math.atan2(dy, dx) * sweep, t = ((th / Math.PI) * 6.5 + 20) % 1;
+      const lim = 1.05 + 0.24 * t * Math.min(1, (-dy - 0.12) * 3);
+      const q = Math.hypot(dx, dy);
+      if (q > lim) return null;
+      const nl = Math.hypot(dx, dy, 0.5);
+      return [dx / nl, dy / nl, 0.5 / nl];
+    }, R.hair, { soft: true, edge: false });
+  }
   g.ellipse(hx, hy, rx, ry, R.skin, { soft: true });
-  g.ellipse(hx, hy, rx + 0.5, ry + 0.4, helmet ? ramp(mix(look.hatColor ?? look.accent, "#b9c2d6", 0.65)) : R.hair, { edge: false, soft: true }, (x, _y, n) => {
-    const facing = n[0] * f[0] + n[2] * f[2];
-    const hairline = -0.12 + fringe(x) + (helmet ? -0.18 : 0);
-    // franja até as sobrancelhas; mechas laterais emolduram o rosto até a bochecha
-    return !(facing > 0.42 && n[1] > hairline) || (facing < 0.6 && n[1] < 0.35);
+  // cabelo pela normal da esfera
+  if (!hood) g.ellipse(hx, hy, rx + 0.5, ry + 0.4, helmet ? R.metal : R.hair, { edge: false, soft: true }, (x, _y, n) => {
+    const fa = facing(n);
+    if (helmet) return !(fa > 0.4 && n[1] > -0.42) || (fa < 0.45 && n[1] < 0.1);
+    if (style === "short") {
+      // curto: testa aparece, laterais acima da orelha, costeleta curta, nuca curta
+      if (fa > 0.45) return n[1] < -0.3 + fringe(x);
+      if (fa > 0.05) return n[1] < (fa > 0.25 ? 0.2 : 0.05);
+      return n[1] < 0.42;
+    }
+    const hairline = -0.12 + fringe(x);
+    const side = style === "medium" ? 0.18 : 0.35;
+    return !(fa > 0.42 && n[1] > hairline) || (fa < 0.6 && n[1] < side);
   });
+  // capuz: cobre cabelo e orelhas, abertura no rosto
+  if (hood) {
+    g.ellipse(hx, hy - 0.4, rx + 1.4, ry + 1.2, R.dark, undefined, (_x, _y, n) => !(facing(n) > 0.5 && n[1] > -0.5 && n[1] < 0.78));
+    g.ellipse(hx, hy, rx + 0.3, ry, R.hair, { edge: false, soft: true }, (x, _y, n) => facing(n) > 0.5 && n[1] > -0.6 && n[1] < -0.3 + fringe(x) * 0.6);
+  }
   if (faceSeen) {
-    // olhos grandes (2x4), com brilho; piscam no último quadro parado; fecham quando ferido
+    const masc = look.body === "masc", fem = look.body === "fem";
     for (const side of [1, -1]) {
-      const v = V.dirv(side * 0.4, 0.22, 0.89);
+      const v = V.dirv(side * (masc ? 0.38 : 0.4), 0.22, 0.89);
       if (v[2] < 0.3) continue;
       const ex = Math.round(hx + v[0] * rx * 0.8 - 0.5), ey = Math.round(hy + v[1] * ry);
+      const brow = mix(look.hair, "#1a1020", 0.45);
       if (P.blink || P.hurt) { g.px(ex, ey + 1, "#3b2236"); g.px(ex + 1, ey + (P.hurt ? 0 : 1), "#3b2236"); if (P.hurt) g.px(ex - 1, ey + 1, "#3b2236"); continue; }
-      const iris = mix(look.accent, "#2b1c33", 0.5), iris2 = mix(look.accent, "#ffffff", 0.1);
-      g.px(ex, ey - 1, "#2b1c33"); g.px(ex + 1, ey - 1, "#2b1c33");
-      g.px(ex, ey, "#ffffff"); g.px(ex + 1, ey, "#2b1c33");
-      g.px(ex, ey + 1, iris); g.px(ex + 1, ey + 1, iris);
-      g.px(ex, ey + 2, iris2); g.px(ex + 1, ey + 2, iris);
-      g.px(ex + (side === 1 ? -1 : 2), ey + 3, mix(look.skin, "#ff7c8a", 0.4));
+      const iris = mix(look.accent, "#2b1c33", 0.55), iris2 = mix(look.accent, "#ffffff", 0.1);
+      if (fem) { // olhos grandes com cílios
+        g.px(ex, ey - 1, "#2b1c33"); g.px(ex + 1, ey - 1, "#2b1c33"); g.px(ex + (side === 1 ? -1 : 2), ey - 1, "#2b1c33");
+        g.px(ex, ey, "#ffffff"); g.px(ex + 1, ey, "#2b1c33");
+        g.px(ex, ey + 1, iris); g.px(ex + 1, ey + 1, iris);
+        g.px(ex, ey + 2, iris2); g.px(ex + 1, ey + 2, iris);
+        g.px(ex + (side === 1 ? -1 : 2), ey + 3, mix(look.skin, "#ff7c8a", 0.35));
+      } else { // olhos menores e sobrancelha reta (mais grossa no masculino)
+        g.px(ex, ey, "#2b1c33"); g.px(ex + 1, ey, "#2b1c33");
+        g.px(ex, ey + 1, "#2b1c33"); g.px(ex + 1, ey + 1, "#ffffff");
+        g.px(ex, ey + 2, iris); g.px(ex + 1, ey + 2, masc ? iris : iris2);
+        g.px(ex, ey - 2, brow); g.px(ex + 1, ey - 2, brow);
+        if (masc) g.px(ex + (side === 1 ? -1 : 2), ey - 2, brow);
+      }
     }
-    const m = V.dirv(0, 0.62, 0.78);
-    if (m[2] > 0.25) g.px(hx + m[0] * rx, hy + m[1] * ry, P.hurt ? "#7a3040" : "#b5555f");
+    if (look.beard) {
+      g.ellipse(hx, hy, rx + 0.4, ry + 0.4, R.hair, { edge: false, soft: true }, (_x, _y, n) => facing(n) > -0.05 && n[1] > 0.3);
+      const c = V.dirv(0, 0.9, 0.45);
+      g.ellipse(hx + c[0] * rx, hy + ry * 0.92, 3.4 + Math.abs(V.s), 2.6, R.hair, { soft: true });
+    }
+    const m = V.dirv(0, 0.6, 0.8);
+    if (m[2] > 0.25) {
+      const mx = hx + m[0] * rx, my = hy + m[1] * ry;
+      const mc = P.hurt ? "#7a3040" : fem ? "#b5555f" : look.beard ? mix(look.hair, "#2b1c33", 0.6) : mix(look.skin, "#4a2230", 0.5);
+      g.px(mx, my, mc);
+      if (look.beard) g.px(mx + (V.s >= 0 ? -1 : 1), my, mc);
+    }
   }
   drawHat(g, look, R, V, hx, hy, rx, ry);
 }
 
-function drawHat(g: Grid, look: CharLook, R: Record<string, Ramp>, V: View, hx: number, hy: number, rx: number, ry: number) {
+function drawHat(g: Grid, look: CharLook, R: Rs, V: View, hx: number, hy: number, rx: number, ry: number) {
   const band = (from: number, to: number, r: Ramp) => g.ellipse(hx, hy, rx + 0.4, ry + 0.4, r, { edge: false }, (_x, _y, n) => n[1] > from && n[1] < to);
   switch (look.hat) {
-    case "aprendiz": band(-0.52, -0.34, R.hat); { const k = V.dirv(0, -0.45, -1); if (k[2] < 0) g.capsule(hx + k[0] * rx, hy - 4, hx + k[0] * rx - V.s * 3, hy + 2, 0.9, R.hat); } break;
-    case "sentinela": {
-      band(-0.5, -0.28, R.hat);
-      const k = V.dirv(0, -0.4, -1);
-      const bx = hx + k[0] * rx * 1.05;
-      g.capsule(bx, hy - 3, bx - V.s * 4 - (1 - Math.abs(V.s)) * 2, hy + 6, 1.1, R.hat, undefined, 0.6);
-      g.capsule(bx, hy - 3, bx - V.s * 2 + (1 - Math.abs(V.s)) * 2, hy + 7, 1.1, R.hatD, undefined, 0.6);
-      break;
-    }
+    case "aprendiz": band(-0.55, -0.36, R.hat); { const k = V.dirv(0, -0.45, -1); if (k[2] < 0 && V.c < 0.3) g.capsule(hx + k[0] * rx, hy - 4, hx + k[0] * rx - V.s * 3, hy + 2, 0.9, R.hat); } break;
+    case "sentinela": break; // capuz, desenhado com a cabeça
     case "andarilho": {
-      g.ellipse(hx, hy - 5.5, rx + 4.2, 3.4, R.hatD, undefined);
+      g.ellipse(hx, hy - 5.5, rx + 4.6, 3.4, R.hatD, undefined);
       g.ellipse(hx, hy - 9, 6.4, 4.6, R.hat, undefined, (_x, y) => y < hy - 5.2);
       g.ellipse(hx, hy - 6.6, 6.5, 1.2, R.accent, { edge: false }, (_x, y) => y > hy - 7.3);
       break;
@@ -196,9 +369,9 @@ function drawHat(g: Grid, look: CharLook, R: Record<string, Ramp>, V: View, hx: 
       break;
     }
     case "alquimista": { // óculos de proteção na testa
-      band(-0.52, -0.36, R.hatD);
+      band(-0.55, -0.36, R.hatD);
       for (const side of [1, -1]) {
-        const v = V.dirv(side * 0.36, -0.5, 0.85);
+        const v = V.dirv(side * 0.36, -0.52, 0.85);
         if (v[2] < 0.15) continue;
         const cx = hx + v[0] * rx, cy = hy + v[1] * ry;
         g.ellipse(cx, cy, 2.4, 2.1, R.hat);
@@ -213,14 +386,17 @@ function drawHat(g: Grid, look: CharLook, R: Record<string, Ramp>, V: View, hx: 
       g.capsule(fx, hy - 7, fx - 5 - V.s * 2, hy - 15, 1.6, R.accent, undefined, 0.5);
       break;
     }
-    case "guardiao": { // elmo: crista no topo e protetores de bochecha
-      const cr = V.dirv(0, -1, 0);
-      g.capsule(hx - V.s * 4, hy - ry + 0.5, hx + V.s * 4, hy - ry - 0.5, 1.4, R.accent);
-      void cr;
-      if (V.c > -0.2) for (const side of [1, -1]) {
-        const v = V.dirv(side * 0.86, 0.15, 0.4);
-        if (v[2] < 0) continue;
-        g.ellipse(hx + v[0] * rx, hy + v[1] * ry + 1, 1.6, 3, R.hat);
+    case "guardiao": { // elmo: crista de pluma, protetor de nariz e de bochechas
+      const top = V.dirv(0, -1, 0.15), back = V.dirv(0, -0.55, -0.9);
+      g.capsule(hx + top[0] * rx + V.s * 3, hy - ry - 0.5, hx + back[0] * rx - V.s * 2, hy + back[1] * ry - 1.5, 1.8, R.accent, undefined, 1.2);
+      if (V.c > -0.2) {
+        const nz = V.dirv(0, -0.1, 1);
+        if (nz[2] > 0.4) g.capsule(hx + nz[0] * rx, hy - 3.6, hx + nz[0] * rx, hy - 0.4, 0.6, R.metal, { edge: false });
+        for (const side of [1, -1]) {
+          const v = V.dirv(side * 0.86, 0.15, 0.4);
+          if (v[2] < 0) continue;
+          g.ellipse(hx + v[0] * rx, hy + v[1] * ry + 1, 1.6, 3, R.metal);
+        }
       }
       break;
     }
@@ -398,8 +574,13 @@ function monFeature(look: MonLook, V: View, items: { z: number; draw: () => void
   }
 }
 
-/** Personagem mais alto e sério para mentores: manto longo. */
-export const mentorLook = (m: { look: { robe: string; hair: string; accent: string } }, hat: CharLook["hat"]): CharLook =>
-  ({ skin: "#f2c9a0", hair: m.look.hair, outfit: m.look.robe, dark: mix(m.look.robe, "#000000", 0.3), accent: m.look.accent, boots: mix(m.look.robe, "#000000", 0.5), hat, robe: true, cape: true });
+/** Corpo de cada mentor (combina com o nome) e barba nos mestres mais velhos. */
+const MENTOR_BODY: Record<string, Body> = { lia: "fem", nina: "fem", iara: "fem", yara: "fem", cora: "fem",
+  tome: "masc", rui: "masc", seneca: "masc", epicteto: "masc", marco: "masc", bento: "masc", otto: "masc", davi: "masc" };
+const MENTOR_BEARD = new Set(["seneca", "epicteto", "marco", "bento", "otto"]);
+/** Mentores: manto longo e capa, com o corpo e a barba de cada um. */
+export const mentorLook = (m: { id?: string; look: { robe: string; hair: string; accent: string } }, hat: CharLook["hat"]): CharLook =>
+  ({ skin: "#f2c9a0", hair: m.look.hair, outfit: m.look.robe, dark: mix(m.look.robe, "#000000", 0.3), accent: m.look.accent, boots: mix(m.look.robe, "#000000", 0.5), hat, robe: true, cape: true,
+    body: MENTOR_BODY[m.id ?? ""] ?? "neutro", beard: MENTOR_BEARD.has(m.id ?? "") });
 
 export { flat };

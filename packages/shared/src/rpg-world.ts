@@ -137,7 +137,7 @@ export const MENTORS: Mentor[] = [
       { title: "Três vigílias", text: "Faça mais três práticas de mindfulness, de qualquer tipo.", cond: { k: "mind", n: 3 } }
     ],
     farewell: "Sua vigília é firme. Toque o sino quando a mente fugir, e volte.",
-    look: { robe: "#a08ce6", hair: "#1f1f26", accent: "#f2f2f2" } },
+    look: { robe: "#5f8f7c", hair: "#1f1f26", accent: "#e7c67e" } },
   { id: "otto", kind: "classe", classId: "alquimista", name: "Otto", region: "montanhas", role: "Mestre dos Alquimistas", reward: "frasco",
     intro: "Toda previsão ansiosa é uma hipótese. E hipótese a gente testa, não obedece.",
     quests: [
@@ -164,7 +164,7 @@ export const MENTORS: Mentor[] = [
       { title: "Desarmar o crítico", text: "Registre um pensamento do Crítico Interno, do Comparador ou do Rotulador.", cond: { k: "thought", n: 1, ids: ["critico", "comparador", "rotulador"] } }
     ],
     farewell: "Seu jardim está protegido. Este broquel defende do crítico, nunca das pessoas.",
-    look: { robe: "#b8c2d6", hair: "#d8c07a", accent: "#e0a3b8" } }
+    look: { robe: "#8f9bb5", hair: "#d8c07a", accent: "#d9a441" } }
 ];
 export const MENTOR_BY_ID: Record<string, Mentor> = Object.fromEntries(MENTORS.map(m => [m.id, m]));
 

@@ -3,7 +3,8 @@
    Personagens, mentores, monstros e chefes: sprites animados (lib/sprite), com sombreado suave e 8 direções.
    Ícones de itens e lembranças: retângulos numa grade de 16x16; o contorno escuro é desenhado antes, 1 pixel maior. */
 import type { Monster, RpgClass } from "@desenvolva/shared";
-import { drawCharacter, drawMonster, mentorLook, type Anim, type CharLook, type Dir, type MonLook } from "@/lib/sprite/rig";
+import { drawCharacter, drawMonster, mentorLook, SKINS, type Anim, type CharLook, type Dir, type MonLook } from "@/lib/sprite/rig";
+import { getAppearance, useAppearance, type Appearance } from "@/lib/appearance";
 import { Sprite } from "./sprite";
 
 export interface Px { x: number; y: number; w: number; h: number; c: string; o?: boolean }
@@ -23,17 +24,18 @@ export interface Gear { cabeca?: string; corpo?: string; mao?: string; pes?: str
 /** Escurece uma cor #rrggbb. */
 const shade = (hex: string, f = 0.72) => "#" + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
 
-/** Aparência do sprite a partir da classe e do equipamento (o equipamento muda o visual). */
-export function charLook(cls: RpgClass, gear: Gear = {}): CharLook {
+/** Aparência do sprite a partir da classe, do equipamento (muda o visual) e da aparência escolhida (corpo e pele). */
+export function charLook(cls: RpgClass, gear: Gear = {}, ap: Appearance = getAppearance()): CharLook {
   const p = cls.palette;
-  return { ...p, ...(gear.corpo ? { outfit: gear.corpo, dark: shade(gear.corpo) } : {}), ...(gear.pes ? { boots: gear.pes } : {}),
+  return { ...p, skin: SKINS[ap.skin] ?? p.skin, body: ap.body, ...(gear.corpo ? { outfit: gear.corpo, dark: shade(gear.corpo) } : {}), ...(gear.pes ? { boots: gear.pes } : {}),
     hat: cls.hat, cape: cls.tier === 2, weapon: gear.mao, hatColor: gear.cabeca, trinket: gear.acessorio };
 }
 const lookKey = (l: object) => JSON.stringify(l);
 
 /** Sprite animado do personagem (pixel art chibi, 8 direções, parado/andando/atacando/ferido/sentado). */
-export function CharSprite({ cls, gear, look, size = 96, dir = "s", anim = "idle", still, label, weapon, bust, loop, onEnd }: { cls?: RpgClass; gear?: Gear; look?: CharLook; size?: number; dir?: Dir; anim?: Anim; still?: boolean; label?: string; weapon?: string; bust?: boolean; loop?: boolean; onEnd?: () => void }) {
-  const l = look ?? { ...charLook(cls!, gear), ...(weapon ? { weapon } : {}) };
+export function CharSprite({ cls, gear, look, appearance, size = 96, dir = "s", anim = "idle", still, label, weapon, bust, loop, onEnd }: { cls?: RpgClass; gear?: Gear; look?: CharLook; appearance?: Appearance; size?: number; dir?: Dir; anim?: Anim; still?: boolean; label?: string; weapon?: string; bust?: boolean; loop?: boolean; onEnd?: () => void }) {
+  const [mine] = useAppearance();
+  const l = look ?? { ...charLook(cls!, gear, appearance ?? mine), ...(weapon ? { weapon } : {}) };
   const small = bust ?? size < 56;
   return <Sprite id={"c" + lookKey(l)} draw={(d, a, f) => drawCharacter(l, d, a, f)} dir={dir} anim={anim} size={size} still={still} loop={loop} onEnd={onEnd}
     crop={small ? [8, 6, 28, 28] : undefined} label={label ?? (cls ? `Personagem: ${cls.name}` : undefined)} />;

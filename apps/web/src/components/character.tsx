@@ -5,7 +5,9 @@ import Link from "next/link";
 import { ADVANCE_AT, AREAS, CLASS_BY_ID, charInfo, levelInfo, type RpgClass } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
-import { CharacterSprite } from "./pixel";
+import { CharSprite, CharacterSprite } from "./pixel";
+import { useAppearance } from "@/lib/appearance";
+import { SKINS, type Body } from "@/lib/sprite/rig";
 import { useGear } from "./equipment";
 import { Bar, Icon, fmtD } from "./ui";
 
@@ -71,8 +73,35 @@ export function CharacterPanel() {
       </div>
       {c.canAdvance && <button className="btn pri full" style={{ marginTop: 14 }} onClick={() => sheet(<ClassChoice />)}><Icon n="spark" />{c.cls.tier === 0 ? "Escolher minha classe" : "Escolher a segunda classe"}</button>}
       {c.canRepick && <p className="xs mut" style={{ marginTop: 12 }}>Mudou de ideia? Você pode <button className="link xs" onClick={() => sheet(<ClassChoice repick />)}>refazer a escolha uma vez</button> até {fmtD(c.repickUntil)}.</p>}
+      <AppearancePicker cls={c.cls} />
       <p className="xs dim" style={{ marginTop: 12 }}>Toda prática vale igual para qualquer classe. A classe muda a história e o visual, nunca o que você pode fazer.</p>
     </div>
+  );
+}
+
+const BODY_NAMES: [Body, string][] = [["masc", "Masculino"], ["neutro", "Neutro"], ["fem", "Feminino"]];
+const SKIN_NAMES = ["Pele clara", "Pele morena clara", "Pele morena", "Pele escura"];
+
+/** Aparência: tipo de corpo e tom de pele. Só muda o desenho, nunca a classe ou o XP. */
+export function AppearancePicker({ cls }: { cls: RpgClass }) {
+  const [ap, setAp] = useAppearance();
+  return (
+    <section className="card flat" style={{ marginTop: 14, padding: 12 }} aria-labelledby="ap-t">
+      <h3 id="ap-t" style={{ fontSize: 15 }}>Aparência</h3>
+      <div className="row wrap" style={{ gap: 6, marginTop: 8 }} role="group" aria-label="Corpo">
+        {BODY_NAMES.map(([b, name]) => (
+          <button key={b} type="button" className={`chip ${ap.body === b ? "sel" : ""}`} aria-pressed={ap.body === b} onClick={() => setAp({ ...ap, body: b })} style={{ paddingLeft: 4 }}>
+            <CharSprite cls={cls} appearance={{ ...ap, body: b }} size={30} still dir="se" bust />{name}
+          </button>))}
+      </div>
+      <div className="row wrap" style={{ gap: 8, marginTop: 10 }} role="group" aria-label="Tom de pele">
+        {SKINS.map((c, i) => (
+          <button key={c} type="button" className={`chip ${ap.skin === i ? "sel" : ""}`} aria-pressed={ap.skin === i} aria-label={SKIN_NAMES[i]} title={SKIN_NAMES[i]} onClick={() => setAp({ ...ap, skin: i })} style={{ padding: 0, width: 40, justifyContent: "center" }}>
+            <span aria-hidden style={{ width: 20, height: 20, borderRadius: 99, background: c, boxShadow: "inset 0 -3px 0 rgba(0,0,0,.18)" }} />
+          </button>))}
+      </div>
+      <p className="xs dim" style={{ marginTop: 8 }}>Muda só o desenho do seu personagem, neste aparelho.</p>
+    </section>
   );
 }
 

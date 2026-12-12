@@ -51,7 +51,7 @@ export const CLASSES: RpgClass[] = [
     { hair: "#2f2a3a", outfit: "#5a6fb0", dark: "#3d4d85", accent: "#e7c67e", boots: "#3a3346" }),
   C("sentinela", "Sentinela", 1, "aprendiz", "sentinela", "floresta", ["mindful", "atencao", "estoico", "estima", "experimento", "conversa", "esponta"],
     "Aprende pela calma e presença", "Treina ficar presente no que está acontecendo, mesmo quando o corpo grita. A calma é treino, não talento.",
-    { hair: "#1f1f26", outfit: "#a08ce6", dark: "#7362b3", accent: "#f2f2f2", boots: "#3b3550" }),
+    { hair: "#1f1f26", outfit: "#5f8f7c", dark: "#3e6658", accent: "#e7c67e", boots: "#3b3550" }),
   C("alquimista", "Alquimista", 1, "aprendiz", "alquimista", "montanhas", ["experimento", "esponta", "atencao", "conversa", "estoico", "mindful", "estima"],
     "Aprende testando hipóteses", "Trata previsões como hipóteses e o dia a dia como laboratório. Errar a previsão é dado, não fracasso.",
     { hair: "#8a4b2a", outfit: "#d9b56a", dark: "#a8853f", accent: "#6cc4b0", boots: "#5b432c" }),
@@ -60,7 +60,7 @@ export const CLASSES: RpgClass[] = [
     { hair: "#b5653a", outfit: "#f0a36b", dark: "#c27848", accent: "#7aa2f7", boots: "#5b3a2c" }),
   C("guardiao", "Guardião", 1, "aprendiz", "guardiao", "jardim", ["estima", "mindful", "estoico", "conversa", "atencao", "experimento", "esponta"],
     "Aprende cuidando de si e dos outros", "Protege o próprio valor do crítico interno e trata a si mesmo como trataria um amigo.",
-    { hair: "#d8c07a", outfit: "#b8c2d6", dark: "#8792ab", accent: "#e0a3b8", boots: "#4b4f60" }),
+    { hair: "#d8c07a", outfit: "#8f9bb5", dark: "#5f6a86", accent: "#d9a441", boots: "#4b4f60" }),
 
   C("cartografo", "Cartógrafo", 2, "andarilho", "andarilho", "vale", ["atencao", "mindful", "conversa", "experimento", "estoico", "esponta", "estima"],
     "Desenha o mundo com atenção", "Transforma qualquer lugar em mapa: detalhes, rotas, pessoas. Onde antes havia tensão, agora há território.",

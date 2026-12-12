@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_GUIDE, guideDay, guideDayPin, guideMarks, guideNow, guideQueue, INTROS, MENTORS, NEW_CHARACTER, questLog, shownWindows } from "../src";
+import { EMPTY_GUIDE, MENTOR_BY_ID, questStatus, guideDay, guideDayPin, guideMarks, guideNow, guideQueue, INTROS, MENTORS, NEW_CHARACTER, questLog, shownWindows } from "../src";
 import type { GuideMemory, UserState } from "../src";
 
 const base = (): UserState => ({
@@ -32,6 +32,23 @@ describe("guia da jornada pelos NPCs", () => {
     expect(t).toMatchObject({ stage: "fazer", mark: null, action: { k: "today" } });
     s.completions.push({ id: "c", ts: 2, activityId: "a1", note: "", safety: false, repeat: false });
     expect(guideNow(s, mem(), TODAY)!.lines[0]).toMatch(/Tarefa 2 de 3/);
+  });
+
+  it("no Campo de Treino, o que você fez antes de aceitar já conta; nos outros mentores, só depois", () => {
+    const s = base();
+    // a meta de hoje põe a tarefa antes da conversa com a Nina: quem segue a ordem não ouve "faça uma tarefa" de novo
+    s.completions.push({ id: "c", ts: 5, activityId: "a1", note: "", safety: false, repeat: false });
+    s.rpg.quests.nina = { startedTs: 10, doneTs: null };
+    expect(guideNow(s, mem(), TODAY)!.lines[0]).toMatch(/Tarefa 2 de 3/);
+    s.mindfulness.push({ id: "m", ts: 6, practiceId: "m1", plannedSecs: 60, secs: 60, note: "" });
+    s.rpg.quests.lia = { startedTs: 10, doneTs: null };
+    expect(questStatus(s, MENTOR_BY_ID.lia, s.rpg.quests.lia).progress[0].have).toBe(0);
+  });
+
+  it("as falas não têm gênero nem repetem o nome da tarefa", () => {
+    const t = guideNow(base(), mem(), TODAY)!;
+    expect(t.lines.join(" ")).not.toMatch(/bem-vindo|sozinho\b/i);
+    expect(t.lines[1]).toContain("“Primeiro passo”");
   });
 
   it("terminada a missão, pede para voltar (?) e só some depois de receber", () => {

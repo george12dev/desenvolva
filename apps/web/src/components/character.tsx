@@ -21,12 +21,13 @@ export function CharStrip() {
   const gear = useGear();
   return (
     <div className="card flat lvstrip charstrip" data-tour="level">
-      <Link href="/jornada/" className="charlink" aria-label={`Ver personagem: ${c.cls.name}, nível de base ${c.base.n}, nível de classe ${c.job.n}`}>
+      <Link href="/jornada/" className="charlink">
+        <span className="sr-only">Ver personagem: </span>
         <span className="mini"><CharacterSprite cls={c.cls} size={44} still gear={gear} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="row between"><b>Nível {c.base.n} · {c.cls.name}</b><span className="sm"><b className="gold">{c.total}</b> <span className="mut">XP</span></span></div>
+          <div className="row between"><b>Nível {c.base.n}</b><span className="sm"><b className="gold">{c.total}</b> <span className="mut">XP</span></span></div>
           <Bar pct={c.job.pct} color={c.cls.palette.accent} />
-          <span className="xs mut">{c.title.cur.name}</span>
+          <span className="xs mut">Nível de {c.cls.name} {c.job.n} · {c.title.cur.name}</span>
         </div>
         <Icon n="arrow" />
       </Link>

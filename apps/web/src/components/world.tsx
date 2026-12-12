@@ -49,7 +49,7 @@ export function MentorSheet({ id }: { id: string }) {
         <div><p className="xs mut">{m.role}</p><h2>{m.name}</h2></div>
       </div>
       <p className="mut">“{st.done ? m.farewell : m.intro}”</p>
-      <h3 style={{ fontSize: 15, margin: "16px 0 6px" }}>Missões</h3>
+      <h3 style={{ fontSize: 15, margin: "16px 0 6px" }}>Tarefas da missão</h3>
       <div className="list">{m.quests.map((q, i) => {
         const done = st.started && (st.done || i < st.step), cur = st.started && !st.done && i === st.step;
         const p = st.progress[i];
@@ -66,8 +66,8 @@ export function MentorSheet({ id }: { id: string }) {
         <span className="sm">{st.done ? <>Você ganhou <b>{reward.name}</b>. Está no seu equipamento.</> : <>No fim: <b>{reward.name}</b>.</>}</span>
       </div>
       {!st.started && busy && <p className="note sm" style={{ marginBottom: 10 }}>Você já tem {ACTIVE_SOFT_MAX} missões em andamento. Focar em poucas costuma ajudar; dá para aceitar esta mesmo assim.</p>}
-      {!st.started && <button className={`btn full ${busy ? "" : "pri"}`} onClick={() => run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missões de ${m.name} aceitas.`)}>{busy ? "Aceitar mesmo assim" : "Aceitar as missões"}</button>}
-      <p className="xs dim" style={{ marginTop: 10 }}>Sem prazo. Conta o que você fizer depois de aceitar (leituras contam sempre).</p>
+      {!st.started && <button className={`btn full ${busy ? "" : "pri"}`} onClick={() => run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missão de ${m.name} aceita.`)}>{busy ? "Aceitar mesmo assim" : "Aceitar a missão"}</button>}
+      <p className="xs dim" style={{ marginTop: 10 }}>{m.kind === "treino" ? "Sem prazo. O que você já fez também conta." : "Sem prazo. Conta o que você fizer depois de aceitar (leituras contam sempre)."}</p>
     </>
   );
 }
@@ -77,7 +77,7 @@ function MentorRow({ m, tag }: { m: Mentor; tag?: string }) {
   const { marks } = useGuide();
   const npcClick = useNpcClick();
   const st = questStatus(state, m, state.rpg.quests[m.id]);
-  const label = st.done ? "Missões concluídas" : st.started ? `Missão ${st.step + 1} de ${m.quests.length}: ${m.quests[st.step].title}` : m.role;
+  const label = st.done ? "Missão concluída" : st.started ? `Tarefa ${st.step + 1} de ${m.quests.length}: ${m.quests[st.step].title}` : m.role;
   return (
     <button className="li" onClick={() => npcClick(m.id)}>
       <span className="npc-face sm"><MentorSprite m={m} size={44} />{marks[m.id] && <span className={`npc-mark ${marks[m.id] === "?" ? "q" : ""}`} aria-label={marks[m.id] === "?" ? "recompensa para receber" : "tem algo para você"}>{marks[m.id]}</span>}</span>
@@ -244,7 +244,7 @@ function ClassPreview() {
   const top = [...firsts].sort((a, b) => score(b) - score(a)).filter(x => score(x) > 0).slice(0, 2).map(x => x.id);
   return (
     <section className="card classprev" aria-labelledby="classe-t" style={{ marginTop: 26 }}>
-      <div className="hd"><h2 id="classe-t" style={{ fontSize: 18 }}>Mudança de classe</h2><span className="chip">Aprendiz Nv {c.job.n} / {ADVANCE_AT[0]}</span></div>
+      <div className="hd"><h2 id="classe-t" style={{ fontSize: 18 }}>Mudança de classe</h2><span className="chip">Nível de Aprendiz {c.job.n} / {ADVANCE_AT[0]}</span></div>
       <Bar pct={Math.min(100, (c.job.n / ADVANCE_AT[0]) * 100)} color="var(--violet)" />
       <p className="sm" style={{ margin: "10px 0 12px" }}>{c.canAdvance ? "Você já pode escolher um caminho." : `No nível ${ADVANCE_AT[0]} de Aprendiz você escolhe um caminho.`} Dá para refazer a escolha uma vez, em até {REPICK_DAYS} dias, sem perder nada.</p>
       <div className="classgrid">{firsts.map(x => (
@@ -267,7 +267,7 @@ export function WorldPanel({ scene = true }: { scene?: boolean } = {}) {
       {scene && <TrainingGround />}
       <QuestLog />
       <h2 id="mentores" className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
-      <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem três missões curtas, sem prazo, que terminam num item. Comece pelo Campo de Treino.</p>
+      <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem uma missão de três tarefas curtas, sem prazo, que termina num item. Comece pelo Campo de Treino.</p>
       <Mentors />
       <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
         <h2 id="chefes" className="sec-t" style={{ margin: 0 }}>Chefes</h2>

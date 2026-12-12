@@ -1,7 +1,7 @@
 "use client";
-/* Início: o checklist "Seu dia" (uma missão, uma pausa e a ideia do dia), que se marca sozinho.
-   Um item feito já conta. Depois, duas saídas que valem o mesmo: "mais uma missão" (mostra a próxima
-   sugestão) ou "parar por hoje" (fecha o dia sem culpa). O resto fica recolhido em "Ver mais". */
+/* Início: o checklist "Seu dia" (uma tarefa, a conversa do NPC, uma pausa e a ideia do dia), que se marca sozinho.
+   Um item feito já conta. Com itens faltando, o título aponta o próximo e "parar por hoje" fica à mão; com tudo
+   feito, duas saídas que valem o mesmo: "mais uma tarefa" (mostra a próxima sugestão) ou "parar por hoje". O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { appPath, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
@@ -142,7 +142,7 @@ function Today() {
         data-kind={m?.kind} data-id={m ? `${m.id}:${m.step ?? ""}` : undefined}>
         <div className="row between"><p className="xs mut">Meta de hoje</p><span className="chip" aria-label={`${doneN} de ${items.length} feitos`}>{doneN} de {items.length}</span></div>
         <Bar pct={(doneN / items.length) * 100} color="var(--teal)" />
-        <h2>{rest ? "Dia encerrado. Bom descanso." : all ? "Dia completo." : any ? "Já conta. Quer seguir?" : "Hoje, nesta ordem"}</h2>
+        <h2>{rest ? "Dia encerrado. Bom descanso." : all ? "Dia completo." : any && next ? `Já conta. Próximo: o ${items.indexOf(next) + 1}.` : "Hoje, nesta ordem"}</h2>
         <ul className="daylist">
           {items.map((x, i) => (
             <li key={x.kind} className={`${x.done ? "done" : ""} ${!rest && x === next ? "now" : ""}`} data-kind={x.kind}>
@@ -168,11 +168,13 @@ function Today() {
           <p className="mut sm">Você praticou hoje e escolheu parar. Isso também é cuidar de si. Amanhã aparece uma nova meta, e nada se perde se você não vier.</p>
           <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={() => setChoice("more")}>Mudei de ideia, quero continuar</button>
         </> : choice === "more" && mission?.done ? null : any ? <>
-          <p className="sm">{all ? "Tudo feito. Pode parar por aqui, ou fazer mais uma se der vontade." : "Não precisa fazer tudo. Pode seguir a lista, fazer outra tarefa ou parar por hoje."}</p>
+          <p className="sm">{all ? "Tudo feito. Pode parar por aqui, ou fazer mais uma se der vontade." : "Não precisa fazer tudo. Pode seguir a lista ou parar por hoje."}</p>
           <div className="row wrap">
-            {mission?.done && <button className={`btn ${all ? "pri" : ""}`} onClick={() => setChoice("more")}><Icon n="plus" />Mais uma tarefa</button>}
+            {/* com itens faltando, a lista é o caminho; "mais uma tarefa" fica discreto para não competir com ela */}
+            {mission?.done && all && <button className="btn pri" onClick={() => setChoice("more")}><Icon n="plus" />Mais uma tarefa</button>}
             <button className="btn" onClick={() => setChoice("rest")}><Icon n="check" />Parar por hoje</button>
           </div>
+          {mission?.done && !all && <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={() => setChoice("more")}><Icon n="plus" /> Mais uma tarefa</button>}
           <p className="xs dim">As escolhas valem o mesmo. Nada se perde em dias sem prática.</p>
         </> : <p className="xs dim">Comece pelo 1. Se não der tudo, tudo bem: cada item feito já conta, e nada se perde.</p>}
       </div>

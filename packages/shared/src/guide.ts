@@ -91,12 +91,12 @@ export function chainTalk({ s, mem }: Ctx, m: Mentor): GuideTalk {
   const st = questStatus(s, m, s.rpg.quests[m.id]);
   const where = m.kind ? "no Campo de Treino" : "no Mapa";
   const base = { id: `missao:${m.id}`, npc: m };
-  if (!st.started) return { ...base, mark: "!", stage: "falar", lines: [m.intro, `São ${m.quests.length} tarefas curtas, sem prazo. A primeira: ${m.quests[0].title.toLowerCase()}.`],
+  if (!st.started) return { ...base, mark: "!", stage: "falar", lines: [m.intro, `São ${m.quests.length} tarefas curtas, sem prazo. A primeira é “${m.quests[0].title}”.`],
     action: { k: "accept", mentor: m.id }, actionLabel: "Aceitar a missão", pointer: `Fale com ${m.name} ${where}`, canDefer: true };
   if (!st.done) {
     const q = m.quests[st.step], p = st.progress[st.step], t = taskAction(q.cond);
     const count = p.need > 1 ? ` (${Math.min(p.have, p.need)} de ${p.need})` : "";
-    return { ...base, mark: null, stage: "fazer", lines: [`Tarefa ${st.step + 1} de ${m.quests.length}: ${q.title}${count}. ${q.text}`, "Quando terminar, eu fico sabendo sozinho. Pode fazer no seu ritmo."],
+    return { ...base, mark: null, stage: "fazer", lines: [`Tarefa ${st.step + 1} de ${m.quests.length}: ${q.title}${count}. ${q.text}`, "Quando você fizer, a tarefa se marca sozinha. Pode ser no seu ritmo."],
       action: t.action, actionLabel: t.label, pointer: `Tarefa de ${m.name}: ${q.title}`, canDefer: true };
   }
   if (!mem.heard.includes(m.id)) return { ...base, mark: "?", stage: "voltar", lines: [m.farewell],

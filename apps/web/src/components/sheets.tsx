@@ -30,7 +30,7 @@ export function ActCard({ a, primary, reroll }: { a: Activity; primary?: boolean
             <button className="btn ghost sm" onClick={() => run(api(`/quests/${a.id}`, { method: "PUT", body: { status: "later" } }), "Guardada para depois. Sem prazo, sem penalidade.")}>Depois</button>
           </>
         ) : (
-          <button className="btn sm" onClick={() => run(api(`/quests/${a.id}`, { method: "PUT", body: { status: "active" } }), `Missão aceita: ${a.name}`)}>{q ? "Retomar" : <><Icon n="plus" />Aceitar</>}</button>
+          <button className="btn sm" onClick={() => run(api(`/quests/${a.id}`, { method: "PUT", body: { status: "active" } }), `Tarefa aceita: ${a.name}`)}>{q ? "Retomar" : <><Icon n="plus" />Aceitar</>}</button>
         )}
         {reroll && <button className="btn ghost sm" onClick={reroll}><Icon n="shuffle" />Trocar</button>}
       </div>
@@ -47,7 +47,7 @@ export function ActivitySheet({ id }: { id: string }) {
   const fav = state.profile.favorites.includes(id);
   const x = state.profile.xpConfig;
   const doneN = state.completions.filter(d => d.activityId === id).length;
-  const setQuest = (status: "active" | "later") => run(api(`/quests/${id}`, { method: "PUT", body: { status } }), status === "active" ? `Missão aceita: ${a.name}` : "Guardada para depois. Sem prazo, sem penalidade.").then(closeSheet);
+  const setQuest = (status: "active" | "later") => run(api(`/quests/${id}`, { method: "PUT", body: { status } }), status === "active" ? `Tarefa aceita: ${a.name}` : "Guardada para depois. Sem prazo, sem penalidade.").then(closeSheet);
   return (
     <>
       <div className="row" style={{ marginBottom: 10 }}><SkillIcon skill={SK[a.skills[0]]} size={44} /><div><p className="xs mut">{MODULES[a.module]}</p><h2>{a.name}</h2></div></div>
@@ -63,7 +63,7 @@ export function ActivitySheet({ id }: { id: string }) {
         {a.lab && <button className="btn blue" onClick={() => sheet(<NewExperiment />)}>Abrir Laboratório</button>}
         {a.inventory && <button className="btn blue" onClick={() => { closeSheet(); router.push("/treinar/?tab=autoestima"); }}>Abrir Inventário</button>}
         <button className="btn pri" onClick={() => sheet(<CompleteSheet id={id} />)}><Icon n="check" />Concluir</button>
-        {(!q || q.status === "later") && <button className="btn" onClick={() => setQuest("active")}>{q ? "Retomar" : "Aceitar missão"}</button>}
+        {(!q || q.status === "later") && <button className="btn" onClick={() => setQuest("active")}>{q ? "Retomar" : "Aceitar tarefa"}</button>}
         {(!q || q.status === "active") && <button className="btn ghost" onClick={() => setQuest("later")}>Deixar para depois</button>}
         <button className="btn ghost" aria-pressed={fav} onClick={() => savePrefs({ favorites: fav ? state.profile.favorites.filter(f => f !== id) : [...state.profile.favorites, id] })}><Icon n="star" />{fav ? "Preferida" : "Marcar como preferida"}</button>
       </div>

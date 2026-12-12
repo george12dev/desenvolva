@@ -29,7 +29,7 @@ function Missions() {
       <h2 className="sec-t">Da semana</h2>
       <div className="grid2">{recommend(state, content, "semanal", 1).map(a => <ActCard key={a.id} a={a} />)}</div>
       {later.length > 0 && <><h2 className="sec-t">Para depois</h2><div className="card"><div className="list">{later.map(q => { const a = ACT[q.activityId]; return (
-        <div key={a.id} className="li"><SkillIcon skill={SK[a.skills[0]]} size={36} /><div className="tx"><b>{a.name}</b><span>Guardada {ago(q.ts)}. Sem prazo.</span></div><button className="btn sm" onClick={() => run(api(`/quests/${a.id}`, { method: "PUT", body: { status: "active" } }), `Missão retomada: ${a.name}`)}>Retomar</button></div>
+        <div key={a.id} className="li"><SkillIcon skill={SK[a.skills[0]]} size={36} /><div className="tx"><b>{a.name}</b><span>Guardada {ago(q.ts)}. Sem prazo.</span></div><button className="btn sm" onClick={() => run(api(`/quests/${a.id}`, { method: "PUT", body: { status: "active" } }), `Tarefa retomada: ${a.name}`)}>Retomar</button></div>
       ); })}</div></div></>}
       <details className="more" style={{ marginTop: 26 }}>
         <summary>Desafios graduais, com filtro por dificuldade e lugar</summary>

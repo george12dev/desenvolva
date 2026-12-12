@@ -125,7 +125,8 @@ test("sem internet, a ação fica na fila e é enviada quando a conexão volta",
 
 test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo", async ({ page }) => {
   await enter(page);
-  await expect(page.locator(".charstrip")).toContainText(/Nível \d+ · Aprendiz/);
+  await expect(page.locator(".charstrip")).toContainText(/Nível \d+/);
+  await expect(page.locator(".charstrip")).toContainText(/Nível de Aprendiz \d+/);
   await page.goto("/evolucao/?tab=jornada"); // endereço antigo: vai para a Jornada
   await expect(page).toHaveURL(/\/jornada\//);
   await expect(page.getByRole("heading", { name: "Aprendiz" })).toBeVisible();
@@ -188,7 +189,7 @@ test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page 
   if (await dlg.getByRole("button", { name: "Guardar" }).isVisible()) await dlg.getByRole("button", { name: "Guardar" }).click();
   await dlg.getByRole("button", { name: "Equipar" }).click();
   await expect(page.locator(".toast")).toContainText("Bastão de Aprendiz equipado");
-  await expect(page.getByRole("button", { name: "Mão: Bastão de Aprendiz" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mão Bastão de Aprendiz" })).toBeVisible();
 });
 
 test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar um mentor", async ({ page }) => {
@@ -217,7 +218,7 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await expect(dlg).toContainText("Faltam 2 de 3 degraus");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /Sêneca/ }).click();
-  const accept = dlg.getByRole("button", { name: "Aceitar as missões" });
+  const accept = dlg.getByRole("button", { name: "Aceitar a missão" });
   if (await accept.isVisible()) await accept.click();
   await expect(accept).toBeHidden();
   await expect(dlg).toContainText("No fim: Colar");
@@ -273,19 +274,20 @@ test("guia pelos NPCs: a meta de hoje traz a Nina, ela oferece a missão e o di�
   await expect(item).toContainText("Fale com Instrutora Nina");
   await item.getByRole("button", { name: "Falar" }).click();
   const dlg = page.getByRole("dialog");
-  await expect(dlg).toContainText("Bem-vindo ao Campo de Treino");
+  await expect(dlg).toContainText("Boas-vindas ao Campo de Treino");
   await dlg.getByRole("button", { name: "Continuar" }).click();
   await dlg.getByRole("button", { name: "Aceitar a missão" }).click();
   await expect(page.locator(".toast")).toContainText("Missão de Instrutora Nina aceita");
-  await expect(dlg).toContainText("Tarefa 1 de 3: Primeiro passo");
+  // o Campo de Treino conta o que já foi feito antes de aceitar: a tarefa de agora depende dos testes anteriores
+  await expect(dlg).toContainText(/Tarefa \d de 3: /);
   await page.keyboard.press("Escape");
   // aceitar já conta na meta de hoje; a tarefa seguinte aparece como extra, sem cobrança
   await expect(item).toHaveClass(/done/);
-  await expect(page.getByTestId("guide-pointer")).toContainText("Tarefa de Instrutora Nina: Primeiro passo");
+  await expect(page.getByTestId("guide-pointer")).toContainText("Tarefa de Instrutora Nina: ");
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Mapa/ }).click();
   await expect(page.getByTestId("guide-card")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Suas missões" })).toBeVisible();
-  await expect(page.locator(".quest", { hasText: "Primeiro passo" })).toBeVisible();
+  await expect(page.locator(".quest", { hasText: "Instrutora Nina" })).toBeVisible();
 });
 
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {

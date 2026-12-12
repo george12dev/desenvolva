@@ -2,7 +2,7 @@
    - Chefe: uma situação difícil com uma escada de 3 a 5 degraus menores. A "vida" do chefe são degraus, nunca sentimentos.
      Enfrentar um degrau = tentar e registrar o resultado (vira um experimento concluído no Laboratório).
      Vencer = enfrentar todos os degraus. Dá para tentar de novo quando quiser.
-   - Mentor: três missões em sequência, sem prazo, que terminam num item conhecido.
+   - Mentor: uma missão de três tarefas em sequência, sem prazo, que termina num item conhecido.
    Os textos dos estoicos são resumos originais, nunca trechos de livros. */
 import type { UserState } from "./types";
 
@@ -20,7 +20,9 @@ export const BOSS_TEMPLATES: Record<string, { title: string; steps: string[] }> 
 
 export const bossHp = (b: Boss) => b.steps.filter(s => !s.doneTs).length;
 
-/** Condição de uma missão, contada a partir do dia em que a missão foi aceita (leituras contam sempre). */
+/** Condição de uma tarefa de missão, contada a partir de quando a missão foi aceita (leituras contam sempre).
+    No Campo de Treino (tutorial) conta tudo o que você já fez: quem segue a meta de hoje faz a tarefa antes de
+    falar com a Nina, e ouvir "faça uma tarefa" logo depois de fazer uma confunde. */
 export type QuestCond =
   | { k: "mind"; n: number; ids?: string[] }
   | { k: "act"; n: number; ids?: string[] }
@@ -58,9 +60,9 @@ export const MENTORS: Mentor[] = [
   { id: "tome", name: "Cartógrafo Tomé", region: "vale", role: "Desenhista de mapas do Vale da Atenção", reward: "luneta",
     intro: "Passei a vida desenhando mapas, e descobri que quem olha para fora quase não tem tempo de se vigiar. Vamos desenhar o seu?",
     quests: [
-      { title: "Três detalhes", text: "Faça a missão Três detalhes do lugar.", cond: { k: "act", n: 1, ids: ["a6"] } },
+      { title: "Três detalhes", text: "Faça a tarefa Três detalhes do lugar.", cond: { k: "act", n: 1, ids: ["a6"] } },
       { title: "Trilha a pé", text: "Faça uma Caminhada no ambiente.", cond: { k: "act", n: 1, ids: ["a1"] } },
-      { title: "O mapa da conversa", text: "Faça a missão Conversa com foco no assunto.", cond: { k: "act", n: 1, ids: ["a3"] } }
+      { title: "O mapa da conversa", text: "Faça a tarefa Conversa com foco no assunto.", cond: { k: "act", n: 1, ids: ["a3"] } }
     ],
     farewell: "Seu mapa já tem trilhas. Esta luneta é para os detalhes que ainda vão aparecer.",
     look: { robe: "#3f7f8c", hair: "#6b4a2f", accent: "#c99a5b" } },
@@ -86,7 +88,7 @@ export const MENTORS: Mentor[] = [
     intro: "Algumas coisas dependem de nós, outras não. Quase toda a paz que procuramos está em saber a diferença.",
     quests: [
       { title: "A dicotomia", text: "Leia A dicotomia do controle, na Biblioteca.", cond: { k: "read", id: "s1" } },
-      { title: "Duas colunas", text: "Faça a missão O que está sob meu controle.", cond: { k: "act", n: 1, ids: ["f1"] } },
+      { title: "Duas colunas", text: "Faça a tarefa O que está sob meu controle.", cond: { k: "act", n: 1, ids: ["f1"] } },
       { title: "Desarmar a regra", text: "Registre um pensamento do Deveria ou do Tudo-ou-Nada.", cond: { k: "thought", n: 1, ids: ["deveria", "tudo"] } }
     ],
     farewell: "Você separou o seu do que não é seu. O cajado lembra disso a cada passo.",
@@ -95,15 +97,15 @@ export const MENTORS: Mentor[] = [
     intro: "Vista do alto, a maior parte do que nos aflige fica pequena. E o que resta é fazer bem a tarefa do momento.",
     quests: [
       { title: "A visão do alto", text: "Leia A visão do alto, na Biblioteca.", cond: { k: "read", id: "s4" } },
-      { title: "A tarefa do momento", text: "Conclua três missões, de qualquer área.", cond: { k: "act", n: 3 } },
+      { title: "A tarefa do momento", text: "Conclua três tarefas, de qualquer área.", cond: { k: "act", n: 3 } },
       { title: "Um degrau real", text: "Enfrente um degrau de um chefe que você escolheu.", cond: { k: "bossStep", n: 1 } }
     ],
     farewell: "O horizonte não é um lugar de chegada. É o que aparece quando você continua andando. Leve este manto.",
     look: { robe: "#5a3d6b", hair: "#b0a089", accent: "#e7c67e" } },
   { id: "nina", kind: "treino", name: "Instrutora Nina", region: "campo", role: "Instrutora do Campo de Treino", reward: "fita",
-    intro: "Bem-vindo ao Campo de Treino! Aqui ninguém precisa estar pronto. Três tarefas curtas e você conhece o básico de tudo.",
+    intro: "Boas-vindas ao Campo de Treino! Aqui ninguém precisa estar pronto. Três tarefas curtas e você conhece o básico de tudo.",
     quests: [
-      { title: "Primeiro passo", text: "Conclua uma missão, qualquer uma.", cond: { k: "act", n: 1 } },
+      { title: "Primeiro passo", text: "Conclua uma tarefa, qualquer uma.", cond: { k: "act", n: 1 } },
       { title: "Respirar antes", text: "Faça uma prática de mindfulness, de qualquer duração.", cond: { k: "mind", n: 1 } },
       { title: "Conhecer um monstro", text: "Quando um pensamento repetitivo aparecer, registre-o no Bestiário.", cond: { k: "thought", n: 1 } }
     ],
@@ -112,9 +114,9 @@ export const MENTORS: Mentor[] = [
   { id: "iara", kind: "classe", classId: "andarilho", name: "Iara", region: "vale", role: "Mestra dos Andarilhos", reward: "bussola",
     intro: "Andarilho não é quem anda muito. É quem repara no caminho. Vamos treinar o olhar para fora?",
     quests: [
-      { title: "Estrada aberta", text: "Faça duas missões de atenção ao ambiente (Caminhada ou Três detalhes).", cond: { k: "act", n: 2, ids: ["a1", "a6"] } },
-      { title: "Mercado sem espelho", text: "Faça a missão Compras sem ajustar a postura.", cond: { k: "act", n: 1, ids: ["a2"] } },
-      { title: "O assunto, não eu", text: "Faça a missão Conversa com foco no assunto.", cond: { k: "act", n: 1, ids: ["a3"] } }
+      { title: "Estrada aberta", text: "Faça duas tarefas de atenção ao ambiente (Caminhada ou Três detalhes).", cond: { k: "act", n: 2, ids: ["a1", "a6"] } },
+      { title: "Mercado sem espelho", text: "Faça a tarefa Compras sem ajustar a postura.", cond: { k: "act", n: 1, ids: ["a2"] } },
+      { title: "O assunto, não eu", text: "Faça a tarefa Conversa com foco no assunto.", cond: { k: "act", n: 1, ids: ["a3"] } }
     ],
     farewell: "Você já sabe olhar para fora. A bússola não aponta o norte: aponta o mundo.",
     look: { robe: "#6f8f5a", hair: "#3a2a1f", accent: "#c99a5b" } },
@@ -123,7 +125,7 @@ export const MENTORS: Mentor[] = [
     quests: [
       { title: "Coisas e julgamentos", text: "Leia Não são as coisas, são os julgamentos, na Biblioteca.", cond: { k: "read", id: "s2" } },
       { title: "Parecer iniciante", text: "Leia Aceitar parecer iniciante, na Biblioteca.", cond: { k: "read", id: "s3" } },
-      { title: "Revisão justa", text: "Faça a missão Revisão do dia, sem tribunal.", cond: { k: "act", n: 1, ids: ["f2"] } }
+      { title: "Revisão justa", text: "Faça a tarefa Revisão do dia, sem tribunal.", cond: { k: "act", n: 1, ids: ["f2"] } }
     ],
     farewell: "Você leu e agiu. Estes óculos não mostram mais coisas, mostram as coisas como são.",
     look: { robe: "#5a6fb0", hair: "#cfcfcf", accent: "#e7c67e" } },
@@ -148,7 +150,7 @@ export const MENTORS: Mentor[] = [
   { id: "cora", kind: "classe", classId: "menestrel", name: "Cora", region: "horizonte", role: "Mestra dos Menestréis", reward: "alaude",
     intro: "Conversa boa é a que tem duas histórias. Vamos praticar a troca, não a apresentação.",
     quests: [
-      { title: "Primeiro verso", text: "Faça a missão Iniciar uma conversa curta.", cond: { k: "act", n: 1, ids: ["e4"] } },
+      { title: "Primeiro verso", text: "Faça a tarefa Iniciar uma conversa curta.", cond: { k: "act", n: 1, ids: ["e4"] } },
       { title: "Entrar na roda", text: "Faça um Comentário espontâneo ou Uma fala na conversa em grupo.", cond: { k: "act", n: 1, ids: ["e2", "e5"] } },
       { title: "Soltar a voz", text: "Cante junto ou dance uma música inteira.", cond: { k: "act", n: 1, ids: ["e6", "e7"] } }
     ],
@@ -157,7 +159,7 @@ export const MENTORS: Mentor[] = [
   { id: "davi", kind: "classe", classId: "guardiao", name: "Davi", region: "jardim", role: "Mestre dos Guardiões", reward: "broquel",
     intro: "O primeiro que um Guardião protege é a si mesmo. Do crítico de dentro, não das pessoas de fora.",
     quests: [
-      { title: "Carta de escudo", text: "Faça a missão Carta de autocompaixão.", cond: { k: "act", n: 1, ids: ["d2"] } },
+      { title: "Carta de escudo", text: "Faça a tarefa Carta de autocompaixão.", cond: { k: "act", n: 1, ids: ["d2"] } },
       { title: "Três tesouros", text: "Adicione três itens ao Inventário de Valor.", cond: { k: "inv", n: 3 } },
       { title: "Desarmar o crítico", text: "Registre um pensamento do Crítico Interno, do Comparador ou do Rotulador.", cond: { k: "thought", n: 1, ids: ["critico", "comparador", "rotulador"] } }
     ],
@@ -198,7 +200,8 @@ export function condCount(s: WorldState, c: QuestCond, since: number): { have: n
 /** Situação da cadeia de missões de um mentor. step = índice da missão atual (= quests.length quando completa). */
 export function questStatus(s: WorldState, mentor: Mentor, p: QuestProgress | undefined) {
   if (!p) return { started: false, done: false, step: 0, progress: mentor.quests.map(() => ({ have: 0, need: 1 })) };
-  const progress = mentor.quests.map(q => condCount(s, q.cond, p.startedTs));
+  const since = mentor.kind === "treino" ? 0 : p.startedTs;
+  const progress = mentor.quests.map(q => condCount(s, q.cond, since));
   let step = 0;
   while (step < mentor.quests.length && progress[step].have >= progress[step].need) step++;
   return { started: true, done: !!p.doneTs || step >= mentor.quests.length, step, progress };

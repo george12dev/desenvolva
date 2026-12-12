@@ -68,7 +68,7 @@ function Summary() {
             <div key={k} className="li" style={{ padding: "8px 0", flexWrap: "wrap", gap: "6px 8px" }}><div className="tx" style={{ flexBasis: "100%" }}><b style={{ fontWeight: 400 }}>{k}</b></div>
               <span className="chip">{v} identificado{v > 1 ? "s" : ""}</span><span className={`chip ${tried[k] ? "sel" : ""}`}>{tried[k] || 0} experimentado{(tried[k] || 0) === 1 ? "" : "s"}</span></div>
           ))}</div> : <p className="mut sm">Ainda sem registros.</p>}
-          <p className="xs mut" style={{ marginTop: 8 }}>Em missões, você também marcou {state.completions.filter(d => d.safety).length} reduções intencionais.</p></div>
+          <p className="xs mut" style={{ marginTop: 8 }}>Nas tarefas, você também marcou {state.completions.filter(d => d.safety).length} reduções intencionais.</p></div>
       </div>
       <h2 className="sec-t">Aprendizados</h2>
       {learnings.length ? <div className="card"><div className="list">{learnings.slice(0, 8).map((l, i) => (

@@ -11,6 +11,7 @@ import { Confirm, ImportSheet } from "@/components/sheets";
 import { DIFF, Icon, PageHead } from "@/components/ui";
 import { RemindersCard } from "@/components/reminders";
 import { monsterAskOn, setMonsterAsk } from "@/lib/monster-ask";
+import { useGameMode } from "@/lib/game-mode";
 
 function Profile() {
   const { state, content, savePrefs, sheet, closeSheet, toast, startTour, accountName } = useApp();
@@ -19,6 +20,7 @@ function Profile() {
   const [name, setName] = useState(p.name);
   const [xp, setXp] = useState<Record<string, number>>({ ...p.xpConfig });
   const [ask, setAsk] = useState(monsterAskOn);
+  const [game, setGame] = useGameMode();
 
   const exportJson = async () => {
     try {
@@ -60,6 +62,10 @@ function Profile() {
             <div><p className="sm">RPG discreto</p><p className="xs dim">Esconde classe, níveis de RPG e personagem. A prática e o XP continuam iguais.</p></div>
             <button type="button" role="switch" aria-checked={p.rpgHidden} className={`switch ${p.rpgHidden ? "on" : ""}`} onClick={() => savePrefs({ rpgHidden: !p.rpgHidden })} aria-label="RPG discreto"><i /></button>
           </div>
+          {!p.rpgHidden && <div className="row between" style={{ gap: 12 }}>
+            <div><p className="sm">Modo jogo</p><p className="xs dim">O Mapa vira um mundo aberto: você anda com seu personagem até os NPCs, monstrinhos e chefes. O XP não muda. Só neste aparelho.</p></div>
+            <button type="button" role="switch" aria-checked={game} className={`switch ${game ? "on" : ""}`} onClick={() => setGame(!game)} aria-label="Modo jogo"><i /></button>
+          </div>}
           {!p.rpgHidden && <div className="row between" style={{ gap: 12 }}>
             <div><p className="sm">Perguntar sobre monstrinhos ao concluir</p><p className="xs dim">Depois de uma tarefa, pausa ou experimento, pergunta se algum padrão de pensamento apareceu. Só neste aparelho.</p></div>
             <button type="button" role="switch" aria-checked={ask} className={`switch ${ask ? "on" : ""}`} onClick={() => { setMonsterAsk(!ask); setAsk(!ask); }} aria-label="Perguntar sobre monstrinhos ao concluir"><i /></button>

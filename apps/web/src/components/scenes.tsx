@@ -13,7 +13,7 @@ import { IsoScene, type SceneActor, type SceneDef, type SceneProp } from "./iso-
 import { MonsterSheet } from "./bestiary";
 import { useGuide, useNpcClick } from "./guide";
 
-const HAT: Record<string, Parameters<typeof mentorLook>[1]> = { lia: "erudito", tome: "andarilho", rui: "sentinela", seneca: "aprendiz", epicteto: "aprendiz", marco: "guardiao",
+export const HAT: Record<string, Parameters<typeof mentorLook>[1]> = { lia: "erudito", tome: "andarilho", rui: "sentinela", seneca: "aprendiz", epicteto: "aprendiz", marco: "guardiao",
   nina: "aprendiz", iara: "andarilho", bento: "erudito", yara: "sentinela", otto: "alquimista", cora: "menestrel", davi: "guardiao" };
 
 function usePlayer(): SceneActor["look"] {

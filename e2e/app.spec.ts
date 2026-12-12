@@ -405,3 +405,29 @@ test("botão tocado mostra carregando e ignora toques repetidos até a resposta"
   await expect(page.locator(".busybar")).toHaveCount(0);
   expect(posts).toBe(1);
 });
+
+test("modo jogo: o Mapa vira um mundo aberto e o NPC com sinal abre a mesma conversa", async ({ page }) => {
+  await enter(page);
+  await page.goto("/mapa/");
+  await page.getByRole("button", { name: "Modo jogo: andar pelo mundo aberto" }).click();
+  const world = page.getByRole("application");
+  await expect(world).toBeVisible();
+  await expect(page.locator(".world-place")).toHaveText("Campo de Treino");
+  // tocar no chão não quebra nada; o botão leva até a Nina e abre a conversa dela
+  const box = (await world.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.7, box.y + box.height * 0.6);
+  // quem está na região onde você está (e quem tem sinal, em qualquer lugar) tem um botão "Ir até"
+  await page.getByRole("button", { name: /Ir até Instrutora Nina/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Instrutora Nina", { timeout: 15_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "best-practice"]).analyze();
+  expect(r.violations.map(v => `${v.id}: ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+  // a escolha fica salva e aparece no Perfil; desligar volta ao mapa simples
+  await page.goto("/perfil/");
+  await expect(page.getByRole("switch", { name: "Modo jogo" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("switch", { name: "Modo jogo" }).click();
+  await page.goto("/mapa/");
+  await expect(page.getByRole("application")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Modo jogo: andar pelo mundo aberto" })).toBeVisible();
+});

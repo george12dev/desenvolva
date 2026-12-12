@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { SkillId, XpType } from "@desenvolva/shared";
-import { api } from "@/lib/api";
+import { api, flushQueue } from "@/lib/api";
 import { busy } from "@/lib/busy";
 import { LOCAL_MODE, signOut } from "@/lib/auth";
 import { useApp } from "@/components/app-context";
@@ -64,7 +64,7 @@ function Profile() {
             <div><p className="sm">Perguntar sobre monstrinhos ao concluir</p><p className="xs dim">Depois de uma tarefa, pausa ou experimento, pergunta se algum padrão de pensamento apareceu. Só neste aparelho.</p></div>
             <button type="button" role="switch" aria-checked={ask} className={`switch ${ask ? "on" : ""}`} onClick={() => { setMonsterAsk(!ask); setAsk(!ask); }} aria-label="Perguntar sobre monstrinhos ao concluir"><i /></button>
           </div>}
-          <div className="row wrap"><button className="btn blue" onClick={startTour}><Icon n="help" />Rever o tour</button><button className="btn ghost" onClick={async () => { await signOut(); router.replace("/entrar/"); }}><Icon n="logout" />Sair</button></div>
+          <div className="row wrap"><button className="btn blue" onClick={startTour}><Icon n="help" />Rever o tour</button><button className="btn ghost" onClick={async () => { await busy(flushQueue().catch(() => null)); await signOut(); router.replace("/entrar/"); }}><Icon n="logout" />Sair</button></div>
         </div>
         <details className="card xpcfg"><summary className="sm">Avançado: valores de XP</summary>
         <form className="stack" style={{ marginTop: 12 }} onSubmit={saveXp}>

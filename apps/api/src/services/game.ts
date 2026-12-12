@@ -198,9 +198,12 @@ export async function finalize(db: Db, userId: string, content: Content, extra: 
   return { achievements: fresh, levelUp, state: after };
 }
 
+/** Apaga todos os dados da pessoa numa transação: ou sai tudo, ou nada (nunca fica uma parte). */
 export async function deleteUserData(db: Db, userId: string) {
-  for (const t of schema.userTables) await db.delete(t).where(eq((t as typeof schema.completions).userId, userId));
-  await db.delete(schema.profiles).where(eq(schema.profiles.id, userId));
+  await db.transaction(async tx => {
+    for (const t of schema.userTables) await tx.delete(t).where(eq((t as typeof schema.completions).userId, userId));
+    await tx.delete(schema.profiles).where(eq(schema.profiles.id, userId));
+  });
 }
 
 export const ownRow = <T extends { id: unknown; userId: unknown }>(t: T, id: string, userId: string) =>

@@ -1,12 +1,17 @@
-# Publica tudo no Cloudflare a cada push na main (e manualmente em Actions → Deploy → Run workflow).
+# Publica tudo no Cloudflare depois de cada push na main que passa no CI (e manualmente em Actions → Deploy → Run workflow).
 # Fica parado, sem erro, até os segredos existirem em Settings → Secrets and variables → Actions:
 #   segredos:  CLOUDFLARE_API_TOKEN, SUPABASE_DB_URL (Session pooler, porta 5432, com a senha),
 #              SUPABASE_SERVICE_ROLE_KEY (opcional: exclui o login junto com a conta)
 #   variáveis: CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_EMAILS,
 #              CONTACT_EMAIL (opcional: e-mail de contato na página de privacidade)
+#
+# Só publica depois que o CI (tipos, testes, build e testes de interface) passa no mesmo commit da main.
+# Se o CI falhar, nada vai ao ar e o banco não recebe migrações.
 name: Deploy
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 concurrency:
@@ -14,6 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -38,6 +44,9 @@ jobs:
           fi
       - if: steps.gate.outputs.ready == 'true'
         uses: actions/checkout@v4
+        with:
+          # o commit que passou no CI (e não um mais novo que ainda está sendo testado)
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - if: steps.gate.outputs.ready == 'true'
         uses: pnpm/action-setup@v4
       - if: steps.gate.outputs.ready == 'true'

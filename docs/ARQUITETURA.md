@@ -77,6 +77,8 @@ Para versões futuras: assistente reflexivo com IA, notificações, integraçõe
 - **API separada (Hono)**: roda em Cloudflare Workers (`worker.ts`) e em Node (`node.ts`), sem mudar código. Banco e verificação de token são injetados em `createApp`, o que também permite testar com PGlite.
 - **Postgres via Drizzle**: migrações SQL versionadas em `apps/api/drizzle`. A tabela `experiments` reúne previsão e observação (as entidades ExperimentPrediction e ExperimentObservation do esboço original), porque são sempre 1:1.
 - **XP auditável**: toda concessão grava uma linha em `xp_transactions`. Total, níveis e pontos de atributo são sempre recalculados a partir delas. O nível alcançado fica em `profiles.max_level` e não regride.
+- **Ações atômicas**: toda ação (qualquer pedido que não seja GET) roda numa transação. XP, conquistas, nível e itens ficam todos gravados ou nenhum; a chave da fila offline (`Idempotency-Key`) é gravada primeiro na mesma transação, então reenvios simultâneos não duplicam. Excluir a conta também é tudo ou nada.
+- **Dados no aparelho**: a última cópia do estado (`desenvolva.cache`) e a fila offline (`desenvolva.fila`) guardam a conta dona e só valem para ela; são apagadas ao sair, ao excluir a conta e quando ninguém está conectado.
 - **Limites diários** (fuso do usuário) evitam XP repetitivo: diário 3/dia, inventário 1/dia, leitura 2/dia, anotações 3/dia. A leitura de um conteúdo rende XP uma vez.
 - **Auth**: o frontend usa Supabase Auth (Google e e-mail/senha). A API valida o JWT pelas chaves públicas (JWKS) do projeto, ou pelo segredo legado se `SUPABASE_JWT_SECRET` estiver definido.
 - **Frontend estático** (Next.js `output: "export"`) com PWA (manifest + service worker que guarda só a casca, nunca dados).

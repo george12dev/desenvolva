@@ -1,7 +1,7 @@
 # Deploy (produção)
 
 Tudo roda no plano grátis: **Supabase** (banco e login) e **Cloudflare** (API, app e admin).
-O GitHub Actions faz o deploy sozinho a cada push na `main`. Nenhum segredo fica no código.
+O GitHub Actions faz o deploy sozinho a cada push na `main`, **depois que o CI passa** naquele commit (se o CI falhar, nada vai ao ar). Nenhum segredo fica no código.
 
 ## Configuração (uma vez)
 
@@ -21,7 +21,7 @@ Em **GitHub → Settings → Secrets and variables → Actions**:
 
 ## O que cada workflow faz
 
-- **Deploy** (`deploy.yml`): aplica as migrações e o conteúdo inicial, cria ou atualiza o Hyperdrive
+- **Deploy** (`deploy.yml`): roda quando o CI da `main` termina com sucesso (ou manualmente). Aplica as migrações e o conteúdo inicial, cria ou atualiza o Hyperdrive
   `desenvolva-db` (sem cache de consultas), publica a API, o app e o admin no `workers.dev` e confere `/health`.
   As URLs aparecem no resumo da execução. `WEB_ORIGIN` (CORS) é calculado a partir delas.
 - **Manter o Supabase ativo** (`keepalive.yml`): consulta o banco e o login duas vezes por semana.

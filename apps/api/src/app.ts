@@ -7,7 +7,7 @@ import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
-  experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
+  experimentResultInput, checkinInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
   questInput, readingLogInput, dayKey, consentInput, CONSENT_VERSION, contactInput, CONTACT_TOPICS, usageInput, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, ITEM_BY_ID, EQUIP_SLOTS, equipInput, socketInput, bossInput, bossStepInput, MENTOR_BY_ID, mentorsFor, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
@@ -467,6 +467,21 @@ export function createApp(deps: AppDeps) {
       const id = newId();
       await x.db.insert(schema.experiments).values({ ...e, beliefBefore: e.useBelief ? e.beliefBefore : null, id, userId: x.userId, ts: x.now, status: "planejado" });
       await x.grant("reflexao", "Experimento planejado", "exp", id, ["autonomia", "confianca"]);
+      return id;
+    }));
+  });
+
+  /** Pergunta da quinzena. Nunca rende XP. Responder de novo no mesmo dia corrige a resposta, sem duplicar. */
+  app.post("/v1/checkins", async c => {
+    const { score } = await body(c, checkinInput);
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
+      const recent = x.state.checkins.filter(k => x.now.getTime() - k.ts < 864e5).sort((a, b) => b.ts - a.ts)[0];
+      if (recent) {
+        await x.db.update(schema.checkins).set({ score }).where(and(eq(schema.checkins.userId, x.userId), eq(schema.checkins.id, recent.id)));
+        return recent.id;
+      }
+      const id = newId();
+      await x.db.insert(schema.checkins).values({ id, userId: x.userId, ts: x.now, score });
       return id;
     }));
   });

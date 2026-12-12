@@ -1,5 +1,6 @@
 /* Tipos compartilhados entre API e web. Datas trafegam como epoch em milissegundos. */
 import type { RpgState } from "./rpg";
+import type { Checkin } from "./checkin";
 
 export type SkillId = "atencao" | "mindful" | "estima" | "confianca" | "coragem" | "autonomia";
 export type XpType = "mindfulness" | "reflexao" | "leitura" | "experimento" | "seguranca" | "aprendizado" | "pratica";
@@ -95,6 +96,8 @@ export interface UserState {
   readingLogs: ReadingLog[];
   readingNotes: ReadingNote[];
   achievements: Record<string, number>;
+  /** Pergunta da quinzena (0 a 10), sem XP. */
+  checkins: Checkin[];
   rpg: RpgState;
 }
 

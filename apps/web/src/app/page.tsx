@@ -18,6 +18,7 @@ import { GuidePointer, NpcTalk, useGuide } from "@/components/guide";
 import { SkillHint } from "@/components/skill-hint";
 import { ReminderInvite } from "@/components/reminders";
 import { KitSheet } from "@/components/kit";
+import { CheckinCard } from "@/components/checkin";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 import { track } from "@/lib/usage";
 
@@ -261,6 +262,7 @@ function Home() {
         <Icon n="arrow" />
       </Link>}
       {back ? <Comeback onFull={setCbSeen} /> : <Today />}
+      {!back && <CheckinCard />}
       <button className="card flat kitbtn" data-testid="kit-button" onClick={() => { track("hoje:kit"); sheet(<KitSheet />); }}>
         <span className="ic"><Icon n="wave" /></span>
         <span className="tx"><b>Momento difícil?</b><span className="sm mut">Abra o Kit de bolso: respirar, um pensamento, técnicas para a hora.</span></span>

@@ -529,3 +529,7 @@ details.more:not([open]){padding-bottom:4px}
 .world-mini{position:absolute;right:10px;top:10px;width:72px;height:72px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--line);opacity:.92;cursor:pointer;transform:rotate(45deg) scale(.72);transform-origin:center}
 .world-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:88%;text-align:center;padding:6px 12px;border-radius:12px;background:rgba(10,14,28,.85);border:1px solid #f3d48b66;color:#f3d48b;font-size:13px;pointer-events:none}
 @keyframes fadein{from{opacity:0}}
+
+/* Pergunta da quinzena: 11 botões de 0 a 10 que cabem no celular */
+.checkin .scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.checkin .scale .chip { justify-content: center; padding: 0; min-height: 40px; min-width: 0; }

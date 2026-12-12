@@ -203,6 +203,14 @@ export const experiments = pgTable("experiments", {
   safetyDropped: boolean("safety_dropped").notNull().default(false)
 }, t => [index("experiments_user_idx").on(t.userId)]);
 
+/** Pergunta da quinzena (0 a 10). Nunca rende XP. */
+export const checkins = pgTable("checkins", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  score: smallint("score").notNull()
+}, t => [index("checkins_user_idx").on(t.userId)]);
+
 export const mindfulness = pgTable("mindfulness_sessions", {
   id: text("id").primaryKey(),
   userId: uuid("user_id").notNull(),
@@ -286,4 +294,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests, contactMessages] as const;
+export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests, contactMessages, checkins] as const;

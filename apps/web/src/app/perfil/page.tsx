@@ -10,6 +10,7 @@ import { Shell } from "@/components/shell";
 import { Confirm, ImportSheet } from "@/components/sheets";
 import { DIFF, Icon, PageHead } from "@/components/ui";
 import { RemindersCard } from "@/components/reminders";
+import { DiarySheet } from "@/components/diary";
 import { monsterAskOn, setMonsterAsk } from "@/lib/monster-ask";
 import { useGameMode } from "@/lib/game-mode";
 import { ContactSheet } from "@/components/contact";
@@ -90,7 +91,7 @@ function Profile() {
       <div className="card stack">
         <p className="sm mut">Seus registros ficam no servidor do DESENVOLVA, protegidos por login. Nada é compartilhado com terceiros nem usado para publicidade.{LOCAL_MODE && " No modo local, ficam só nesta máquina."}</p>
         {p.consentAt ? <p className="xs mut" data-testid="consent-info">Você aceitou o uso de dados sensíveis em {new Date(p.consentAt).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}. Para retirar o aceite, exclua a conta.</p> : null}
-        <div className="row wrap"><button className="btn" onClick={exportJson}><Icon n="down" />Exportar JSON</button>
+        <div className="row wrap"><button className="btn" onClick={() => sheet(<DiarySheet />)}><Icon n="down" />Baixar meu diário (PDF)</button><button className="btn" onClick={exportJson}><Icon n="down" />Exportar JSON</button>
           {p.isAdmin && <button className="btn" onClick={() => sheet(<ImportSheet />)}><Icon n="upload" />Importar da versão anterior</button>}
           <button className="btn" onClick={() => sheet(<ContactSheet email={p.email} />)}><Icon n="help" />Falar com o responsável</button></div>
         <div className="row wrap between"><p className="sm mut" style={{ flex: 1, minWidth: 220 }}>Excluir sua conta e todos os registros.</p><button className="btn sm" style={{ borderColor: "#e08a8a55", color: "#f0b4b4" }} onClick={wipe}><Icon n="trash" />Excluir conta</button></div>

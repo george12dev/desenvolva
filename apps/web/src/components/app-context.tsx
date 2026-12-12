@@ -172,9 +172,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const lv = rpgOn && r.rpg?.base ? r.rpg.base : null;
         toast(<span>{msg} {r.xp > 0 && <b>+{r.xp} XP</b>}{lv ? <> · Nível <b>{lv}</b></> : null}</span>, lv ? "spark" : "check", lv ? 3400 : 2800);
         for (const a of r.achievements) toast(<span>Conquista: <b>{a.name}</b></span>, "trophy", 3000);
-        if (rpgOn) for (const id of r.rpg?.items ?? []) toast(<span>Item novo: <b>{ITEM_BY_ID[id]?.name ?? id}</b></span>, "star", 3000);
-        // uma tela de recompensa por vez: título novo tem prioridade; a escolha de classe espera a próxima
-        if (r.levelUp && content) setTimeout(() => setSheetNode(<LevelUp n={r.levelUp!} content={content} number={!rpgOn} close={() => setSheetNode(null)} />), 1200);
+        if (rpgOn) for (const id of r.rpg?.items ?? []) toast(<span>Peça nova no visual: <b>{ITEM_BY_ID[id]?.name ?? id}</b></span>, "star", 3000);
+        // uma tela de recompensa por vez. Títulos (níveis com nome) só existem no RPG discreto: com o RPG visível,
+        // o único nível é o Nível do personagem, então a tela de título não abre.
+        if (!rpgOn && r.levelUp && content) setTimeout(() => setSheetNode(<LevelUp n={r.levelUp!} content={content} number={!rpgOn} close={() => setSheetNode(null)} />), 1200);
         else if (rpgOn && r.rpg?.advance) setTimeout(() => setSheetNode(<ClassChoice />), 1200);
         // concluiu algo: pergunta uma vez se algum monstro apareceu (só se nenhuma outra janela abriu)
         else if (rpgOn && opts?.ask && takeMonsterAsk(opts.ask)) { const ctx = opts.ask; track("monstro:pergunta-vista"); setTimeout(() => setSheetNode(cur => cur ?? <MonsterAsk ctx={ctx} />), 1200); }

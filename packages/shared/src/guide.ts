@@ -110,15 +110,13 @@ interface Intro { id: string; npc: string; lines: string[]; action: GuideAction;
 export const INTROS: Intro[] = [
   { id: "habilidades", npc: "guia", lines: ["Montei um kit de bolso para você.", "São técnicas curtas para antes, durante e depois de uma situação difícil. Abra quando precisar; não precisa decorar nem desbloquear nada."],
     action: { k: "win", win: "habilidades" }, label: "Abrir o Kit de bolso", pointer: "conhecer o Kit de bolso", done: () => false, when: s => s.completions.length + s.mindfulness.length > 0 },
-  { id: "equipar", npc: "guia", lines: ["Os itens que você ganha guardam lembranças do que fez.", "Eles não mudam seus pontos: mudam o visual e trazem dicas na hora da prática. Que tal vestir um?"],
-    action: { k: "win", win: "equipamento" }, label: "Abrir Equipar", pointer: "vestir um item", done: s => n(s.rpg.equipment) > 0, when: s => n(s.rpg.items) > 0 },
   { id: "biblioteca", npc: "epicteto", lines: ["Algumas coisas dependem de nós, outras não. Entender o porquê ajuda a praticar.", "Na Biblioteca há ideias de poucos minutos. Leia uma quando der vontade."],
     action: { k: "go", href: "/biblioteca/" }, label: "Abrir a Biblioteca", pointer: "conhecer a Biblioteca", done: s => n(s.reads) > 0 },
   { id: "estima", npc: "seneca", lines: ["Aqui a gente cuida do jardim com atenção, não com cobrança.", "No diário de autoestima você anota algo que fez ou valoriza, sem julgamento."],
     action: { k: "go", href: "/treinar/?tab=autoestima" }, label: "Abrir autoestima", pointer: "conhecer o diário de autoestima", done: s => s.journal.length + s.inventory.length > 0 },
   { id: "laboratorio", npc: "rui", lines: ["Toda previsão ansiosa é uma hipótese. E hipótese a gente testa.", "No Laboratório você escolhe uma situação, anota o que prevê e depois vê o que aconteceu de verdade."],
     action: { k: "go", href: "/laboratorio/" }, label: "Abrir o Laboratório", pointer: "conhecer o Laboratório", done: s => s.experiments.length > 0 },
-  { id: "classe", npc: "guia", lines: ["Você chegou ao nível 10 de Aprendiz. Hora de escolher um caminho.", "Toda classe pode praticar tudo; a classe muda a história e o visual. Dá para refazer a escolha uma vez em 7 dias."],
+  { id: "classe", npc: "guia", lines: ["Você terminou o tempo de Aprendiz. Hora de escolher um caminho.", "Toda classe pode praticar tudo; a classe muda a história e o visual. Dá para refazer a escolha uma vez em 7 dias."],
     action: { k: "class" }, label: "Escolher minha classe", pointer: "escolher sua classe", done: s => charInfo(s).cls.tier > 0, when: s => charInfo(s).canAdvance },
   { id: "chefe", npc: "marco", lines: ["Vista do alto, a maior parte do que nos aflige fica pequena.", "Quando se sentir pronto, escolha uma situação real que você evita e divida em degraus. Sem pressa, e dá para deixar de lado quando quiser."],
     action: { k: "win", win: "missoes" }, label: "Ver os chefes", pointer: "conhecer os chefes", done: s => s.rpg.bosses.length > 0, when: s => charInfo(s).cls.tier > 0 }
@@ -147,7 +145,8 @@ export function guideQueue(s: UserState, mem: GuideMemory, today: string): Guide
   // 1) voltar para receber: qualquer missão terminada e ainda não recebida vem primeiro
   for (const id of Object.keys(s.rpg.quests)) { const m = MENTOR_BY_ID[id]; if (m) { const t = chainTalk(ctx, m); if (t.stage === "voltar") out.push(t); } }
   // 2) a ordem do guia: Nina, apresentações, mentor da região, mestre da classe, chefe
-  const order: (Mentor | Intro)[] = [training, ...INTROS.slice(0, 2), INTROS[2], regional, ...INTROS.slice(3, 6), ...(master ? [master] : []), INTROS[6]];
+  const I = (id: string) => INTROS.find(x => x.id === id)!;
+  const order: (Mentor | Intro)[] = [training, I("habilidades"), I("biblioteca"), regional, I("estima"), I("laboratorio"), I("classe"), ...(master ? [master] : []), I("chefe")];
   // A tarefa em andamento do guia principal segura o tutorial (um passo de cada vez); as de outros mentores
   // vão para o fim, para não travar as apresentações. "Agora não" adia qualquer uma até amanhã.
   const tail: GuideTalk[] = [];
@@ -205,12 +204,9 @@ export function questLog(s: UserState, mem: GuideMemory, today: string): QuestLo
 /** Janelas que aparecem na barra: as que um NPC já apresentou ou que você já usou. As outras seguem
     abrindo pelo atalho de teclado e pela Jornada, e "Todas as janelas" mostra todas de uma vez. */
 export function shownWindows(s: UserState, mem: GuideMemory): GuideWin[] {
-  if (mem.allWindows) return ["mochila", "equipamento", "habilidades", "bestiario", "missoes", "mapa"];
+  if (mem.allWindows) return ["habilidades", "bestiario", "missoes", "mapa"];
   const nina = questStatus(s, MENTOR_BY_ID.nina, s.rpg.quests.nina);
-  const has = (id: string) => mem.seen.includes(id);
   const out: GuideWin[] = [];
-  const gotItem = mem.heard.length > 0 || n(s.rpg.equipment) > 0 || has("equipar");
-  if (gotItem) out.push("mochila", "equipamento");
   // o Kit de bolso fica sempre à mão: é para o momento difícil, que não espera apresentação
   out.push("habilidades");
   if (s.rpg.thoughts.length > 0 || (nina.started && (nina.done || nina.step >= 2))) out.push("bestiario");

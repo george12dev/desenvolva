@@ -38,15 +38,10 @@ describe("sinalizadores das abas", () => {
     expect(placeMarks({ ...base(), quests: [{ activityId: "a1", status: "later", ts: 1 }] }, content, { now: NOW }).treinar).toBe("");
   });
 
-  it("item novo avisa na Mochila e em Equipar; equipar tira o de Equipar", () => {
+  it("item novo não avisa: ele veste sozinho, não há Mochila nem tela de equipar", () => {
     const s = base();
-    const it = ITEMS[0];
-    s.rpg.items[it.id] = 1;
-    expect(show(s)).toEqual(expect.arrayContaining(["mochila", "equipamento"]));
-    const sigs = placeMarks(s, content, { now: NOW });
-    expect(show(s, { mochila: sigs.mochila })).not.toContain("mochila");
-    s.rpg.equipment.x = it.id;
-    expect(placeMarks(s, content, { now: NOW }).equipamento).toBe("");
+    s.rpg.items[ITEMS[0].id] = 1;
+    expect(show(s)).toEqual(["inicio"]);
   });
 
   it("Aprendiz nível 10 avisa na Jornada; Kit de bolso nunca avisa", () => {

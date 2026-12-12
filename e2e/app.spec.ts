@@ -210,18 +210,6 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("Efeito da carta");
 });
 
-test("equipamento: o primeiro item é ganho e pode ser equipado", async ({ page }) => {
-  await enter(page);
-  await page.goto("/jornada/?tab=ficha&win=equipamento"); // endereço antigo: vai para Personagem › Mochila
-  await expect(page).toHaveURL(/tab=mochila/);
-  await page.getByRole("button", { name: /Bastão de Aprendiz/ }).last().click();
-  const dlg = page.getByRole("dialog");
-  if (await dlg.getByRole("button", { name: "Guardar" }).isVisible()) await dlg.getByRole("button", { name: "Guardar" }).click();
-  await dlg.getByRole("button", { name: "Equipar" }).click();
-  await expect(page.locator(".toast")).toContainText("Bastão de Aprendiz equipado");
-  await expect(page.getByRole("button", { name: "Mão Bastão de Aprendiz" })).toBeVisible();
-});
-
 test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar um mentor", async ({ page }) => {
   await enter(page);
   await page.goto("/evolucao/?tab=personagem&win=missoes"); // endereço antigo: vai para o Mapa
@@ -255,10 +243,10 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { name: "Suas missões" })).toBeVisible();
   await expect(page.locator(".quest", { hasText: "Sêneca" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Mudança de classe" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Escolha de classe" })).toBeVisible();
 });
 
-test("personagem: três abas (Mochila sem abas dentro, Kit de bolso, Bestiário); Mapa na barra", async ({ page }) => {
+test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Mapa na barra", async ({ page }) => {
   await enter(page);
   await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
@@ -268,19 +256,23 @@ test("personagem: três abas (Mochila sem abas dentro, Kit de bolso, Bestiário)
   const none = page.getByRole("button", { name: "Nenhum", exact: true });
   if (await none.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await none.click();
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Personagem/ }).click();
-  await expect(page.getByRole("tab", { name: "Mochila", selected: true })).toBeVisible();
-  await expect(page.getByRole("tab")).toHaveCount(3);
-  await expect(page.getByRole("button", { name: /Bastão de Aprendiz/ }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Lembranças" })).toBeVisible();
-  await page.getByRole("button", { name: /Pegada de Viajante, quantidade \d+/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("Cai sempre que você concluir uma missão");
+  await expect(page.getByRole("tab", { name: "Kit de bolso", selected: true })).toBeVisible();
+  await expect(page.getByRole("tab")).toHaveCount(2);
+  await expect(page.getByRole("tab", { name: "Mochila" })).toHaveCount(0);
+  // a primeira peça é ganha com o primeiro passo e veste sozinha: sem tela de equipar
+  await page.getByRole("button", { name: /Bastão de Aprendiz/ }).first().click();
+  await expect(page.getByRole("dialog")).toContainText("Já está no visual do seu personagem");
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Equipar" })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await page.getByRole("tab", { name: "Kit de bolso" }).click();
+  await expect(page.getByText(/Nível de Aprendiz/)).toHaveCount(0); // um só nível na ficha
   await expect(page.getByTestId("pocket-kit")).toBeVisible();
   await page.getByRole("tab", { name: "Bestiário" }).click();
   await expect(page.getByRole("button", { name: "Um monstro apareceu agora" })).toBeVisible();
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Mapa/ }).click();
   await expect(page.getByRole("heading", { name: "Mentores" })).toBeVisible();
+  await page.goto("/jornada/?tab=ficha&win=equipamento"); // endereço antigo de Equipar: vai para o Personagem
+  await expect(page).toHaveURL(/\/jornada\/$/);
+  await expect(page.getByRole("tab", { name: "Kit de bolso", selected: true })).toBeVisible();
 });
 
 test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async ({ page }) => {
@@ -424,8 +416,12 @@ test("botão tocado mostra carregando e ignora toques repetidos até a resposta"
 
 test("modo jogo: o Mapa vira um mundo aberto e o NPC com sinal abre a mesma conversa", async ({ page }) => {
   await enter(page);
+  // o Mapa não tem mais o atalho do modo jogo: ele liga no Perfil
   await page.goto("/mapa/");
-  await page.getByRole("button", { name: "Modo jogo: andar pelo mundo aberto" }).click();
+  await expect(page.getByRole("button", { name: "Modo jogo: andar pelo mundo aberto" })).toHaveCount(0);
+  await page.goto("/perfil/");
+  await page.getByRole("switch", { name: "Modo jogo" }).click();
+  await page.goto("/mapa/");
   const world = page.getByRole("application");
   await expect(world).toBeVisible();
   await expect(page.locator(".world-place")).toHaveText("Campo de Treino");
@@ -445,5 +441,5 @@ test("modo jogo: o Mapa vira um mundo aberto e o NPC com sinal abre a mesma conv
   await page.getByRole("switch", { name: "Modo jogo" }).click();
   await page.goto("/mapa/");
   await expect(page.getByRole("application")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Modo jogo: andar pelo mundo aberto" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mentores" })).toBeVisible();
 });

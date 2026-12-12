@@ -4,7 +4,7 @@
    feito, duas saídas que valem o mesmo: "mais uma tarefa" (mostra a próxima sugestão) ou "parar por hoje". O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { appPath, comeback, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
+import { appPath, comeback, dayKey, dayPlan, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -12,7 +12,7 @@ import { NewExperiment } from "@/components/lab";
 import { MindPlayer } from "@/components/mind";
 import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
-import { DropIcon, MentorSprite } from "@/components/pixel";
+import { MentorSprite } from "@/components/pixel";
 import { ActivitySheet, LessonSheet, StoicSheet } from "@/components/sheets";
 import { GuidePointer, NpcTalk, useGuide } from "@/components/guide";
 import { SkillHint } from "@/components/skill-hint";
@@ -103,8 +103,6 @@ function useGiver(step: Step | undefined) {
   return mentor ? { mentor, region, xp: a ? xpAmount(state, a.type, content) : null } : null;
 }
 
-const PEGADA = DROP_BY_ID.pegada;
-
 /** Meta de hoje (checklist "Seu dia"). Os itens se marcam sozinhos quando você registra a prática. */
 function Today() {
   const { state, content, ACT, sheet, run } = useApp();
@@ -163,8 +161,7 @@ function Today() {
                 {x.kind === "mission" && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
                 <SkillHint kind={x.kind === "mind" ? "mind" : x.step!.kind} id={x.id} />
                 {x.kind === "mission" && a && <span className="meta"><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span>
-                  {giver?.xp ? <span className="chip sel">+{giver.xp} XP</span> : null}
-                  {giver && PEGADA && <span className="chip"><DropIcon shape={PEGADA.shape} color={PEGADA.color} size={16} /> {PEGADA.name}</span>}</span>}
+                  {giver?.xp ? <span className="chip sel">+{giver.xp} XP</span> : null}</span>}
               </details>}
             </li>
           ))}

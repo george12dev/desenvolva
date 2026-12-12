@@ -17,11 +17,9 @@ const PLACE: Record<MarkPlace, Omit<Notice, "id">> = {
   inicio: { icon: "home", text: "A meta de hoje está esperando", sub: "Hoje", href: "/" },
   treinar: { icon: "target", text: "Você tem missão em andamento", sub: "Praticar", href: "/treinar/" },
   laboratorio: { icon: "flask", text: "Um experimento espera o resultado", sub: "Praticar › Laboratório", href: "/laboratorio/" },
-  jornada: { icon: "spark", text: "Você já pode escolher sua classe", sub: "Personagem", href: "/jornada/" },
-  mochila: { icon: "bag", text: "Chegou coisa nova na mochila", sub: "Personagem › Mochila", href: "/jornada/?tab=mochila" },
-  equipamento: { icon: "bag", text: "Tem item para equipar", sub: "Personagem › Mochila", href: "/jornada/?tab=mochila" }
+  jornada: { icon: "spark", text: "Você já pode escolher sua classe", sub: "Personagem", href: "/jornada/" }
 };
-const ORDER: MarkPlace[] = ["inicio", "jornada", "treinar", "laboratorio", "equipamento", "mochila"];
+const ORDER: MarkPlace[] = ["inicio", "jornada", "treinar", "laboratorio"];
 
 /** O que está esperando agora. `here` = o lugar aberto agora, que não precisa de aviso. */
 export function useNotices(here: MarkPlace | null): Notice[] {

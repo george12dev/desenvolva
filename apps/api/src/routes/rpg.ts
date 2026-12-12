@@ -9,16 +9,15 @@ import { body, uid, clientNow, type Api, type Kit } from "./kit";
 
 export function rpgRoutes(app: Api, _kit: Kit) {
   /* ---------- personagem (RPG) ---------- */
-  /** Avança de classe: Aprendiz → primeira classe (nível 10), primeira → segunda (nível 40).
-      O XP de classe recomeça, mas nada do que foi aprendido se perde. */
+  /** Escolhe a classe ao sair de Aprendiz (nível 10 de Aprendiz). Não há segunda classe nova:
+      quem já tinha uma continua com ela, mas ninguém avança de novo. */
   app.post("/v1/rpg/class", async c => {
     const { classId } = await body(c, classInput);
     const st = await loadState(c.var.db, uid(c));
     const info = charInfo(st);
     const target = CLASS_BY_ID[classId];
     if (!target || target.parent !== info.cls.id) throw new HTTPException(422, { message: "Esta classe não está disponível a partir da sua." });
-    if (info.needsBoss && info.job.n >= 40) throw new HTTPException(409, { message: "Vença um chefe (uma situação real sua) para liberar a segunda classe." });
-    if (!info.canAdvance) throw new HTTPException(409, { message: `Continue praticando: a próxima classe abre no nível de classe ${info.cls.tier === 0 ? 10 : 40}.` });
+    if (!info.canAdvance) throw new HTTPException(409, { message: info.cls.tier === 0 ? `Continue praticando: a escolha de classe abre no Nível ${info.classOpensAt}.` : "Sua classe já está escolhida." });
     const now = new Date();
     await c.var.db.update(schema.characters).set({
       classId: target.id, classXpBase: info.total, classAt: now,

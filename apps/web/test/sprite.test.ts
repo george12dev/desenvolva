@@ -15,16 +15,15 @@ function shoulderWidth(l: CharLook) {
 }
 
 describe("sprites dos personagens", () => {
-  // ~700 desenhos: junta os problemas e confere uma vez só (um expect por pixel deixava o teste lento no CI)
   it("desenha toda classe, corpo, direção e ação dentro do quadro", () => {
-    const bad: string[] = [];
     for (const c of CLASSES) for (const body of BODIES) for (const d of DIRS) for (const a of ANIMS) {
       const g = drawCharacter({ ...c.palette, hat: c.hat, body, cape: c.tier === 2 }, d, a, 1);
-      if (g.w !== CHAR_W) bad.push(`${c.id} ${body} ${d} ${a}: largura ${g.w}`);
+      expect(g.w).toBe(CHAR_W);
       // nada encostado na borda de cima (chapéu ou cabelo cortado)
-      else if (g.col.slice(0, g.w).some(px => px !== null)) bad.push(`${c.id} ${body} ${d} ${a}: encosta no topo`);
+      // (um expect por quadro, não por pixel: milhares de expects passavam dos 5 s no CI)
+      const top = g.col.slice(0, g.w).findIndex(px => px != null);
+      expect(top, `${c.id} ${body} ${d} ${a}`).toBe(-1);
     }
-    expect(bad).toEqual([]);
   }, 30_000);
   it("o corpo masculino tem ombros mais largos que o feminino, e o neutro fica no meio", () => {
     const m = shoulderWidth(look("aprendiz", "masc")), n = shoulderWidth(look("aprendiz", "neutro")), f = shoulderWidth(look("aprendiz", "fem"));

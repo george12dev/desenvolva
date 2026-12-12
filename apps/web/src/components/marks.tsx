@@ -1,8 +1,8 @@
 "use client";
-/* Sinalizadores "!" nas abas e janelas onde há algo para você fazer. As regras estão em
-   packages/shared/src/marks.ts; aqui ficam o que você já viu (neste aparelho) e o desenho do sinal. */
+/* O que está esperando por você em cada lugar (lista do sino, em notifications.tsx). As regras estão em
+   packages/shared/src/marks.ts; aqui fica o que você já viu (neste aparelho). */
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { dayKey, markSeen, MARK_LABEL, MARK_SEEN_CLEARS, placeMarks, visibleMarks, type MarkPlace } from "@desenvolva/shared";
+import { dayKey, markSeen, MARK_SEEN_CLEARS, placeMarks, visibleMarks, type MarkPlace } from "@desenvolva/shared";
 import { useApp } from "./app-context";
 
 const subs = new Set<() => void>();
@@ -48,9 +48,4 @@ export function useSeeWhile(place: MarkPlace | null, active: boolean) {
   const { see, sigs } = useMarks();
   const sig = place ? sigs[place] : "";
   useEffect(() => { if (place && active) see(place); }, [place, active, sig]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
-/** O sinal: o mesmo "!" do Mapa, parado (só o dos mentores balança). */
-export function Mark({ place, className = "" }: { place: MarkPlace; className?: string }) {
-  return <span className={`hot-mark calm ${className}`} role="img" aria-label={MARK_LABEL[place]} title={MARK_LABEL[place]}>!</span>;
 }

@@ -1,6 +1,6 @@
 # Uso só por maiores de 18
 
-> Status: a confirmar com George · Data: 2026-12-12 · PR: #48
+> Status: decidida · Data: 2026-12-12 · PR: #48
 
 ## Por quê
 O app trata de ansiedade social com dados sensíveis; menores exigiriam consentimento dos responsáveis (LGPD art. 14).
@@ -15,4 +15,4 @@ O app trata de ansiedade social com dados sensíveis; menores exigiriam consenti
 - Versão para adolescentes.
 
 ## Pronto quando
-- [ ] George confirma a regra (o PR #48 escreveu 18+ sem confirmação explícita).
+- [x] George confirmou em 2026-12-12; privacidade e termos já dizem 18+.

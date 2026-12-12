@@ -20,7 +20,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | Corte do RPG | em decisão (a spec vem com o PR do corte) |
 | [Pergunta da quinzena 0–10](quinzena.md) | feita |
 | [Aceite de dados sensíveis](aceite-de-dados.md) | feita |
-| [Uso só por maiores de 18](maiores-de-18.md) | a confirmar |
+| [Uso só por maiores de 18](maiores-de-18.md) | decidida |
 | [Arquitetura](arquitetura.md) | feita |
 
 ## Descartadas

@@ -5,7 +5,7 @@
    - nada regride: não há perda de XP, e avançar de classe mantém tudo o que foi aprendido;
    - não existe troca de classe (só uma reescolha nos primeiros 7 dias da primeira classe). */
 import { xpTotal } from "./rules";
-import type { UserState } from "./types";
+import type { FocusAreaId, PriorityId, SkillId, UserState } from "./types";
 import type { ThoughtRecord } from "./rpg-monsters";
 import type { Boss, QuestProgress } from "./rpg-world";
 
@@ -28,6 +28,16 @@ export const AREAS: { id: AreaId; name: string; color: string }[] = [
 ];
 /** Áreas novas: só entram no balanço "menos praticada" depois da primeira tarefa feita nelas. */
 export const NEW_AREAS: AreaId[] = ["comunica", "corpo", "autocomp", "valores"];
+/** Opções de "Áreas em destaque": as habilidades e depois as áreas novas. */
+export const focusOptions = (skills: { id: SkillId; short: string; color: string }[]): { id: PriorityId; short: string; color: string }[] =>
+  [...skills.map(s => ({ id: s.id as PriorityId, short: s.short, color: s.color })), ...FOCUS_AREAS];
+/** As áreas novas como opções de "Áreas em destaque" (nome curto para o chip). */
+export const FOCUS_AREAS: { id: FocusAreaId; short: string; color: string }[] = [
+  { id: "comunica", short: "Comunicação", color: "#f2c46b" },
+  { id: "corpo", short: "Corpo e sono", color: "#8fc7e8" },
+  { id: "autocomp", short: "Autocompaixão", color: "#d7a0d9" },
+  { id: "valores", short: "Valores", color: "#9ccf8a" }
+];
 
 export interface Palette { skin: string; hair: string; outfit: string; dark: string; accent: string; boots: string }
 export interface RpgClass {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityStyle, buildContent, dayPlan, DAY, NEW_AREAS, NEW_CHARACTER, newAreaInvite, newAreasToMeet, rankNextSteps, SEED, SKILLS, skillOfStep, contentSchemas } from "../src";
+import { activityStyle, buildContent, prefsInput, recommend, dayPlan, DAY, NEW_AREAS, NEW_CHARACTER, newAreaInvite, newAreasToMeet, rankNextSteps, SEED, SKILLS, skillOfStep, contentSchemas } from "../src";
 import { AREA_ACTIVITIES, AREA_ACTIVITY_SKILL } from "../src/seed-areas";
 import type { UserState } from "../src";
 
@@ -85,5 +85,23 @@ describe("áreas novas: rodízio da Meta de hoje", () => {
 
   it("a Meta de hoje continua com os mesmos três itens", () => {
     expect(dayPlan(veteran(WED), content, WED).map(i => i.kind)).toEqual(["mission", "mind", "idea"]);
+  });
+
+  it("marcar uma área nova em destaque faz as tarefas dela subirem em qualquer dia", () => {
+    expect(prefsInput.safeParse({ priorities: ["comunica", "atencao"] }).success).toBe(true);
+    expect(prefsInput.safeParse({ priorities: ["inventada"] }).success).toBe(false);
+    const s = veteran(THU);
+    s.profile.priorities = ["comunica"];
+    const top = rankNextSteps(s, content, THU)[0]!;
+    expect(top.style).toBe("comunica");
+    expect(top.reason).toMatch(/áreas que você escolheu/);
+    expect(recommend(s, content, "diaria", 2, THU).some(a => a.module === "G")).toBe(true);
+  });
+
+  it("com tudo marcado (as seis e as quatro), destaque não distingue nada", () => {
+    const s = veteran(THU);
+    s.profile.priorities = [...content.skills.map(k => k.id), "comunica", "corpo", "autocomp", "valores"];
+    expect(prefsInput.safeParse({ priorities: s.profile.priorities }).success).toBe(true);
+    expect(rankNextSteps(s, content, THU).some(x => x.why === "priority")).toBe(false);
   });
 });

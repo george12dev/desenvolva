@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 const skill = z.enum(["atencao", "mindful", "estima", "confianca", "coragem", "autonomia"]);
+const priority = z.enum([...skill.options, "comunica", "corpo", "autocomp", "valores"]);
 const xpType = z.enum(["mindfulness", "reflexao", "leitura", "experimento", "seguranca", "aprendizado", "pratica"]);
 const text = (max = 2000) => z.string().trim().max(max);
 const rating = (max: number) => z.number().int().min(0).max(max).nullable();
@@ -9,7 +10,7 @@ const rating = (max: number) => z.number().int().min(0).max(max).nullable();
 export const prefsInput = z.object({
   name: text(40).optional(),
   // Áreas em destaque: quantas quiser (todas ou nenhuma). Só dão um empurrão nas sugestões.
-  priorities: z.array(skill).max(skill.options.length).optional(),
+  priorities: z.array(priority).max(priority.options.length).optional(),
   frequency: z.number().int().min(1).max(7).optional(),
   difficulty: z.number().int().min(1).max(3).optional(),
   xpConfig: z.record(xpType, z.number().int().min(0).max(200)).optional(),

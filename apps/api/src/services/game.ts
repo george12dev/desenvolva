@@ -4,7 +4,7 @@ import { and, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import {
   buildContent, capReached, charInfo, earnedAchievements, itemsEarned, questStatus, MENTORS, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
-  DEFAULT_REMINDER, NEW_CHARACTER, type Character, type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
+  DEFAULT_REMINDER, NEW_CHARACTER, type Character, type ActionResult, type Content, type ContentRow, type PriorityId, type SkillId, type UserState, type XpType
 } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
 
@@ -95,7 +95,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
   const { learned, thoughts, cardRows, itemRows, equipRows, socketRows, bossRows, questRows, xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach, ck } = got.rows;
   const st: UserState = {
     profile: {
-      id: p.id, name: p.name, email: p.email, priorities: p.priorities as SkillId[], frequency: p.frequency, difficulty: p.difficulty,
+      id: p.id, name: p.name, email: p.email, priorities: p.priorities as PriorityId[], frequency: p.frequency, difficulty: p.difficulty,
       xpConfig: { ...Object.fromEntries(Object.entries((await getContent(db)).xpTypes).map(([k, v]) => [k, v.xp])), ...p.xpConfig } as UserState["profile"]["xpConfig"], favorites: p.favorites, timezone: p.timezone, onboarded: p.onboarded,
       tourDone: p.tourDone, isAdmin: p.isAdmin, maxLevel: p.maxLevel, reroll: p.reroll, createdAt: p.createdAt.getTime(),
       reminder: { ...DEFAULT_REMINDER, ...p.reminder }, rpgHidden: p.rpgHidden,

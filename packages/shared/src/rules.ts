@@ -2,6 +2,7 @@
    Princípios: o XP só soma; nada é retirado por pausas; níveis pedem experiências,
    nunca estados emocionais; streaks não existem. */
 import type { Achievement, Activity, Content, CountKey, Level, SkillId, UserState, XpType } from "./types";
+import { MODULE_AREA } from "./seed-areas";
 
 export const DAY = 864e5;
 export const SKILL_STEP = 120;
@@ -151,6 +152,8 @@ export function recommend(s: UserState, content: Content, period: "diaria" | "se
     .map(a => {
       const lastDone = s.completions.filter(c => c.activityId === a.id).reduce((m, c) => Math.max(m, c.ts), 0);
       let sc = 1 + a.skills.filter(k => s.profile.priorities.includes(k)).length * 1.6;
+      const area = MODULE_AREA[a.module];
+      if (area && s.profile.priorities.includes(area)) sc += 2.5; // área escolhida: mais forte que uma habilidade
       if (a.skills.includes(least)) sc += 1.2;
       if (s.profile.favorites.includes(a.id)) sc += 1.5;
       if (s.completions.some(c => c.activityId === a.id && c.repeat)) sc += 0.8;

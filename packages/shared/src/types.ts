@@ -3,6 +3,10 @@ import type { RpgState } from "./rpg";
 import type { Checkin } from "./checkin";
 
 export type SkillId = "atencao" | "mindful" | "estima" | "confianca" | "coragem" | "autonomia";
+/** Áreas novas que também podem ficar em destaque (docs/specs/novas-areas.md). */
+export type FocusAreaId = "comunica" | "corpo" | "autocomp" | "valores";
+/** O que pode ser marcado em "Áreas em destaque": uma habilidade ou uma área nova. */
+export type PriorityId = SkillId | FocusAreaId;
 export type XpType = "mindfulness" | "reflexao" | "leitura" | "experimento" | "seguranca" | "aprendizado" | "pratica";
 export type CountKey = "experiments" | "mindfulness" | "learnings" | "areas" | "inventory" | "reads" | "xp";
 export type ModuleId = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J";
@@ -49,7 +53,7 @@ export type ContentType = (typeof CONTENT_TYPES)[number];
 /* ---------- dados do usuário ---------- */
 export interface Profile {
   id: string; name: string; email?: string | null;
-  priorities: SkillId[]; frequency: number; difficulty: number;
+  priorities: PriorityId[]; frequency: number; difficulty: number;
   xpConfig: Record<XpType, number>; favorites: string[];
   timezone: string; onboarded: boolean; tourDone: boolean; isAdmin: boolean;
   maxLevel: number; reroll: { day: string; n: number }; createdAt: number;

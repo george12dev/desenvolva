@@ -1,6 +1,7 @@
 /* Estado do usuário e concessão de XP. Todo XP passa por grant(), que grava uma transação
    (auditoria). Nada aqui remove XP. */
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
+import type { PgTable } from "drizzle-orm/pg-core";
 import {
   buildContent, capReached, charInfo, earnedAchievements, itemsEarned, questStatus, MENTORS, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
   DEFAULT_REMINDER, NEW_CHARACTER, type Character, type ActionResult, type Content, type ContentRow, type SkillId, type UserState, type XpType
@@ -39,49 +40,59 @@ export async function ensureProfile(db: Db, user: { id: string; email: string | 
   if (isAdmin) await db.update(schema.profiles).set({ isAdmin: true }).where(eq(schema.profiles.id, user.id));
 }
 
-/* ---------- estado completo ---------- */
-export async function loadState(db: Db, userId: string): Promise<UserState> {
-  const S = schema;
-  const [p] = await db.select().from(S.profiles).where(eq(S.profiles.id, userId));
-  if (!p) throw new Error("perfil não encontrado");
-  if (!p.booksSeeded) {
-    const content = await getContent(db);
-    if (content.books.length) {
-      await db.insert(S.books).values(content.books.map(b => ({ id: `${userId.slice(0, 8)}-${b.id}`, userId, catalogId: b.id, title: b.title, author: b.author, unit: b.unit, total: b.total, current: 0 }))).onConflictDoNothing();
+/* ---------- estado completo ----------
+   Tudo numa ida só ao banco: o perfil (com o personagem) e cada tabela do usuário como um
+   json_agg numa subconsulta. Antes eram ~22 consultas em fila na mesma conexão. */
+const S = schema;
+const USER_ROWS = {
+  learned: S.skillsLearned, thoughts: S.thoughtRecords, cardRows: S.cards, itemRows: S.userItems, equipRows: S.equipment,
+  socketRows: S.sockets, bossRows: S.bosses, questRows: S.questProgress, xp: S.xpTransactions, comp: S.completions,
+  qs: S.quests, exps: S.experiments, mind: S.mindfulness, jr: S.journal, inv: S.inventory, rd: S.reads, bk: S.books,
+  rl: S.readingLogs, rn: S.readingNotes, ach: S.userAchievements
+} as const;
+type UserRows = { [K in keyof typeof USER_ROWS]: (typeof USER_ROWS)[K]["$inferSelect"][] };
+
+/** Converte linhas de json_agg (nomes do banco, datas em texto) para o formato do drizzle. */
+export function rowsFromJson<T extends PgTable>(table: T, raw: unknown): T["$inferSelect"][] {
+  const arr = (typeof raw === "string" ? JSON.parse(raw) : raw ?? []) as Record<string, unknown>[];
+  const cols = Object.entries(getTableColumns(table));
+  return arr.map(r => {
+    const o: Record<string, unknown> = {};
+    for (const [key, col] of cols) {
+      const v = r[col.name];
+      o[key] = v == null ? null : col.columnType === "PgTimestamp" ? new Date(v as string) : v;
     }
-    await db.update(S.profiles).set({ booksSeeded: true }).where(eq(S.profiles.id, userId));
+    return o as T["$inferSelect"];
+  });
+}
+
+async function selectState(db: Db, userId: string) {
+  const agg = (t: PgTable) => sql`(select coalesce(json_agg(x), '[]'::json) from ${t} x where x.user_id = ${userId})`;
+  const fields = Object.fromEntries(Object.entries(USER_ROWS).map(([k, t]) => [k, agg(t)]));
+  const [r] = await db.select({ p: S.profiles, ch: S.characters, ...fields } as { p: typeof S.profiles; ch: typeof S.characters } & Record<keyof UserRows, SQL>)
+    .from(S.profiles).leftJoin(S.characters, eq(S.characters.userId, S.profiles.id)).where(eq(S.profiles.id, userId));
+  if (!r) return null;
+  const rows = Object.fromEntries(Object.entries(USER_ROWS).map(([k, t]) => [k, rowsFromJson(t, (r as Record<string, unknown>)[k])])) as UserRows;
+  return { p: r.p, ch: r.ch ?? undefined, rows };
+}
+
+export async function loadState(db: Db, userId: string): Promise<UserState> {
+  let got = await selectState(db, userId);
+  if (!got) throw new Error("perfil não encontrado");
+  if (!got.p.booksSeeded || !got.ch) {
+    // primeira vez: livros do catálogo e personagem novo (Aprendiz; todo o XP já ganho conta como XP de Aprendiz)
+    if (!got.p.booksSeeded) {
+      const content = await getContent(db);
+      if (content.books.length) {
+        await db.insert(S.books).values(content.books.map(b => ({ id: `${userId.slice(0, 8)}-${b.id}`, userId, catalogId: b.id, title: b.title, author: b.author, unit: b.unit, total: b.total, current: 0 }))).onConflictDoNothing();
+      }
+      await db.update(S.profiles).set({ booksSeeded: true }).where(eq(S.profiles.id, userId));
+    }
+    if (!got.ch) await db.insert(S.characters).values({ userId }).onConflictDoNothing();
+    got = (await selectState(db, userId))!;
   }
-  let [ch] = await db.select().from(S.characters).where(eq(S.characters.userId, userId));
-  if (!ch) {
-    // personagem novo: começa como Aprendiz, e todo o XP já ganho conta como XP de Aprendiz
-    await db.insert(S.characters).values({ userId }).onConflictDoNothing();
-    [ch] = await db.select().from(S.characters).where(eq(S.characters.userId, userId));
-  }
-  const [learned, thoughts, cardRows, itemRows, equipRows, socketRows, bossRows, questRows] = await Promise.all([
-    db.select().from(S.skillsLearned).where(eq(S.skillsLearned.userId, userId)),
-    db.select().from(S.thoughtRecords).where(eq(S.thoughtRecords.userId, userId)),
-    db.select().from(S.cards).where(eq(S.cards.userId, userId)),
-    db.select().from(S.userItems).where(eq(S.userItems.userId, userId)),
-    db.select().from(S.equipment).where(eq(S.equipment.userId, userId)),
-    db.select().from(S.sockets).where(eq(S.sockets.userId, userId)),
-    db.select().from(S.bosses).where(eq(S.bosses.userId, userId)),
-    db.select().from(S.questProgress).where(eq(S.questProgress.userId, userId))
-  ]);
-  const by = <T extends { userId: unknown }>(t: T) => eq((t as unknown as { userId: typeof S.xpTransactions.userId }).userId, userId);
-  const [xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach] = await Promise.all([
-    db.select().from(S.xpTransactions).where(by(S.xpTransactions)),
-    db.select().from(S.completions).where(by(S.completions)),
-    db.select().from(S.quests).where(by(S.quests)),
-    db.select().from(S.experiments).where(by(S.experiments)),
-    db.select().from(S.mindfulness).where(by(S.mindfulness)),
-    db.select().from(S.journal).where(by(S.journal)),
-    db.select().from(S.inventory).where(by(S.inventory)),
-    db.select().from(S.reads).where(by(S.reads)),
-    db.select().from(S.books).where(by(S.books)),
-    db.select().from(S.readingLogs).where(by(S.readingLogs)),
-    db.select().from(S.readingNotes).where(by(S.readingNotes)),
-    db.select().from(S.userAchievements).where(by(S.userAchievements))
-  ]);
+  const { p, ch } = got;
+  const { learned, thoughts, cardRows, itemRows, equipRows, socketRows, bossRows, questRows, xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach } = got.rows;
   const st: UserState = {
     profile: {
       id: p.id, name: p.name, email: p.email, priorities: p.priorities as SkillId[], frequency: p.frequency, difficulty: p.difficulty,
@@ -116,7 +127,13 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
       quests: Object.fromEntries(questRows.map(q => [q.mentorId, { startedTs: q.startedAt.getTime(), doneTs: ms(q.doneAt) }]))
     }
   };
-  // missões de mentores cumpridas ficam marcadas para sempre
+  await persistDerived(db, userId, st);
+  return st;
+}
+
+/** Marca o que já foi cumprido e fica para sempre: missões de mentores e itens ganhos
+   (inclusive por registros antigos). Atualiza `st` no lugar. */
+async function persistDerived(db: Db, userId: string, st: UserState) {
   for (const m of MENTORS) {
     const q = st.rpg.quests[m.id];
     if (q && !q.doneTs && questStatus(st, m, q).done) {
@@ -125,14 +142,12 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
       q.doneTs = now.getTime();
     }
   }
-  // itens cuja condição já foi cumprida (inclusive por registros antigos) passam a ser guardados para sempre
   const fresh = itemsEarned(st, rpgExtras(st)).filter(id => !st.rpg.items[id]);
   if (fresh.length) {
     const now = new Date();
     await db.insert(S.userItems).values(fresh.map(itemId => ({ userId, itemId, ts: now }))).onConflictDoNothing();
     for (const id of fresh) st.rpg.items[id] = now.getTime();
   }
-  return st;
 }
 
 /** Conquistas da fase de chefes e mentores (preenchido quando existirem). */
@@ -179,22 +194,27 @@ export async function runAction(db: Db, userId: string, at: Date | null, fn: (ct
   };
   const id = (await fn(ctx)) || undefined;
   const { state: after, ...res } = await finalize(db, userId, content, returning && xp > 0 ? ["return"] : []);
-  return { ...res, xp, id, rpg: rpgDiff(rpgBefore, charInfo(after), { before: itemsBefore, after: after.rpg.items }) };
+  return { ...res, xp, id, rpg: rpgDiff(rpgBefore, charInfo(after), { before: itemsBefore, after: after.rpg.items }), state: after };
 }
 
 export async function finalize(db: Db, userId: string, content: Content, extra: string[] = []) {
-  let after = await loadState(db, userId);
+  const after = await loadState(db, userId);
   const earned = [...new Set([...earnedAchievements(after, content), ...extra])];
   const fresh = newAchievements(after.achievements, earned, content.achievements);
-  if (fresh.length) await db.insert(schema.userAchievements).values(fresh.map(a => ({ userId, achievementId: a.id }))).onConflictDoNothing();
+  const at = new Date();
+  if (fresh.length) await db.insert(schema.userAchievements).values(fresh.map(a => ({ userId, achievementId: a.id, ts: at }))).onConflictDoNothing();
   const lv = levelInfo(after, content.levels).n;
   let levelUp: number | null = null;
   if (lv > after.profile.maxLevel) {
     await db.update(schema.profiles).set({ maxLevel: lv }).where(eq(schema.profiles.id, userId));
+    after.profile.maxLevel = lv;
     levelUp = lv;
   }
-  // conquistas novas podem liberar itens: recarrega para guardá-los já nesta ação
-  if (fresh.length) after = await loadState(db, userId);
+  // conquistas novas podem liberar itens: guarda já nesta ação, sem recarregar tudo
+  if (fresh.length) {
+    for (const a of fresh) after.achievements[a.id] = at.getTime();
+    await persistDerived(db, userId, after);
+  }
   return { achievements: fresh, levelUp, state: after };
 }
 

@@ -75,6 +75,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (uidRef.current) writeCache(uidRef.current, { state: s });
     } catch (e) { if (e instanceof ApiError && e.status === 0) setOffline(true); else throw e; }
   }, []);
+  /** Depois de uma ação: usa o estado que a API já devolveu; só pede de novo se não veio. */
+  const settle = useCallback(async (r: unknown) => {
+    if (isQueued(r)) return;
+    const s = (r as { state?: UserState } | null)?.state;
+    if (!s) return refresh();
+    setState(s); setOffline(false);
+    if (uidRef.current) writeCache(uidRef.current, { state: s });
+  }, [refresh]);
 
   useEffect(() => {
     if (session === undefined || isAuthPage) return;
@@ -140,7 +148,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const reward = useCallback(async (p: Promise<ActionResult>, msg: string, opts?: { ask?: MonsterAskCtx }) => {
     try {
       // o botão tocado mostra "carregando" até o estado novo chegar
-      const r = await busy(async () => { const r = await p; if (!isQueued(r)) await refresh(); return r; });
+      const r = await busy(async () => { const r = await p; await settle(r); return r; });
       setSheetNode(null);
       if (isQueued(r)) { toast(QUEUED_MSG, "check", 3600); return r; }
       if (r.xp > 0) setBurst({ id: Date.now(), xp: r.xp });
@@ -159,15 +167,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }, r.xp > 0 ? 500 : 0);
       return r;
     } catch (e) { fail(e); return null; }
-  }, [refresh, toast, content, fail, state?.profile.rpgHidden]);
+  }, [settle, toast, content, fail, state?.profile.rpgHidden]);
 
   const run = useCallback(async (p: Promise<unknown>, msg?: string) => {
     try {
-      const r = await busy(async () => { const r = await p; if (!isQueued(r)) await refresh(); return r; });
+      const r = await busy(async () => { const r = await p; await settle(r); return r; });
       if (isQueued(r)) { toast(QUEUED_MSG, "check", 3600); return true; }
       if (msg) toast(msg); return true;
     } catch (e) { fail(e); return false; }
-  }, [refresh, toast, fail]);
+  }, [settle, toast, fail]);
 
   const savePrefs = useCallback(async (prefs: Partial<UserState["profile"]>) => {
     setState(s => (s ? { ...s, profile: { ...s.profile, ...prefs } } : s));

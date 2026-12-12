@@ -101,4 +101,6 @@ export interface ActionResult {
   xp: number; achievements: Achievement[]; levelUp: number | null; id?: string;
   /** Subidas de nível de base e de classe nesta ação, e se uma nova classe ficou disponível. */
   rpg?: { base: number | null; job: number | null; advance: boolean; items: string[] };
+  /** Estado completo depois da ação: o app usa direto, sem pedir /v1/state de novo. */
+  state?: UserState;
 }

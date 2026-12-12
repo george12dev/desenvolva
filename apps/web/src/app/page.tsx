@@ -153,12 +153,16 @@ function Today() {
                   ? <span className="xs mut giver"><MentorSprite m={giver.mentor} size={28} /> Tarefa de {giver.mentor.name} · {giver.region.name}</span>
                   : x.kind === "npc" ? <span className="xs mut giver"><MentorSprite m={x.talk.npc} size={28} /> Conversa com {x.talk.npc.name}{x.done ? " · feito" : x.talk.mark ? ` (${x.talk.mark})` : ""}</span>
                   : <span className="xs mut"><Icon n={KIND_ICON[x.kind]} /> {KIND_LABEL[x.kind]}{x.done ? " · feito" : ""}</span>}<b>{x.title}</b>
-                {x.kind === "mission" && !x.done && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
-                {!x.done && !rest && (x.kind === "mission" && x.step || x.kind === "mind") && <SkillHint kind={x.kind === "mind" ? "mind" : x.step!.kind} id={x.id} />}
-                {x.kind === "mission" && !x.done && a && <span className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span>
-                  {giver?.xp ? <span className="chip sel">+{giver.xp} XP</span> : null}
-                  </span>}</div>
+                {x.kind === "mission" && !x.done && a && <span className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span></span>}</div>
               {!x.done && !rest && <button className={`btn sm ${x === next ? "pri" : ""}`} onClick={() => open(x)}>{btnLabel(x)}</button>}
+              {/* o que importa fica à vista (título, tempo, botão); o resto espera um toque em "Detalhes" */}
+              {!x.done && !rest && (x.kind === "mission" && x.step || x.kind === "mind" && !state.profile.rpgHidden) && <details className="daymore" data-testid="day-details">
+                <summary className="link sm">Detalhes</summary>
+                {x.kind === "mission" && x.step && <span className="sm why" data-testid="next-why"><Icon n="spark" /> {x.step.reason}</span>}
+                <SkillHint kind={x.kind === "mind" ? "mind" : x.step!.kind} id={x.id} />
+                {x.kind === "mission" && a && <span className="meta"><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span>
+                  {giver?.xp ? <span className="chip sel">+{giver.xp} XP</span> : null}</span>}
+              </details>}
             </li>
           ))}
         </ul>

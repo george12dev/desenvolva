@@ -147,8 +147,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!next) return;
     toastBusy.current = true;
     setToastNode({ id: Date.now(), node: next.node, icon: next.icon });
-    setTimeout(() => { setToastNode(null); toastBusy.current = false; setTimeout(pump, 250); }, next.ms);
+    toastTimer.current = setTimeout(() => toastDone.current(), next.ms);
   }, []);
+  // tocar no aviso fecha na hora: ele nunca fica parado em cima do que a pessoa quer tocar
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const toastDone = useRef(() => {});
+  toastDone.current = () => { clearTimeout(toastTimer.current); setToastNode(null); toastBusy.current = false; setTimeout(pump, 250); };
   const toast = useCallback((node: ReactNode, icon = "check", ms = 2800) => { toastQ.current.push({ node, icon, ms }); pump(); }, [pump]);
   const closeSheet = useCallback(() => setSheetNode(null), []);
   const sheet = useCallback((node: ReactNode) => setSheetNode(node), []);
@@ -163,11 +167,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (isQueued(r)) { toast(QUEUED_MSG, "check", 3600); return r; }
       if (r.xp > 0) setBurst({ id: Date.now(), xp: r.xp });
       setTimeout(() => {
-        toast(<span>{msg} {r.xp > 0 && <b>+{r.xp} XP</b>}</span>);
-        for (const a of r.achievements) toast(<span>Conquista: <b>{a.name}</b></span>, "trophy", 3000);
         const rpgOn = !state?.profile.rpgHidden;
-        // um só nível visível: o de base ("Nível N"); o de classe fica só na ficha do Personagem
-        if (rpgOn && r.rpg?.base) toast(<span>Nível <b>{r.rpg.base}</b></span>, "spark", 2600);
+        // um só nível visível: o de base ("Nível N"), no mesmo aviso do XP (um aviso a menos na fila)
+        const lv = rpgOn && r.rpg?.base ? r.rpg.base : null;
+        toast(<span>{msg} {r.xp > 0 && <b>+{r.xp} XP</b>}{lv ? <> · Nível <b>{lv}</b></> : null}</span>, lv ? "spark" : "check", lv ? 3400 : 2800);
+        for (const a of r.achievements) toast(<span>Conquista: <b>{a.name}</b></span>, "trophy", 3000);
         if (rpgOn) for (const id of r.rpg?.items ?? []) toast(<span>Peça nova no visual: <b>{ITEM_BY_ID[id]?.name ?? id}</b></span>, "star", 3000);
         // uma tela de recompensa por vez. Títulos (níveis com nome) só existem no RPG discreto: com o RPG visível,
         // o único nível é o Nível do personagem, então a tela de título não abre.
@@ -224,7 +228,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      {toastNode && <div className={`toast ${sheetNode ? "top" : ""}`} role="status" key={toastNode.id}><Icon n={toastNode.icon} /><span>{toastNode.node}</span></div>}
+      {toastNode && <div className={`toast ${sheetNode ? "top" : ""}`} role="status" key={toastNode.id} onClick={() => toastDone.current()}><Icon n={toastNode.icon} /><span>{toastNode.node}</span></div>}
       {burst && <Burst key={burst.id} xp={burst.xp} done={() => setBurst(null)} />}
     </C.Provider>
   );

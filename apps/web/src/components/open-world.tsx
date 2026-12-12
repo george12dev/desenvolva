@@ -326,7 +326,9 @@ export function OpenWorld() {
     }
   };
   const talkTo = (id: string) => { const l = others.current.find(x => x.w.id === id); if (l) walkTo({ x: Math.round(l.x), y: Math.round(l.y) + 1 }, l); };
-  const marked = cast.filter(w => w.mark);
+  // botões: quem tem "!" ou "?" (em qualquer região) e os mentores da região onde você está
+  const spots = useMemo(() => npcSpots(), []);
+  const marked = cast.filter(w => w.mark || (spots[w.id] && regionAt(spots[w.id].x, spots[w.id].y).id === place.id));
   const placeName = names[place.id] ?? "";
 
   return (
@@ -340,7 +342,7 @@ export function OpenWorld() {
         {hint && <p className="world-hint">Toque no chão para andar. Toque num NPC para ir até ele e conversar.</p>}
       </div>
       <div className="iso-cap" style={{ marginTop: 8 }}>
-        {marked.map(w => <button key={w.id} type="button" className="chip sel" onClick={() => talkTo(w.id)}><b aria-hidden>{w.mark}</b>Ir até {w.label}</button>)}
+        {marked.map(w => <button key={w.id} type="button" className={`chip ${w.mark ? "sel" : ""}`} onClick={() => talkTo(w.id)}>{w.mark && <b aria-hidden>{w.mark}</b>}Ir até {w.label}</button>)}
         {place.id !== "campo" && <button type="button" className="chip" onClick={() => walkTo(WORLD_START)}>Voltar ao Campo de Treino</button>}
       </div>
     </section>

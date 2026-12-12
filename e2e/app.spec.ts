@@ -391,7 +391,7 @@ test("botão tocado mostra carregando e ignora toques repetidos até a resposta"
   expect(posts).toBe(1);
 });
 
-test("modo jogo: o Mapa vira um mundo aberto e o NPC com ! abre a mesma conversa", async ({ page }) => {
+test("modo jogo: o Mapa vira um mundo aberto e o NPC com sinal abre a mesma conversa", async ({ page }) => {
   await enter(page);
   await page.goto("/mapa/");
   await page.getByRole("button", { name: "Modo jogo: andar pelo mundo aberto" }).click();
@@ -401,6 +401,7 @@ test("modo jogo: o Mapa vira um mundo aberto e o NPC com ! abre a mesma conversa
   // tocar no chão não quebra nada; o botão leva até a Nina e abre a conversa dela
   const box = (await world.boundingBox())!;
   await page.mouse.click(box.x + box.width * 0.7, box.y + box.height * 0.6);
+  // quem está na região onde você está (e quem tem sinal, em qualquer lugar) tem um botão "Ir até"
   await page.getByRole("button", { name: /Ir até Instrutora Nina/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Instrutora Nina", { timeout: 15_000 });
   await page.keyboard.press("Escape");

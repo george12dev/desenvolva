@@ -10,7 +10,11 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await expect(page.locator('.daylist li[data-kind="npc"]')).toContainText("Instrutora Nina");
   await expect(page.getByTestId("guide-pointer")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
+  // o porquê, a técnica e a recompensa ficam em "Detalhes": à vista só título, tempo e botão
+  await expect(page.getByTestId("next-why").first()).toBeHidden();
+  await page.locator('.daylist li[data-kind="mission"]').getByText("Detalhes").click();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
+  await expect(page.getByTestId("next-why")).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
   await expect(nav).toHaveText(["Hoje", /Mapa/, "Praticar", "Personagem"]);
   // sem barra de janelas por cima das páginas: um caminho para cada coisa
@@ -22,6 +26,7 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
 
 test("a meta de hoje diz qual habilidade cada item treina e quando usar", async ({ page }) => {
   await enter(page);
+  await page.locator(".next.day").getByText("Detalhes").first().click();
   const hint = page.locator(".next.day").getByTestId("skill-hint").first();
   await expect(hint).toContainText(/Do Kit de bolso: .+, use quando/);
   await hint.click();

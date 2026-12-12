@@ -130,7 +130,8 @@ const EVENT_LABEL: Record<UsageEvent, string> = {
   "hoje:parar": "Hoje: Parar por hoje", "hoje:outra-sugestao": "Hoje: Outra sugestão", "hoje:escolher-outra": "Hoje: Escolher outra coisa",
   "hoje:kit": "Momento difícil? (Kit de bolso)", "recomeco:visto": "Recomeço: mostrado", "recomeco:pausa": "Recomeço: pausa de 2 min",
   "recomeco:tarefa": "Recomeço: tarefa curta", "recomeco:meta-completa": "Recomeço: quis a meta completa",
-  "modo-jogo:ligado": "Modo jogo ligado", "monstro:pergunta-vista": "Pergunta dos monstrinhos mostrada", "contato:enviado": "Mensagem de contato enviada"
+  "modo-jogo:ligado": "Modo jogo ligado", "monstro:pergunta-vista": "Pergunta dos monstrinhos mostrada", "contato:enviado": "Mensagem de contato enviada",
+  "quinzena:respondida": "Pergunta da quinzena respondida", "quinzena:agora-nao": "Pergunta da quinzena adiada", "diario:pdf": "Diário baixado em PDF"
 };
 interface UsageRow { day: string; event: string; count: number }
 

@@ -43,7 +43,8 @@ export const USAGE_EVENTS = [
   "hoje:mais-uma", "hoje:parar", "hoje:outra-sugestao", "hoje:escolher-outra",
   "hoje:kit", "recomeco:visto", "recomeco:pausa", "recomeco:tarefa", "recomeco:meta-completa",
   // outros
-  "modo-jogo:ligado", "monstro:pergunta-vista", "contato:enviado"
+  "modo-jogo:ligado", "monstro:pergunta-vista", "contato:enviado",
+  "quinzena:respondida", "quinzena:agora-nao", "diario:pdf"
 ] as const;
 export type UsageEvent = (typeof USAGE_EVENTS)[number];
 export const usageInput = z.object({ events: z.array(z.enum(USAGE_EVENTS)).min(1).max(50) });

@@ -6,6 +6,7 @@ import { PredictionChart, RatingsChart } from "@/components/charts";
 import { HAPPENED } from "@/components/lab";
 import { ago, Empty, fmtD, Icon, localKey, PageHead, startOfDay } from "@/components/ui";
 import { useEffect } from "react";
+import { CheckinHistory } from "@/components/checkin";
 import { useApp } from "@/components/app-context";
 
 function Summary() {
@@ -70,6 +71,8 @@ function Summary() {
           ))}</div> : <p className="mut sm">Ainda sem registros.</p>}
           <p className="xs mut" style={{ marginTop: 8 }}>Nas tarefas, você também marcou {state.completions.filter(d => d.safety).length} reduções intencionais.</p></div>
       </div>
+      <h2 className="sec-t">Pergunta da quinzena</h2>
+      <CheckinHistory />
       <h2 className="sec-t">Aprendizados</h2>
       {learnings.length ? <div className="card"><div className="list">{learnings.slice(0, 8).map((l, i) => (
         <div key={i} className="li" style={{ alignItems: "flex-start" }}><span className="ic gold"><Icon n="star" /></span><div className="tx"><b style={{ fontWeight: 400, whiteSpace: "normal" }}>{l.t}</b><span>{l.s} · {ago(l.ts)}</span></div></div>

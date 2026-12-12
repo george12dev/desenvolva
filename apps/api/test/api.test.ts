@@ -112,4 +112,19 @@ describe("API", () => {
     const rows = await db.select().from(schema.xpTransactions);
     expect(rows.every(r => r.userId !== U2)).toBe(true);
   });
+
+  it("pergunta da quinzena: sem XP, responder de novo no mesmo dia corrige, e sai na exclusão", async () => {
+    const xpBefore = (await state("t2")).xp.length;
+    const a = await call("POST", "/v1/checkins", { score: 7 }, "t2");
+    expect(a.status).toBe(200);
+    expect(a.json.xp).toBe(0);
+    const b = await call("POST", "/v1/checkins", { score: 5 }, "t2");
+    expect(b.json.id).toBe(a.json.id);
+    const st = await state("t2");
+    expect(st.checkins.map(c => c.score)).toEqual([5]);
+    expect(st.xp.length).toBe(xpBefore);
+    expect((await call("POST", "/v1/checkins", { score: 11 }, "t2")).status).toBe(422);
+    await call("DELETE", "/v1/me", undefined, "t2");
+    expect((await db.select().from(schema.checkins)).every(r => r.userId !== U2)).toBe(true);
+  });
 });

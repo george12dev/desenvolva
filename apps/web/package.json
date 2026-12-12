@@ -13,6 +13,7 @@
     "@desenvolva/kit": "workspace:*",
     "@desenvolva/shared": "workspace:*",
     "@supabase/supabase-js": "2.120.0",
+    "jspdf": "4.2.1",
     "next": "16.4.6",
     "react": "19.2.9",
     "react-dom": "19.2.9"

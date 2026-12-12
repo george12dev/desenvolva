@@ -113,6 +113,13 @@
       "when": 1797053868947,
       "tag": "0015_lgpd_contato_uso",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797067096295,
+      "tag": "0016_quinzena",
+      "breakpoints": true
     }
   ]
 }

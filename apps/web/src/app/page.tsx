@@ -4,7 +4,7 @@
    feito, duas saídas que valem o mesmo: "mais uma tarefa" (mostra a próxima sugestão) ou "parar por hoje". O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { appPath, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
+import { appPath, comeback, dayKey, dayPlan, DROP_BY_ID, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -19,6 +19,7 @@ import { SkillHint } from "@/components/skill-hint";
 import { ReminderInvite } from "@/components/reminders";
 import { KitSheet } from "@/components/kit";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
+import { track } from "@/lib/usage";
 
 
 const stepLabel = (step: Step) => step.kind === "experiment" ? "Registrar agora" : step.kind === "quest" ? "Continuar" : step.kind === "boss" ? "Ver o degrau" : "Começar";
@@ -78,6 +79,7 @@ function useDayChoice(day: string): [DayChoice, (c: DayChoice) => void] {
   useEffect(() => { try { const v = localStorage.getItem(key); setChoice(v === "more" || v === "rest" ? v : null); } catch { setChoice(null); } }, [key]);
   const set = (c: DayChoice) => {
     setChoice(c);
+    if (c) track(c === "more" ? "hoje:mais-uma" : "hoje:parar");
     // parar por hoje: o servidor também não manda mais lembretes neste dia
     if (c === "rest") api("/reminder/rest", { method: "POST" }).catch(() => { /* sem conexão: só o lembrete pode chegar */ });
     try { if (c) localStorage.setItem(key, c); else localStorage.removeItem(key); } catch { /* sem armazenamento: vale só nesta visita */ } };
@@ -126,6 +128,7 @@ function Today() {
   const next = items.find(x => !x.done);
   const rest = choice === "rest";
   const open = (x: Row) => {
+    track(`hoje:item:${x.kind}`);
     if (x.kind === "npc") sheet(<NpcTalk talk={x.talk} />);
     else if (x.kind === "mission" && x.step) openStep(x.step);
     else if (x.kind === "mind") sheet(<MindPlayer id={x.id} mins={5} />);
@@ -161,8 +164,8 @@ function Today() {
           ))}
         </ul>
         {m && !rest && <div className="row between wrap">
-          <button className="link sm" onClick={() => run(api("/me/reroll", { method: "POST" }))}><Icon n="shuffle" /> Outra sugestão de tarefa</button>
-          <Link className="link sm" href="/treinar/">Escolher outra coisa</Link>
+          <button className="link sm" onClick={() => { track("hoje:outra-sugestao"); run(api("/me/reroll", { method: "POST" })); }}><Icon n="shuffle" /> Outra sugestão de tarefa</button>
+          <Link className="link sm" href="/treinar/" onClick={() => track("hoje:escolher-outra")}>Escolher outra coisa</Link>
         </div>}
         {rest ? <>
           <p className="mut sm">Você praticou hoje e escolheu parar. Isso também é cuidar de si. Amanhã aparece uma nova meta, e nada se perde se você não vier.</p>
@@ -180,6 +183,34 @@ function Today() {
       </div>
       {choice === "more" && mission?.done && <NextStep extra onRest={() => setChoice("rest")} />}
     </>
+  );
+}
+
+/** "Já vi o recomeço hoje": quem escolhe a meta completa não vê o recomeço de novo no mesmo dia (só neste aparelho). */
+function useComebackSeen(day: string): [boolean, () => void] {
+  const key = `desenvolva:recomeco:${day}`;
+  const [seen, setSeen] = useState(false);
+  useEffect(() => { try { setSeen(localStorage.getItem(key) === "1"); } catch { setSeen(false); } }, [key]);
+  return [seen, () => { setSeen(true); try { localStorage.setItem(key, "1"); } catch { /* vale só nesta visita */ } }];
+}
+
+/** Recomeço sem culpa: depois de uns dias sem registro, a Meta de hoje vira uma versão curta.
+    Nada de "você ficou N dias fora", sequência perdida ou lista do que faltou: só uma porta pequena de volta. */
+function Comeback({ onFull }: { onFull: () => void }) {
+  const { state, content, sheet } = useApp();
+  const mind = dayPlan(state, content).find(x => x.kind === "mind")?.id ?? content.practices[0]?.id;
+  const short = [...content.activities].filter(a => a.diff === 1 && a.dur <= 5).sort((a, b) => a.dur - b.dur)[0];
+  useEffect(() => { track("recomeco:visto"); }, []);
+  return (
+    <div className="card next glow comeback" data-testid="comeback">
+      <p className="xs mut">Recomeço</p>
+      <h2>Que bom te ver por aqui.</h2>
+      <p className="mut">Não tem nada para pôr em dia. Hoje vale começar pequeno: uma pausa de 2 minutos já conta como dia de prática.</p>
+      {mind && <button className="btn pri big" onClick={() => { track("recomeco:pausa"); sheet(<MindPlayer id={mind} mins={2} />); }}><Icon n="wave" />Pausa de 2 minutos</button>}
+      {short && <button className="link sm" style={{ alignSelf: "flex-start", textAlign: "left" }} onClick={() => { track("recomeco:tarefa"); sheet(<ActivitySheet id={short.id} />); }}><Icon n="target" /> Prefiro uma tarefa curta: {short.name} ({short.dur} min)</button>}
+      <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={() => { track("recomeco:meta-completa"); onFull(); }}>Ver a meta completa de hoje</button>
+      <p className="xs dim">Pausas fazem parte. Tudo o que você já fez continua aqui.</p>
+    </div>
   );
 }
 
@@ -216,6 +247,8 @@ function Home() {
   const greet = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   const wk = state.xp.filter(t => t.ts > Date.now() - 7 * 864e5 && t.src !== "read");
   const wkActs = new Set(wk.map(t => t.src + t.ref + new Date(t.ts).toDateString())).size;
+  const [cbSeen, setCbSeen] = useComebackSeen(dayKey(Date.now(), state.profile.timezone));
+  const back = !!comeback(state) && !cbSeen;
   return (
     <div className="home">
       <div className="page-h fade-in"><h1>{greet}{state.profile.name ? `, ${state.profile.name}` : ""}.</h1><p>Uma coisa de cada vez.</p></div>
@@ -227,19 +260,20 @@ function Home() {
         </div>
         <Icon n="arrow" />
       </Link>}
-      <Today />
-      <button className="card flat kitbtn" data-testid="kit-button" onClick={() => sheet(<KitSheet />)}>
+      {back ? <Comeback onFull={setCbSeen} /> : <Today />}
+      <button className="card flat kitbtn" data-testid="kit-button" onClick={() => { track("hoje:kit"); sheet(<KitSheet />); }}>
         <span className="ic"><Icon n="wave" /></span>
         <span className="tx"><b>Momento difícil?</b><span className="sm mut">Abra o Kit de bolso: respirar, um pensamento, técnicas para a hora.</span></span>
         <Icon n="arrow" />
       </button>
-      {state.profile.rpgHidden ? <AppPath /> : <GuidePointer />}
-      <ReminderInvite />
-      <details className="more">
+      {/* no recomeço, só a porta pequena e o kit: o resto volta depois do primeiro registro */}
+      {!back && (state.profile.rpgHidden ? <AppPath /> : <GuidePointer />)}
+      {!back && <ReminderInvite />}
+      {!back && <details className="more">
         <summary>Ver mais</summary>
         <div className="card" style={{ marginTop: 16 }}><div className="hd"><h3>Atividades recentes</h3><Link className="link" href="/evolucao/">Ver evolução</Link></div><Feed items={feed(state.xp, 5)} skills={SK} />
           <p className="xs dim" style={{ marginTop: 10 }}>Nos últimos 7 dias: {wkActs} atividades. Isso é só um retrato, não uma meta.</p></div>
-      </details>
+      </details>}
       <p className="principle" style={{ margin: "26px 0 8px" }}>{content.principle}</p>
     </div>
   );

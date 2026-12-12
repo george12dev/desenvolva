@@ -27,9 +27,10 @@ export function CharStrip() {
         <span className="sr-only">Ver personagem: </span>
         <span className="mini"><CharacterSprite cls={c.cls} size={44} still gear={gear} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
+          {/* um só número visível: o Nível. Nível de classe e título ficam na ficha do Personagem */}
           <div className="row between"><b>Nível {c.base.n}</b><span className="sm"><b className="gold">{c.total}</b> <span className="mut">XP</span></span></div>
-          <Bar pct={c.job.pct} color={c.cls.palette.accent} />
-          <span className="xs mut">Nível de {c.cls.name} {c.job.n} · {c.title.cur.name}</span>
+          <Bar pct={c.base.pct} color={c.cls.palette.accent} />
+          <span className="xs mut">{c.cls.name}{c.base.toNext ? ` · ${c.base.toNext} XP para o nível ${c.base.n + 1}` : ""}</span>
         </div>
         <Icon n="arrow" />
       </Link>

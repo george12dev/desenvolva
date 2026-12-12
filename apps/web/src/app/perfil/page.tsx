@@ -12,6 +12,7 @@ import { DIFF, Icon, PageHead } from "@/components/ui";
 import { RemindersCard } from "@/components/reminders";
 import { monsterAskOn, setMonsterAsk } from "@/lib/monster-ask";
 import { useGameMode } from "@/lib/game-mode";
+import { ContactSheet } from "@/components/contact";
 
 function Profile() {
   const { state, content, savePrefs, sheet, closeSheet, toast, startTour, accountName } = useApp();
@@ -72,7 +73,8 @@ function Profile() {
           </div>}
           <div className="row wrap"><button className="btn blue" onClick={startTour}><Icon n="help" />Rever o tour</button><button className="btn ghost" onClick={async () => { await busy(flushQueue().catch(() => null)); await signOut(); router.replace("/entrar/"); }}><Icon n="logout" />Sair</button></div>
         </div>
-        <details className="card xpcfg"><summary className="sm">Avançado: valores de XP</summary>
+        {/* valores de XP: só para quem administra (mudar o próprio XP tiraria o sentido do número) */}
+        {p.isAdmin && <details className="card xpcfg"><summary className="sm">Administração: valores de XP</summary>
         <form className="stack" style={{ marginTop: 12 }} onSubmit={saveXp}>
           <p className="xs dim">Quanto XP cada tipo de prática vale. Não precisa mexer: os valores padrão já funcionam.</p>
           {(Object.entries(content.xpTypes) as [XpType, { label: string }][]).map(([k, v]) => (
@@ -80,14 +82,17 @@ function Profile() {
           ))}
           <button className="btn" type="submit">Salvar valores</button>
           <p className="xs dim">Novos valores valem para as próximas atividades. O histórico fica como está.</p>
-        </form></details>
+        </form></details>}
       </div>
       <h2 className="sec-t">Lembretes</h2>
       <RemindersCard />
       <h2 className="sec-t">Seus dados</h2>
       <div className="card stack">
         <p className="sm mut">Seus registros ficam no servidor do DESENVOLVA, protegidos por login. Nada é compartilhado com terceiros nem usado para publicidade.{LOCAL_MODE && " No modo local, ficam só nesta máquina."}</p>
-        <div className="row wrap"><button className="btn" onClick={exportJson}><Icon n="down" />Exportar JSON</button><button className="btn" onClick={() => sheet(<ImportSheet />)}><Icon n="upload" />Importar da versão anterior</button></div>
+        {p.consentAt ? <p className="xs mut" data-testid="consent-info">Você aceitou o uso de dados sensíveis em {new Date(p.consentAt).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}. Para retirar o aceite, exclua a conta.</p> : null}
+        <div className="row wrap"><button className="btn" onClick={exportJson}><Icon n="down" />Exportar JSON</button>
+          {p.isAdmin && <button className="btn" onClick={() => sheet(<ImportSheet />)}><Icon n="upload" />Importar da versão anterior</button>}
+          <button className="btn" onClick={() => sheet(<ContactSheet email={p.email} />)}><Icon n="help" />Falar com o responsável</button></div>
         <div className="row wrap between"><p className="sm mut" style={{ flex: 1, minWidth: 220 }}>Excluir sua conta e todos os registros.</p><button className="btn sm" style={{ borderColor: "#e08a8a55", color: "#f0b4b4" }} onClick={wipe}><Icon n="trash" />Excluir conta</button></div>
       </div>
       <h2 className="sec-t">Apoio profissional</h2>

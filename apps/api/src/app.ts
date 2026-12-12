@@ -3,12 +3,12 @@
 import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import type { ZodType } from "zod";
 import {
   CONTENT_TYPES, bookInput, bookPatchInput, completeInput, contentSchemas, experimentFullInput, experimentPlanInput,
   experimentResultInput, fromLegacy, inventoryInput, journalInput, legacyExport, mindInput, noteInput, prefsInput,
-  questInput, readingLogInput, dayKey, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, ITEM_BY_ID, EQUIP_SLOTS, equipInput, socketInput, bossInput, bossStepInput, MENTOR_BY_ID, mentorsFor, type ContentType
+  questInput, readingLogInput, dayKey, consentInput, CONSENT_VERSION, contactInput, CONTACT_TOPICS, usageInput, pushSubInput, pushUnsubInput, classInput, charInfo, CLASS_BY_ID, SKILL_BY_ID, skillTree, MONSTER_BY_ID, thoughtInput, cardInput, ITEM_BY_ID, EQUIP_SLOTS, equipInput, socketInput, bossInput, bossStepInput, MENTOR_BY_ID, mentorsFor, type ContentType
 } from "@desenvolva/shared";
 import { schema, type Db } from "./db";
 import type { AuthUser, Verifier } from "./auth";
@@ -91,9 +91,43 @@ export function createApp(deps: AppDeps) {
     return c.json({ ok: true });
   });
 
+  /* Contagem anônima de uso: só (dia, evento, quantidade). Sem login e sem guardar quem mandou:
+     nem id de pessoa, nem de aparelho, nem IP. Eventos fora da lista (USAGE_EVENTS) são recusados. */
+  app.post("/v1/usage", async c => {
+    if (!(await limits(c).ip(`use:${ip(c)}`))) return c.json({ ok: false }, 429);
+    const { events } = await body(c, usageInput);
+    const day = new Date().toISOString().slice(0, 10);
+    const n = new Map<string, number>();
+    for (const e of events) n.set(e, (n.get(e) ?? 0) + 1);
+    await c.var.db.insert(schema.usageCounts).values([...n].map(([event, count]) => ({ day, event, count })))
+      .onConflictDoUpdate({ target: [schema.usageCounts.day, schema.usageCounts.event], set: { count: sql`${schema.usageCounts.count} + excluded.count` } });
+    return c.json({ ok: true });
+  });
+
+  /* "Falar com o responsável" (LGPD): funciona com ou sem login, para quem já excluiu a conta também.
+     A mensagem fica no banco e aparece no admin; quem administra recebe um aviso no celular, se tiver ligado. */
+  app.post("/v1/contact", async c => {
+    if (!(await limits(c).ip(`contact:${ip(c)}`))) return c.json({ error: "Muitas mensagens seguidas. Tente de novo em um minuto." }, 429);
+    const r = await body(c, contactInput);
+    if (r.website) return c.json({ ok: true }); // robô: finge que deu certo
+    const token = (c.req.header("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const user = token ? await deps.verify(token) : null;
+    const db = c.var.db;
+    // trava contra enxurrada: até 5 por pessoa e 100 no total por dia
+    const since = new Date(Date.now() - 864e5);
+    const [{ all }] = await db.select({ all: sql<number>`count(*)::int` }).from(schema.contactMessages).where(gte(schema.contactMessages.createdAt, since));
+    const [{ mine }] = user ? await db.select({ mine: sql<number>`count(*)::int` }).from(schema.contactMessages).where(and(eq(schema.contactMessages.userId, user.id), gte(schema.contactMessages.createdAt, since))) : [{ mine: 0 }];
+    if (all >= 100 || mine >= 5) return c.json({ error: "Recebemos muitas mensagens hoje. Tente de novo amanhã, por favor." }, 429);
+    await db.insert(schema.contactMessages).values({ userId: user?.id ?? null, topic: r.topic, message: r.message, replyTo: r.replyTo || user?.email || null });
+    const admins = await db.select({ id: schema.profiles.id }).from(schema.profiles).where(eq(schema.profiles.isAdmin, true));
+    const p = Promise.all(admins.map(a => pushToUser(db, deps.env(c), a.id, { title: "Nova mensagem no DESENVOLVA", body: CONTACT_TOPICS[r.topic], url: "/", tag: "contato" }).catch(() => 0)));
+    if (deps.defer) deps.defer(c, p); else await p;
+    return c.json({ ok: true });
+  });
+
   // autenticação
   app.use("/v1/*", async (c, next) => {
-    if (c.req.path === "/v1/content" || c.req.path === "/v1/client-errors") return next();
+    if (["/v1/content", "/v1/client-errors", "/v1/usage", "/v1/contact"].includes(c.req.path)) return next();
     const token = (c.req.header("Authorization") || "").replace(/^Bearer\s+/i, "");
     const user = token ? await deps.verify(token) : null;
     if (!user) throw new HTTPException(401, { message: "Sessão inválida. Entre novamente." });
@@ -104,6 +138,10 @@ export function createApp(deps: AppDeps) {
   });
 
   const uid = (c: Context<{ Variables: Vars }>) => c.var.user.id;
+  const isAdmin = async (c: Context<{ Variables: Vars }>) => {
+    const [p] = await c.var.db.select({ isAdmin: schema.profiles.isAdmin }).from(schema.profiles).where(eq(schema.profiles.id, uid(c)));
+    return !!p?.isAdmin;
+  };
 
   // limite de ações por usuário (proteção contra abuso e loops; uso normal fica muito abaixo)
   app.use("/v1/*", async (c, next) => {
@@ -152,8 +190,18 @@ export function createApp(deps: AppDeps) {
 
   app.patch("/v1/me", async c => {
     const p = await body(c, prefsInput);
+    // valores de XP só mudam pelo admin: mudar o próprio XP tiraria o sentido do número
+    if (p.xpConfig && !(await isAdmin(c))) delete p.xpConfig;
     if (Object.keys(p).length) await c.var.db.update(schema.profiles).set(p).where(eq(schema.profiles.id, uid(c)));
     return c.json({ ok: true });
+  });
+
+  /** Aceite do uso de dados sensíveis (LGPD). Guarda quando e qual versão do texto foi aceita. */
+  app.post("/v1/me/consent", async c => {
+    const { version } = await body(c, consentInput);
+    const at = new Date();
+    await c.var.db.update(schema.profiles).set({ consentAt: at, consentVersion: version }).where(eq(schema.profiles.id, uid(c)));
+    return c.json({ ok: true, consentAt: at.getTime(), consentVersion: CONSENT_VERSION });
   });
 
   app.post("/v1/me/reroll", async c => {
@@ -574,9 +622,32 @@ export function createApp(deps: AppDeps) {
 
   /* ---------- administração de conteúdo ---------- */
   const admin = async (c: Context<{ Variables: Vars }>) => {
-    const [p] = await c.var.db.select({ isAdmin: schema.profiles.isAdmin }).from(schema.profiles).where(eq(schema.profiles.id, uid(c)));
-    if (!p?.isAdmin) throw new HTTPException(403, { message: "Apenas administradores" });
+    if (!(await isAdmin(c))) throw new HTTPException(403, { message: "Apenas administradores" });
   };
+
+  /* mensagens do "Falar com o responsável" e contagem de uso */
+  app.get("/v1/admin/messages", async c => {
+    await admin(c);
+    const rows = await c.var.db.select().from(schema.contactMessages).orderBy(desc(schema.contactMessages.createdAt)).limit(200);
+    return c.json(rows.map(r => ({ ...r, createdAt: r.createdAt.getTime(), handledAt: r.handledAt?.getTime() ?? null })));
+  });
+  app.patch("/v1/admin/messages/:id", async c => {
+    await admin(c);
+    const raw = (await c.req.json().catch(() => null)) as { handled?: boolean } | null;
+    if (typeof raw?.handled !== "boolean") throw new HTTPException(422, { message: "Informe handled" });
+    const id = c.req.param("id");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new HTTPException(404, { message: "Mensagem não encontrada" });
+    await c.var.db.update(schema.contactMessages).set({ handledAt: raw.handled ? new Date() : null }).where(eq(schema.contactMessages.id, id));
+    return c.json({ ok: true });
+  });
+  app.get("/v1/admin/usage", async c => {
+    await admin(c);
+    const days = Math.min(120, Math.max(1, Number(c.req.query("days")) || 28));
+    const from = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
+    const rows = await c.var.db.select().from(schema.usageCounts).where(gte(schema.usageCounts.day, from));
+    const [{ open }] = await c.var.db.select({ open: sql<number>`count(*)::int` }).from(schema.contactMessages).where(sql`${schema.contactMessages.handledAt} is null`);
+    return c.json({ from, days, rows, openMessages: open });
+  });
   const ctype = (c: Context) => {
     const t = c.req.param("type") as ContentType;
     if (!CONTENT_TYPES.includes(t)) throw new HTTPException(404, { message: "Tipo desconhecido" });

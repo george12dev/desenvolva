@@ -55,6 +55,8 @@ export interface Profile {
   reminder: Reminder;
   /** Esconde a camada de jogo (classe, níveis de RPG) e deixa só a prática. */
   rpgHidden: boolean;
+  /** Aceite do uso de dados sensíveis (ms) e versão do texto aceito. Vazio = ainda não aceitou. */
+  consentAt?: number | null; consentVersion?: number | null;
 }
 /** Lembrete opcional e gentil. days: 0 = domingo … 6 = sábado. time: "HH:MM" no fuso do usuário.
     time2: segundo horário opcional ("" = só um por dia). Nunca mais de dois por dia. */

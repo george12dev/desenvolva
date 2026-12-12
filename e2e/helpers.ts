@@ -1,19 +1,23 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Entra no modo local e passa pela tela de boas-vindas, se aparecer. */
+/** Entra no modo local e passa pelo aceite de dados e pela tela de boas-vindas, se aparecerem. */
 export async function enter(page: Page) {
   await page.goto("/");
   const local = page.getByRole("button", { name: "Entrar no modo local" });
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  const consent = page.getByTestId("consent");
   // a primeira compilação do Next em modo dev pode demorar
-  await expect(nav.or(local)).toBeVisible({ timeout: 40_000 });
+  await expect(nav.or(local).or(consent)).toBeVisible({ timeout: 40_000 });
   if (await local.isVisible()) await local.click();
+  await expect(nav.or(consent)).toBeVisible({ timeout: 20_000 });
+  if (await consent.isVisible()) await acceptConsent(page);
   await expect(nav).toBeVisible({ timeout: 20_000 });
   const skip = page.getByRole("button", { name: "Pular e começar" });
   if (await skip.isVisible({ timeout: 1500 }).catch(() => false)) await skip.click();
   // a tela de boas-vindas pode surgir um pouco depois (primeira compilação): pula quando aparecer
   await expect(async () => {
-    if (await skip.isVisible()) await skip.click();
+    // clique curto: enquanto salva, o botão fica ocupado e a folha some logo depois (não esperar por ela)
+    if (await skip.isVisible()) await skip.click({ timeout: 2000 }).catch(() => {});
     await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 1000 });
   }).toPass({ timeout: 20_000 });
 }
@@ -36,4 +40,10 @@ export async function suggestedMission(page: Page) {
     await expect(card).not.toHaveAttribute("data-id", id ?? "");
   }
   throw new Error("nenhuma missão entre as sugestões");
+}
+
+/** Aceite de dados sensíveis (aparece uma vez por conta). */
+export async function acceptConsent(page: Page) {
+  await page.getByRole("checkbox", { name: /saúde emocional/ }).check();
+  await page.getByRole("button", { name: "Concordo e quero começar" }).click();
 }

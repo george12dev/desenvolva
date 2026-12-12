@@ -1,7 +1,7 @@
 "use client";
 /* Administração de conteúdo: cria, edita, ordena, desativa e remove itens sem mexer em código. */
 import { useEffect, useState, type ReactNode } from "react";
-import { CONTENT_TYPES, type ContentType } from "@desenvolva/shared";
+import { CONTACT_TOPICS, CONTENT_TYPES, USAGE_EVENTS, type ContactTopic, type ContentType, type UsageEvent } from "@desenvolva/shared";
 import { Icon, TabPanel, Tabs } from "@desenvolva/kit";
 import { api } from "@/lib/api";
 import { useAdmin } from "@/components/admin-context";
@@ -92,8 +92,108 @@ function Editor({ type, row, onSaved }: { type: ContentType; row: Row | null; on
   );
 }
 
+/* ---------- mensagens do "Falar com o responsável" ---------- */
+interface Msg { id: string; userId: string | null; topic: ContactTopic; message: string; replyTo: string | null; createdAt: number; handledAt: number | null }
+const when = (ts: number) => new Date(ts).toLocaleString("pt-BR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+function Messages() {
+  const { toast } = useAdmin();
+  const [rows, setRows] = useState<Msg[] | null>(null);
+  const load = () => api<Msg[]>("/admin/messages").then(setRows).catch(e => toast(e.message, "x"));
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const mark = async (m: Msg, handled: boolean) => { await api(`/admin/messages/${m.id}`, { method: "PATCH", body: { handled } }); load(); };
+  if (rows === null) return <div className="loading" style={{ minHeight: 200 }}><div className="spinner" /></div>;
+  const open = rows.filter(r => !r.handledAt);
+  return (
+    <>
+      <div className="hd"><h3 style={{ fontSize: 18 }}>{open.length} para responder</h3></div>
+      <p className="sm mut" style={{ marginBottom: 12 }}>Pedidos sobre dados (LGPD) devem ser respondidos em até 15 dias. Responda pelo seu e-mail para o endereço indicado.</p>
+      {rows.length ? <div className="stack">{rows.map(m => (
+        <article key={m.id} className="card" style={m.handledAt ? { opacity: 0.55 } : undefined} data-testid="admin-msg">
+          <div className="row between wrap"><b>{CONTACT_TOPICS[m.topic] ?? m.topic}</b><span className="xs mut">{when(m.createdAt)}{m.handledAt ? ` · resolvida ${when(m.handledAt)}` : ""}</span></div>
+          <p style={{ whiteSpace: "pre-wrap", margin: "8px 0" }}>{m.message}</p>
+          <div className="row between wrap">
+            <span className="sm mut">{m.replyTo ? <>Responder para <a className="link" href={`mailto:${m.replyTo}`}>{m.replyTo}</a></> : "Sem e-mail para resposta"}{m.userId ? " · tem conta" : " · sem conta"}</span>
+            <button className="btn sm" onClick={() => mark(m, !m.handledAt)}>{m.handledAt ? "Reabrir" : "Marcar como resolvida"}</button>
+          </div>
+        </article>))}</div> : <Empty>Nenhuma mensagem ainda.</Empty>}
+    </>
+  );
+}
+
+/* ---------- contagem anônima de uso ---------- */
+const EVENT_LABEL: Record<UsageEvent, string> = {
+  "app:dia": "Aparelhos que abriram o app", "tela:hoje": "Tela Hoje", "tela:mapa": "Tela Mapa", "tela:treinar": "Tela Praticar (Treinar)",
+  "tela:laboratorio": "Tela Laboratório", "tela:biblioteca": "Tela Biblioteca", "tela:personagem": "Tela Personagem", "tela:evolucao": "Tela Evolução",
+  "tela:perfil": "Tela Perfil", "hoje:item:mission": "Hoje: abriu a tarefa", "hoje:item:npc": "Hoje: abriu a conversa do NPC",
+  "hoje:item:mind": "Hoje: abriu a pausa", "hoje:item:idea": "Hoje: abriu a ideia do dia", "hoje:mais-uma": "Hoje: Mais uma tarefa",
+  "hoje:parar": "Hoje: Parar por hoje", "hoje:outra-sugestao": "Hoje: Outra sugestão", "hoje:escolher-outra": "Hoje: Escolher outra coisa",
+  "hoje:kit": "Momento difícil? (Kit de bolso)", "recomeco:visto": "Recomeço: mostrado", "recomeco:pausa": "Recomeço: pausa de 2 min",
+  "recomeco:tarefa": "Recomeço: tarefa curta", "recomeco:meta-completa": "Recomeço: quis a meta completa",
+  "modo-jogo:ligado": "Modo jogo ligado", "monstro:pergunta-vista": "Pergunta dos monstrinhos mostrada", "contato:enviado": "Mensagem de contato enviada"
+};
+interface UsageRow { day: string; event: string; count: number }
+
+function Usage() {
+  const { toast } = useAdmin();
+  const [days, setDays] = useState(28);
+  const [data, setData] = useState<{ rows: UsageRow[]; from: string } | null>(null);
+  useEffect(() => { setData(null); api<{ rows: UsageRow[]; from: string }>(`/admin/usage?days=${days}`).then(setData).catch(e => toast(e.message, "x")); }, [days]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!data) return <div className="loading" style={{ minHeight: 200 }}><div className="spinner" /></div>;
+  const total = (e: string) => data.rows.filter(r => r.event === e).reduce((n, r) => n + r.count, 0);
+  const activeDays = new Set(data.rows.map(r => r.day)).size;
+  const max = Math.max(1, ...USAGE_EVENTS.map(total));
+  return (
+    <>
+      <div className="hd"><h3 style={{ fontSize: 18 }}>Últimos {days} dias</h3>
+        <div className="row" style={{ gap: 6 }}>{[7, 28, 90].map(n => <button key={n} className={`chip ${days === n ? "sel" : ""}`} aria-pressed={days === n} onClick={() => setDays(n)}>{n} dias</button>)}</div></div>
+      <p className="sm mut" style={{ marginBottom: 12 }}>Contagem anônima: só dia, nome do evento e total. Não dá para saber quem fez o quê. {activeDays ? `${activeDays} ${activeDays === 1 ? "dia" : "dias"} com uso.` : "Nenhum uso registrado ainda."}</p>
+      <div className="card">{USAGE_EVENTS.map(e => { const n = total(e); return (
+        <div key={e} className="admin-row" data-testid="usage-row" data-event={e}>
+          <div className="tx" style={{ flex: 1, minWidth: 0 }}><b style={{ fontWeight: 500 }}>{EVENT_LABEL[e]}</b>
+            <div style={{ height: 6, borderRadius: 3, background: "rgba(255,255,255,.06)", marginTop: 6 }}><div style={{ width: `${(n / max) * 100}%`, height: "100%", borderRadius: 3, background: "var(--teal, #5ec2b7)" }} /></div></div>
+          <b style={{ minWidth: 48, textAlign: "right" }}>{n}</b>
+        </div>); })}</div>
+      <p className="xs mut" style={{ marginTop: 10 }}>&quot;Aparelhos que abriram o app&quot; soma um por aparelho por dia (dias em UTC).</p>
+    </>
+  );
+}
+
+type Section = "conteudo" | "mensagens" | "uso";
 function Admin() {
-  const { sheet, closeSheet, toast, logout } = useAdmin();
+  const [section, setSection] = useState<Section>("conteudo");
+  const [unread, setUnread] = useState(0);
+  useEffect(() => { api<{ openMessages: number }>("/admin/usage?days=1").then(r => setUnread(r.openMessages)).catch(() => {}); }, [section]);
+  return (
+    <AdminFrame>
+      <Tabs value={section} onChange={setSection} items={[["conteudo", "Conteúdo"], ["mensagens", unread ? `Mensagens (${unread})` : "Mensagens"], ["uso", "Uso"]]} label="Áreas do admin" />
+      {/* sem a animação de entrada do TabPanel: a área de conteúdo já tem abas próprias que animam */}
+      <div role="tabpanel" id={`panel-${section}`} aria-labelledby={`tab-${section}`}>
+        {section === "conteudo" ? <ContentAdmin /> : section === "mensagens" ? <Messages /> : <Usage />}
+      </div>
+    </AdminFrame>
+  );
+}
+
+function AdminFrame({ children }: { children: ReactNode }) {
+  const { logout } = useAdmin();
+  return (
+    <div className="admin">
+      <header className="top">
+        <div className="brand"><b><Icon n="compass" /></b>DESENVOLVA<span className="admin-badge">admin</span></div>
+        <span className="sp" />
+        <button className="iconbtn" onClick={logout} aria-label="Sair"><Icon n="logout" /></button>
+      </header>
+      <main>
+      {LOCAL_MODE && <div className="banner">Modo local: usuário de desenvolvimento.</div>}
+      {children}
+      </main>
+    </div>
+  );
+}
+
+function ContentAdmin() {
+  const { sheet, closeSheet, toast } = useAdmin();
   const [type, setType] = useState<ContentType>("activity");
   const [rows, setRows] = useState<Row[] | null>(null);
   const load = () => api<Row[]>("/admin/content").then(setRows).catch(e => toast(e.message, "x"));
@@ -106,14 +206,7 @@ function Admin() {
     await api("/admin/content/reorder", { method: "POST", body: { type, ids } }); saved();
   };
   return (
-    <div className="admin">
-      <header className="top">
-        <div className="brand"><b><Icon n="compass" /></b>DESENVOLVA<span className="admin-badge">admin</span></div>
-        <span className="sp" />
-        <button className="iconbtn" onClick={logout} aria-label="Sair"><Icon n="logout" /></button>
-      </header>
-      <main>
-      {LOCAL_MODE && <div className="banner">Modo local: usuário de desenvolvimento.</div>}
+    <>
       <div className="page-h"><h1>Conteúdo</h1><p>Edite missões, práticas, lições, estoicismo, livros e reflexões. As mudanças aparecem para todos em poucos segundos.</p></div>
       <Tabs value={type} onChange={setType} items={CONTENT_TYPES.map(t => [t, LABEL[t]])} label="Tipos de conteúdo" />
       <TabPanel key={type} tab={type} label={LABEL[type]}>
@@ -131,8 +224,7 @@ function Admin() {
         ))}</div>
       ) : <Empty>Nenhum item deste tipo no banco. Rode o seed (pnpm db:seed) ou crie um novo.</Empty>}
       </TabPanel>
-      </main>
-    </div>
+    </>
   );
 }
 export default Admin;

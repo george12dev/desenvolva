@@ -140,8 +140,10 @@ test("dados deste aparelho são da conta: ações de outra conta não são envia
 
 test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo", async ({ page }) => {
   await enter(page);
+  // um só nível visível no Início: "Nível N"; o nível de classe fica na ficha
   await expect(page.locator(".charstrip")).toContainText(/Nível \d+/);
-  await expect(page.locator(".charstrip")).toContainText(/Nível de Aprendiz \d+/);
+  await expect(page.locator(".charstrip")).toContainText("Aprendiz");
+  await expect(page.locator(".charstrip")).not.toContainText(/Nível de Aprendiz/);
   await page.goto("/evolucao/?tab=jornada"); // endereço antigo: vai para a Jornada
   await expect(page).toHaveURL(/\/jornada\//);
   await expect(page.getByRole("heading", { name: "Aprendiz" })).toBeVisible();
@@ -320,8 +322,9 @@ test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) =>
   await expect(start).toBeFocused();
 });
 
-test("galeria da arte: classes e monstros animados em 8 direções", async ({ page }) => {
-  await page.goto("/sobre/sprites/");
+test("galeria da arte: classes e monstros animados em 8 direções (só administração)", async ({ page }) => {
+  await enter(page); // o usuário do modo local é administrador
+  await page.goto("/arte/");
   await expect(page.getByRole("heading", { name: "Arte do jogo" })).toBeVisible({ timeout: 40_000 });
   await expect(page.getByRole("img", { name: "Personagem: Aprendiz" }).first()).toBeVisible();
   await expect(page.getByRole("img", { name: "Monstro: Holofote" })).toHaveCount(13);

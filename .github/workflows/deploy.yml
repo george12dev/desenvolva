@@ -3,7 +3,7 @@
 #   segredos:  CLOUDFLARE_API_TOKEN, SUPABASE_DB_URL (Session pooler, porta 5432, com a senha),
 #              SUPABASE_SERVICE_ROLE_KEY (opcional: exclui o login junto com a conta)
 #   variáveis: CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_EMAILS,
-#              CONTACT_EMAIL (opcional: e-mail de contato na página de privacidade)
+#              GOOGLE_SITE_VERIFICATION (opcional: código do Google Search Console, para publicar o login do Google)
 #
 # Só publica depois que o CI (tipos, testes, build e testes de interface) passa no mesmo commit da main.
 # Se o CI falhar, nada vai ao ar e o banco não recebe migrações.
@@ -92,7 +92,7 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ steps.prep.outputs.api_url }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: pnpm --filter @desenvolva/web --filter @desenvolva/admin build
 
       - name: App e admin (arquivos estáticos)

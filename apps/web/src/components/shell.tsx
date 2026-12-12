@@ -8,30 +8,28 @@ import { Onboarding } from "./sheets";
 import { Tour } from "./tour";
 import { LOCAL_MODE } from "@/lib/auth";
 import { WindowsProvider } from "./windows";
-import { Mark, useMarks, useSeeWhile } from "./marks";
-import { useGuide } from "./guide";
+import { useSeeWhile } from "./marks";
+import { NotificationsButton } from "./notifications";
 import type { MarkPlace } from "@desenvolva/shared";
 
-/** Quatro lugares, um caminho para cada coisa. `also` = outras páginas que acendem a mesma aba. */
-export const NAV: { href: string; label: string; icon: string; tour: string; marks: MarkPlace[]; also?: string[]; rpg?: boolean }[] = [
-  { href: "/", label: "Hoje", icon: "home", tour: "nav-inicio", marks: ["inicio"] },
-  { href: "/mapa/", label: "Mapa", icon: "map", tour: "nav-mapa", marks: [], rpg: true },
-  { href: "/treinar/", label: "Praticar", icon: "target", tour: "nav-treinar", marks: ["treinar", "laboratorio"], also: ["/laboratorio/", "/biblioteca/"] },
-  { href: "/jornada/", label: "Personagem", icon: "user", tour: "nav-jornada", marks: ["jornada", "mochila", "equipamento"], also: ["/evolucao/"] }
+/** Quatro lugares, um caminho para cada coisa. `also` = outras páginas que acendem a mesma aba.
+    O que está esperando por você não fica mais espalhado em "!" nas abas: vai para o sino (Notificações). */
+export const NAV: { href: string; label: string; icon: string; tour: string; also?: string[]; rpg?: boolean }[] = [
+  { href: "/", label: "Hoje", icon: "home", tour: "nav-inicio" },
+  { href: "/mapa/", label: "Mapa", icon: "map", tour: "nav-mapa", rpg: true },
+  { href: "/treinar/", label: "Praticar", icon: "target", tour: "nav-treinar", also: ["/laboratorio/", "/biblioteca/"] },
+  { href: "/jornada/", label: "Personagem", icon: "user", tour: "nav-jornada", also: ["/evolucao/"] }
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() || "/";
   const { state, sheet, tourOn, offline, pendingCount } = useApp();
   const norm = (p: string) => (p.endsWith("/") ? p : p + "/");
-  const { on } = useMarks();
   const cur = NAV.find(n => norm(path) === n.href || n.also?.includes(norm(path)));
   // cada página "vê" o próprio sinal; a Mochila e o Equipamento são vistos na aba deles do Personagem
   const here = (norm(path) === "/laboratorio/" ? "laboratorio" : norm(path) === "/treinar/" ? "treinar" : norm(path) === "/jornada/" ? "jornada" : norm(path) === "/" ? "inicio" : null) as MarkPlace | null;
   useSeeWhile(here, true);
   const rpg = !state.profile.rpgHidden;
-  const { marks: npcMarks } = useGuide();
-  const npc = Object.values(npcMarks).includes("?") ? "?" : Object.values(npcMarks).length ? "!" : null;
   const items = NAV.filter(n => rpg || !n.rpg).map(n => n.href === "/jornada/" && !rpg ? { ...n, label: "Jornada", icon: "map" } : n);
 
   useEffect(() => {
@@ -45,13 +43,13 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="top">
         <Link className="brand" href="/" style={{ textDecoration: "none", color: "inherit" }}><b><Icon n="compass" /></b>DESENVOLVA</Link>
         <span className="sp" />
+        <NotificationsButton here={here} />
         <Link className="iconbtn" href="/perfil/" aria-label="Perfil e ajustes" data-tour="profile"><Icon n="user" /></Link>
       </header>
       <nav className="nav" aria-label="Navegação principal">
-        {items.map(n => { const on_ = cur?.href === n.href; const mk = n.marks.find(m => m !== here && on.has(m)); return (
+        {items.map(n => { const on_ = cur?.href === n.href; return (
           <Link key={n.href} href={n.href} className={on_ ? "on" : ""} data-tour={n.tour} aria-current={on_ ? "page" : undefined}>
-            <span className="nav-ic"><Icon n={n.icon} />{mk && <Mark place={mk} />}
-              {n.href === "/mapa/" && npc && !on_ && <span className={`hot-mark ${npc === "?" ? "q" : ""}`} role="img" aria-label={npc === "?" ? "recompensa para receber" : "um mentor tem algo para você"}>{npc}</span>}</span>{n.label}
+            <span className="nav-ic"><Icon n={n.icon} /></span>{n.label}
           </Link>
         ); })}
       </nav>

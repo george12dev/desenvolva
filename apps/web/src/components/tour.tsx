@@ -4,12 +4,13 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useApp } from "./app-context";
 
 const STEPS: { sel?: string; title: string; text: string }[] = [
-  { title: "Boas-vindas", text: "Um tour rápido, em 7 passos. Você pode pular quando quiser." },
+  { title: "Boas-vindas", text: "Um tour rápido, em 8 passos. Você pode pular quando quiser." },
   { sel: "[data-tour=mission]", title: "Meta de hoje", text: "Uma lista curta para hoje, nesta ordem, que se marca sozinha. Cada item feito já conta, e dá para parar quando quiser." },
   { sel: "[data-tour=level]", title: "Personagem e níveis", text: "Cada prática dá XP para o seu nível de base e para o da sua classe. Você ganha XP por participar e refletir, nunca por sentir menos ansiedade. Dias sem prática não tiram nada." },
   { sel: "[data-tour=nav-mapa]", title: "Mapa", text: "Os mentores e as missões deles, cada uma com algumas tarefas curtas. Um ! mostra quem tem algo para você. Os chefes também ficam aqui." },
   { sel: "[data-tour=nav-treinar]", title: "Praticar", text: "Para fazer por conta própria: tarefas, atenção plena, autoestima, o Laboratório e leituras curtas." },
-  { sel: "[data-tour=nav-jornada]", title: "Personagem", text: "Sua ficha, o equipamento e a mochila, o Kit de bolso, o Bestiário e as conquistas." },
+  { sel: "[data-tour=nav-jornada]", title: "Personagem", text: "Sua ficha e três abas: Mochila, Kit de bolso e Bestiário." },
+  { sel: "[data-tour=notices]", title: "Notificações", text: "O sino junta numa lista só o que está esperando por você: a meta de hoje, um mentor, um item novo. Ganha um pontinho quando há algo." },
   { sel: "[data-tour=profile]", title: "Perfil", text: "Prioridades, lembretes, seus dados e este tour de novo, se quiser." }
 ];
 

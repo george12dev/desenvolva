@@ -1,4 +1,5 @@
-/* Sinalizadores das abas e janelas: um "!" discreto onde há algo para você fazer.
+/* O que está esperando por você, lugar por lugar. Aparece como uma lista no sino (Notificações) do topo,
+   não mais como "!" nas abas.
 
    Regras (uma por lugar, sem contagem e sem cobrança):
    - Início: a meta de hoje ainda não começou (nada feito hoje e você não escolheu parar).

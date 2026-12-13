@@ -44,9 +44,9 @@ export const MONSTERS: Monster[] = [
     says: ["Você é ridículo.", "Sempre estraga tudo."],
     question: "O que eu diria a um amigo nesta situação? O que um juiz justo diria?",
     look: { body: "#d96b6b", dark: "#a64545", accent: "#ffd0b0", feature: "horns" } },
-  { id: "remoedor", drop: { name: "Concha em Espiral", desc: "Gira, gira e volta ao mesmo lugar. Agora fica guardada." }, name: "Remoedor", pattern: "Ruminação pós-evento", regions: ["floresta"],
-    desc: "Repassa a conversa de ontem em loop, procurando cada erro.",
-    says: ["Por que eu falei aquilo?", "Fiquei pensando nisso a noite toda."],
+  { id: "remoedor", drop: { name: "Concha em Espiral", desc: "Gira, gira e volta ao mesmo lugar. Agora fica guardada." }, name: "Remoedor", pattern: "Ruminação", regions: ["floresta"],
+    desc: "Faz o mesmo assunto girar na cabeça sem parar: algo que passou ou algo que pode acontecer.",
+    says: ["Por que eu fiz aquilo?", "Não consigo parar de pensar nisso."],
     question: "Repassar isso está me ajudando a agir diferente, ou só girando? O que eu aprendi em uma frase?",
     look: { body: "#6cc4b0", dark: "#3f8f7e", accent: "#e7c67e", feature: "shell" } },
   { id: "tudo", drop: { name: "Ficha Preta e Branca", desc: "Dos dois lados existe um meio-termo cinza." }, name: "Tudo-ou-Nada", pattern: "Pensamento dicotômico", regions: ["montanhas", "templo"],
@@ -91,6 +91,39 @@ export const MONSTERS: Monster[] = [
     look: { body: "#a08a78", dark: "#6e5a4c", accent: "#e7c67e", feature: "sack" } }
 ];
 export const MONSTER_BY_ID: Record<string, Monster> = Object.fromEntries(MONSTERS.map(m => [m.id, m]));
+
+/** Palavras que costumam aparecer quando cada monstro fala. Sem acento e em minúsculas; "*" no fim = começo de palavra (brav* pega brava, bravo).
+    Servem só para SUGERIR (nunca obrigar) um monstro a partir do que a pessoa escreveu. */
+const MONSTER_KEYS: Record<string, string[]> = {
+  holofote: ["todo mundo viu", "todos viram", "todo mundo percebeu", "olhando", "reparou", "repararam", "perceberam", "vai perceber", "vao perceber", "vao reparar", "notaram", "vermelho"],
+  leitor: ["achou que", "acha que", "pensou que", "pensa que", "achando", "nao gosta de mim", "nao gostou", "esta brav*", "ta brav*", "entediad*", "julgando"],
+  vidente: ["e se", "vai dar errado", "vai ser um", "nunca mais", "vou travar", "vou perder", "o pior", "desastre", "vou ser demitid*", "vai acabar"],
+  ensaiador: ["decorar", "ensaiar", "ensaiando", "preparar", "o que vou dizer", "o que eu vou falar", "roteiro"],
+  critico: ["idiota", "ridicul*", "burro", "burra", "estrago*", "sou pessimo", "sou pessima", "incompetente", "nao sirvo"],
+  remoedor: ["por que eu", "porque eu fiz", "nao paro de pensar", "nao consigo parar", "a noite toda", "pensando nisso", "fico pensando", "nao sai da cabeca"],
+  tudo: ["perfeito", "perfeita", "tudo ou nada", "foi um fracasso", "nada deu certo", "tudo errado"],
+  deveria: ["deveria", "tenho que", "tinha que", "nao posso", "preciso ser", "era para eu", "era pra eu"],
+  comparador: ["menos eu", "mais que eu", "melhor que eu", "os outros conseguem", "todo mundo consegue", "todo mundo tem"],
+  rotulador: ["sou um", "sou uma", "eu sou estranh*", "sou fracass*", "sou chat*", "sou esquisit*"],
+  peneira: ["so lembro", "mas gaguejei", "so a parte", "mas errei", "mesmo assim foi horrivel"],
+  apagador: ["foi sorte", "por educacao", "nao conta", "qualquer um faria", "nao foi nada demais"],
+  termometro: ["sinto que", "estou sentindo", "me sinto", "to sentindo", "com vergonha entao", "sinto vergonha"],
+  culpa: ["culpa minha", "minha culpa", "por minha causa", "por causa de mim", "eu que causei", "fiz algo errado"]
+};
+const plain = (t: string) => ` ${t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ")} `;
+
+/** Até `max` monstros que parecem com o texto, do mais provável ao menos. Lista vazia se nada encaixa:
+    aí a pessoa registra sem monstro, ou abre a lista toda se quiser. */
+export function suggestMonsters(text: string, max = 3): Monster[] {
+  const t = plain(text);
+  if (t.trim().length < 3) return [];
+  return MONSTERS
+    .map((m, i) => ({ m, i, n: (MONSTER_KEYS[m.id] ?? []).filter(k => t.includes(k.endsWith("*") ? ` ${k.slice(0, -1)}` : ` ${k} `)).length }))
+    .filter(x => x.n > 0)
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .slice(0, max)
+    .map(x => x.m);
+}
 
 export interface ThoughtRecord { id: string; ts: number; monsterId: string; thought: string; response: string; kind: "visao" | "acao" | "nada" }
 

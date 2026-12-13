@@ -20,28 +20,36 @@ export interface RuminationTopic {
 
 export const RUMINATION_TOPICS: RuminationTopic[] = [
   {
-    id: "eu", title: "Algo que eu disse ou fiz", hint: "A conversa volta várias vezes, procurando o erro.",
-    fact: "Você disse ou fez uma coisa, e ela já passou.",
-    story: "“Todo mundo reparou. Ficou feio. Pensaram mal de mim.”",
-    others: ["Quase ninguém lembra de detalhes de uma conversa.", "Cada pessoa está mais ocupada pensando nela mesma.", "Você lembraria disso se fosse um amigo seu? Provavelmente não."],
+    id: "passado", title: "Algo que já aconteceu", hint: "Um erro, uma conversa, uma decisão. A cabeça volta procurando o que deu errado.",
+    fact: "Já aconteceu. O que passou não muda; o que vem agora, sim.",
+    story: "“Eu devia ter feito diferente. Foi tudo culpa minha.”",
+    others: ["Você decidiu com o que sabia naquela hora.", "A memória costuma deixar o momento pior do que foi.", "Repassar não muda o que aconteceu. Aprender uma coisa já basta."],
     selfTalk: "“Fiz o que dava com o que eu sabia na hora.”",
-    action: "Se foi algo que magoou alguém, um “desculpa, me expressei mal” curto resolve. Se não foi, não precisa de nada."
+    action: "Se dá para consertar algo, escolha um passo pequeno. Se não dá, anote o que aprendeu e solte."
   },
   {
-    id: "outro", title: "Alguém mudou comigo", hint: "Ficou mais quieto, seco, distante ou não respondeu.",
-    fact: "A pessoa está diferente hoje. Só isso é certo.",
-    story: "“Fiz algo errado. Ela está brava comigo. Não gosta mais de mim.”",
-    others: ["Cansaço, fome ou um dia ruim.", "Uma preocupação dela, que nada tem a ver com você.", "Ela está ocupada e nem percebeu a diferença."],
-    selfTalk: "“O humor dos outros não é um recado sobre mim.”",
-    action: "Se for alguém próximo e você quiser, pergunte com leveza: “Tá tudo bem? Te achei mais quieto hoje.” Aceite a resposta que vier."
-  },
-  {
-    id: "depois", title: "Algo que ainda vai acontecer", hint: "A cabeça ensaia a cena de novo e de novo.",
+    id: "futuro", title: "Algo que pode acontecer", hint: "Trabalho, saúde, dinheiro, uma prova, um compromisso. A cabeça ensaia o pior.",
     fact: "Ainda não aconteceu. Agora, você está aqui.",
-    story: "“Vai dar errado. Vou travar. Vão perceber.”",
-    others: ["A maioria das previsões ruins não se confirma.", "Se der branco, dá para dizer: “um segundo, perdi a ideia”.", "Ensaiar demais costuma aumentar o medo, não diminuir."],
-    selfTalk: "“Posso sentir medo e ir mesmo assim.”",
-    action: "Separe uma coisa pequena que depende de você (horário, roupa, uma frase) e solte o resto."
+    story: "“Vai dar errado. E se acontecer o pior?”",
+    others: ["A maioria das previsões ruins não se confirma.", "Se algo der errado, você lida na hora, como já lidou antes.", "Pensar mais não dá mais controle, só mais cansaço."],
+    selfTalk: "“Posso sentir medo e seguir mesmo assim.”",
+    action: "Separe uma coisa pequena que depende de você hoje e solte o resto."
+  },
+  {
+    id: "pessoa", title: "Alguém ou uma relação", hint: "Família, trabalho, amizade ou amor: algo que a pessoa fez, disse ou deixou de fazer.",
+    fact: "Você sabe o que a pessoa fez ou disse. O motivo, ainda não.",
+    story: "“É por minha causa. Pensam mal de mim.”",
+    others: ["Cada pessoa tem o próprio dia, cansaço e preocupações.", "O que ela fez pode não ter nada a ver com você.", "Falta informação, e a cabeça preenche com o pior."],
+    selfTalk: "“Não preciso adivinhar o que o outro pensa.”",
+    action: "Se for importante e você quiser, pergunte com calma. Se não, deixe para olhar depois, com a cabeça mais fria."
+  },
+  {
+    id: "varios", title: "Não sei / várias coisas", hint: "A cabeça pula de um assunto para outro, sem parar.",
+    fact: "Você está remoendo. Perceber isso já é o primeiro passo.",
+    story: "“Preciso resolver tudo isso agora.”",
+    others: ["Nem tudo precisa de resposta hoje.", "Cansaço, fome e sono deixam qualquer assunto mais pesado.", "Escrever tira o assunto da cabeça e põe no papel."],
+    selfTalk: "“Um pensamento é só um pensamento, não uma ordem.”",
+    action: "Anote numa lista tudo o que está girando. Escolha um só item para olhar depois."
   }
 ];
 

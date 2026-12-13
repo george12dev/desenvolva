@@ -89,9 +89,13 @@ test("ao concluir, pergunta se algum monstrinho apareceu e abre o registro dele"
   const dlg = page.getByRole("dialog");
   await expect(dlg.getByRole("heading", { name: "Algum destes monstrinhos apareceu?" })).toBeVisible();
   await expect(dlg.getByRole("group", { name: "Monstros que podem ter aparecido" }).getByRole("button")).toHaveCount(3);
-  await dlg.getByRole("button", { name: "Foi outro" }).click();
-  await expect(dlg).toContainText("Qual monstro apareceu?");
-  await dlg.getByRole("button", { name: /Holofote/ }).click();
+  await dlg.getByRole("button", { name: "Outro pensamento" }).click();
+  // registro livre: começa pelo texto, sem grade de monstros; o texto sugere o Holofote
+  await expect(dlg.getByRole("heading", { name: "O que passou na sua cabeça?" })).toBeVisible();
+  await expect(dlg.getByRole("group", { name: "Monstros", exact: true })).toBeHidden();
+  await dlg.getByLabel(/Do jeito que veio/).fill("Todo mundo está olhando pra mim");
+  await dlg.getByTestId("thought-suggest").getByRole("button", { name: /Holofote/ }).click();
+  await expect(dlg.getByTestId("thought-monster")).toContainText("Holofote");
   await expect(dlg.getByRole("region", { name: "Passo 1: O pensamento" })).toBeVisible();
   await page.keyboard.press("Escape");
   // "não perguntar mais" desliga, e o Perfil liga de novo
@@ -201,8 +205,8 @@ test("Kit de bolso: atalhos de um toque e técnicas por momento, sem pontos", as
   await page.getByTestId("rumination-button").click();
   await expect(dlg).toContainText("Passo 1 de 3");
   await expect(dlg.getByRole("button", { name: "Próximo" })).toBeDisabled();
-  await dlg.getByRole("button", { name: /Alguém mudou comigo/ }).click();
-  await expect(dlg.getByTestId("rumination-topic")).toContainText("O humor dos outros não é um recado sobre mim.");
+  await dlg.getByRole("button", { name: /Algo que pode acontecer/ }).click();
+  await expect(dlg.getByTestId("rumination-topic")).toContainText("Posso sentir medo e seguir mesmo assim.");
   await dlg.getByRole("button", { name: "Próximo" }).click();
   await expect(dlg).toContainText("Passo 2 de 3");
   await dlg.getByRole("button", { name: "Pular" }).click();
@@ -210,12 +214,12 @@ test("Kit de bolso: atalhos de um toque e técnicas por momento, sem pontos", as
   await dlg.getByRole("button", { name: /Mudar de atividade/ }).click();
   await expect(dlg.getByTestId("rumination-switch").locator("li")).toHaveCount(5);
   await dlg.getByRole("button", { name: /Escrever em uma frase/ }).click();
-  await expect(dlg.getByRole("heading", { name: "Remoedor" })).toBeVisible();
+  await expect(dlg.getByTestId("thought-monster")).toContainText("Remoedor");
   await page.goto("/jornada/?win=habilidades"); // endereço antigo: vai para Personagem › Kit de bolso
   await expect(page).toHaveURL(/tab=kit/);
   await expect(page.getByTestId("pocket-kit")).toBeVisible();
   await page.getByRole("button", { name: "Um pensamento apareceu" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
+  await expect(page.getByRole("dialog")).toContainText("O que passou na sua cabeça?");
   await page.keyboard.press("Escape");
   // destaque: o Kit abre do topo de qualquer página
   await page.goto("/treinar/");
@@ -229,6 +233,7 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   await expect(page).toHaveURL(/\/laboratorio\//);
   await page.getByRole("button", { name: "Registrar pensamento" }).click();
   const dlg = page.getByRole("dialog");
+  await dlg.getByText("Ver todos os padrões").click();
   await dlg.getByRole("button", { name: /Remoedor/ }).click();
   await dlg.getByRole("radio", { name: "Fiz mesmo assim" }).click();
   await dlg.getByLabel(/O que você fez\?/).fill("Mandei a mensagem e fui dormir sem reler.");
@@ -297,7 +302,7 @@ test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Mapa na ba
   await expect(page.getByText(/Nível de Aprendiz/)).toHaveCount(0); // um só nível na ficha
   await expect(page.getByTestId("pocket-kit")).toBeVisible();
   await page.getByRole("tab", { name: "Bestiário" }).click();
-  await expect(page.getByRole("button", { name: "Um monstro apareceu agora" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Registrar um pensamento" })).toBeVisible();
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Mapa/ }).click();
   await expect(page.getByRole("heading", { name: "Mentores" })).toBeVisible();
   await page.goto("/jornada/?tab=ficha&win=equipamento"); // endereço antigo de Equipar: vai para o Personagem
@@ -316,8 +321,8 @@ test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async 
   await page.keyboard.press("Escape");
   await page.goto("/jornada/?tab=bestiario");
   await expect(page.getByRole("button", { name: /Termômetro/ })).toBeVisible();
-  await page.getByRole("button", { name: "Um monstro apareceu agora" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Qual monstro apareceu?");
+  await page.getByRole("button", { name: "Registrar um pensamento" }).click();
+  await expect(page.getByRole("dialog")).toContainText("O que passou na sua cabeça?");
 });
 
 test("guia pelos NPCs: a meta de hoje traz a Nina, ela oferece a missão e o diário mostra a tarefa", async ({ page }) => {

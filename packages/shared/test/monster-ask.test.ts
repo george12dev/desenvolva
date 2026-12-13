@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monstersToAsk, type MonsterAskCtx, type ThoughtRecord } from "../src";
+import { monstersToAsk, suggestMonsters, type MonsterAskCtx, type ThoughtRecord } from "../src";
 
 const NOW = Date.UTC(2026, 11, 11, 15);
 const rec = (monsterId: string, daysAgo: number): ThoughtRecord => ({ id: `${monsterId}-${daysAgo}`, ts: NOW - daysAgo * 864e5, monsterId, thought: "", response: "r", kind: "visao" });
@@ -24,5 +24,22 @@ describe("pergunta sobre monstros ao concluir", () => {
   });
   it("registros antigos (mais de 30 dias) não mudam a lista", () => {
     expect(ids("pausa", [rec("apagador", 40)])).toEqual(["remoedor", "critico", "termometro"]);
+  });
+});
+
+describe("sugerir monstro pelo texto (registro livre)", () => {
+  it("sugere pelo que a pessoa escreveu, sem acento nem maiúscula", () => {
+    expect(suggestMonsters("Todo mundo está OLHANDO pra mim")[0]?.id).toBe("holofote");
+    expect(suggestMonsters("E se eu for demitido? Vai dar errado.")[0]?.id).toBe("vidente");
+    expect(suggestMonsters("Eu deveria ter respondido melhor").map(m => m.id)).toContain("deveria");
+    expect(suggestMonsters("Ela está brava comigo").map(m => m.id)).toContain("leitor");
+  });
+  it("não sugere nada quando nada encaixa, e no máximo 3", () => {
+    expect(suggestMonsters("comprei pão")).toEqual([]);
+    expect(suggestMonsters("")).toEqual([]);
+    expect(suggestMonsters("e se der errado, sou um idiota, deveria ser perfeito, foi sorte, minha culpa").length).toBe(3);
+  });
+  it("palavra inteira: “e se” não pega “e sempre”", () => {
+    expect(suggestMonsters("e sempre foi assim").map(m => m.id)).not.toContain("vidente");
   });
 });

@@ -26,6 +26,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Quatro áreas novas de prática](novas-areas.md) | feita |
 | [Kit de bolso recolhido e com mais situações](kit-de-bolso.md) | feita |
 | [O que treinar agora, por área](o-que-treinar.md) | feita |
+| [Caminho "Estou remoendo" no Kit](estou-remoendo.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

@@ -8,7 +8,7 @@ George: "o kit de bolso é uma ideia genial! Só acho que ele tem que vir colaps
 ## O que muda
 - O Kit abre **recolhido**: no topo ficam só os 3 atalhos de um toque (Respirar, Sons ao redor, Um pensamento apareceu).
 - Abaixo, duas listas de linhas curtas que abrem ao tocar, **uma de cada vez**:
-  - **Por situação** (12): chegar num lugar cheio, conversa com quem conhece pouco, deu branco, falar em grupo, apresentar, ligação, ser observado, ficar vermelho/tremer, pedir ou dizer não, mensagem sem resposta, antes de um compromisso, replay depois. Cada uma traz 3 passos curtos, frases prontas e as técnicas que ajudam.
+  - **Por situação** (11; o antigo "replay depois" virou o caminho [Estou remoendo](estou-remoendo.md)): chegar num lugar cheio, conversa com quem conhece pouco, deu branco, falar em grupo, apresentar, ligação, ser observado, ficar vermelho/tremer, pedir ou dizer não, mensagem sem resposta, antes de um compromisso. Cada uma traz 3 passos curtos, frases prontas e as técnicas que ajudam.
   - **Por momento** (as 5 que já existiam: antes, ansiedade, lugar com gente, conversa, depois), com as técnicas.
 - As runas (suas respostas do Bestiário) ficam numa linha recolhida.
 - Cada técnica ganha mais 2 exemplos (3 no total), mostrados na folha da técnica.
@@ -29,4 +29,4 @@ George: "o kit de bolso é uma ideia genial! Só acho que ele tem que vir colaps
 - [x] Ao abrir o Kit, nenhuma situação ou momento aparece aberto.
 - [x] Tocar numa situação mostra passos, frases e técnicas; abrir outra fecha a anterior.
 - [x] O botão "Kit" do topo abre o Kit de qualquer página.
-- [x] Teste garante 12 situações com 3 passos, frases e técnicas válidas, e 3 exemplos por técnica.
+- [x] Teste garante 11 situações com 3 passos, frases e técnicas válidas, e 3 exemplos por técnica.

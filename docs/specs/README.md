@@ -25,6 +25,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Receber a recompensa conclui a missão](recompensa-npc.md) | feita |
 | [Quatro áreas novas de prática](novas-areas.md) | feita |
 | [Kit de bolso recolhido e com mais situações](kit-de-bolso.md) | feita |
+| [O que treinar agora, por área](o-que-treinar.md) | feita |
 | [Caminho "Estou remoendo" no Kit](estou-remoendo.md) | feita |
 
 ## Descartadas

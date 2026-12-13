@@ -1,5 +1,6 @@
 "use client";
-import { counts, skillPoints } from "@desenvolva/shared";
+import { areaProgress, counts } from "@desenvolva/shared";
+import { AreaBars } from "@/components/areas";
 import { isWin } from "@/components/windows";
 import { Shell } from "@/components/shell";
 import { PredictionChart, RatingsChart } from "@/components/charts";
@@ -11,7 +12,7 @@ import { useApp } from "@/components/app-context";
 
 function Summary() {
   const { state, content, ACT } = useApp();
-  const c = counts(state), pts = skillPoints(state), mxp = Math.max(1, ...Object.values(pts));
+  const c = counts(state);
   const done = state.experiments.filter(e => e.status === "concluido").sort((a, b) => a.doneTs! - b.doneTs!);
   const social = state.completions.filter(d => ACT[d.activityId] && ["social", "show", "comercio", "rua", "trabalho"].includes(ACT[d.activityId].ctx)).length + c.experiments;
   const today = startOfDay(Date.now());
@@ -49,9 +50,9 @@ function Summary() {
         <div className="card"><h3>Dias com prática</h3><p className="mut sm" style={{ margin: "4px 0 12px" }}>Últimas 4 semanas: {activeDays} {activeDays === 1 ? "dia" : "dias"} com alguma prática. Dias vazios não apagam nada.</p>
           <div className="cal" aria-label="Calendário de 28 dias">{days.map(d => { const m = mindDays[localKey(d)] || 0; return <i key={d} className={m >= 2 ? "m2" : m ? "m1" : actDays[localKey(d)] ? "a" : ""} title={fmtD(d)} />; })}</div>
           <div className="row wrap xs mut" style={{ gap: 14, marginTop: 10 }}><span><span className="dot" style={{ background: "rgba(160,140,230,.8)" }} /> Mindfulness</span><span><span className="dot" style={{ background: "rgba(122,162,247,.5)" }} /> Outras práticas</span></div></div>
-        <div className="card"><h3 style={{ marginBottom: 10 }}>Áreas praticadas</h3>
-          {content.skills.map(s => <div key={s.id} className="hbar"><span>{s.short}</span><span className="t"><i style={{ width: `${(pts[s.id] / mxp) * 100}%`, background: s.color }} /></span><span className="v">{pts[s.id]}</span></div>)}
-          <p className="xs dim" style={{ marginTop: 6 }}>Quanto você praticou cada área. Serve para ver o equilíbrio, não é nota.</p></div>
+        <div className="card" id="areas"><h3 style={{ marginBottom: 10 }}>Suas áreas</h3>
+          <AreaBars rows={areaProgress(state, content)} />
+          <p className="xs dim" style={{ marginTop: 6 }}>Quantas vezes você já praticou cada área (em negrito, as escolhidas no Perfil). Só soma. Serve para ver o equilíbrio, não é nota.</p></div>
         <div className="card"><h3 style={{ marginBottom: 12 }}>Atividades por semana</h3>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 140 }}>{weeks.map(w => (
             <div key={w.start} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, height: "100%", justifyContent: "flex-end" }}>

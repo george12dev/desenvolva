@@ -77,4 +77,14 @@ describe("bestiário", () => {
     expect(s.rpg.thoughts.at(-1)!.kind).toBe("nada");
     expect(s.rpg.cards.ensaiador).toBe(s.rpg.thoughts.at(-1)!.id);
   });
+  it("pensamento livre, sem monstro: guarda, dá o mesmo XP e não cria carta", async () => {
+    const before = Object.keys((await state()).rpg.cards).length;
+    const r = await call("POST", "/v1/rpg/thoughts", { thought: "não sei o que pensar do trabalho", response: "anotei e fui caminhar", kind: "acao" });
+    expect(r.status).toBe(200);
+    const s = await state();
+    expect(s.rpg.thoughts.at(-1)!.monsterId).toBe("");
+    expect(Object.keys(s.rpg.cards)).toHaveLength(before);
+    expect(s.rpg.cards[""]).toBeUndefined();
+    expect((await call("DELETE", `/v1/rpg/thoughts/${s.rpg.thoughts.at(-1)!.id}`)).status).toBe(200);
+  });
 });

@@ -51,17 +51,18 @@ export function rpgRoutes(app: Api, _kit: Kit) {
     return c.json({ ok: true, tier: v.tier + 1 });
   });
 
-  /** Registrar pensamento: nomear o monstro e responder. A primeira vitória sobre cada monstro dá a carta. */
+  /** Registrar pensamento e responder. O monstro é opcional (monsterId ""): sem ele, é um pensamento livre,
+      com o mesmo XP e sem carta. A primeira vitória sobre cada monstro dá a carta. */
   app.post("/v1/rpg/thoughts", async c => {
     const t = await body(c, thoughtInput);
-    const m = MONSTER_BY_ID[t.monsterId];
-    if (!m) throw new HTTPException(404, { message: "Monstro não encontrado" });
+    const m = t.monsterId ? MONSTER_BY_ID[t.monsterId] : undefined;
+    if (t.monsterId && !m) throw new HTTPException(404, { message: "Monstro não encontrado" });
     return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const id = newId();
       const capped = x.capped("thought");
       await x.db.insert(schema.thoughtRecords).values({ ...t, id, userId: x.userId, ts: x.now });
-      if (!x.state.rpg.cards[m.id]) await x.db.insert(schema.cards).values({ userId: x.userId, monsterId: m.id, thoughtId: id }).onConflictDoNothing();
-      if (!capped) await x.grant("reflexao", `Pensamento nomeado: ${m.name}`, "thought", id, ["autonomia", "mindful"]);
+      if (m && !x.state.rpg.cards[m.id]) await x.db.insert(schema.cards).values({ userId: x.userId, monsterId: m.id, thoughtId: id }).onConflictDoNothing();
+      if (!capped) await x.grant("reflexao", m ? `Pensamento nomeado: ${m.name}` : "Pensamento registrado", "thought", id, ["autonomia", "mindful"]);
       return id;
     }));
   });

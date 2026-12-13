@@ -1,7 +1,7 @@
 "use client";
 /* Bestiário e Cartas de Aprendizado. Monstros são padrões de pensamento, nunca pessoas. */
 import { useState, type ReactNode } from "react";
-import { ITEM_BY_ID, MONSTERS, MONSTER_BY_ID, bestiary, capReached, monstersToAsk, type Monster, type MonsterAskCtx, type ThoughtRecord } from "@desenvolva/shared";
+import { ITEM_BY_ID, MONSTERS, MONSTER_BY_ID, bestiary, capReached, monstersToAsk, suggestMonsters, type Monster, type MonsterAskCtx, type ThoughtRecord } from "@desenvolva/shared";
 import { setMonsterAsk } from "@/lib/monster-ask";
 import { api } from "@/lib/api";
 import { useApp } from "./app-context";
@@ -46,7 +46,7 @@ const KIND_LABEL: Record<Kind, string> = { visao: "Pensei de outro jeito", acao:
 
 /** As três formas de responder ao monstro, com o campo de texto que cada uma pede. */
 const KINDS: { id: Kind; title: string; desc: string; hint: string; ask: string; example: string }[] = [
-  { id: "visao", title: "Pensei de outro jeito", desc: "Você trocou o pensamento do monstro por um mais realista.",
+  { id: "visao", title: "Pensei de outro jeito", desc: "Você trocou o pensamento por um mais realista.",
     hint: "em vez de “vai dar tudo errado”, “talvez algo saia errado, e eu consigo lidar”.",
     ask: "Qual foi o outro jeito de pensar?", example: "Talvez algo saia errado, e eu consigo lidar com isso." },
   { id: "acao", title: "Fiz mesmo assim", desc: "O pensamento apareceu e você agiu mesmo assim.",
@@ -66,7 +66,11 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-/** Registrar pensamento em 3 passos: o pensamento, como você respondeu, registrar. */
+/** Pergunta para escrever outra visão quando não há monstro escolhido. */
+const FREE_QUESTION = "Que outra explicação existe? O que eu diria a um amigo que pensasse isso?";
+
+/** Registrar pensamento em 3 passos: o pensamento (e, se quiser, o monstro parecido), como você respondeu, registrar.
+    Começa pelo que a pessoa escreveu; o monstro é sugestão opcional. Spec: docs/specs/registro-livre.md */
 export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
   const { state, reward } = useApp();
   const [mid, setMid] = useState(monsterId ?? "");
@@ -78,37 +82,48 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
   const capped = capReached(state, "thought");
   const first = m && !state.rpg.cards[m.id];
   const k = KINDS.find(x => x.id === kind)!;
+  const sugg = m ? [] : suggestMonsters(thought);
   const save = async () => {
     setBusy(true);
-    await reward(api("/rpg/thoughts", { method: "POST", body: { monsterId: mid, thought, response, kind } }), first ? `Primeira vitória sobre ${m.name}: carta nova!` : `${m.name} vencido.`);
+    const msg = !m ? "Pensamento registrado." : first ? `Primeira vitória sobre ${m.name}: carta nova!` : `${m.name} vencido.`;
+    await reward(api("/rpg/thoughts", { method: "POST", body: { monsterId: m ? mid : "", thought, response, kind } }), msg);
     setBusy(false);
   };
-  if (!m) return (
-    <>
-      <p className="xs mut">Registrar pensamento</p>
-      <h2>Qual monstro apareceu?</h2>
-      <p className="mut sm" style={{ margin: "6px 0 14px" }}>Monstros são padrões de pensamento que se repetem. Escolha o que mais parece com o que passou na sua cabeça. Se ficar em dúvida, qualquer um serve.</p>
-      <div className="mgrid" role="group" aria-label="Monstros">{MONSTERS.map(x => (
-        <button key={x.id} type="button" className="mopt" onClick={() => setMid(x.id)}>
-          <MonsterSprite m={x} size={48} />
-          <span className="tx"><b>{x.name}</b><span>“{x.says[0]}”</span></span>
-        </button>
-      ))}</div>
-    </>
-  );
   return (
     <>
-      <div className="row" style={{ alignItems: "center", marginBottom: 8 }}>
-        <MonsterSprite m={m} size={64} />
-        <div><p className="xs mut">{m.pattern}</p><h2>{m.name}</h2></div>
-      </div>
-      <p className="mut sm">{m.desc}</p>
-      {!monsterId && <button className="link sm" onClick={() => setMid("")}>Trocar de monstro</button>}
+      <p className="xs mut">Registrar pensamento</p>
+      <h2>O que passou na sua cabeça?</h2>
+      <p className="mut sm" style={{ margin: "6px 0 0" }}>Escreva do seu jeito e responda com uma frase. Dar nome ao padrão é opcional.</p>
       <div className="stack" style={{ marginTop: 14 }}>
         <Step n={1} title="O pensamento">
-          <label className="f">O que passou na sua cabeça? Pode pular.
-            <textarea value={thought} onChange={e => setThought(e.target.value)} maxLength={500} rows={2} placeholder={`Ex.: ${m.says[0]}`} />
+          <label className="f">Do jeito que veio, mesmo que pareça bobo.
+            <textarea value={thought} onChange={e => setThought(e.target.value)} maxLength={500} rows={2} placeholder={`Ex.: ${m ? m.says[0] : "E se der tudo errado?"}`} />
           </label>
+          {m ? (
+            <div className="mopt sel" data-testid="thought-monster">
+              <MonsterSprite m={m} size={40} />
+              <span className="tx"><b>{m.name}</b><span>{m.pattern}: {m.desc}</span></span>
+              <button type="button" className="link xs" style={{ marginLeft: "auto", flex: "none" }} onClick={() => setMid("")}>Tirar</button>
+            </div>
+          ) : <>
+            <p className="sm" style={{ margin: "4px 0 0" }}><b>Parece com algum destes?</b> <span className="mut">Opcional.</span></p>
+            {sugg.length > 0 && <div className="stack" role="group" aria-label="Monstros parecidos" data-testid="thought-suggest" style={{ gap: 8 }}>{sugg.map(x => (
+              <button key={x.id} type="button" className="mopt" onClick={() => setMid(x.id)}>
+                <MonsterSprite m={x} size={40} />
+                <span className="tx"><b>{x.name}</b><span>“{x.says[0]}”</span></span>
+              </button>
+            ))}</div>}
+            <p className="xs mut">{sugg.length ? "Se nenhum encaixa, tudo bem: siga sem monstro." : thought.trim() ? "Nenhum padrão parecido. Tudo bem: siga sem monstro." : "Escreva o pensamento e o app sugere até 3, se algum parecer. Sem nenhum, tudo bem."}</p>
+            <details className="mall">
+              <summary className="link sm">Ver todos os padrões ({MONSTERS.length})</summary>
+              <div className="mgrid" role="group" aria-label="Monstros" style={{ marginTop: 8 }}>{MONSTERS.map(x => (
+                <button key={x.id} type="button" className="mopt" onClick={() => setMid(x.id)}>
+                  <MonsterSprite m={x} size={40} />
+                  <span className="tx"><b>{x.name}</b><span>“{x.says[0]}”</span></span>
+                </button>
+              ))}</div>
+            </details>
+          </>}
         </Step>
         <Step n={2} title="Como você respondeu">
           <div role="radiogroup" aria-label="Como você respondeu" className="kopts">{KINDS.map(x => (
@@ -119,12 +134,12 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
           <label className="f">{k.ask} Uma frase basta.
             <textarea value={response} onChange={e => setResponse(e.target.value)} maxLength={1000} rows={2} required placeholder={`Ex.: ${k.example}`} />
           </label>
-          {kind === "visao" && <p className="xs mut">Se travar, pergunte a si: {m.question}</p>}
-          {kind === "nada" && <p className="xs mut">Vale do mesmo jeito. Perceber quanto o pensamento ocupou antes da hora já é vencer o monstro.</p>}
+          {kind === "visao" && <p className="xs mut">Se travar, pergunte a si: {m ? m.question : FREE_QUESTION}</p>}
+          {kind === "nada" && <p className="xs mut">Vale do mesmo jeito. Perceber quanto o pensamento ocupou antes da hora já é um passo.</p>}
         </Step>
         <Step n={3} title="Registrar">
           <button className="btn pri full" disabled={busy || !response.trim()} onClick={save}>{busy ? "Salvando…" : response.trim() ? "Registrar" : "Escreva uma frase no passo 2"}</button>
-          <p className="xs dim">{capped ? "Você já ganhou o XP de pensamentos de hoje. O registro é guardado do mesmo jeito." : "Vale XP de reflexão (até 3 por dia), qualquer que seja a resposta. O que conta é nomear e responder, não sentir menos ansiedade."}</p>
+          <p className="xs dim">{capped ? "Você já ganhou o XP de pensamentos de hoje. O registro é guardado do mesmo jeito." : `Vale XP de reflexão (até 3 por dia), com ou sem monstro.${m ? " A primeira vez com cada monstro vira uma carta." : ""} O que conta é nomear e responder, não sentir menos ansiedade.`}</p>
         </Step>
       </div>
     </>
@@ -148,7 +163,7 @@ export function MonsterAsk({ ctx }: { ctx: MonsterAskCtx }) {
         </button>
       ))}</div>
       <div className="row wrap" style={{ marginTop: 14, gap: 8 }}>
-        <button className="btn" onClick={() => sheet(<ThoughtSheet />)}>Foi outro</button>
+        <button className="btn" onClick={() => sheet(<ThoughtSheet />)}>Outro pensamento</button>
         <button className="btn" onClick={closeSheet}>Nenhum</button>
         <button className="btn" onClick={closeSheet}>Agora não</button>
       </div>
@@ -191,8 +206,8 @@ export function Bestiary() {
   const known = list.filter(b => b.known).length;
   return (
     <>
-      <button className="btn pri big" style={{ marginTop: 6 }} onClick={() => sheet(<ThoughtSheet />)}><Icon n="eye" />Um monstro apareceu agora</button>
-      <p className="xs dim" style={{ margin: "8px 2px 0" }}>Monstros são padrões de pensamento, nunca pessoas. Vencer é dar nome ao pensamento e escrever uma frase: outro jeito de pensar, o que você fez mesmo assim, ou o que percebeu se a situação nem aconteceu.</p>
+      <button className="btn pri big" style={{ marginTop: 6 }} onClick={() => sheet(<ThoughtSheet />)}><Icon n="eye" />Registrar um pensamento</button>
+      <p className="xs dim" style={{ margin: "8px 2px 0" }}>Monstros são padrões de pensamento, nunca pessoas. Registrar é escrever o pensamento e uma frase de resposta: outro jeito de pensar, o que você fez mesmo assim, ou o que percebeu se a situação nem aconteceu. Dar nome ao monstro é opcional.</p>
       <div className="row between wrap" style={{ margin: "24px 0 10px", gap: 8 }}>
         <h2 className="sec-t" style={{ margin: 0 }}>Bestiário</h2>
         <span className="chip">{known} de {list.length}</span>

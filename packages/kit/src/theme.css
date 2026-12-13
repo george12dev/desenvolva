@@ -328,6 +328,9 @@ details.more:not([open]){padding-bottom:4px}
 .mopt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;text-align:left;min-height:44px}
 .mopt .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .mopt .tx span{font-size:14px;color:var(--mut)}
+.mopt.sel{border-color:rgba(217,181,106,.55);background:rgba(217,181,106,.08);cursor:default}
+.mall>summary{cursor:pointer;list-style:none;display:inline-block;min-height:32px;padding-top:4px}
+.mall>summary::-webkit-details-marker{display:none}
 /* Registrar pensamento em passos numerados */
 .tstep{display:grid;gap:10px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
 .tstep h3{display:flex;align-items:center;gap:10px;font-size:15px;margin:0}

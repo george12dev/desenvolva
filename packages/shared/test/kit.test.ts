@@ -30,16 +30,18 @@ describe("Kit de bolso: situações e exemplos", () => {
 });
 
 describe("Kit de bolso: caminho Estou remoendo", () => {
-  it("tem 3 passos e 3 assuntos completos", () => {
+  it("tem 3 passos e 4 assuntos completos", () => {
     expect(RUMINATION_STEPS).toHaveLength(3);
-    expect(RUMINATION_TOPICS.map(t => t.id)).toEqual(["eu", "outro", "depois"]);
+    expect(RUMINATION_TOPICS.map(t => t.id)).toEqual(["passado", "futuro", "pessoa", "varios"]);
     for (const t of RUMINATION_TOPICS) {
       expect(t.fact && t.story && t.selfTalk).toBeTruthy();
       expect(t.others).toHaveLength(3);
     }
   });
-  it("cobre o humor de alguém que mudou", () => {
-    expect(RUMINATION_TOPICS.find(t => t.id === "outro")?.hint).toMatch(/quieto|distante/);
+  it("é genérico: serve para qualquer assunto, não só relacionamentos", () => {
+    const all = RUMINATION_TOPICS.map(t => `${t.title} ${t.hint}`).join(" ");
+    for (const w of ["Trabalho", "saúde", "Família", "erro", "Não sei"]) expect(all).toContain(w);
+    expect(all).not.toMatch(/humor|namorad/i);
   });
   it("tem 5 ideias para mudar de atividade e o replay não está mais nas situações", () => {
     expect(RUMINATION_SWITCH).toHaveLength(5);

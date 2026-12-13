@@ -194,6 +194,23 @@ test("Kit de bolso: atalhos de um toque e técnicas por momento, sem pontos", as
   await expect(dlg.getByRole("button", { name: /Desbloquear|ponto/ })).toHaveCount(0);
   await expect(dlg.getByRole("button", { name: "Praticar agora" })).toBeVisible();
   await expect(dlg.getByTestId("more-examples").locator("li")).toHaveCount(2);
+  // caminho "Estou remoendo": no topo do Kit recolhido, 3 passos um por vez
+  await page.keyboard.press("Escape");
+  await page.getByTestId("kit-button").click();
+  await expect(dlg.locator("details.kitrow[open]")).toHaveCount(0);
+  await page.getByTestId("rumination-button").click();
+  await expect(dlg).toContainText("Passo 1 de 3");
+  await expect(dlg.getByRole("button", { name: "Próximo" })).toBeDisabled();
+  await dlg.getByRole("button", { name: /Alguém mudou comigo/ }).click();
+  await expect(dlg.getByTestId("rumination-topic")).toContainText("O humor dos outros não é um recado sobre mim.");
+  await dlg.getByRole("button", { name: "Próximo" }).click();
+  await expect(dlg).toContainText("Passo 2 de 3");
+  await dlg.getByRole("button", { name: "Pular" }).click();
+  await expect(dlg).toContainText("Passo 3 de 3");
+  await dlg.getByRole("button", { name: /Mudar de atividade/ }).click();
+  await expect(dlg.getByTestId("rumination-switch").locator("li")).toHaveCount(5);
+  await dlg.getByRole("button", { name: /Escrever em uma frase/ }).click();
+  await expect(dlg.getByRole("heading", { name: "Remoedor" })).toBeVisible();
   await page.goto("/jornada/?win=habilidades"); // endereço antigo: vai para Personagem › Kit de bolso
   await expect(page).toHaveURL(/tab=kit/);
   await expect(page.getByTestId("pocket-kit")).toBeVisible();

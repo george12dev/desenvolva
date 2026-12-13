@@ -1,6 +1,7 @@
 /* Kit de bolso por situação: momentos reais de ansiedade social, cada um com 3 passos curtos, frases prontas
    e as técnicas do Kit que ajudam. Linguagem acolhedora, sem conselho clínico, sem forçar exposição nem
-   contato visual. Nada aqui mexe em XP. Spec: docs/specs/kit-de-bolso.md */
+   contato visual. Nada aqui mexe em XP. Spec: docs/specs/kit-de-bolso.md
+   O replay depois de uma conversa saiu daqui: virou o caminho "Estou remoendo" (rumination.ts). */
 
 export interface KitSituation {
   id: string;
@@ -125,15 +126,5 @@ export const KIT_SITUATIONS: KitSituation[] = [
     ],
     phrases: ["“Posso sentir medo e ir mesmo assim.”", "“Se der branco, eu digo: um segundo, perdi a ideia.”"],
     skills: ["dicotomia", "previsao", "premeditatio"]
-  },
-  {
-    id: "replay", title: "Depois: repassando a cena na cabeça", hint: "A conversa volta várias vezes, procurando o erro.",
-    steps: [
-      "Perceba o replay: “estou repassando de novo”.",
-      "Pergunte: o que eu diria a um amigo que viveu a mesma cena?",
-      "Lembre uma coisa que deu certo, mesmo pequena, e mude de atividade."
-    ],
-    phrases: ["“Isso vai importar daqui a um ano?”", "“Fiz o que dava com o que eu sabia na hora.”", "“Ninguém está pensando nisso tanto quanto eu.”"],
-    skills: ["cima", "compaixao", "noite"]
   }
 ];

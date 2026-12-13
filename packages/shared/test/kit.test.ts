@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KIT_MOMENTS, KIT_SITUATIONS, SKILLS } from "../src";
+import { KIT_MOMENTS, KIT_SITUATIONS, RUMINATION_STEPS, RUMINATION_SWITCH, RUMINATION_TOPICS, SKILLS } from "../src";
 
 describe("Kit de bolso", () => {
   it("cada técnica aparece em exatamente um momento", () => {
@@ -11,9 +11,9 @@ describe("Kit de bolso", () => {
 
 describe("Kit de bolso: situações e exemplos", () => {
   const ids = new Set(SKILLS.map(s => s.id));
-  it("tem 12 situações, cada uma com 3 passos, frases e técnicas que existem", () => {
-    expect(KIT_SITUATIONS).toHaveLength(12);
-    expect(new Set(KIT_SITUATIONS.map(s => s.id)).size).toBe(12);
+  it("tem 11 situações, cada uma com 3 passos, frases e técnicas que existem", () => {
+    expect(KIT_SITUATIONS).toHaveLength(11);
+    expect(new Set(KIT_SITUATIONS.map(s => s.id)).size).toBe(11);
     for (const s of KIT_SITUATIONS) {
       expect(s.steps).toHaveLength(3);
       expect(s.phrases.length).toBeGreaterThanOrEqual(2);
@@ -26,5 +26,23 @@ describe("Kit de bolso: situações e exemplos", () => {
       expect(s.examples).toHaveLength(3);
       expect(s.examples[0]).toBe(s.example);
     }
+  });
+});
+
+describe("Kit de bolso: caminho Estou remoendo", () => {
+  it("tem 3 passos e 3 assuntos completos", () => {
+    expect(RUMINATION_STEPS).toHaveLength(3);
+    expect(RUMINATION_TOPICS.map(t => t.id)).toEqual(["eu", "outro", "depois"]);
+    for (const t of RUMINATION_TOPICS) {
+      expect(t.fact && t.story && t.selfTalk).toBeTruthy();
+      expect(t.others).toHaveLength(3);
+    }
+  });
+  it("cobre o humor de alguém que mudou", () => {
+    expect(RUMINATION_TOPICS.find(t => t.id === "outro")?.hint).toMatch(/quieto|distante/);
+  });
+  it("tem 5 ideias para mudar de atividade e o replay não está mais nas situações", () => {
+    expect(RUMINATION_SWITCH).toHaveLength(5);
+    expect(KIT_SITUATIONS.some(s => s.id === "replay")).toBe(false);
   });
 });

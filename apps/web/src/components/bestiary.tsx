@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { MonsterSprite } from "./pixel";
 import { Icon, ago } from "./ui";
+import { RuminationPath } from "./rumination";
 
 /** Carta: o monstro e a sua resposta a ele. */
 export function LearningCard({ monsterId, rec, small }: { monsterId: string; rec: ThoughtRecord; small?: boolean }) {
@@ -179,6 +180,7 @@ export function MonsterSheet({ id }: { id: string }) {
         ))}</div>
       </>}
       <button className="btn pri full" style={{ marginTop: 16 }} onClick={() => sheet(<ThoughtSheet monsterId={m.id} />)}>{b.known ? "Responder de novo" : "Registrar este pensamento"}</button>
+      {m.id === "remoedor" && <button className="btn full" style={{ marginTop: 8 }} onClick={() => sheet(<RuminationPath />)}><Icon n="shuffle" />Caminho “Estou remoendo” (3 passos)</button>}
     </>
   );
 }

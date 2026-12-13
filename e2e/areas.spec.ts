@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { enter } from "./helpers";
 
-test("Hoje diz o que treinar agora e Evolução mostra as 10 áreas", async ({ page }) => {
+test("Hoje diz o que treinar agora e Evolução mostra as 7 áreas", async ({ page }) => {
   await enter(page);
   const card = page.getByTestId("train-now");
   await expect(card).toBeVisible();
@@ -12,5 +12,5 @@ test("Hoje diz o que treinar agora e Evolução mostra as 10 áreas", async ({ p
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto("/evolucao/");
-  await expect(page.locator("#areas .hbar")).toHaveCount(10);
+  await expect(page.locator("#areas .hbar")).toHaveCount(7);
 });

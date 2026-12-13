@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaActivity, areaProgress, areaToTrain, buildContent, DAY, NEW_CHARACTER } from "../src";
+import { activityStyle, APP_AREAS, appAreaOf, AREAS, areaActivity, areaProgress, areaToTrain, buildContent, DAY, FOCUS_AREAS, NEW_CHARACTER } from "../src";
 import type { PriorityId, UserState } from "../src";
 
 const content = buildContent(null);
@@ -18,10 +18,17 @@ function done(s: UserState, id: string, ts: number) {
 const first = (module: string) => content.activities.find(a => a.module === module && a.period === "diaria" && a.diff === 1)!.id;
 
 describe("o que treinar agora", () => {
-  it("10 áreas, as escolhidas primeiro", () => {
+  it("lista única de 7: cobre todo estilo, toda opção de destaque e toda tarefa diária", () => {
+    expect(APP_AREAS).toHaveLength(7);
+    for (const a of AREAS) expect(appAreaOf(a.id), a.id).toBeTruthy();
+    const prios = APP_AREAS.flatMap(a => a.priorities);
+    for (const p of [...content.skills.map(k => k.id), ...FOCUS_AREAS.map(f => f.id)]) expect(prios.filter(x => x === p), p).toHaveLength(1);
+    for (const a of content.activities) expect(appAreaOf(activityStyle(a.id, a.module)), a.id).toBeTruthy();
+  });
+  it("7 áreas, as escolhidas primeiro", () => {
     const rows = areaProgress(base(["corpo", "coragem"]), content, NOW);
-    expect(rows).toHaveLength(10);
-    expect(rows.slice(0, 2).map(r => r.id).sort()).toEqual(["coragem", "corpo"]);
+    expect(rows).toHaveLength(7);
+    expect(rows.slice(0, 2).map(r => r.id).sort()).toEqual(["conversa", "corpo"]);
     expect(rows.every((r, i) => r.chosen === i < 2)).toBe(true);
   });
   it("sugere a escolhida que menos apareceu em 2 semanas, com uma tarefa dela", () => {
@@ -51,7 +58,7 @@ describe("o que treinar agora", () => {
     expect(later).toBe(before + 1);
   });
   it("tarefa dentro da dificuldade escolhida e sem repetir a de ontem", () => {
-    for (const id of ["coragem", "comunica", "atencao", "valores"] as PriorityId[]) {
+    for (const id of ["conversa", "estima", "atencao", "valores", "corpo", "pensamentos"] as const) {
       const a = areaActivity(base([], 1), content, id, NOW);
       expect(a, id).not.toBeNull();
       expect(a!.diff, id).toBe(1);

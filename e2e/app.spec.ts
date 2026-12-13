@@ -235,8 +235,11 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   const dlg = page.getByRole("dialog");
   await dlg.getByText("Ver todos os padrões").click();
   await dlg.getByRole("button", { name: /Remoedor/ }).click();
-  await dlg.getByRole("radio", { name: "Fiz mesmo assim" }).click();
-  await dlg.getByLabel(/O que você fez\?/).fill("Mandei a mensagem e fui dormir sem reler.");
+  // resposta numa frase só; o começo "Fiz mesmo assim" é opcional e não vai para a carta
+  await expect(dlg.getByRole("radio")).toHaveCount(0);
+  await dlg.getByLabel(/O que você diria a um amigo/).fill("Mandei a mensagem e fui dormir sem reler.");
+  await dlg.getByRole("button", { name: "Fiz mesmo assim" }).click();
+  await expect(dlg.getByLabel(/O que você diria a um amigo/)).toHaveValue("Fiz mesmo assim: Mandei a mensagem e fui dormir sem reler.");
   await dlg.getByRole("button", { name: "Registrar" }).click();
   await expect(page.locator(".toast")).toContainText(/Remoedor/);
   await page.goto("/jornada/?tab=bestiario");

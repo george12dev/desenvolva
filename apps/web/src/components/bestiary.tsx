@@ -42,20 +42,18 @@ function BigCard({ m, rec, wins }: { m: Monster; rec: ThoughtRecord; wins: numbe
 }
 
 type Kind = ThoughtRecord["kind"];
-const KIND_LABEL: Record<Kind, string> = { visao: "Pensei de outro jeito", acao: "Fiz mesmo assim", nada: "Nem aconteceu · o que percebi" };
+const KIND_LABEL: Record<Kind, string> = { visao: "Outro jeito de ver", acao: "Fiz mesmo assim", nada: "Nem aconteceu · o que percebi" };
 
-/** As três formas de responder ao monstro, com o campo de texto que cada uma pede. */
-const KINDS: { id: Kind; title: string; desc: string; hint: string; ask: string; example: string }[] = [
-  { id: "visao", title: "Pensei de outro jeito", desc: "Você trocou o pensamento por um mais realista.",
-    hint: "em vez de “vai dar tudo errado”, “talvez algo saia errado, e eu consigo lidar”.",
-    ask: "Qual foi o outro jeito de pensar?", example: "Talvez algo saia errado, e eu consigo lidar com isso." },
-  { id: "acao", title: "Fiz mesmo assim", desc: "O pensamento apareceu e você agiu mesmo assim.",
-    hint: "fiquei nervoso e mandei a mensagem mesmo assim.",
-    ask: "O que você fez?", example: "Apresentei sem decorar o texto inteiro." },
-  { id: "nada", title: "Nem aconteceu", desc: "A situação não chegou a acontecer: foi cancelada, adiada ou você não foi.",
-    hint: "o encontro foi cancelado e percebi que me preocupei antes da hora.",
-    ask: "O que você percebeu?", example: "A apresentação foi adiada. Percebi que me preocupei por algo que nem chegou." }
+/** Começos de frase opcionais para a resposta. Tocar num deles escreve o começo no campo;
+    o tipo do registro vem do começo usado (sem começo = "Outro jeito de ver"). Nada obriga a escolher. */
+const STARTERS: { kind: Kind; label: string; text: string }[] = [
+  { kind: "visao", label: "Outro jeito de ver", text: "Outro jeito de ver: " },
+  { kind: "acao", label: "Fiz mesmo assim", text: "Fiz mesmo assim: " },
+  { kind: "nada", label: "Nem aconteceu", text: "Nem aconteceu: " }
 ];
+const kindOf = (response: string): Kind => STARTERS.find(x => response.startsWith(x.text))?.kind ?? "visao";
+/** A frase sem o começo tocado: é ela que vai para a carta (o tipo aparece embaixo dela). */
+const bodyOf = (response: string) => STARTERS.reduce((r, y) => r.startsWith(y.text) ? r.slice(y.text.length) : r, response).trim();
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -76,17 +74,17 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
   const [mid, setMid] = useState(monsterId ?? "");
   const [thought, setThought] = useState("");
   const [response, setResponse] = useState("");
-  const [kind, setKind] = useState<Kind>("visao");
   const [busy, setBusy] = useState(false);
   const m = MONSTER_BY_ID[mid];
   const capped = capReached(state, "thought");
   const first = m && !state.rpg.cards[m.id];
-  const k = KINDS.find(x => x.id === kind)!;
+  const kind = kindOf(response);
+  const body = bodyOf(response);
   const sugg = m ? [] : suggestMonsters(thought);
   const save = async () => {
     setBusy(true);
     const msg = !m ? "Pensamento registrado." : first ? `Primeira vitória sobre ${m.name}: carta nova!` : `${m.name} vencido.`;
-    await reward(api("/rpg/thoughts", { method: "POST", body: { monsterId: m ? mid : "", thought, response, kind } }), msg);
+    await reward(api("/rpg/thoughts", { method: "POST", body: { monsterId: m ? mid : "", thought, response: body, kind } }), msg);
     setBusy(false);
   };
   return (
@@ -125,20 +123,19 @@ export function ThoughtSheet({ monsterId }: { monsterId?: string }) {
             </details>
           </>}
         </Step>
-        <Step n={2} title="Como você respondeu">
-          <div role="radiogroup" aria-label="Como você respondeu" className="kopts">{KINDS.map(x => (
-            <button key={x.id} type="button" role="radio" aria-checked={kind === x.id} className={`kopt ${kind === x.id ? "sel" : ""}`} onClick={() => setKind(x.id)}>
-              <span className="dot" aria-hidden="true" /><span className="tx"><b>{x.title}</b><span>{x.desc}</span><i className="ex">Ex.: {x.hint}</i></span>
-            </button>
-          ))}</div>
-          <label className="f">{k.ask} Uma frase basta.
-            <textarea value={response} onChange={e => setResponse(e.target.value)} maxLength={1000} rows={2} required placeholder={`Ex.: ${k.example}`} />
+        <Step n={2} title="Sua resposta">
+          <label className="f">O que você diria a um amigo que pensasse isso? Uma frase basta.
+            <textarea value={response} onChange={e => setResponse(e.target.value)} maxLength={1000} rows={2} required placeholder="Ex.: Talvez algo saia errado, e eu consigo lidar." />
           </label>
-          {kind === "visao" && <p className="xs mut">Se travar, pergunte a si: {m ? m.question : FREE_QUESTION}</p>}
-          {kind === "nada" && <p className="xs mut">Vale do mesmo jeito. Perceber quanto o pensamento ocupou antes da hora já é um passo.</p>}
+          <p className="xs mut">Sem ideia? Toque para começar a frase (opcional):</p>
+          <div className="chips" role="group" aria-label="Começos de frase">{STARTERS.map(x => (
+            <button key={x.kind} type="button" className={`chip${response.startsWith(x.text) ? " sel" : ""}`} aria-pressed={response.startsWith(x.text)}
+              onClick={() => setResponse(x.text + bodyOf(response))}>{x.label}</button>
+          ))}</div>
+          <p className="xs mut">Pergunta que ajuda: {m ? m.question : FREE_QUESTION}</p>
         </Step>
         <Step n={3} title="Registrar">
-          <button className="btn pri full" disabled={busy || !response.trim()} onClick={save}>{busy ? "Salvando…" : response.trim() ? "Registrar" : "Escreva uma frase no passo 2"}</button>
+          <button className="btn pri full" disabled={busy || !body} onClick={save}>{busy ? "Salvando…" : body ? "Registrar" : "Escreva uma frase no passo 2"}</button>
           <p className="xs dim">{capped ? "Você já ganhou o XP de pensamentos de hoje. O registro é guardado do mesmo jeito." : `Vale XP de reflexão (até 3 por dia), com ou sem monstro.${m ? " A primeira vez com cada monstro vira uma carta." : ""} O que conta é nomear e responder, não sentir menos ansiedade.`}</p>
         </Step>
       </div>

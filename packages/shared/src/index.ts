@@ -24,3 +24,4 @@ export * from "./launch";
 export * from "./diary";
 export * from "./checkin";
 export { NEW_MODULES } from "./seed-areas";
+export * from "./area-progress";

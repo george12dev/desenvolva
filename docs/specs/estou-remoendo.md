@@ -1,6 +1,6 @@
 # Caminho "Estou remoendo" no Kit
 
-> Status: feita · Data: 2026-12-13 · PR: #
+> Status: feita · Data: 2026-12-13 · PR: #64
 
 ## Por quê
 George quer uma saída clara quando fica remoendo pensamentos (ex.: "o humor de alguém mudou comigo e fico imaginando o pior"). Hoje as peças estão espalhadas: monstro Remoedor no Bestiário, situação "Depois: repassando a cena" no Kit, Respirar e mindfulness. "Tem que ser claro."

@@ -1,6 +1,6 @@
 # Registrar pensamento começando pelo que você pensou
 
-> Status: feita · Data: 2026-12-13 · PR: #
+> Status: feita · Data: 2026-12-13 · PR: #66
 
 ## Por quê
 George: "o registro de pensamento não tá tão legal", "às vezes sinto que não se encaixam". Hoje a primeira tela obriga a escolher 1 de 14 monstros, diz "se ficar em dúvida, qualquer um serve" e não tem "Outro". Quem não acha o monstro certo trava ou escolhe qualquer um.

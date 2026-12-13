@@ -556,3 +556,4 @@ details.more:not([open]){padding-bottom:4px}
 .kitpill .ic,.kitpill svg{color:var(--violet)}
 .kitbtn.hl{background:linear-gradient(120deg,rgba(160,140,230,.18),rgba(108,196,176,.10));border:1px solid rgba(160,140,230,.5)}
 .kitbtn.hl .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(160,140,230,.2)}
+.rumpath .li.sel{border-color:rgba(160,140,230,.6);background:var(--card2)}

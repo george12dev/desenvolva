@@ -12,6 +12,7 @@ import { ActivitySheet, InventorySheet, JournalSheet, StoicSheet } from "./sheet
 import { MonsterSprite, ScrollIcon } from "./pixel";
 import { Icon } from "./ui";
 import { WhenToUse } from "./skill-hint";
+import { RuminationButton } from "./rumination";
 
 const momentOf = (id: string) => KIT_MOMENTS.find(m => m.skills.includes(id));
 const colorOf = (sk: RpgSkill) => AREAS.find(a => a.id === sk.area)?.color ?? "var(--blue)";
@@ -83,6 +84,7 @@ export function PocketKit() {
   return (
     <div className="kit" data-testid="pocket-kit">
       <p className="mut sm" style={{ margin: "0 0 12px" }}>Dicas curtas para levar para fora do app. Toque na situação que você está vivendo.</p>
+      <RuminationButton />
       <Quick />
       <h3 className="sec-t" style={{ fontSize: 16, margin: "20px 0 8px" }}>Por situação</h3>
       <div className="kitrows" data-testid="kit-situations">{KIT_SITUATIONS.map(si => (

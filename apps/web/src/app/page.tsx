@@ -20,6 +20,7 @@ import { SkillHint } from "@/components/skill-hint";
 import { ReminderInvite } from "@/components/reminders";
 import { KitSheet } from "@/components/kit";
 import { CheckinCard } from "@/components/checkin";
+import { QualityCard } from "@/components/quality";
 import { TrainNow } from "@/components/areas";
 import { useOpenTrailStep } from "@/components/trails";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
@@ -273,6 +274,7 @@ function Home() {
       </Link>}
       {back ? <Comeback onFull={setCbSeen} /> : <Today />}
       {!back && <TrainNow />}
+      {!back && <QualityCard />}
       {!back && <CheckinCard />}
       <button className="card flat kitbtn hl" data-testid="kit-button" onClick={() => { track("hoje:kit"); sheet(<KitSheet />); }}>
         <span className="ic"><Icon n="wave" /></span>

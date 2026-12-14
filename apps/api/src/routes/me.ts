@@ -57,7 +57,7 @@ export function meRoutes(app: Api, { deps }: Kit) {
     const db = c.var.db, userId = uid(c), S = schema, d = (t: number) => new Date(t);
     const ins = async <T>(table: Parameters<Db["insert"]>[0], rows: T[]) => { if (rows.length) await db.insert(table).values(rows as never).onConflictDoNothing(); };
     const content = await getContent(db);
-    await loadState(db, userId); // garante livros do catálogo
+    await loadState(db, userId); // garante o personagem
     const prefs = Object.fromEntries(Object.entries({ name: p.prefs.name, priorities: p.prefs.priorities, frequency: p.prefs.frequency, difficulty: p.prefs.difficulty, xpConfig: p.prefs.xpConfig, favorites: p.prefs.favorites }).filter(([, v]) => v !== undefined));
     const okPrefs = prefsInput.safeParse(prefs);
     if (okPrefs.success && Object.keys(okPrefs.data).length) await db.update(S.profiles).set({ ...okPrefs.data, onboarded: true }).where(eq(S.profiles.id, userId));
@@ -69,16 +69,6 @@ export function meRoutes(app: Api, { deps }: Kit) {
     await ins(S.journal, p.journal.map(x => ({ ...x, userId, ts: d(x.ts) })));
     await ins(S.inventory, p.inventory.map(x => ({ ...x, userId, ts: d(x.ts) })));
     await ins(S.reads, Object.entries(p.reads).map(([contentId, ts]) => ({ userId, contentId, ts: d(ts) })));
-    // livros: atualiza progresso dos livros do catálogo; livros próprios são criados
-    const current = await db.select().from(S.books).where(eq(S.books.userId, userId));
-    const idMap: Record<string, string> = {};
-    for (const b of p.books) {
-      const match = b.catalogId ? current.find(x => x.catalogId === b.catalogId) : null;
-      if (match) { idMap[b.id] = match.id; if (b.current > match.current) await db.update(S.books).set({ current: b.current, total: b.total }).where(eq(S.books.id, match.id)); }
-      else { idMap[b.id] = `${userId.slice(0, 8)}-${b.id}`; await ins(S.books, [{ ...b, id: idMap[b.id], userId }]); }
-    }
-    await ins(S.readingLogs, p.readingLogs.map(x => ({ ...x, bookId: idMap[x.bookId] ?? x.bookId, userId, ts: d(x.ts) })));
-    await ins(S.readingNotes, p.readingNotes.map(x => ({ ...x, bookId: idMap[x.bookId] ?? x.bookId, userId, ts: d(x.ts) })));
     const { state: _after, ...res } = await finalize(db, userId, content);
     return c.json({ ok: true, imported: { xp: p.xp.length, experiments: p.experiments.length, journal: p.journal.length }, ...res });
   });

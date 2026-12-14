@@ -1,11 +1,11 @@
 /* DESENVOLVA — conteúdo inicial (seed).
-   Texto original. Atividades, práticas, lições, estoicismo, livros, reflexões e
+   Texto original. Atividades, práticas, lições, estoicismo, reflexões e
    sugestões vão para o banco (tabela content_items) pelo seed e podem ser editados
    na área de administração. Atributos, níveis, regiões, tipos de XP e conquistas
    ficam aqui porque as regras do jogo dependem deles. */
 import { MORE_ACTIVITIES } from "./seed-more";
 import { AREA_ACTIVITIES } from "./seed-areas";
-import type { Achievement, Activity, CatalogBook, InventoryCat, Lesson, Level, Practice, Region, Skill, Stoic, XpType } from "./types";
+import type { Achievement, Activity, InventoryCat, Lesson, Level, Practice, Region, Skill, Stoic, XpType } from "./types";
 
 export const SEED = (() => {
   const SKILLS: Skill[] = [
@@ -69,7 +69,7 @@ export const SEED = (() => {
       explore: "Inventário de Valor, diário de autoestima e reflexões.", unlock: "Abre com seu primeiro registro de autoestima." },
     { id: "templo", name: "Templo da Sabedoria", skill: "autonomia",
       desc: "Colunas antigas e ideias vivas. Epicteto, Marco Aurélio e Sêneca como companheiros de estrada.",
-      explore: "Biblioteca de filosofia prática e reflexões sobre controle e valores.", unlock: "Abre quando você estuda seu primeiro conteúdo estoico." },
+      explore: "Textos curtos de filosofia prática e reflexões sobre controle e valores.", unlock: "Abre quando você estuda seu primeiro conteúdo estoico." },
     { id: "horizonte", name: "Horizonte da Liberdade", skill: "confianca",
       desc: "Não é um lugar de chegada. É a vista que aparece quando você já viveu um pouco de cada região.",
       explore: "Desafios livres que misturam tudo o que você praticou.", unlock: "Abre com as cinco regiões exploradas e o nível Praticante." }
@@ -311,19 +311,6 @@ export const SEED = (() => {
 
   const SAFETY_SUGGESTIONS: string[] = ["Evitar olhar", "Controlar a direção dos olhos", "Tentar parecer natural", "Ajustar postura", "Ficar no celular", "Ensaiar frases", "Falar pouco", "Sair cedo", "Ficar perto de quem conheço", "Esconder as mãos", "Revisar depois (replay)", "Pedir confirmação"];
 
-  const BOOKS: CatalogBook[] = [
-    { id: "b1", title: "Overcoming Social Anxiety and Shyness", author: "Gillian Butler", unit: "páginas", total: 320,
-      summary: "Guia prático de TCC para ansiedade social: como funcionam pensamentos automáticos, atenção autofocada e comportamentos de segurança, com exercícios para cada um.", skills: ["atencao", "confianca"] },
-    { id: "b2", title: "Manual (Enchiridion)", author: "Epicteto", unit: "capítulos", total: 53,
-      summary: "Coletânea curta de ensinamentos estoicos, organizada por um aluno, centrada no que depende ou não de nós.", skills: ["autonomia"] },
-    { id: "b3", title: "Meditações", author: "Marco Aurélio", unit: "livros", total: 12,
-      summary: "Anotações pessoais de um imperador para si mesmo, sobre dever, impermanência e como agir bem.", skills: ["autonomia", "mindful"] },
-    { id: "b4", title: "A Coragem de Não Agradar", author: "Ichiro Kishimi e Fumitake Koga", unit: "noites", total: 5,
-      summary: "Diálogo entre um jovem e um filósofo que apresenta a psicologia de Adler: separação de tarefas, liberdade e coragem de ser não aprovado.", skills: ["autonomia", "estima"] },
-    { id: "b5", title: "Sobre a Brevidade da Vida", author: "Sêneca", unit: "capítulos", total: 20,
-      summary: "Ensaio sobre como usamos o tempo, e sobre o risco de adiar a vida.", skills: ["coragem", "autonomia"] }
-  ];
-
   const ACHIEVEMENTS: Achievement[] = [
     { id: "first", name: "Primeiro passo", desc: "Concluir qualquer atividade." },
     { id: "lab1", name: "Cientista curioso", desc: "Concluir o primeiro experimento." },
@@ -331,7 +318,6 @@ export const SEED = (() => {
     { id: "mind5", name: "Presença", desc: "Fazer 5 práticas de mindfulness." },
     { id: "mind15", name: "Mente aberta", desc: "Fazer 15 práticas de mindfulness." },
     { id: "inv5", name: "Inventário iniciado", desc: "Registrar 5 itens no Inventário de Valor." },
-    { id: "read3", name: "Leitor", desc: "Registrar leitura 3 vezes." },
     { id: "stoic3", name: "Filósofo prático", desc: "Estudar 3 conteúdos estoicos." },
     { id: "areas6", name: "Explorador de áreas", desc: "Praticar os 6 atributos." },
     { id: "safety3", name: "Menos escudo", desc: "Reduzir um comportamento de segurança 3 vezes." },
@@ -343,5 +329,5 @@ export const SEED = (() => {
 
   const PRINCIPLE = "Não preciso eliminar a ansiedade, controlar meus pensamentos ou garantir a aprovação das pessoas para participar da vida.";
 
-  return { SKILLS, XP_TYPES, LEVELS, REGIONS, CONTEXTS, ACTIVITIES, MINDFULNESS, LESSONS, STOIC, INVENTORY_CATS, REFLECTIONS, SAFETY_SUGGESTIONS, BOOKS, ACHIEVEMENTS, PRINCIPLE };
+  return { SKILLS, XP_TYPES, LEVELS, REGIONS, CONTEXTS, ACTIVITIES, MINDFULNESS, LESSONS, STOIC, INVENTORY_CATS, REFLECTIONS, SAFETY_SUGGESTIONS, ACHIEVEMENTS, PRINCIPLE };
 })();

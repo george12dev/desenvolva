@@ -13,7 +13,7 @@ const base = (): UserState => ({
   experiments: [{ id: "e1", ts: NOW - 5 * D, status: "concluido", situation: "Perguntar na reunião", prediction: "Vão rir", beliefBefore: 80, useBelief: true, safety: ["Ensaiar"], tryBehavior: "Perguntar sem ensaiar", plan: "", diff: 2, doneTs: NOW - 4 * D, facts: "Responderam normal", interp: "", happened: "nao", beliefAfter: 30, learning: "Ninguém riu", safetyDropped: true }],
   mindfulness: [], journal: [{ id: "j", ts: NOW - 40 * D, kind: "diario", prompt: "", text: "Dia antigo", selfEsteem: 6, confidence: null }],
   inventory: [{ id: "i", ts: NOW - 3 * D, category: "qualidades", text: "Sou leal" }],
-  reads: {}, books: [], readingLogs: [], readingNotes: [], achievements: {}, checkins: [{ id: "k", ts: NOW - 2 * D, score: 6 }],
+  reads: {}, achievements: {}, checkins: [{ id: "k", ts: NOW - 2 * D, score: 6 }],
   rpg: { character: NEW_CHARACTER(0), skills: {}, thoughts: [{ id: "t", ts: NOW - D, monsterId: "holofote", thought: "Todos estão me olhando", response: "Cada um estava no celular", kind: "visao" }], cards: {}, items: {}, equipment: {}, sockets: {}, bosses: [], quests: {} }
 });
 

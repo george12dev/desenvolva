@@ -43,10 +43,10 @@ describe("API", () => {
     const c = await r.json() as any;
     expect(c.activities.length).toBeGreaterThan(10);
   });
-  it("cria perfil e livros do catálogo no primeiro acesso", async () => {
+  it("cria perfil no primeiro acesso, sem livros", async () => {
     const s = await state();
     expect(s.profile.isAdmin).toBe(true);
-    expect(s.books).toHaveLength(5);
+    expect(s).not.toHaveProperty("books");
     expect(s.xp).toHaveLength(0);
   });
   it("concluir missão concede XP com transações auditáveis", async () => {
@@ -110,7 +110,8 @@ describe("API", () => {
     const s = await state("t2");
     expect(s.profile.name).toBe("George");
     expect(s.mindfulness).toHaveLength(1);
-    expect(s.books.find(b => b.catalogId === "b1")!.current).toBe(50);
+    expect(s).not.toHaveProperty("books");
+    expect((await call("POST", "/v1/books", { title: "x", total: 10 }, "t2")).status).toBe(404);
   });
   it("exclui todos os dados do usuário", async () => {
     await call("DELETE", "/v1/me", undefined, "t2");

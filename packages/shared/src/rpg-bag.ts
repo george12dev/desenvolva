@@ -19,7 +19,7 @@ export interface Drop {
   monsterId?: string;
 }
 
-/** Um registro que originou uma lembrança. ref aponta para o registro (id da prática, do livro, etc.). */
+/** Um registro que originou uma lembrança. ref aponta para o registro (id da prática, do experimento, etc.). */
 export interface DropRecord { ts: number; ref: string; text: string }
 
 export const PRACTICE_DROPS: Drop[] = [
@@ -28,8 +28,7 @@ export const PRACTICE_DROPS: Drop[] = [
   { id: "fragmento", name: "Fragmento de Coragem", shape: "shard", color: "#f0a36b", from: "concluir um experimento", desc: "Um pedaço da previsão que você foi testar." },
   { id: "pedra", name: "Pedra do Degrau", shape: "stone", color: "#9aa3b8", from: "enfrentar um degrau de um chefe", desc: "Cada pedra é um degrau que você subiu." },
   { id: "gota", name: "Gota de Tinta", shape: "drop", color: "#7aa2f7", from: "escrever no diário", desc: "Tinta de algo que você escreveu para si." },
-  { id: "semente", name: "Semente de Valor", shape: "seed", color: "#e0a3b8", from: "anotar algo no Inventário de Valor", desc: "Uma qualidade sua, plantada no papel." },
-  { id: "pagina", name: "Página Virada", shape: "page", color: "#e7d3a1", from: "registrar uma leitura", desc: "Uma ideia que passou pelos seus olhos." }
+  { id: "semente", name: "Semente de Valor", shape: "seed", color: "#e0a3b8", from: "anotar algo no Inventário de Valor", desc: "Uma qualidade sua, plantada no papel." }
 ];
 
 export const monsterDrop = (m: Monster): Drop =>
@@ -38,7 +37,7 @@ export const monsterDrop = (m: Monster): Drop =>
 export const DROPS: Drop[] = [...PRACTICE_DROPS, ...MONSTERS.map(monsterDrop)];
 export const DROP_BY_ID: Record<string, Drop> = Object.fromEntries(DROPS.map(d => [d.id, d]));
 
-type BagState = Pick<UserState, "completions" | "mindfulness" | "experiments" | "journal" | "inventory" | "readingLogs"> & { rpg: Pick<RpgState, "thoughts" | "bosses"> };
+type BagState = Pick<UserState, "completions" | "mindfulness" | "experiments" | "journal" | "inventory"> & { rpg: Pick<RpgState, "thoughts" | "bosses"> };
 
 function records(s: BagState, d: Drop): DropRecord[] {
   if (d.monsterId) return s.rpg.thoughts.filter(t => t.monsterId === d.monsterId).map(t => ({ ts: t.ts, ref: t.id, text: t.response }));
@@ -49,7 +48,6 @@ function records(s: BagState, d: Drop): DropRecord[] {
     case "pedra": return s.rpg.bosses.flatMap(b => b.steps.filter(x => x.doneTs).map(x => ({ ts: x.doneTs!, ref: b.id, text: x.text })));
     case "gota": return s.journal.map(j => ({ ts: j.ts, ref: j.id, text: j.prompt || "" }));
     case "semente": return s.inventory.map(i => ({ ts: i.ts, ref: i.id, text: i.text }));
-    case "pagina": return s.readingLogs.map(l => ({ ts: l.ts, ref: l.bookId, text: "" }));
     default: return [];
   }
 }

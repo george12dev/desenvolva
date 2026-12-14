@@ -1,11 +1,11 @@
 /* Guia da jornada: os NPCs dizem o que fazer agora, um de cada vez, como num RPG clássico.
    Responde "com quem eu falo agora, e o que ele quer?". O guia principal é a Instrutora Nina enquanto você é
-   Aprendiz e o mestre da sua classe depois; outros mentores apresentam partes do app (Biblioteca, Laboratório...).
+   Aprendiz e o mestre da sua classe depois; outros mentores apresentam partes do app (Laboratório, Kit...).
 
    - Uma missão de NPC passa por quatro etapas, como num diário de missões: falar com ele ("!"), aceitar,
      fazer as tarefas e voltar para receber a recompensa ("?"). O item já é seu quando a tarefa termina;
      voltar é só o momento de ouvir a despedida e ver o que ganhou.
-   - Apresentações (Biblioteca, Laboratório, Habilidades...) somem quando você já usou a parte ou disse
+   - Apresentações (Laboratório, Habilidades...) somem quando você já usou a parte ou disse
      que já sabe usar. Nada fica bloqueado: o resto do app continua acessível de qualquer jeito.
    - "Agora não" guarda a conversa até amanhã e passa para a seguinte. Nada aqui dá ou tira XP, e os
      textos não cobram (há teste para isso).
@@ -44,6 +44,8 @@ export type GuideAction =
   | { k: "win"; win: GuideWin }
   | { k: "go"; href: string }
   | { k: "activity"; id: string }
+  /** abre a lição ou o texto estoico direto */
+  | { k: "read"; id: string }
   | { k: "thought" }
   | { k: "class" }
   | { k: "today" }
@@ -71,7 +73,6 @@ export interface GuideTalk {
 }
 
 type Ctx = { s: UserState; mem: GuideMemory; today: string };
-const n = (o: object | undefined) => Object.keys(o ?? {}).length;
 
 /** O que abre cada tipo de tarefa de missão. */
 export function taskAction(c: QuestCond): { action: GuideAction; label: string } {
@@ -79,7 +80,7 @@ export function taskAction(c: QuestCond): { action: GuideAction; label: string }
     case "act": return c.ids?.length ? { action: { k: "activity", id: c.ids[0] }, label: "Ver a missão" } : { action: { k: "today" }, label: "Ver a meta de hoje" };
     case "mind": return { action: { k: "go", href: "/treinar/?tab=mindfulness" }, label: "Ir para atenção plena" };
     case "expPlanned": case "expDone": return { action: { k: "go", href: "/laboratorio/" }, label: "Abrir o Laboratório" };
-    case "read": return { action: { k: "go", href: "/biblioteca/" }, label: "Abrir a Biblioteca" };
+    case "read": return { action: { k: "read", id: c.id }, label: "Abrir o texto" };
     case "thought": return { action: { k: "thought" }, label: "Registrar um pensamento" };
     case "journal": case "inv": return { action: { k: "go", href: "/treinar/?tab=autoestima" }, label: "Abrir autoestima" };
     case "bossStep": return { action: { k: "win", win: "missoes" }, label: "Ver os chefes" };
@@ -113,8 +114,6 @@ export const INTROS: Intro[] = [
     when: s => questStatus(s, MENTOR_BY_ID.nina, s.rpg.quests.nina).done },
   { id: "habilidades", npc: "guia", lines: ["Montei um kit de bolso para você.", "São técnicas curtas para antes, durante e depois de uma situação difícil. Abra quando precisar; não precisa decorar nem desbloquear nada."],
     action: { k: "win", win: "habilidades" }, label: "Abrir o Kit de bolso", pointer: "conhecer o Kit de bolso", done: () => false, when: s => s.completions.length + s.mindfulness.length > 0 },
-  { id: "biblioteca", npc: "epicteto", lines: ["Algumas coisas dependem de nós, outras não. Entender o porquê ajuda a praticar.", "Na Biblioteca há ideias de poucos minutos. Leia uma quando der vontade."],
-    action: { k: "go", href: "/biblioteca/" }, label: "Abrir a Biblioteca", pointer: "conhecer a Biblioteca", done: s => n(s.reads) > 0 },
   { id: "estima", npc: "seneca", lines: ["Aqui a gente cuida do jardim com atenção, não com cobrança.", "No diário de autoestima você anota algo que fez ou valoriza, sem julgamento."],
     action: { k: "go", href: "/treinar/?tab=autoestima" }, label: "Abrir autoestima", pointer: "conhecer o diário de autoestima", done: s => s.journal.length + s.inventory.length > 0 },
   { id: "laboratorio", npc: "rui", lines: ["O medo diz o que vai acontecer. Dá para testar se ele acerta.", "No Laboratório você escolhe uma situação, anota o que acha que vai acontecer e depois vê o que aconteceu de verdade."],
@@ -151,7 +150,7 @@ export function guideQueue(s: UserState, mem: GuideMemory, today: string): Guide
   const I = (id: string) => INTROS.find(x => x.id === id)!;
   // as trilhas substituem as missões em cadeia: mentores de região e mestres de classe só aparecem para quem já aceitou
   const started = (m: Mentor | null) => (m && s.rpg.quests[m.id] ? [m] : []);
-  const order: (Mentor | Intro)[] = [training, I("trilhas"), I("habilidades"), I("biblioteca"), ...started(regional), I("estima"), I("laboratorio"), I("classe"), ...started(master), I("chefe")];
+  const order: (Mentor | Intro)[] = [training, I("trilhas"), I("habilidades"), ...started(regional), I("estima"), I("laboratorio"), I("classe"), ...started(master), I("chefe")];
   // A tarefa em andamento do guia principal segura o tutorial (um passo de cada vez); as de outros mentores
   // vão para o fim, para não travar as apresentações. "Agora não" adia qualquer uma até amanhã.
   const tail: GuideTalk[] = [];

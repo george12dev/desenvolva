@@ -25,7 +25,6 @@ export interface Activity {
 export interface Practice { id: string; name: string; skills: SkillId[]; goal: string; cues: string[] }
 export interface Lesson { id: string; module: ModuleId; title: string; skills: SkillId[]; mins: number; body: string[]; tryIt: string }
 export interface Stoic { id: string; author: string; concept: string; skills: SkillId[]; explain: string; apply: string; question: string; action: string }
-export interface CatalogBook { id: string; title: string; author: string; unit: string; total: number; summary: string; skills: SkillId[] }
 export interface Achievement { id: string; name: string; desc: string }
 export interface InventoryCat { id: string; label: string; hint: string }
 
@@ -43,13 +42,12 @@ export interface Content {
   inventoryCats: InventoryCat[];
   reflections: string[];
   safetySuggestions: string[];
-  books: CatalogBook[];
   achievements: Achievement[];
   principle: string;
 }
 
 /** Tipos de conteúdo editáveis (tabela content_items). */
-export const CONTENT_TYPES = ["activity", "practice", "lesson", "stoic", "book", "reflection", "safety"] as const;
+export const CONTENT_TYPES = ["activity", "practice", "lesson", "stoic", "reflection", "safety"] as const;
 export type ContentType = (typeof CONTENT_TYPES)[number];
 
 /* ---------- dados do usuário ---------- */
@@ -85,9 +83,6 @@ export interface Experiment {
 export interface MindSession { id: string; ts: number; practiceId: string; plannedSecs: number; secs: number; note: string }
 export interface JournalEntry { id: string; ts: number; kind: "diario" | "reflexao"; prompt: string; text: string; selfEsteem: number | null; confidence: number | null }
 export interface InventoryItem { id: string; ts: number; category: string; text: string }
-export interface UserBook { id: string; catalogId: string | null; title: string; author: string; unit: string; total: number; current: number }
-export interface ReadingLog { id: string; ts: number; bookId: string; from: number; to: number }
-export interface ReadingNote { id: string; ts: number; bookId: string; kind: "nota" | "conceito" | "reflexao"; text: string; activityId: string | null }
 
 /** Estado completo do usuário em GET /state. */
 export interface UserState {
@@ -100,9 +95,6 @@ export interface UserState {
   journal: JournalEntry[];
   inventory: InventoryItem[];
   reads: Record<string, number>;
-  books: UserBook[];
-  readingLogs: ReadingLog[];
-  readingNotes: ReadingNote[];
   achievements: Record<string, number>;
   /** Pergunta da quinzena (0 a 10), sem XP. */
   checkins: Checkin[];

@@ -21,7 +21,7 @@ packages/
 - **Banco e login:** Supabase (Postgres + Auth com Google e e-mail/senha).
 - O frontend usa o Supabase **só para login**. Todos os dados passam pela API, que confere o token, filtra por usuário e grava cada XP como transação auditável.
 - **RLS** fica ligado em todas as tabelas, sem políticas: a chave anônima do Supabase não lê nenhum dado.
-- **Conteúdo dinâmico:** missões, práticas, lições, estoicismo, livros e reflexões ficam na tabela `content_items`, editáveis no app de administração (`apps/admin`), que fica separado do app de quem usa. Atributos, níveis, regiões, tipos de XP e conquistas ficam no código (`packages/shared/src/seed.ts`), porque as regras dependem deles.
+- **Conteúdo dinâmico:** missões, práticas, lições, estoicismo e reflexões ficam na tabela `content_items`, editáveis no app de administração (`apps/admin`), que fica separado do app de quem usa. Atributos, níveis, regiões, tipos de XP e conquistas ficam no código (`packages/shared/src/seed.ts`), porque as regras dependem deles.
 
 Mais detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
@@ -164,6 +164,6 @@ O app abre sem conexão com a última cópia dos seus dados. O que você registr
 - Sem streaks. A evolução mostra dias com prática como retrato, não como meta.
 - Níveis pedem experiências (experimentos, práticas, aprendizados), nunca estados emocionais.
 - Sem exposição forçada nem contato visual forçado.
-- Nenhum texto protegido dos livros: só resumos originais e anotações do usuário.
+- Nenhum texto protegido de livros: só resumos originais.
 
 Pergunta-guia: *esta funcionalidade ajuda a viver com mais liberdade, ou só aumenta o automonitoramento?*

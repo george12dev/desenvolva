@@ -5,7 +5,7 @@ import type { UserState } from "../src";
 const content = buildContent(null);
 const base = (): UserState => ({
   profile: { id: "u", name: "", priorities: ["atencao"], frequency: 4, difficulty: 2, xpConfig: {} as never, favorites: [], timezone: "America/Sao_Paulo", onboarded: true, tourDone: false, isAdmin: false, maxLevel: 1, reroll: { day: "", n: 0 }, createdAt: 0, reminder: { enabled: false, time: "19:00", days: [] }, rpgHidden: false },
-  xp: [], completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, books: [], readingLogs: [], readingNotes: [], achievements: {}, rpg: { character: NEW_CHARACTER(0), skills: {}, thoughts: [], cards: {}, items: {}, equipment: {}, sockets: {}, bosses: [], quests: {} }
+  xp: [], completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, achievements: {}, rpg: { character: NEW_CHARACTER(0), skills: {}, thoughts: [], cards: {}, items: {}, equipment: {}, sockets: {}, bosses: [], quests: {} }
 });
 
 describe("regras", () => {
@@ -50,7 +50,7 @@ describe("regras", () => {
   });
   it("seed cobre todos os tipos editáveis", () => {
     const types = new Set(seedItems().map(r => r.type));
-    expect([...types].sort()).toEqual(["activity", "book", "lesson", "practice", "reflection", "safety", "stoic"]);
+    expect([...types].sort()).toEqual(["activity", "lesson", "practice", "reflection", "safety", "stoic"]);
   });
 });
 
@@ -59,7 +59,7 @@ describe("importação do v1", () => {
     const p = fromLegacy({ v: 1, prefs: { name: "G" }, xp: [{ id: "a", ts: 1, amt: 20, type: "mindfulness", label: "x", src: "mind", ref: "m1", skills: [], demo: true }, { id: "b", ts: 2, amt: 15, type: "leitura", label: "y", src: "read", ref: "l1", skills: [] }], done: [], exps: [], mind: [], journal: [], inv: [], rlog: [], notes: [], reads: {}, books: [{ id: "b1", title: "T", author: "A", unit: "páginas", total: 10, cur: 3 }], quests: [] });
     expect(p.xp).toHaveLength(1);
     expect(p.xp[0].amount).toBe(15);
-    expect(p.books[0]).toMatchObject({ id: "legacy-b1", catalogId: "b1", current: 3 });
+    expect(p).not.toHaveProperty("books"); // livros saíram do app (docs/specs/sem-livros.md)
   });
 });
 

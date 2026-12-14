@@ -47,8 +47,8 @@ const S = schema;
 const USER_ROWS = {
   learned: S.skillsLearned, thoughts: S.thoughtRecords, cardRows: S.cards, itemRows: S.userItems, equipRows: S.equipment,
   socketRows: S.sockets, bossRows: S.bosses, questRows: S.questProgress, xp: S.xpTransactions, comp: S.completions,
-  qs: S.quests, exps: S.experiments, mind: S.mindfulness, jr: S.journal, inv: S.inventory, rd: S.reads, bk: S.books,
-  rl: S.readingLogs, rn: S.readingNotes, ach: S.userAchievements, ck: S.checkins, md: S.moods
+  qs: S.quests, exps: S.experiments, mind: S.mindfulness, jr: S.journal, inv: S.inventory, rd: S.reads,
+  ach: S.userAchievements, ck: S.checkins, md: S.moods
 } as const;
 type UserRows = { [K in keyof typeof USER_ROWS]: (typeof USER_ROWS)[K]["$inferSelect"][] };
 
@@ -79,20 +79,13 @@ async function selectState(db: Db, userId: string) {
 export async function loadState(db: Db, userId: string): Promise<UserState> {
   let got = await selectState(db, userId);
   if (!got) throw new Error("perfil não encontrado");
-  if (!got.p.booksSeeded || !got.ch) {
-    // primeira vez: livros do catálogo e personagem novo (Aprendiz; todo o XP já ganho conta como XP de Aprendiz)
-    if (!got.p.booksSeeded) {
-      const content = await getContent(db);
-      if (content.books.length) {
-        await db.insert(S.books).values(content.books.map(b => ({ id: `${userId.slice(0, 8)}-${b.id}`, userId, catalogId: b.id, title: b.title, author: b.author, unit: b.unit, total: b.total, current: 0 }))).onConflictDoNothing();
-      }
-      await db.update(S.profiles).set({ booksSeeded: true }).where(eq(S.profiles.id, userId));
-    }
-    if (!got.ch) await db.insert(S.characters).values({ userId }).onConflictDoNothing();
+  if (!got.ch) {
+    // primeira vez: personagem novo (Aprendiz; todo o XP já ganho conta como XP de Aprendiz)
+    await db.insert(S.characters).values({ userId }).onConflictDoNothing();
     got = (await selectState(db, userId))!;
   }
   const { p, ch } = got;
-  const { learned, thoughts, cardRows, itemRows, equipRows, socketRows, bossRows, questRows, xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach, ck, md } = got.rows;
+  const { learned, thoughts, cardRows, itemRows, equipRows, socketRows, bossRows, questRows, xp, comp, qs, exps, mind, jr, inv, rd, ach, ck, md } = got.rows;
   const st: UserState = {
     profile: {
       id: p.id, name: p.name, email: p.email, priorities: p.priorities as PriorityId[], frequency: p.frequency, difficulty: p.difficulty,
@@ -114,9 +107,6 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     journal: jr.map(j => ({ id: j.id, ts: j.ts.getTime(), kind: j.kind as "diario" | "reflexao", prompt: j.prompt, text: j.text, selfEsteem: j.selfEsteem, confidence: j.confidence })),
     inventory: inv.map(i => ({ id: i.id, ts: i.ts.getTime(), category: i.category, text: i.text })),
     reads: Object.fromEntries(rd.map(r => [r.contentId, r.ts.getTime()])),
-    books: bk.map(b => ({ id: b.id, catalogId: b.catalogId, title: b.title, author: b.author, unit: b.unit, total: b.total, current: b.current })),
-    readingLogs: rl.map(r => ({ id: r.id, ts: r.ts.getTime(), bookId: r.bookId, from: r.from, to: r.to })),
-    readingNotes: rn.map(r => ({ id: r.id, ts: r.ts.getTime(), bookId: r.bookId, kind: r.kind as "nota" | "conceito" | "reflexao", text: r.text, activityId: r.activityId })),
     achievements: Object.fromEntries(ach.map(a => [a.achievementId, a.ts.getTime()])),
     moods: md.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(m => ({ id: m.id, ts: m.ts.getTime(), anxiety: m.anxiety, mood: m.mood })),
     checkins: ck.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(c => ({ id: c.id, ts: c.ts.getTime(), score: c.score })),

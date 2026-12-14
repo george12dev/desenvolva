@@ -23,7 +23,7 @@ function Confirm({ title, text, yes, onYes }: { title: string; text: string; yes
 interface Row { type: ContentType; id: string; data: Record<string, unknown>; sort: number; active: boolean }
 type F = { k: string; label: string; kind: "text" | "textarea" | "number" | "select" | "skills" | "list" | "bool"; opts?: [string, string][] };
 
-const LABEL: Record<ContentType, string> = { activity: "Missões", practice: "Mindfulness", lesson: "Lições", stoic: "Estoicismo", book: "Livros", reflection: "Reflexões", safety: "Comport. de segurança" };
+const LABEL: Record<ContentType, string> = { activity: "Missões", practice: "Mindfulness", lesson: "Lições", stoic: "Estoicismo", reflection: "Reflexões", safety: "Comport. de segurança" };
 const MOD: [string, string][] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"].map(m => [m, m]);
 
 function fields(type: ContentType, ctx: Record<string, string>, xp: Record<string, { label: string }>): F[] {
@@ -41,7 +41,6 @@ function fields(type: ContentType, ctx: Record<string, string>, xp: Record<strin
     case "practice": return [id, { k: "name", label: "Nome", kind: "text" }, skills, { k: "goal", label: "Objetivo", kind: "textarea" }, { k: "cues", label: "Instruções (em ordem, distribuídas pelo tempo)", kind: "list" }];
     case "lesson": return [id, { k: "title", label: "Título", kind: "text" }, { k: "module", label: "Módulo", kind: "select", opts: MOD }, skills, { k: "mins", label: "Minutos de leitura", kind: "number" }, { k: "body", label: "Parágrafos", kind: "list" }, { k: "tryIt", label: "Experimente", kind: "textarea" }];
     case "stoic": return [id, { k: "author", label: "Autor", kind: "text" }, { k: "concept", label: "Conceito", kind: "text" }, skills, { k: "explain", label: "Explicação simples", kind: "textarea" }, { k: "apply", label: "Aplicação na ansiedade social", kind: "textarea" }, { k: "question", label: "Pergunta de reflexão", kind: "textarea" }, { k: "action", label: "Ação prática", kind: "textarea" }];
-    case "book": return [id, { k: "title", label: "Título", kind: "text" }, { k: "author", label: "Autor", kind: "text" }, { k: "unit", label: "Unidade (páginas, capítulos…)", kind: "text" }, { k: "total", label: "Total", kind: "number" }, skills, { k: "summary", label: "Resumo original (sem citar o livro)", kind: "textarea" }];
     default: return [id, { k: "text", label: "Texto", kind: "textarea" }];
   }
 }
@@ -124,7 +123,7 @@ function Messages() {
 /* ---------- contagem anônima de uso ---------- */
 const EVENT_LABEL: Record<UsageEvent, string> = {
   "app:dia": "Aparelhos que abriram o app", "tela:hoje": "Tela Hoje", "tela:mapa": "Tela Mapa", "tela:treinar": "Tela Praticar (Treinar)",
-  "tela:laboratorio": "Tela Laboratório", "tela:biblioteca": "Tela Biblioteca", "tela:personagem": "Tela Personagem", "tela:evolucao": "Tela Evolução",
+  "tela:laboratorio": "Tela Laboratório", "tela:personagem": "Tela Personagem", "tela:evolucao": "Tela Evolução",
   "tela:perfil": "Tela Perfil", "hoje:item:mission": "Hoje: abriu a tarefa", "hoje:item:npc": "Hoje: abriu a conversa do NPC",
   "hoje:item:mind": "Hoje: abriu a pausa", "hoje:item:idea": "Hoje: abriu a ideia do dia", "hoje:item:trail": "Hoje: abriu o passo da trilha", "trilha:comecar": "Trilhas: começou ou voltou", "trilha:pausar": "Trilhas: pausou", "hoje:mais-uma": "Hoje: Mais uma tarefa",
   "hoje:parar": "Hoje: Parar por hoje", "hoje:outra-sugestao": "Hoje: Outra sugestão", "hoje:escolher-outra": "Hoje: Escolher outra coisa",
@@ -210,7 +209,7 @@ function ContentAdmin() {
   };
   return (
     <>
-      <div className="page-h"><h1>Conteúdo</h1><p>Edite missões, práticas, lições, estoicismo, livros e reflexões. As mudanças aparecem para todos em poucos segundos.</p></div>
+      <div className="page-h"><h1>Conteúdo</h1><p>Edite missões, práticas, lições, estoicismo e reflexões. As mudanças aparecem para todos em poucos segundos.</p></div>
       <Tabs value={type} onChange={setType} items={CONTENT_TYPES.map(t => [t, LABEL[t]])} label="Tipos de conteúdo" />
       <TabPanel key={type} tab={type} label={LABEL[type]}>
       <div className="hd"><h3 style={{ fontSize: 18 }}>{list.length} itens</h3><button className="btn pri sm" onClick={() => sheet(<Editor type={type} row={null} onSaved={saved} />)}><Icon n="plus" />Novo</button></div>

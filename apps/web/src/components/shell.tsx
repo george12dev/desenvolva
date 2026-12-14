@@ -19,7 +19,7 @@ import type { MarkPlace } from "@desenvolva/shared";
 export const NAV: { href: string; label: string; icon: string; tour: string; also?: string[]; rpg?: boolean }[] = [
   { href: "/", label: "Hoje", icon: "home", tour: "nav-inicio" },
   { href: "/mapa/", label: "Trilhas", icon: "compass", tour: "nav-trilhas" }, // aparece sempre, também com o RPG discreto (docs/specs/trilhas-a-vista.md)
-  { href: "/treinar/", label: "Praticar", icon: "target", tour: "nav-treinar", also: ["/laboratorio/", "/biblioteca/"] },
+  { href: "/treinar/", label: "Praticar", icon: "target", tour: "nav-treinar", also: ["/laboratorio/"] },
   { href: "/jornada/", label: "Personagem", icon: "user", tour: "nav-jornada", also: ["/evolucao/"] }
 ];
 

@@ -4,7 +4,7 @@ import type { GuideMemory, UserState } from "../src";
 
 const base = (): UserState => ({
   profile: { id: "u", name: "", priorities: [], frequency: 4, difficulty: 2, xpConfig: {} as never, favorites: [], timezone: "America/Sao_Paulo", onboarded: true, tourDone: false, isAdmin: false, maxLevel: 1, reroll: { day: "", n: 0 }, createdAt: 0, reminder: { enabled: false, time: "19:00", days: [] }, rpgHidden: false },
-  xp: [], completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, books: [], readingLogs: [], readingNotes: [], achievements: {}, rpg: { character: NEW_CHARACTER(0), skills: {}, thoughts: [], cards: {}, items: {}, equipment: {}, sockets: {}, bosses: [], quests: {} }
+  xp: [], completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, achievements: {}, rpg: { character: NEW_CHARACTER(0), skills: {}, thoughts: [], cards: {}, items: {}, equipment: {}, sockets: {}, bosses: [], quests: {} }
 });
 const mem = (m: Partial<GuideMemory> = {}): GuideMemory => ({ ...EMPTY_GUIDE, seen: [], heard: [], later: {}, ...m });
 const TODAY = "2026-12-11";
@@ -65,9 +65,7 @@ describe("guia da jornada pelos NPCs", () => {
     expect(guideNow(s, mem({ heard: ["nina"] }), TODAY)!.id).toBe("intro:trilhas"); // depois do Campo de Treino, as trilhas
     expect(guideNow(s, mem({ heard: ["nina"], seen: ["trilhas"] }), TODAY)!.id).toBe("intro:habilidades"); // o Kit de bolso, depois da primeira prática
     const m = mem({ heard: ["nina"], seen: ["trilhas", "habilidades"] });
-    expect(guideNow(s, m, TODAY)!.id).toBe("intro:biblioteca");
-    s.reads.l1 = 1;
-    // missões novas de mentores de região viraram trilhas (docs/specs/trilhas.md)
+    // a Biblioteca saiu (docs/specs/sem-livros.md); missões novas de mentores de região viraram trilhas (docs/specs/trilhas.md)
     expect(guideNow(s, m, TODAY)!.id).toBe("intro:estima");
   });
 
@@ -83,7 +81,7 @@ describe("guia da jornada pelos NPCs", () => {
     ninaDone(s);
     s.rpg.quests.lia = { startedTs: 20, doneTs: null };
     const q = guideQueue(s, mem({ heard: ["nina"], seen: ["trilhas", "habilidades"] }), TODAY);
-    expect(q[0].id).toBe("intro:biblioteca");
+    expect(q[0].id).toBe("intro:estima");
     expect(q[q.length - 1].id).toBe("missao:lia");
   });
 

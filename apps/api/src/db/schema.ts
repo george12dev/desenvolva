@@ -20,7 +20,6 @@ export const profiles = pgTable("profiles", {
   isAdmin: boolean("is_admin").notNull().default(false),
   maxLevel: smallint("max_level").notNull().default(1),
   reroll: jsonb("reroll").$type<{ day: string; n: number }>().notNull().default({ day: "", n: 0 }),
-  booksSeeded: boolean("books_seeded").notNull().default(false),
   reminder: jsonb("reminder").$type<{ enabled: boolean; time: string; time2?: string; days: number[] }>().notNull().default({ enabled: false, time: "19:00", days: [0, 1, 2, 3, 4, 5, 6] }),
   /** Dia (no fuso do usuário) e horários já enviados, "AAAA-MM-DD:12". Sem ":", vale só o primeiro horário (formato antigo). */
   reminderSent: text("reminder_sent").notNull().default(""),
@@ -259,43 +258,13 @@ export const reads = pgTable("content_reads", {
   ts: ts()
 }, t => [primaryKey({ columns: [t.userId, t.contentId] })]);
 
-export const books = pgTable("user_books", {
-  id: text("id").primaryKey(),
-  userId: uuid("user_id").notNull(),
-  catalogId: text("catalog_id"),
-  title: text("title").notNull(),
-  author: text("author").notNull().default(""),
-  unit: text("unit").notNull().default("páginas"),
-  total: integer("total").notNull(),
-  current: integer("current").notNull().default(0)
-}, t => [index("books_user_idx").on(t.userId)]);
-
-export const readingLogs = pgTable("reading_logs", {
-  id: text("id").primaryKey(),
-  userId: uuid("user_id").notNull(),
-  bookId: text("book_id").notNull(),
-  ts: ts(),
-  from: integer("from_unit").notNull(),
-  to: integer("to_unit").notNull()
-}, t => [index("rlogs_user_idx").on(t.userId)]);
-
-export const readingNotes = pgTable("reading_notes", {
-  id: text("id").primaryKey(),
-  userId: uuid("user_id").notNull(),
-  bookId: text("book_id").notNull(),
-  ts: ts(),
-  kind: text("kind").notNull(),
-  text: text("text").notNull(),
-  activityId: text("activity_id")
-}, t => [index("rnotes_user_idx").on(t.userId)]);
-
 export const userAchievements = pgTable("user_achievements", {
   userId: uuid("user_id").notNull(),
   achievementId: text("achievement_id").notNull(),
   ts: ts()
 }, t => [primaryKey({ columns: [t.userId, t.achievementId] })]);
 
-/** Conteúdo editável: atividades, práticas, lições, estoicismo, livros, reflexões e sugestões. */
+/** Conteúdo editável: atividades, práticas, lições, estoicismo, reflexões e sugestões. */
 export const contentItems = pgTable("content_items", {
   type: text("type").notNull(),
   id: text("id").notNull(),
@@ -307,4 +276,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests, contactMessages, checkins, moods] as const;
+export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, userAchievements, pushSubscriptions, appliedRequests, contactMessages, checkins, moods] as const;

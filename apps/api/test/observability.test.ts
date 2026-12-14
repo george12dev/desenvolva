@@ -35,12 +35,12 @@ describe("observabilidade", () => {
     const spy = vi.spyOn(Date, "now");
     let t = 1_000_000;
     spy.mockImplementation(() => (t += SLOW_MS)); // cada leitura do relógio avança muito: o pedido parece lento
-    await app.request("/v1/books/abc123", { method: "PATCH", headers: { Authorization: "Bearer t", "Content-Type": "application/json" }, body: "{}" });
+    await app.request("/v1/inventory/abc123", { method: "DELETE", headers: { Authorization: "Bearer t" } });
     spy.mockRestore();
     const line = warn.mock.calls.map(c => String(c[0])).find(l => l.includes("pedido lento"));
     expect(line).toBeTruthy();
     const j = JSON.parse(line!);
-    expect(j.route).toBe("/v1/books/:id");
+    expect(j.route).toBe("/v1/inventory/:id");
     expect(line).not.toContain("abc123");
   });
   it("pedido rápido e sem erro não gera linha", () => {

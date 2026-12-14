@@ -1,5 +1,5 @@
 /* Equipamento: forma visível de guardar conquistas.
-   - Todo item tem origem conhecida (conquista, nível de base, livro terminado, cartas, chefe, mentor). Nada é sorteado ou comprado.
+   - Todo item tem origem conhecida (conquista, nível de base, cartas, chefe, mentor). Nada é sorteado ou comprado.
    - Item não quebra e nunca é perdido: depois de ganho, fica guardado mesmo que a condição deixe de valer.
    - Item não dá bônus de XP. Ele mostra dicas na hora da prática, oferece atalhos e muda o visual.
    - Cartas de Aprendizado podem ser encaixadas em itens com encaixes; a sua resposta aparece junto com a dica. */
@@ -23,7 +23,6 @@ export type GearContext = "any" | "social" | "experiment" | "mind" | "thought";
 export type ItemSource =
   | { k: "achievement"; id: string }
   | { k: "base"; level: number }
-  | { k: "book" }
   | { k: "cards"; n: number }
   | { k: "boss"; region: string }
   | { k: "quest"; mentor: string };
@@ -74,8 +73,6 @@ export const ITEMS: Item[] = [
     "Todas as áreas praticadas pelo menos uma vez.", "Hoje, que tal uma área que você pratica menos?"),
   I("amuleto", "Amuleto do Recomeço", "acessorio", "#f0a36b", 1, "any", { k: "achievement", id: "return" },
     "Para quem voltou depois de uma pausa.", "Voltar é o que importa. Nada foi perdido."),
-  I("marcador", "Marcador de Página", "acessorio", "#d96b6b", 1, "any", { k: "book" },
-    "Ganho ao terminar um livro.", "Uma ideia lida só vira sua quando é praticada."),
   I("grimorio", "Grimório de Cartas", "mao", "#5a6fb0", 2, "thought", { k: "cards", n: 5 },
     "Guarda cinco cartas de monstros que você já enfrentou.", "Dê nome ao padrão. O pensamento é um pensamento, não um fato.",
     { label: "Registrar pensamento", kind: "thought" }),
@@ -137,19 +134,17 @@ export function itemVisibleFor(it: Item, masterId: string | null, classMasters: 
 }
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
-type ItemState = Pick<UserState, "xp" | "achievements" | "books"> & { rpg: { cards: Record<string, string> } } & { bossesDone?: string[]; questsDone?: string[] };
+type ItemState = Pick<UserState, "xp" | "achievements"> & { rpg: { cards: Record<string, string> } } & { bossesDone?: string[]; questsDone?: string[] };
 
 /** Itens cuja condição está cumprida agora (os já ganhos ficam guardados à parte e nunca saem). */
 export function itemsEarned(s: ItemState, extra: { bosses?: string[]; quests?: string[] } = {}): string[] {
   const base = baseLevel(xpTotal(s)).n;
-  const finished = s.books.some(b => b.total > 0 && b.current >= b.total);
   const cards = Object.keys(s.rpg.cards).length;
   return ITEMS.filter(i => {
     const src = i.source;
     switch (src.k) {
       case "achievement": return !!s.achievements[src.id];
       case "base": return base >= src.level;
-      case "book": return finished;
       case "cards": return cards >= src.n;
       case "boss": return !!extra.bosses?.includes(src.region);
       case "quest": return !!extra.quests?.includes(src.mentor);
@@ -161,7 +156,6 @@ export function sourceLabel(src: ItemSource, names: { achievements?: Record<stri
   switch (src.k) {
     case "achievement": return `Conquista: ${names.achievements?.[src.id] ?? src.id}`;
     case "base": return `Nível de base ${src.level}`;
-    case "book": return "Terminar um livro";
     case "cards": return `Juntar ${src.n} cartas`;
     case "boss": return `Vencer um chefe ${names.regions?.[src.region] ? `em ${names.regions[src.region]}` : "desta região"}`;
     case "quest": return `Completar as missões de ${names.mentors?.[src.mentor] ?? "um mentor"}`;

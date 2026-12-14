@@ -7,7 +7,7 @@
    - Laboratório: há experimento planejado esperando o resultado.
    - Jornada: você já pode escolher a classe.
    - Mapa: o "!" ou "?" dos mentores (regras em guide.ts).
-   Biblioteca, Bestiário, Missões e Perfil não têm regra: nada lá fica esperando por você.
+   Bestiário, Missões e Perfil não têm regra: nada lá fica esperando por você.
 
    Cada regra devolve a lista do que está pendente (texto vazio = nada). O app guarda o que você já viu
    quando abre o lugar; o sinal some e só volta com algo novo (um item novo, um ponto a mais...).

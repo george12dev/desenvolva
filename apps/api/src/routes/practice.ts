@@ -1,7 +1,7 @@
-/* Práticas que dão XP: missões, laboratório, mindfulness, diário, inventário, leituras e livros. */
+/* Práticas que dão XP: missões, laboratório, mindfulness, diário, inventário e leituras de lições e textos estoicos. */
 import { HTTPException } from "hono/http-exception";
 import { and, eq } from "drizzle-orm";
-import { bookInput, bookPatchInput, checkinInput, completeInput, experimentFullInput, experimentPlanInput, experimentResultInput, inventoryInput, journalInput, mindInput, moodInput, MOOD_DAY_MAX, dayKey, noteInput, questInput, readingLogInput } from "@desenvolva/shared";
+import { checkinInput, completeInput, experimentFullInput, experimentPlanInput, experimentResultInput, inventoryInput, journalInput, mindInput, moodInput, MOOD_DAY_MAX, dayKey, questInput } from "@desenvolva/shared";
 import { schema } from "../db";
 import { newId, ownRow, runAction, type ActionCtx } from "../services/game";
 import { body, uid, clientNow, type Api, type Kit } from "./kit";
@@ -162,50 +162,4 @@ export function practiceRoutes(app: Api, _kit: Kit) {
     }));
   });
 
-  /* ---------- livros ---------- */
-  app.post("/v1/books", async c => {
-    const b = await body(c, bookInput);
-    const id = newId();
-    await c.var.db.insert(schema.books).values({ ...b, id, userId: uid(c), current: 0 });
-    return c.json({ ok: true, id });
-  });
-  app.patch("/v1/books/:id", async c => {
-    const b = await body(c, bookPatchInput);
-    if (Object.keys(b).length) await c.var.db.update(schema.books).set(b).where(ownRow(schema.books, c.req.param("id"), uid(c)));
-    return c.json({ ok: true });
-  });
-  app.delete("/v1/books/:id", async c => {
-    const id = c.req.param("id"), u = uid(c);
-    await c.var.db.delete(schema.books).where(ownRow(schema.books, id, u));
-    return c.json({ ok: true });
-  });
-  app.post("/v1/books/:id/logs", async c => {
-    const r = await body(c, readingLogInput);
-    const bookId = c.req.param("id");
-    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
-      const b = x.state.books.find(b => b.id === bookId);
-      if (!b) throw new HTTPException(404, { message: "Livro não encontrado" });
-      const total = r.total ?? b.total;
-      const to = Math.min(total, r.to);
-      const capped = x.capped("book");
-      await x.db.update(schema.books).set({ current: to, total }).where(ownRow(schema.books, bookId, x.userId));
-      const id = newId();
-      await x.db.insert(schema.readingLogs).values({ id, userId: x.userId, bookId, ts: x.now, from: b.current, to });
-      const cat = x.content.books.find(cb => cb.id === b.catalogId);
-      if (!capped) await x.grant("leitura", "Leitura: " + b.title, "book", bookId, cat?.skills ?? ["autonomia"]);
-      return id;
-    }));
-  });
-  app.post("/v1/books/:id/notes", async c => {
-    const n = await body(c, noteInput);
-    const bookId = c.req.param("id");
-    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
-      if (!x.state.books.some(b => b.id === bookId)) throw new HTTPException(404, { message: "Livro não encontrado" });
-      const id = newId();
-      const capped = x.capped("note");
-      await x.db.insert(schema.readingNotes).values({ ...n, id, userId: x.userId, bookId, ts: x.now });
-      if (!capped) await x.grant("reflexao", n.kind === "reflexao" ? "Reflexão sobre leitura" : "Anotação de leitura", "note", bookId, ["autonomia", "estima"]);
-      return id;
-    }));
-  });
 }

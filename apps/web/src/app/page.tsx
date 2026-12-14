@@ -10,6 +10,7 @@ import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
 import { NewExperiment } from "@/components/lab";
 import { MindPlayer } from "@/components/mind";
+import { unlockSound } from "@/lib/voice";
 import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
 import { MentorSprite } from "@/components/pixel";
@@ -34,7 +35,7 @@ function useOpenStep() {
     const boss = step.kind === "boss" ? state.rpg.bosses.find(b => b.id === step.id) : null;
     if (planned) sheet(<NewExperiment existing={planned} />);
     else if (boss && step.step != null) sheet(<StepSheet boss={boss} index={step.step} />);
-    else if (step.kind === "mind") sheet(<MindPlayer id={step.id} mins={5} />);
+    else if (step.kind === "mind") { unlockSound(); sheet(<MindPlayer id={step.id} mins={5} />); }
     else sheet(<ActivitySheet id={step.id} />);
   };
 }
@@ -131,7 +132,7 @@ function Today() {
     track(`hoje:item:${x.kind}`);
     if (x.kind === "npc") sheet(<NpcTalk talk={x.talk} />);
     else if (x.kind === "mission" && x.step) openStep(x.step);
-    else if (x.kind === "mind") sheet(<MindPlayer id={x.id} mins={5} />);
+    else if (x.kind === "mind") { unlockSound(); sheet(<MindPlayer id={x.id} mins={5} />); }
     else if (x.kind === "idea") sheet(x.idea === "stoic" ? <StoicSheet id={x.id} /> : <LessonSheet id={x.id} />);
   };
   const btnLabel = (x: Row) => x.kind === "npc" ? "Falar" : x.kind === "mission" && x.step ? stepLabel(x.step) : x.kind === "mind" ? "Praticar" : "Ler";
@@ -210,7 +211,7 @@ function Comeback({ onFull }: { onFull: () => void }) {
       <p className="xs mut">Recomeço</p>
       <h2>Que bom te ver por aqui.</h2>
       <p className="mut">Não tem nada para pôr em dia. Hoje vale começar pequeno: uma pausa de 2 minutos já conta como dia de prática.</p>
-      {mind && <button className="btn pri big" onClick={() => { track("recomeco:pausa"); sheet(<MindPlayer id={mind} mins={2} />); }}><Icon n="wave" />Pausa de 2 minutos</button>}
+      {mind && <button className="btn pri big" onClick={() => { track("recomeco:pausa"); unlockSound(); sheet(<MindPlayer id={mind} mins={2} />); }}><Icon n="wave" />Pausa de 2 minutos</button>}
       {short && <button className="link sm" style={{ alignSelf: "flex-start", textAlign: "left" }} onClick={() => { track("recomeco:tarefa"); sheet(<ActivitySheet id={short.id} />); }}><Icon n="target" /> Prefiro uma tarefa curta: {short.name} ({short.dur} min)</button>}
       <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={() => { track("recomeco:meta-completa"); onFull(); }}>Ver a meta completa de hoje</button>
       <p className="xs dim">Pausas fazem parte. Tudo o que você já fez continua aqui.</p>

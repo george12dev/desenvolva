@@ -9,6 +9,7 @@ import { TabPanel } from "@/components/tabs";
 import { PracticeNav } from "@/components/practice-nav";
 import { ActCard, ActivitySheet, InventorySheet, JournalSheet, LessonSheet } from "@/components/sheets";
 import { MindPlayer } from "@/components/mind";
+import { unlockSound } from "@/lib/voice";
 import { ago, DIFF, Empty, Icon, PageHead, SkillIcon, startOfDay } from "@/components/ui";
 
 const TABS = ["missoes", "mindfulness", "autoestima"] as const;
@@ -82,7 +83,7 @@ function Mind() {
       <div className="grid2">{content.practices.map(m => (
         <div key={m.id} className="card mcard">
           <div className="row" style={{ alignItems: "flex-start" }}><SkillIcon skill={SK[m.skills[0]]} /><div style={{ flex: 1 }}><h3>{m.name}</h3><p className="mut sm" style={{ marginTop: 4 }}>{m.goal}</p></div></div>
-          <div className="row wrap">{[2, 5, 10].map(d => <button key={d} className={`btn ${d === 5 ? "blue" : ""} sm`} onClick={() => sheet(<MindPlayer id={m.id} mins={d} />)}><Icon n="play" />{d} min</button>)}</div>
+          <div className="row wrap">{[2, 5, 10].map(d => <button key={d} className={`btn ${d === 5 ? "blue" : ""} sm`} onClick={() => { unlockSound(); sheet(<MindPlayer id={m.id} mins={d} />); }}><Icon n="play" />{d} min</button>)}</div>
         </div>
       ))}</div>
       <p className="sm mut" style={{ marginTop: 16 }}>{state.mindfulness.length} práticas registradas, {wk} nos últimos 7 dias. {content.lessons.some(l => l.id === "l7") && <button className="link" onClick={() => sheet(<LessonSheet id="l7" />)}>Por que não é sobre relaxar?</button>}</p>

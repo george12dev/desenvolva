@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { AREAS, KIT_MOMENTS, KIT_SITUATIONS, MONSTER_BY_ID, SKILL_BY_ID, skillUses, type RpgSkill } from "@desenvolva/shared";
 import { useApp } from "./app-context";
 import { MindPlayer } from "./mind";
+import { unlockSound } from "@/lib/voice";
 import { ThoughtSheet } from "./bestiary";
 import { ActivitySheet, InventorySheet, JournalSheet, StoicSheet } from "./sheets";
 import { MonsterSprite, ScrollIcon } from "./pixel";
@@ -22,7 +23,7 @@ export function practiceAction(sk: RpgSkill, open: (node: React.ReactNode) => vo
   const p = sk.practice;
   switch (p.kind) {
     case "activity": return () => open(<ActivitySheet id={p.id!} />);
-    case "mind": return () => open(<MindPlayer id={p.id!} mins={5} />);
+    case "mind": return () => { unlockSound(); open(<MindPlayer id={p.id!} mins={5} />); };
     case "stoic": return () => open(<StoicSheet id={p.id!} />);
     case "inventory": return () => open(<InventorySheet />);
     case "journal": return () => open(<JournalSheet />);
@@ -39,8 +40,8 @@ function Quick() {
     <section className="card hardmoment" aria-labelledby="kit-agora-t">
       <div className="hd"><h3 id="kit-agora-t" style={{ fontSize: 16 }}>Agora, num toque</h3><span className="chip">sem escolher nada</span></div>
       <div className="quick">
-        <button className="btn" onClick={() => sheet(<MindPlayer id="m1" mins={3} />)}><Icon n="wave" />Respirar</button>
-        <button className="btn" onClick={() => sheet(<MindPlayer id="m3" mins={3} />)}><Icon n="compass" />Sons ao redor</button>
+        <button className="btn" onClick={() => { unlockSound(); sheet(<MindPlayer id="m1" mins={3} />); }}><Icon n="wave" />Respirar</button>
+        <button className="btn" onClick={() => { unlockSound(); sheet(<MindPlayer id="m3" mins={3} />); }}><Icon n="compass" />Sons ao redor</button>
         <button className="btn" onClick={() => sheet(<ThoughtSheet />)}><Icon n="eye" />Um pensamento apareceu</button>
       </div>
     </section>

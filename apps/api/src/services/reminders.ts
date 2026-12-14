@@ -1,8 +1,10 @@
 /* Lembretes gentis da Meta de hoje: até dois por dia, nos horários e dias escolhidos.
    Não chegam se a meta de hoje já foi feita ou se a pessoa escolheu "parar por hoje".
-   O texto diz o que falta, sem culpa nem pressa. Rodado por um cron a cada 15 minutos. */
+   O texto diz o que falta, sem culpa nem pressa. Rodado por um cron a cada 15 minutos.
+   No último horário do dia, com a meta feita e nada novo no Inventário de Valor, chega a pergunta
+   "Uma qualidade sua" (docs/specs/qualidade-do-dia.md). */
 import { and, eq, lt, sql } from "drizzle-orm";
-import { dayKey, dayPlan, type DayItem } from "@desenvolva/shared";
+import { dayKey, dayPlan, qualityAnsweredToday, qualityOfDay, qualityReminder, type DayItem, type UserState } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
 import { getContent, loadState } from "./game";
 import { pushToUser, vapidKeys, type PushEnv } from "./push";
@@ -66,6 +68,18 @@ export function reminderText(items: DayItem[], seed: number): { title: string; b
   };
 }
 
+/** Último horário configurado do dia (o 2, se existir). */
+export const lastSlot = (r: Pick<R, "time2">) => (r.time2 ? 2 : 1);
+
+/** O que mandar agora: a Meta de hoje; se ela está feita e este é o último horário, a pergunta da qualidade
+    (só se ainda não tem nada novo no Inventário de Valor hoje). null = não incomoda. */
+export function pickReminder(items: DayItem[], state: Pick<UserState, "inventory" | "profile">, slots: number[], r: Pick<R, "time2">, now: Date, seed: number): { title: string; body: string } | null {
+  const meta = reminderText(items, seed);
+  if (meta) return meta;
+  if (!slots.includes(lastSlot(r)) || qualityAnsweredToday(state, now.getTime())) return null;
+  return qualityReminder(qualityOfDay(now.getTime(), state.profile.timezone));
+}
+
 /** Quantos usuários são atendidos ao mesmo tempo. Sem fila externa: lotes em paralelo dentro do próprio cron. */
 export const REMINDER_BATCH = 8;
 
@@ -90,8 +104,8 @@ export async function sendDueReminders(db: Db, env: PushEnv, now = new Date(), b
       // marca antes de enviar: se o envio falhar no meio, não repete no próximo ciclo
       await db.update(schema.profiles).set({ reminderSent: markSent(today, [...sentSlots(p.sent, today), ...p.slots]) }).where(eq(schema.profiles.id, p.id));
       const state = await loadState(db, p.id);
-      const text = reminderText(dayPlan(state, content, now.getTime()), Number(today.slice(-2)) + p.slots[0] + p.id.charCodeAt(0));
-      if (!text) return 0; // a meta de hoje já foi feita: não incomoda
+      const text = pickReminder(dayPlan(state, content, now.getTime()), state, p.slots, p.reminder, now, Number(today.slice(-2)) + p.slots[0] + p.id.charCodeAt(0));
+      if (!text) return 0; // a meta de hoje já foi feita (e a qualidade também, ou não é o último horário): não incomoda
       return pushToUser(db, env, p.id, { ...text, url: "/", tag: "lembrete" });
     }));
     for (const r of results) {

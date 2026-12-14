@@ -9,7 +9,7 @@ import { createApp } from "../src/app";
 import * as schema from "../src/db/schema";
 import type { Db } from "../src/db";
 import { invalidateContent } from "../src/services/game";
-import { dueSlots, isDue, localClock, markSent, reminderText, sentSlots } from "../src/services/reminders";
+import { dueSlots, isDue, localClock, markSent, pickReminder, reminderText, sentSlots } from "../src/services/reminders";
 import { resetVapidCache } from "../src/services/push";
 
 const U = "33333333-3333-4333-8333-333333333333";
@@ -114,6 +114,19 @@ describe("lembretes", () => {
     expect(reminderText(items.map(x => ({ ...x, done: true })), 0)).toBeNull();
     for (let s = 0; s < 6; s++) for (const t of [reminderText(items, s)!, t1]) expect(`${t.title} ${t.body}`).not.toMatch(/precisa|deve|esqueceu|atrasad|perdeu|!/i);
   });
+  it("meta feita: no último horário pergunta uma qualidade, se ainda não tem nada no Inventário hoje", () => {
+    const now = new Date(Date.UTC(2026, 11, 9, 23)); // 20h em São Paulo
+    const open = [{ kind: "mission" as const, id: "a", title: "Cumprimentar alguém", done: false }];
+    const done = open.map(x => ({ ...x, done: true }));
+    const s = (inv: { ts: number }[]) => ({ profile: { timezone: "America/Sao_Paulo" }, inventory: inv.map((x, i) => ({ id: String(i), category: "qualidades", text: "x", ...x })) }) as never;
+    const one = { time2: "" }, two = { time2: "20:00" };
+    expect(pickReminder(open, s([]), [1], one, now, 0)!.title).toBe("Meta de hoje"); // meta aberta: nada muda
+    expect(pickReminder(done, s([]), [1], one, now, 0)!.title).toBe("Uma qualidade sua");
+    expect(pickReminder(done, s([]), [1], two, now, 0)).toBeNull(); // não é o último horário
+    expect(pickReminder(done, s([]), [2], two, now, 0)!.title).toBe("Uma qualidade sua");
+    expect(pickReminder(done, s([{ ts: now.getTime() - 3600e3 }]), [1], one, now, 0)).toBeNull(); // já respondeu hoje
+    expect(pickReminder(done, s([{ ts: now.getTime() - 864e5 }]), [1], one, now, 0)!.title).toBe("Uma qualidade sua");
+  });
 });
 
 describe("envio de push", () => {
@@ -161,7 +174,7 @@ describe("envio de push", () => {
     const { restToday } = await import("../src/services/reminders");
     await restToday(db, U4, day2);
     expect((await sendDueReminders(db, env, day2)).sent).toBe(0);
-    // meta de hoje toda feita: não manda
+    // meta de hoje toda feita
     const day3 = new Date("2026-12-23T22:10:00Z");
     const { dayPlan } = await import("@desenvolva/shared");
     const { getContent, loadState } = await import("../src/services/game");
@@ -174,6 +187,11 @@ describe("envio de push", () => {
     }
     const after = dayPlan(await loadState(db, U4), await getContent(db), day3.getTime());
     expect(after.every(i => i.done)).toBe(true);
+    // meta feita, nada no Inventário hoje: no último horário chega "Uma qualidade sua"
+    expect((await sendDueReminders(db, env, day3)).sent).toBe(1);
+    // com a qualidade respondida também: não manda
+    await db.insert(schema.inventory).values({ id: "inv-q", userId: U4, ts: at, category: "qualidades", text: "Paciência" });
+    await db.update(schema.profiles).set({ reminderSent: "" }).where(eq(schema.profiles.id, U4));
     expect((await sendDueReminders(db, env, day3)).sent).toBe(0);
     // várias pessoas no mesmo horário: lotes em paralelo (aqui de 2) atendem todas, uma vez só
     const many = Array.from({ length: 5 }, (_, i) => `55555555-5555-4555-8555-00000000000${i}`);

@@ -129,10 +129,30 @@ export function TrailsCard() {
   const active = activeTrail(state, TRAILS);
   return (
     <section id="trilhas" aria-labelledby="trilhas-t" style={{ marginBottom: 18 }}>
-      <h2 id="trilhas-t" className="sec-t" style={{ margin: "0 0 8px" }}>Trilhas</h2>
+      {/* a página já se chama Trilhas: o título da seção fica só para leitores de tela */}
+      <h2 id="trilhas-t" className="sr-only">Trilhas</h2>
       {active ? <ActiveTrail t={active} /> : <p className="mut sm" style={{ marginBottom: 8 }}>Um caminho com começo, meio e fim para um objetivo real: entender, treinar em casa e levar para a vida. Uma de cada vez, no seu ritmo.</p>}
       {active && TRAILS.length > 1 && <p className="xs mut" style={{ margin: "12px 0 6px" }}>Outras trilhas (começar uma pausa a atual, sem perder nada)</p>}
       <TrailList active={active} />
     </section>
+  );
+}
+
+/** "Sua trilha" no Hoje (docs/specs/trilhas-a-vista.md): o passo atual da trilha ativa, com um botão.
+    Aparece quando a trilha ainda não está na Meta de hoje (ex.: começou hoje). */
+export function TodayTrail({ t }: { t: Trail }) {
+  const { state } = useApp();
+  const st = trailStatus(state, t, progressOf(state, t));
+  const cur = trailSteps(t)[st.step];
+  if (!cur) return null;
+  return (
+    <div className="card flat" data-testid="today-trail" data-trail={t.id} style={{ marginTop: 14 }}>
+      <div className="row between"><p className="xs mut"><Icon n="compass" /> Sua trilha · {t.name}</p><span className="chip">{st.step} de {st.total}</span></div>
+      <div className="row" style={{ alignItems: "center", marginTop: 6 }}>
+        <div style={{ flex: 1, minWidth: 0 }}><b>{cur.title}</b><p className="sm mut">{cur.text}{st.need > 1 ? ` (${st.have} de ${st.need})` : ""}</p></div>
+        <StepButton t={t} index={st.step} />
+      </div>
+      <a className="link sm" href="/mapa/#trilhas" style={{ alignSelf: "flex-start" }}>Ver a trilha</a>
+    </div>
   );
 }

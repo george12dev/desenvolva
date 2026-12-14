@@ -50,3 +50,39 @@ test("teste de hábito com data marcada para amanhã", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Registrar o resultado do experimento")).toHaveCount(0);
 });
+
+/* docs/specs/lembrar-das-provas.md: ao testar de novo a mesma situação, aparece o que você imaginou e o que aconteceu. */
+test("testar de novo mostra o que você já descobriu nessa situação", async ({ page }) => {
+  await enter(page);
+  await page.goto("/laboratorio/");
+  await page.getByTestId("lab-new").getByRole("button", { name: "Testar um hábito" }).click();
+  const d = page.getByTestId("habit-test");
+  await d.getByLabel("Onde").fill("Ônibus lotado");
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByRole("button", { name: "Ficar no celular" }).click();
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await expect(d.getByTestId("past-proof")).toHaveCount(0); // primeira vez: nada para lembrar
+  await d.getByLabel("O que você acha que vai acontecer").fill("Vão achar estranho eu sem o celular");
+  await d.getByRole("button", { name: /Já fiz, registrar/ }).click();
+  await d.getByRole("button", { name: "Não aconteceu" }).click();
+  await d.getByLabel("O que você leva disso?").fill("Ninguém ligou.");
+  await d.getByRole("button", { name: "Concluir teste" }).click();
+  await expect(page.getByText(/virou um cartão no seu Kit/)).toBeVisible();
+  const none = page.getByRole("button", { name: "Nenhum", exact: true });
+  if (await none.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await none.click();
+  await page.keyboard.press("Escape");
+
+  await page.reload();
+  await page.getByRole("button", { name: /Ônibus lotado/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Testar de novo" }).click();
+  const again = page.getByTestId("habit-test");
+  await expect(again.getByLabel("Onde")).toHaveValue("Ônibus lotado");
+  await again.getByRole("button", { name: "Continuar" }).click();
+  await again.getByRole("button", { name: "Ficar no celular" }).click();
+  await again.getByRole("button", { name: "Continuar" }).click();
+  const proof = again.getByTestId("past-proof");
+  await expect(proof).toContainText("Você já testou isso");
+  await expect(proof).toContainText("Vão achar estranho eu sem o celular");
+  await expect(proof).toContainText("Não aconteceu");
+  await expect(proof).toContainText("Ninguém ligou.");
+});

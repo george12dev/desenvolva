@@ -16,7 +16,7 @@ test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   await expect(page.getByTestId("next-why")).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
-  await expect(nav).toHaveText(["Hoje", /Mapa/, "Praticar", "Personagem"]);
+  await expect(nav).toHaveText(["Hoje", "Trilhas", "Praticar", "Personagem"]);
   // sem barra de janelas por cima das páginas: um caminho para cada coisa
   await expect(page.getByRole("navigation", { name: "Janelas do personagem" })).toHaveCount(0);
   await expect(page.getByText("Atividades recentes")).toBeHidden();
@@ -298,7 +298,7 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; trilhas
   await expect(page.getByRole("heading", { name: "Escolha de classe" })).toBeVisible();
 });
 
-test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Mapa na barra", async ({ page }) => {
+test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Trilhas na barra", async ({ page }) => {
   await enter(page);
   await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
@@ -320,7 +320,7 @@ test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Mapa na ba
   await expect(page.getByTestId("pocket-kit")).toBeVisible();
   await page.getByRole("tab", { name: "Bestiário" }).click();
   await expect(page.getByRole("button", { name: "Registrar um pensamento" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Mapa/ }).click();
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Trilhas/ }).click();
   await expect(page.getByRole("heading", { name: "Mentores" })).toBeVisible();
   await page.goto("/jornada/?tab=ficha&win=equipamento"); // endereço antigo de Equipar: vai para o Personagem
   await expect(page).toHaveURL(/\/jornada\/$/);
@@ -358,7 +358,7 @@ test("guia pelos NPCs: a meta de hoje traz a Nina, ela oferece a missão e o di�
   // aceitar já conta na meta de hoje; a tarefa seguinte aparece como extra, sem cobrança
   await expect(item).toHaveClass(/done/);
   await expect(page.getByTestId("guide-pointer")).toContainText("Tarefa de Instrutora Nina: ");
-  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Mapa/ }).click();
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Trilhas/ }).click();
   await expect(page.getByTestId("guide-card")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Suas missões" })).toBeVisible();
   await expect(page.locator(".quest", { hasText: "Instrutora Nina" })).toBeVisible();

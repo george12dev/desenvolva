@@ -30,4 +30,5 @@ export * from "./area-progress";
 export * from "./trails";
 export { TRAILS } from "./trilhas";
 export * from "./pocket-cards";
+export * from "./proofs";
 export * from "./quality";

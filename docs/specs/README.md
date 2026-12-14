@@ -34,6 +34,8 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Uma qualidade sua, todo dia](qualidade-do-dia.md) | feita |
 | [Kit: "O que está acontecendo agora?"](kit-o-que-acontece.md) | feita |
 | [Perguntas simples nos experimentos](perguntas-simples-experimento.md) | feita |
+| [Lembrar das provas na hora de tentar de novo](lembrar-das-provas.md) | feita |
+| [Trilhas e ações à vista](trilhas-a-vista.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

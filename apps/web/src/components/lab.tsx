@@ -1,7 +1,7 @@
 "use client";
 /* Laboratório de experimentos: teste curto de hábito (4 passos), assistente em 10 etapas e detalhe do experimento. */
 import { useState } from "react";
-import { dayKey, FEAR_OPTIONS, habitTry, isHabitTest, type Experiment, type Happened } from "@desenvolva/shared";
+import { dayKey, FEAR_OPTIONS, habitTry, isHabitTest, pastProof, triedSituations, type Experiment, type Happened } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, DIFF, Icon } from "./ui";
@@ -22,6 +22,30 @@ const STEPS = [
 
 export const HAPPENED: Record<string, string> = { nao: "Não aconteceu", parcial: "Aconteceu em parte", sim: "Aconteceu", incerto: "Não sei dizer" };
 const QUICK = ["Caminhar no shopping", "Comer em restaurante", "Ir a um show", "Conversa no trabalho", "Fila do mercado", "Academia"];
+
+/** Opções prontas de situação: as 2 últimas que você já testou primeiro, no máximo 6. */
+function useQuick() {
+  const { state } = useApp();
+  const mine = triedSituations(state.experiments, 2);
+  return [...mine, ...QUICK.filter(q => !mine.some(m => m.toLowerCase() === q.toLowerCase()))].slice(0, 6);
+}
+
+/** "Você já testou isso": o que imaginou e o que aconteceu da última vez na mesma situação (docs/specs/lembrar-das-provas.md). */
+function Proof({ situation }: { situation: string }) {
+  const { state } = useApp();
+  const p = pastProof(state.experiments, situation);
+  if (!p) return null;
+  const e = p.last;
+  return (
+    <div className="card flat" data-testid="past-proof" style={{ marginBottom: 12 }}>
+      <p className="xs mut"><Icon n="flask" /> Você já testou isso {ago(e.doneTs!)}</p>
+      <p className="sm" style={{ marginTop: 6 }}><span className="mut">Você imaginou:</span> {e.prediction}</p>
+      <p className="sm"><span className="mut">Aconteceu?</span> {HAPPENED[e.happened]}{e.facts ? `. ${e.facts}` : ""}</p>
+      {e.learning && <p className="sm"><span className="mut">Você levou:</span> “{e.learning}”</p>}
+      {p.n > 1 && <p className="xs mut" style={{ marginTop: 6 }}>Nas {p.n} vezes, o que você temia aconteceu por inteiro em {p.full}.</p>}
+    </div>
+  );
+}
 
 /** "16/12" a partir de "2026-12-16". */
 export const shortDay = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
@@ -55,11 +79,12 @@ function Fears({ value, onPick }: { value: string; onPick: (v: string) => void }
 
 type W = Omit<Experiment, "id" | "ts" | "status" | "doneTs" | "beliefBefore" | "beliefAfter"> & { beliefBefore: number; beliefAfter: number };
 
-export function NewExperiment({ existing }: { existing?: Experiment }) {
+export function NewExperiment({ existing, situation }: { existing?: Experiment; situation?: string }) {
   const { content, reward, closeSheet } = useApp();
+  const quick = useQuick();
   const [step, setStep] = useState(existing ? 6 : 0);
   const [w, setW] = useState<W>(() => ({
-    situation: existing?.situation ?? "", prediction: existing?.prediction ?? "", beliefBefore: existing?.beliefBefore ?? 60,
+    situation: existing?.situation ?? situation ?? "", prediction: existing?.prediction ?? "", beliefBefore: existing?.beliefBefore ?? 60,
     useBelief: existing?.useBelief ?? true, safety: existing?.safety ?? [], tryBehavior: existing?.tryBehavior ?? "", plan: existing?.plan ?? "",
     diff: existing?.diff ?? 1, facts: "", interp: "", learning: "", happened: "", beliefAfter: 50, safetyDropped: false, planDay: existing?.planDay ?? null
   }));
@@ -89,9 +114,10 @@ export function NewExperiment({ existing }: { existing?: Experiment }) {
 
       {step === 0 && <>
         <input type="text" value={w.situation} onChange={e => set("situation", e.target.value)} placeholder="Ex.: caminhar no shopping" aria-label="Situação" autoFocus />
-        <div className="chips" style={{ marginTop: 10 }}>{QUICK.map(x => <button key={x} type="button" className="chip" onClick={() => set("situation", x)}>{x}</button>)}</div>
+        <div className="chips" style={{ marginTop: 10 }}>{quick.map(x => <button key={x} type="button" className="chip" onClick={() => set("situation", x)}>{x}</button>)}</div>
       </>}
       {step === 1 && <>
+        <Proof situation={w.situation} />
         <textarea value={w.prediction} onChange={e => set("prediction", e.target.value)} placeholder="Ex.: as pessoas vão perceber que estou nervoso." aria-label="O que você tem medo que aconteça" autoFocus />
         <Fears value={w.prediction} onPick={v => set("prediction", v)} />
       </>}
@@ -160,10 +186,11 @@ const HSTEPS = [
 ];
 
 /** Teste curto de hábito de proteção (spec docs/specs/dentro-fora-habito-cartao.md). Grava um experimento comum. */
-export function HabitTest({ existing }: { existing?: Experiment }) {
+export function HabitTest({ existing, situation: again }: { existing?: Experiment; situation?: string }) {
   const { content, reward, closeSheet } = useApp();
+  const quick = useQuick();
   const [step, setStep] = useState(existing ? 3 : 0);
-  const [situation, setSituation] = useState(existing?.situation ?? "");
+  const [situation, setSituation] = useState(existing?.situation ?? again ?? "");
   const [habit, setHabit] = useState(existing?.safety[0] ?? "");
   const [custom, setCustom] = useState("");
   const [prediction, setPrediction] = useState(existing?.prediction ?? "");
@@ -195,7 +222,7 @@ export function HabitTest({ existing }: { existing?: Experiment }) {
 
       {step === 0 && <>
         <input type="text" value={situation} onChange={e => setSituation(e.target.value)} placeholder="Ex.: fila do mercado" aria-label="Onde" autoFocus />
-        <div className="chips" style={{ marginTop: 10 }}>{QUICK.map(x => <button key={x} type="button" className="chip" onClick={() => setSituation(x)}>{x}</button>)}</div>
+        <div className="chips" style={{ marginTop: 10 }}>{quick.map(x => <button key={x} type="button" className="chip" onClick={() => setSituation(x)}>{x}</button>)}</div>
       </>}
       {step === 1 && <>
         <div className="chips">{habits.map(x => <button key={x} type="button" className={`chip ${habit === x ? "sel" : ""}`} aria-pressed={habit === x} onClick={() => setHabit(x)}>{x}</button>)}</div>
@@ -205,6 +232,7 @@ export function HabitTest({ existing }: { existing?: Experiment }) {
         </div>
       </>}
       {step === 2 && <>
+        <Proof situation={situation} />
         <div className="card flat" style={{ marginBottom: 10 }}><p className="xs mut">Você vai largar de propósito</p><p style={{ marginTop: 4 }}>{habit}, em: {situation}</p></div>
         <textarea value={prediction} onChange={e => setPrediction(e.target.value)} placeholder="Ex.: alguém vai comentar que estou parado sem fazer nada." aria-label="O que você acha que vai acontecer" autoFocus />
         <Fears value={prediction} onPick={setPrediction} />
@@ -254,6 +282,7 @@ export function ExperimentSheet({ id }: { id: string }) {
       </div>
       <div className="row wrap" style={{ marginTop: 18 }}>
         {e.status === "planejado" && <button className="btn pri" onClick={() => sheet(isHabitTest(e) ? <HabitTest existing={e} /> : <NewExperiment existing={e} />)}>Registrar resultado</button>}
+        {e.status === "concluido" && <button className="btn" onClick={() => sheet(isHabitTest(e) ? <HabitTest situation={e.situation} /> : <NewExperiment situation={e.situation} />)}><Icon n="flask" />Testar de novo</button>}
         <button className="btn ghost sm" onClick={del}><Icon n="trash" />Apagar registro</button>
       </div>
     </>

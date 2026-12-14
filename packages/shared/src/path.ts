@@ -18,6 +18,7 @@ const n = (o: object | undefined) => Object.keys(o ?? {}).length;
 
 export const PATH: PathStep[] = [
   { id: "missao", title: "Fazer uma missão", text: "O coração do app: uma prática curta no mundo real. Comece pela meta de hoje.", href: "/treinar/?tab=missoes", done: s => s.completions.length > 0 },
+  { id: "trilha", title: "Começar uma trilha", text: "Um caminho guiado para um objetivo real, um passo de cada vez. Fica na aba Trilhas.", href: "/mapa/#trilhas", done: s => n(s.trails) > 0 },
   { id: "mindful", title: "Fazer uma pausa de atenção plena", text: "Cinco minutos para treinar para onde vai a atenção.", href: "/treinar/?tab=mindfulness", done: s => s.mindfulness.length > 0 },
   { id: "ler", title: "Ler uma ideia ou conceito", text: "Textos curtos que explicam o porquê das práticas.", href: "/biblioteca/", done: s => n(s.reads) > 0 },
   { id: "estima", title: "Escrever no diário de autoestima", text: "Anotar algo que você fez ou valoriza, sem julgamento.", href: "/treinar/?tab=autoestima", done: s => s.journal.length + s.inventory.length > 0 },

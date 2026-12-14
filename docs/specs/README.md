@@ -31,6 +31,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Trilhas guiadas](trilhas.md) | feita (motor + 6 trilhas) |
 | [Atenção dentro e fora, teste de hábito e cartões](dentro-fora-habito-cartao.md) | feita |
 | [Voz guiada com a Aoede (Google)](voz-aoede.md) | feita |
+| [Uma qualidade sua, todo dia](qualidade-do-dia.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

@@ -37,8 +37,10 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Lembrar das provas na hora de tentar de novo](lembrar-das-provas.md) | feita |
 | [Trilhas e ações à vista](trilhas-a-vista.md) | feita |
 | [Como estou agora (medidor do dia)](como-estou-agora.md) | feita |
+| [Sem livros e sem o botão Ler](sem-livros.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).
 - Revisão semanal de 1 minuto.
 - Ranking, social, streaks e novos sistemas de RPG.
+- Livros e registro de leitura (removidos em [sem-livros.md](sem-livros.md)).

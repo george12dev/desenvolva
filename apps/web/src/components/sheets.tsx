@@ -136,7 +136,7 @@ export function RegionSheet({ id }: { id: string }) {
       <div className="list">
         {acts.map(a => <button key={a.id} className="li" onClick={() => sheet(<ActivitySheet id={a.id} />)}><SkillIcon skill={SK[a.skills[0]]} size={36} /><div className="tx"><b>{a.name}</b><span>{a.dur} min · {DIFF[a.diff]}</span></div><Icon n="arrow" /></button>)}
         {id === "floresta" && <button className="li" onClick={() => go("/treinar/?tab=mindfulness")}><span className="ic"><Icon n="wave" /></span><div className="tx"><b>Práticas de mindfulness</b></div><Icon n="arrow" /></button>}
-        {id === "templo" && <button className="li" onClick={() => go("/biblioteca/?tab=estoicismo")}><span className="ic"><Icon n="book" /></span><div className="tx"><b>Biblioteca estoica</b></div><Icon n="arrow" /></button>}
+        {id === "templo" && content.stoic.slice(0, 3).map(x => <button key={x.id} className="li" onClick={() => sheet(<StoicSheet id={x.id} />)}><span className="ic"><Icon n="book" /></span><div className="tx"><b>{x.concept}</b><span>{x.author}</span></div><Icon n="arrow" /></button>)}
         {id === "montanhas" && <button className="li" onClick={() => sheet(<NewExperiment />)}><span className="ic"><Icon n="flask" /></span><div className="tx"><b>Novo experimento</b></div><Icon n="arrow" /></button>}
       </div>
       <p className="xs dim" style={{ marginTop: 12 }}>Regiões são etapas narrativas. Você pode praticar qualquer coisa, em qualquer ordem.</p>
@@ -232,75 +232,6 @@ export function InventorySheet({ cat }: { cat?: string }) {
         <label className="f">Categoria<select value={c} onChange={e => setC(e.target.value)}>{content.inventoryCats.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
         <label className="f">O que você quer registrar<input type="text" name="text" required maxLength={160} placeholder={content.inventoryCats.find(x => x.id === c)?.hint} /></label>
         <button className="btn pri full" type="submit">Adicionar ao inventário</button>
-      </form>
-    </>
-  );
-}
-
-/* ---------- livros ---------- */
-const KINDS = { nota: "Anotação", conceito: "Conceito favorito", reflexao: "Reflexão na vida real" } as const;
-export function BookSheet({ id }: { id: string }) {
-  const { state, content, ACT, reward, run, closeSheet, sheet } = useApp();
-  const b = state.books.find(x => x.id === id);
-  if (!b) return <p>Livro não encontrado.</p>;
-  const cb = content.books.find(x => x.id === b.catalogId);
-  const notes = state.readingNotes.filter(n => n.bookId === id).sort((a, c) => c.ts - a.ts);
-  const logs = state.readingLogs.filter(r => r.bookId === id).sort((a, c) => c.ts - a.ts).slice(0, 4);
-  const logSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const f = new FormData(e.currentTarget);
-    const total = Number(f.get("total")) || undefined;
-    const r = await reward(act(`/books/${id}/logs`, { to: Number(f.get("to")), total }), "Leitura registrada.");
-    if (r) sheet(<BookSheet id={id} />);
-  };
-  const noteSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const form = e.currentTarget; const f = new FormData(form);
-    const text = String(f.get("text") || "").trim(); if (!text) return;
-    const r = await reward(act(`/books/${id}/notes`, { kind: f.get("kind"), text, activityId: f.get("act") || null }), "Anotação salva.");
-    if (r) sheet(<BookSheet id={id} />);
-  };
-  return (
-    <>
-      <p className="xs mut">{b.author}</p><h2>{b.title}</h2>
-      {cb && <p className="mut sm" style={{ marginTop: 8 }}>{cb.summary}</p>}
-      <div style={{ margin: "14px 0 6px" }}><Bar pct={b.total ? (b.current / b.total) * 100 : 0} /></div>
-      <p className="xs mut">{b.current} de {b.total} {b.unit}</p>
-      <form className="row wrap" onSubmit={logSubmit} style={{ marginTop: 12, alignItems: "flex-end" }}>
-        <label className="f" style={{ flex: 1, minWidth: 140 }}>Li até ({b.unit})<input type="number" name="to" min={0} defaultValue={b.current} required /></label>
-        <label className="f" style={{ width: 110 }}>Total<input type="number" name="total" min={1} defaultValue={b.total} /></label>
-        <button className="btn pri" type="submit">Registrar</button>
-      </form>
-      {logs.length > 0 && <p className="xs dim" style={{ marginTop: 8 }}>{logs.map(l => `${ago(l.ts)}: ${l.from} → ${l.to}`).join(" · ")}</p>}
-      <h3 style={{ margin: "20px 0 8px" }}>Anotações</h3>
-      <form className="stack" onSubmit={noteSubmit}>
-        <div className="row wrap">
-          <select name="kind" style={{ flex: 1, minWidth: 160 }} aria-label="Tipo de anotação">{Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-          <select name="act" style={{ flex: 1, minWidth: 160 }} aria-label="Atividade relacionada"><option value="">Sem atividade relacionada</option>{content.activities.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-        </div>
-        <textarea name="text" required placeholder="Com suas palavras: uma ideia, um conceito ou como isso aparece na sua vida." aria-label="Anotação" />
-        <button className="btn blue" type="submit">Salvar anotação</button>
-      </form>
-      <div className="list" style={{ marginTop: 10 }}>
-        {notes.length ? notes.map(n => <div key={n.id} className="li" style={{ alignItems: "flex-start" }}><span className="ic"><Icon n={n.kind === "conceito" ? "star" : "pen"} /></span><div className="tx"><b style={{ fontWeight: 400, whiteSpace: "normal" }}>{n.text}</b><span>{KINDS[n.kind]} · {ago(n.ts)}{n.activityId && ACT[n.activityId] ? " · " + ACT[n.activityId].name : ""}</span></div></div>) : <p className="dim sm">Nenhuma anotação ainda.</p>}
-      </div>
-      {!b.catalogId && <button className="btn ghost sm" style={{ marginTop: 14 }} onClick={() => run(api(`/books/${id}`, { method: "DELETE" }), "Livro removido.").then(closeSheet)}><Icon n="trash" />Remover livro</button>}
-    </>
-  );
-}
-
-export function AddBookSheet() {
-  const { run, closeSheet } = useApp();
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const f = new FormData(e.currentTarget);
-    if (await run(api("/books", { method: "POST", body: { title: f.get("title"), author: f.get("author") || "", unit: f.get("unit"), total: Number(f.get("total")) } }), "Livro adicionado.")) closeSheet();
-  };
-  return (
-    <>
-      <h2>Adicionar livro</h2>
-      <form className="stack" onSubmit={submit} style={{ marginTop: 14 }}>
-        <label className="f">Título<input type="text" name="title" required maxLength={120} /></label>
-        <label className="f">Autor<input type="text" name="author" maxLength={80} /></label>
-        <div className="row"><label className="f" style={{ flex: 1 }}>Unidade<select name="unit"><option>páginas</option><option>capítulos</option></select></label><label className="f" style={{ flex: 1 }}>Total<input type="number" name="total" min={1} required /></label></div>
-        <button className="btn pri full" type="submit">Adicionar</button>
       </form>
     </>
   );

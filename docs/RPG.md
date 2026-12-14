@@ -54,7 +54,7 @@ tabelas, rotas e itens ganhos continuam; só deixaram de aparecer.
 ## Equipamento (fase 4)
 
 - Espaços: cabeça, corpo, mão, pés e dois acessórios. 17 itens em `packages/shared/src/rpg-items.ts`.
-- Origem sempre conhecida: conquistas, nível de base (10, 25, 50), terminar um livro, juntar cartas. Chefes e mentores entregam mais 12 itens (fase 5).
+- Origem sempre conhecida: conquistas, nível de base (10, 25, 50), juntar cartas. Chefes e mentores entregam mais 12 itens (fase 5).
 - Item ganho é gravado em `user_items` e nunca sai, mesmo que a condição deixe de valer (ex.: apagar um registro).
 - Itens não dão bônus de XP. Fazem três coisas: dica na hora da prática (contexto social, experimento, mindfulness, pensamento ou qualquer), atalho para uma prática e mudança no visual do personagem.
 - Cartas de Aprendizado encaixam em itens com encaixes; a resposta aparece junto com a dica do item.
@@ -77,7 +77,7 @@ tabelas, rotas e itens ganhos continuam; só deixaram de aparecer.
   - Usáveis: um pergaminho por habilidade desbloqueada. Abre a prática e nunca acaba.
   - Equip: itens ganhos (E = equipado).
   - Cartas: as Cartas de Aprendizado.
-  - Diversos: lembranças que caem sempre de um registro real (Folha Serena = mindfulness, Pegada de Viajante = missão, Fragmento de Coragem = experimento concluído, Pedra do Degrau = degrau de chefe, Gota de Tinta = diário, Semente de Valor = Inventário de Valor, Página Virada = leitura) e uma lembrança por monstro vencido (`Monster.drop`). Quantidade = número de registros; tocar mostra de onde veio.
+  - Diversos: lembranças que caem sempre de um registro real (Folha Serena = mindfulness, Pegada de Viajante = missão, Fragmento de Coragem = experimento concluído, Pedra do Degrau = degrau de chefe, Gota de Tinta = diário, Semente de Valor = Inventário de Valor) e uma lembrança por monstro vencido (`Monster.drop`). Quantidade = número de registros; tocar mostra de onde veio.
 - Tudo é calculado do que já existe: sem tabela nova, sem sorteio, sem gasto, sem bônus de XP.
 
 ## Campo de Treino, mestres de classe e mais monstros (fase 7)
@@ -106,14 +106,14 @@ O Início mostra a meta de hoje, um checklist curto e numerado (com barra de pro
 
 ## Seu caminho no app (`packages/shared/src/path.ts`)
 
-Abaixo da meta de hoje, a ordem sugerida para conhecer o app, um passo por vez: missão, atenção plena, leitura, autoestima, Bestiário, habilidade, mentor, experimento, equipar, livro e, por último, chefe. Mostra só o próximo, com "Ver a ordem completa". Cada passo se marca sozinho pelo histórico; nada fica bloqueado e dá para fazer fora de ordem. Com o RPG discreto, os passos do RPG saem. Some quando tudo já foi visto.
+Abaixo da meta de hoje, a ordem sugerida para conhecer o app, um passo por vez: missão, atenção plena, leitura, autoestima, Bestiário, habilidade, mentor, experimento, equipar e, por último, chefe. Mostra só o próximo, com "Ver a ordem completa". Cada passo se marca sozinho pelo histórico; nada fica bloqueado e dá para fazer fora de ordem. Com o RPG discreto, os passos do RPG saem. Some quando tudo já foi visto.
 
 ## Guia pelos NPCs (`packages/shared/src/guide.ts`)
 
 A jornada é conduzida como conversa com NPCs, um passo de cada vez. O guia principal é a Instrutora Nina enquanto Aprendiz e o mestre da classe depois; outros mentores apresentam partes do app.
 
 - Missão de NPC em quatro etapas, como num diário de missões: falar (marcador **!**), aceitar, fazer as tarefas e voltar para receber (marcador **?**). O item já é ganho quando a tarefa termina (regra de sempre); voltar é ouvir a despedida e ver o que ganhou.
-- Ordem: voltar para receber vem primeiro; depois Nina, Habilidades (se houver pontos), Equipar (se houver item), Biblioteca (Epicteto), mentor da região da classe, autoestima (Sêneca), Laboratório (Rui), escolher a classe (quando dá), mestre da classe e chefes (Marco Aurélio).
+- Ordem: voltar para receber vem primeiro; depois Nina, Habilidades (se houver pontos), Equipar (se houver item), mentor da região da classe, autoestima (Sêneca), Laboratório (Rui), escolher a classe (quando dá), mestre da classe e chefes (Marco Aurélio).
 - A tarefa em andamento do guia principal segura o tutorial; as de outros mentores vão para o fim. Só um **!** por vez.
 - Apresentações somem quando a parte já foi usada ou com "Já sei usar". "Agora não" adia até amanhã. Nada fica bloqueado e nada dá ou tira XP.
 - `shownWindows`: a barra mostra só as janelas que um NPC já apresentou ou que você já usou (Missões e Mapa sempre). Atalhos de teclado e a Jornada abrem todas, e "Todas as janelas" mostra todas na barra.

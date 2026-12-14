@@ -21,8 +21,6 @@ export function dayKey(ts: number, timeZone = "America/Sao_Paulo"): string {
 export const DAILY_CAPS: Record<string, { type: XpType; max: number }> = {
   journal: { type: "reflexao", max: 3 },
   inv: { type: "reflexao", max: 1 },
-  book: { type: "leitura", max: 2 },
-  note: { type: "reflexao", max: 3 },
   thought: { type: "reflexao", max: 3 }
 };
 
@@ -112,7 +110,6 @@ export function earnedAchievements(s: UserState, content: Content): string[] {
     mind5: c.mindfulness >= 5,
     mind15: c.mindfulness >= 15,
     inv5: c.inventory >= 5,
-    read3: s.readingLogs.length >= 3,
     stoic3: Object.keys(s.reads).filter(k => stoicIds.has(k)).length >= 3,
     areas6: c.areas >= 6,
     safety3: s.completions.filter(x => x.safety).length + s.experiments.filter(e => e.safetyDropped).length >= 3,

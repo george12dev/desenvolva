@@ -14,7 +14,7 @@ Quatro abas (barra inferior no celular, lateral no desktop), um sino e o Perfil:
 |---|---|
 | **Hoje** (`/`) | *Meta de hoje*: checklist do dia (missão, pausa de atenção plena, ideia do dia e a conversa com o NPC da vez), estável no dia e que nunca volta atrás. Depois: "Mais uma tarefa" ou "Parar por hoje", sem culpa. Botão "Momento difícil?" (Kit de bolso + CVV 188). Após 3 dias sem prática, um cartão de recomeço com pausa de 2 min. Um só nível visível |
 | **Mapa** (`/mapa/`) | Centro da jornada: NPCs guiam um passo por vez (Nina enquanto Aprendiz, depois o mestre da classe; Epicteto, Sêneca, Rui e Marco apresentam o resto), Diário de missões, regiões, níveis e conquistas. *Modo jogo* (mundo aberto, opcional, desligado por padrão) está **congelado**: fica como está, sem evoluir |
-| **Praticar** | Faixa com Tarefas, Atenção plena, Autoestima (`/treinar/`), Laboratório (`/laboratorio/`, experimentos de TCC) e Ler (`/biblioteca/`: módulos, estoicos, livros) |
+| **Praticar** | Faixa com Tarefas, Atenção plena, Autoestima (`/treinar/`), e Laboratório (`/laboratorio/`, experimentos de TCC). Lições e textos estoicos abrem pela ideia do dia, trilhas, Kit e habilidades (livros saíram: [sem-livros](specs/sem-livros.md)) |
 | **Personagem** (`/jornada/`) | Ficha (boneco, Aparência e Atributos em janela, Evolução) + abas Mochila, Kit de bolso (técnicas por momento: antes, na hora, depois) e Bestiário (monstrinhos = padrões de pensamento; cartas) |
 | *Sino* (topo) | Notificações numa lista só (mentores, meta, missão, experimento, classe) e o estado do lembrete. Substituiu os "!" nas abas |
 | *Perfil* e *Admin* | Perfil: nome, prioridades, lembretes, aparência, exportar JSON, falar com o responsável, sair, excluir conta. Admin (app separado, `apps/admin`): conteúdo, XP, importação do v1, mensagens, contagem de uso, galeria de sprites |
@@ -28,7 +28,6 @@ Páginas públicas: `/sobre/`, `/privacidade/` (com o formulário de contato) e 
 3. **Experimento (fluxo central):** Laboratório → Novo → situação → previsão → crença (0–100, opcional) → comportamentos de segurança → comportamento a experimentar → experimento gradual → salvar como *planejado* → depois: *registrar resultado* → fatos observados vs. interpretações → aprendizado → comparação previsão x resultado. XP por realizar e por refletir, nunca pelo resultado emocional.
 4. **Atenção plena:** Praticar → prática → duração → timer com instruções que mudam com o tempo (com voz gravada, para praticar de olhos fechados) → encerrar quando quiser → registro opcional. Encerrar antes conta como prática.
 5. **Autoestima:** Inventário de Valor (6 categorias) e diário com notas opcionais 0–10 de autoestima e confiança como *registro subjetivo*, sem XP ligado ao número.
-6. **Leitura:** Praticar → Ler → livro → registrar páginas/capítulos → nota, conceito favorito ou reflexão ligada a uma atividade.
 
 ## 3. Identidade visual
 
@@ -55,7 +54,6 @@ Um único objeto de estado, versionado, com coleções. Cada entidade tem `id` e
 | Experiment (+ Prediction + Observation) | situação, previsão, crença antes, comportamentos de segurança[], comportamento escolhido, plano, estado; fatos observados, interpretações, a previsão aconteceu?, crença depois, aprendizado |
 | JournalEntry / Reflection | tipo, texto, autoestima 0–10 e confiança 0–10 opcionais, pergunta de reflexão |
 | ValueInventory | categoria, texto |
-| Book / ReadingProgress / ReadingNote | título, autor, unidade (páginas/capítulos), total, atual; registros de leitura; notas (nota/conceito/reflexão, atividade relacionada) |
 | MindfulnessPractice (catálogo) + sessão | prática, duração planejada e real, registro |
 | XPTransaction | ts, valor, motivo, origem (tipo + id), atributos[]. **Só entradas positivas**; o XP total e os níveis são sempre recalculados a partir daqui |
 | Level (catálogo) | nome, descrição, XP mínimo e condições de experiência |
@@ -71,7 +69,7 @@ Um único objeto de estado, versionado, com coleções. Cada entidade tem `id` e
 
 ## 6. Escopo
 
-Feito: o MVP (dashboard, XP e níveis, seis atributos, missões, mindfulness com voz gravada, laboratório TCC, autoestima, biblioteca e leitura, evolução, mapa), a v2 (API com login, admin, tour, PWA, importação do v1), o RPG (classes, Kit de bolso, Bestiário, Mochila, chefes, mentores e NPCs), lembretes por push e a preparação para outras pessoas (LGPD, contato, termos, contagem anônima de uso).
+Feito: o MVP (dashboard, XP e níveis, seis atributos, missões, mindfulness com voz gravada, laboratório TCC, autoestima, biblioteca, evolução, mapa), a v2 (API com login, admin, tour, PWA, importação do v1), o RPG (classes, Kit de bolso, Bestiário, Mochila, chefes, mentores e NPCs), lembretes por push e a preparação para outras pessoas (LGPD, contato, termos, contagem anônima de uso).
 
 Congelado (fica como está, sem evoluir): modo jogo e mundo aberto. Fora de escopo: ranking, social, streaks e novos sistemas de RPG.
 
@@ -83,7 +81,7 @@ Congelado (fica como está, sem evoluir): modo jogo e mundo aberto. Fora de esco
 - **XP auditável**: toda concessão grava uma linha em `xp_transactions`. Total, níveis e pontos de atributo são sempre recalculados a partir delas. O nível alcançado fica em `profiles.max_level` e não regride.
 - **Ações atômicas**: toda ação (qualquer pedido que não seja GET) roda numa transação. XP, conquistas, nível e itens ficam todos gravados ou nenhum; a chave da fila offline (`Idempotency-Key`) é gravada primeiro na mesma transação, então reenvios simultâneos não duplicam. Excluir a conta também é tudo ou nada.
 - **Dados no aparelho**: a última cópia do estado (`desenvolva.cache`) e a fila offline (`desenvolva.fila`) guardam a conta dona e só valem para ela; são apagadas ao sair, ao excluir a conta e quando ninguém está conectado.
-- **Limites diários** (fuso do usuário) evitam XP repetitivo: diário 3/dia, inventário 1/dia, leitura 2/dia, anotações 3/dia. A leitura de um conteúdo rende XP uma vez.
+- **Limites diários** (fuso do usuário) evitam XP repetitivo: diário 3/dia, inventário 1/dia. A leitura de um conteúdo rende XP uma vez.
 - **Auth**: o frontend usa Supabase Auth (Google e e-mail/senha). A API valida o JWT pelas chaves públicas (JWKS) do projeto, ou pelo segredo legado se `SUPABASE_JWT_SECRET` estiver definido.
 - **Frontend estático** (Next.js `output: "export"`) com PWA (manifest + service worker que guarda só a casca, nunca dados).
 - **Estado numa ida ao banco**: `loadState` (`services/game.ts`) busca perfil, personagem e as 20 tabelas do usuário numa única consulta (um `json_agg` por tabela) e converte as linhas com as colunas do próprio esquema (`rowsFromJson`). Uma ação carrega o estado antes e depois (2 consultas de estado) e **devolve o estado novo** em `state`; o app usa direto, sem pedir `/v1/state` de novo.
@@ -112,7 +110,6 @@ Congelado (fica como está, sem evoluir): modo jogo e mundo aberto. Fora de esco
 | DELETE | `/experiments/:id` | Apaga experimento |
 | POST | `/mindfulness`, `/journal`, `/reads/:id` | Prática, diário/reflexão, conteúdo estudado |
 | POST/DELETE | `/inventory(/:id)` | Inventário de Valor |
-| POST/PATCH/DELETE | `/books(/:id)`; POST `/books/:id/logs`, `/books/:id/notes` | Livros, registros de leitura e anotações |
 | POST | `/rpg/class`, `/rpg/class/repick`, `/rpg/skills/:id` | Classe, reescolha (7 dias), habilidade |
 | POST/DELETE | `/rpg/thoughts(/:id)`; PUT `/rpg/cards/:monsterId` | Registrar pensamento; carta do monstro |
 | PUT | `/rpg/equipment`, `/rpg/sockets` | Equipar; encaixar cartas (sem tela desde o RPG enxuto; ficam por compatibilidade) |

@@ -37,7 +37,7 @@ export const USAGE_EVENTS = [
   // um por aparelho por dia: quantos aparelhos abriram o app (sem saber quais)
   "app:dia",
   // telas
-  "tela:hoje", "tela:mapa", "tela:treinar", "tela:laboratorio", "tela:biblioteca", "tela:personagem", "tela:evolucao", "tela:perfil",
+  "tela:hoje", "tela:mapa", "tela:treinar", "tela:laboratorio", "tela:personagem", "tela:evolucao", "tela:perfil",
   // Hoje
   "hoje:item:mission", "hoje:item:npc", "hoje:item:mind", "hoje:item:idea", "hoje:item:trail", "trilha:comecar", "trilha:pausar",
   "hoje:mais-uma", "hoje:parar", "hoje:outra-sugestao", "hoje:escolher-outra",
@@ -53,7 +53,7 @@ export const usageInput = z.object({ events: z.array(z.enum(USAGE_EVENTS)).min(1
 /** Tela contada para cada caminho do app (os que não estão aqui não contam). */
 export const USAGE_SCREEN: Record<string, UsageEvent> = {
   "/": "tela:hoje", "/mapa/": "tela:mapa", "/treinar/": "tela:treinar", "/laboratorio/": "tela:laboratorio",
-  "/biblioteca/": "tela:biblioteca", "/jornada/": "tela:personagem", "/evolucao/": "tela:evolucao", "/perfil/": "tela:perfil"
+  "/jornada/": "tela:personagem", "/evolucao/": "tela:evolucao", "/perfil/": "tela:perfil"
 };
 
 /* ---------- recomeço sem culpa ---------- */

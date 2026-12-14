@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ClassChoice } from "./character";
 import { ThoughtSheet } from "./bestiary";
-import { ActivitySheet } from "./sheets";
+import { ActivitySheet, LessonSheet, StoicSheet } from "./sheets";
 import { ItemIcon, MentorSprite } from "./pixel";
 import { useWindows } from "./windows";
 import { Bar, Icon } from "./ui";
@@ -62,13 +62,14 @@ export function useGuide() {
 /* ---------- conversa ---------- */
 /** Executa o botão principal de uma conversa. */
 export function useRunAction() {
-  const { sheet, closeSheet, run } = useApp();
+  const { sheet, closeSheet, run, content } = useApp();
   const { show } = useWindows();
   const router = useRouter();
   return async (a: GuideAction): Promise<void> => {
     switch (a.k) {
       case "accept": { const m = MENTOR_BY_ID[a.mentor]; await run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missão de ${m.name} aceita.`); return; }
       case "activity": sheet(<ActivitySheet id={a.id} />); return;
+      case "read": sheet(content.stoic.some(x => x.id === a.id) ? <StoicSheet id={a.id} /> : <LessonSheet id={a.id} />); return;
       case "thought": sheet(<ThoughtSheet />); return;
       case "class": sheet(<ClassChoice />); return;
       case "win": closeSheet(); show(a.win); return;

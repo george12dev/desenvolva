@@ -20,12 +20,11 @@ export const PATH: PathStep[] = [
   { id: "missao", title: "Fazer uma missão", text: "O coração do app: uma prática curta no mundo real. Comece pela meta de hoje.", href: "/treinar/?tab=missoes", done: s => s.completions.length > 0 },
   { id: "trilha", title: "Começar uma trilha", text: "Um caminho guiado para um objetivo real, um passo de cada vez. Fica na aba Trilhas.", href: "/mapa/#trilhas", done: s => n(s.trails) > 0 },
   { id: "mindful", title: "Fazer uma pausa de atenção plena", text: "Cinco minutos para treinar para onde vai a atenção.", href: "/treinar/?tab=mindfulness", done: s => s.mindfulness.length > 0 },
-  { id: "ler", title: "Ler uma ideia ou conceito", text: "Textos curtos que explicam o porquê das práticas.", href: "/biblioteca/", done: s => n(s.reads) > 0 },
+  { id: "ler", title: "Ler a ideia do dia", text: "No Hoje, um texto curto que explica o porquê das práticas.", href: "/", done: s => n(s.reads) > 0 },
   { id: "estima", title: "Escrever no diário de autoestima", text: "Anotar algo que você fez ou valoriza, sem julgamento.", href: "/treinar/?tab=autoestima", done: s => s.journal.length + s.inventory.length > 0 },
   { id: "pensamento", title: "Registrar um pensamento no Bestiário", text: "Dar nome a um padrão de pensamento e responder a ele.", href: "/jornada/?tab=bestiario", rpg: true, done: s => (s.rpg?.thoughts.length ?? 0) > 0 },
   { id: "mentor", title: "Começar a missão de um mentor", text: "Três passos curtos, sem prazo, que terminam num item.", href: "/jornada/?tab=missoes", rpg: true, done: s => n(s.rpg?.quests) > 0 },
   { id: "experimento", title: "Planejar um experimento", text: "No Laboratório, você testa um medo numa situação real e vê o que acontece de verdade.", href: "/laboratorio/", done: s => s.experiments.length > 0 },
-  { id: "livro", title: "Começar um livro", text: "Acompanhe uma leitura no seu ritmo.", href: "/biblioteca/?tab=livros", done: s => s.books.length > 0 },
   { id: "chefe", title: "Escolher um chefe, quando se sentir pronto", text: "Uma situação real que você evita, dividida em degraus pequenos. Sem pressa.", href: "/jornada/?tab=missoes", rpg: true, done: s => (s.rpg?.bosses.length ?? 0) > 0 }
 ];
 

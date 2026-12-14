@@ -68,8 +68,7 @@ export function buildDiary(s: UserState, content: Content, period: DiaryPeriod, 
     { id: "aprendizados", title: "Aprendizados das tarefas", intro: "Notas que você deixou ao concluir tarefas e práticas.",
       entries: [
         ...s.completions.filter(c => has(c.note)).map(c => ({ ts: c.ts, title: act[c.activityId] ?? "Tarefa", lines: [["Nota", c.note]] as [string, string][] })),
-        ...s.mindfulness.filter(m => has(m.note)).map(m => ({ ts: m.ts, title: `Atenção plena: ${practice[m.practiceId] ?? "prática"}`, lines: [["Nota", m.note]] as [string, string][] })),
-        ...s.readingNotes.filter(r => has(r.text)).map(r => ({ ts: r.ts, title: `Leitura: ${s.books.find(b => b.id === r.bookId)?.title ?? "livro"}`, lines: [["Nota", r.text]] as [string, string][] }))
+        ...s.mindfulness.filter(m => has(m.note)).map(m => ({ ts: m.ts, title: `Atenção plena: ${practice[m.practiceId] ?? "prática"}`, lines: [["Nota", m.note]] as [string, string][] }))
       ].filter(e => inRange(e.ts)).sort((a, b) => a.ts - b.ts) },
     { id: "valor", title: "Inventário de Valor", intro: "Qualidades, atitudes e momentos que você reconheceu em si.",
       entries: sorted(s.inventory).map(i => ({ ts: i.ts, title: cat[i.category] ?? "Item", lines: [["", i.text]] as [string, string][] })) }

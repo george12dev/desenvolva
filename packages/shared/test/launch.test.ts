@@ -7,7 +7,7 @@ const D = 864e5;
 const base = (xpTs: number[] = []): UserState => ({
   profile: { id: "u", name: "", priorities: ["atencao"], frequency: 4, difficulty: 2, xpConfig: {} as never, favorites: [], timezone: "America/Sao_Paulo", onboarded: true, tourDone: false, isAdmin: false, maxLevel: 1, reroll: { day: "", n: 0 }, createdAt: 0, reminder: { enabled: false, time: "19:00", days: [] }, rpgHidden: false },
   xp: xpTs.map((ts, i) => ({ id: `x${i}`, ts, amount: 10, type: "pratica", label: "", src: "activity", ref: "a1", skills: [] })),
-  completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, books: [], readingLogs: [], readingNotes: [], achievements: {},
+  completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, achievements: {},
   rpg: { character: NEW_CHARACTER(0), skills: {}, thoughts: [], cards: {}, items: {}, equipment: {}, sockets: {}, bosses: [], quests: {} }
 });
 

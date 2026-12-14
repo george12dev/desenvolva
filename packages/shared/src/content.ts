@@ -1,6 +1,6 @@
 /* Monta o objeto Content a partir dos itens do banco, com fallback para o seed. */
 import { SEED } from "./seed";
-import type { Activity, CatalogBook, Content, ContentType, Lesson, Practice, Stoic } from "./types";
+import type { Activity, Content, ContentType, Lesson, Practice, Stoic } from "./types";
 
 export interface ContentRow { id: string; type: ContentType; data: unknown; sort: number; active: boolean }
 
@@ -12,7 +12,6 @@ export function seedItems(): ContentRow[] {
   push("practice", SEED.MINDFULNESS);
   push("lesson", SEED.LESSONS);
   push("stoic", SEED.STOIC);
-  push("book", SEED.BOOKS);
   push("reflection", SEED.REFLECTIONS.map((text, i) => ({ id: "r" + (i + 1), text })));
   push("safety", SEED.SAFETY_SUGGESTIONS.map((text, i) => ({ id: "sg" + (i + 1), text })));
   return rows;
@@ -36,7 +35,6 @@ export function buildContent(rows: ContentRow[] | null): Content {
     inventoryCats: SEED.INVENTORY_CATS,
     reflections: of<{ text: string }>("reflection", SEED.REFLECTIONS.map(text => ({ text }))).map(r => r.text),
     safetySuggestions: of<{ text: string }>("safety", SEED.SAFETY_SUGGESTIONS.map(text => ({ text }))).map(r => r.text),
-    books: of<CatalogBook>("book", SEED.BOOKS),
     achievements: SEED.ACHIEVEMENTS,
     principle: SEED.PRINCIPLE
   };

@@ -35,7 +35,7 @@ export const SLOW_MS = 1500;
 export interface RequestLog { method: string; route: string; status: number; ms: number; ray?: string }
 
 /** Uma linha JSON por pedido lento ou com erro do servidor. Pedidos normais não geram linha própria:
-   o Workers Logs já registra cada chamada. Rota é o padrão (/v1/books/:id), nunca o caminho com ids. */
+   o Workers Logs já registra cada chamada. Rota é o padrão (/v1/inventory/:id), nunca o caminho com ids. */
 export function logRequest(r: RequestLog) {
   if (r.status >= 500) console.error(JSON.stringify({ level: "error", msg: "pedido", ...r }));
   else if (r.ms >= SLOW_MS) console.warn(JSON.stringify({ level: "warn", msg: "pedido lento", ...r }));

@@ -366,11 +366,10 @@ test("guia pelos NPCs: a meta de hoje traz a Nina, ela oferece a missão e o di�
 
 test("abas funcionam pelo teclado e folhas devolvem o foco", async ({ page }) => {
   await enter(page);
-  await page.goto("/biblioteca/");
-  await page.locator("#tab-conteudos").focus();
+  await page.goto("/jornada/");
+  await page.locator("#tab-kit").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#tab-estoicismo")).toBeFocused();
-  await expect(page.getByRole("tabpanel")).toContainText("Estoicismo aqui não é engolir emoções");
+  await expect(page.locator("#tab-bestiario")).toBeFocused();
   await page.goto("/");
   const start = await suggestedMission(page);
   await start.focus(); await page.keyboard.press("Enter");
@@ -387,7 +386,7 @@ test("galeria da arte: classes e monstros animados em 8 direções (só administ
   await expect(page.getByRole("img", { name: "Monstro: Holofote" })).toHaveCount(13);
 });
 
-for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/laboratorio/", "/mapa/", "/jornada/", "/jornada/?tab=kit", "/jornada/?tab=bestiario", "/biblioteca/", "/evolucao/", "/perfil/"]) {
+for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?tab=autoestima", "/laboratorio/", "/mapa/", "/jornada/", "/jornada/?tab=kit", "/jornada/?tab=bestiario", "/evolucao/", "/perfil/"]) {
   test(`acessibilidade sem violações: ${path}`, async ({ page }) => {
     await enter(page);
     await page.goto(path);

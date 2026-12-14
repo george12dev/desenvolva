@@ -65,10 +65,6 @@ export const checkinInput = z.object({ score: z.number().int().min(0).max(10) })
 export const moodInput = z.object({ anxiety: z.number().int().min(0).max(10), mood: z.number().int().min(1).max(5).nullable().default(null) });
 export const journalInput = z.object({ prompt: text(300).default(""), text: text(5000).min(1), selfEsteem: rating(10).default(null), confidence: rating(10).default(null) });
 export const inventoryInput = z.object({ category: z.string().max(40), text: text(160).min(1) });
-export const bookInput = z.object({ title: text(160).min(1), author: text(120).default(""), unit: text(20).default("páginas"), total: z.number().int().min(1).max(100000) });
-export const bookPatchInput = z.object({ total: z.number().int().min(1).max(100000).optional(), title: text(160).optional(), author: text(120).optional() });
-export const readingLogInput = z.object({ to: z.number().int().min(0).max(100000), total: z.number().int().min(1).max(100000).optional() });
-export const noteInput = z.object({ kind: z.enum(["nota", "conceito", "reflexao"]), text: text(3000).min(1), activityId: z.string().max(40).nullable().default(null) });
 
 export const classInput = z.object({ classId: z.string().max(40) });
 export const thoughtInput = z.object({ monsterId: z.string().max(40).default(""), thought: text(500).default(""), response: text(1000).min(1), kind: z.enum(["visao", "acao", "nada"]).default("visao") });
@@ -91,7 +87,6 @@ export const contentSchemas = {
   practice: z.object({ id, name: text(120).min(1), skills: z.array(skill).min(1), goal: text(400).min(1), cues: z.array(text(300).min(1)).min(2) }),
   lesson: z.object({ id, module: moduleId, title: text(160).min(1), skills: z.array(skill).min(1), mins: z.number().int().min(1).max(60), body: z.array(text(2000).min(1)).min(1), tryIt: text(400).min(1) }),
   stoic: z.object({ id, author: text(60).min(1), concept: text(160).min(1), skills: z.array(skill).min(1), explain: text(600).min(1), apply: text(600).min(1), question: text(300).min(1), action: text(400).min(1) }),
-  book: z.object({ id, title: text(160).min(1), author: text(120).min(1), unit: text(20).min(1), total: z.number().int().min(1), summary: text(800).min(1), skills: z.array(skill).min(1) }),
   reflection: z.object({ id, text: text(300).min(1) }),
   safety: z.object({ id, text: text(80).min(1) })
 };

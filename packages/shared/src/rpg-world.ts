@@ -78,7 +78,7 @@ export const MENTORS: Mentor[] = [
   { id: "seneca", name: "Sêneca", region: "jardim", role: "Mentor do Jardim da Autovalorização", reward: "colar",
     intro: "Sofremos mais na imaginação do que na realidade, dizia eu nos meus dias. Aqui, cuidamos do jardim com atenção, não com cobrança.",
     quests: [
-      { title: "A revisão da noite", text: "Leia o conteúdo A revisão da noite, na Biblioteca.", cond: { k: "read", id: "s8" } },
+      { title: "A revisão da noite", text: "Leia o conteúdo A revisão da noite.", cond: { k: "read", id: "s8" } },
       { title: "Carta a si mesmo", text: "Escreva um registro no diário.", cond: { k: "journal", n: 1 } },
       { title: "Sementes de valor", text: "Adicione dois itens ao Inventário de Valor.", cond: { k: "inv", n: 2 } }
     ],
@@ -87,7 +87,7 @@ export const MENTORS: Mentor[] = [
   { id: "epicteto", name: "Epicteto", region: "templo", role: "Mestre do Templo da Sabedoria", reward: "cajado",
     intro: "Algumas coisas dependem de nós, outras não. Quase toda a paz que procuramos está em saber a diferença.",
     quests: [
-      { title: "A dicotomia", text: "Leia A dicotomia do controle, na Biblioteca.", cond: { k: "read", id: "s1" } },
+      { title: "A dicotomia", text: "Leia A dicotomia do controle.", cond: { k: "read", id: "s1" } },
       { title: "Duas colunas", text: "Faça a tarefa O que está sob meu controle.", cond: { k: "act", n: 1, ids: ["f1"] } },
       { title: "Desarmar a regra", text: "Registre um pensamento do Deveria ou do Tudo-ou-Nada.", cond: { k: "thought", n: 1, ids: ["deveria", "tudo"] } }
     ],
@@ -96,7 +96,7 @@ export const MENTORS: Mentor[] = [
   { id: "marco", name: "Marco Aurélio", region: "horizonte", role: "Mentor do Horizonte da Liberdade", reward: "manto-horizonte",
     intro: "Vista do alto, a maior parte do que nos aflige fica pequena. E o que resta é fazer bem a tarefa do momento.",
     quests: [
-      { title: "A visão do alto", text: "Leia A visão do alto, na Biblioteca.", cond: { k: "read", id: "s4" } },
+      { title: "A visão do alto", text: "Leia A visão do alto.", cond: { k: "read", id: "s4" } },
       { title: "A tarefa do momento", text: "Conclua três tarefas, de qualquer área.", cond: { k: "act", n: 3 } },
       { title: "Um degrau real", text: "Enfrente um degrau de um chefe que você escolheu.", cond: { k: "bossStep", n: 1 } }
     ],
@@ -123,8 +123,8 @@ export const MENTORS: Mentor[] = [
   { id: "bento", kind: "classe", classId: "erudito", name: "Bento", region: "templo", role: "Mestre dos Eruditos", reward: "oculos",
     intro: "Entender ajuda, mas só quando vira ação. Leia, pense e depois teste na vida.",
     quests: [
-      { title: "Coisas e julgamentos", text: "Leia Não são as coisas, são os julgamentos, na Biblioteca.", cond: { k: "read", id: "s2" } },
-      { title: "Parecer iniciante", text: "Leia Aceitar parecer iniciante, na Biblioteca.", cond: { k: "read", id: "s3" } },
+      { title: "Coisas e julgamentos", text: "Leia Não são as coisas, são os julgamentos.", cond: { k: "read", id: "s2" } },
+      { title: "Parecer iniciante", text: "Leia Aceitar parecer iniciante.", cond: { k: "read", id: "s3" } },
       { title: "Revisão justa", text: "Faça a tarefa Revisão do dia, sem tribunal.", cond: { k: "act", n: 1, ids: ["f2"] } }
     ],
     farewell: "Você leu e agiu. Estes óculos não mostram mais coisas, mostram as coisas como são.",

@@ -141,6 +141,13 @@
       "when": 1797271889601,
       "tag": "0019_como_estou_agora",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797277116408,
+      "tag": "0020_sem_livros",
+      "breakpoints": true
     }
   ]
 }

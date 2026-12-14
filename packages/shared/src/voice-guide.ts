@@ -1,4 +1,4 @@
-/* Voz guiada do mindfulness: o que ela fala, os áudios gravados (voz neural Dora, Kokoro) e,
+/* Voz guiada do mindfulness: o que ela fala, os áudios gravados (voz neural Aoede, Google Cloud TTS) e,
    como reserva, qual voz do aparelho usar.
    Tudo aqui é puro (sem navegador) para poder ser testado. A fala em si fica em apps/web/src/lib/voice.ts.
 

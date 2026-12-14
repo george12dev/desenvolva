@@ -1,8 +1,8 @@
 /* Gerado por scripts/voice (pnpm voice:generate). Não editar à mão. */
-/** Voz gravada da prática guiada: Kokoro pf_dora (Apache-2.0), 117 frases. */
+/** Voz gravada da prática guiada: Google Cloud TTS pt-BR-Chirp3-HD-Aoede, 117 frases. */
 export const VOICE_CLIPS = {
-  name: "Dora",
-  dir: "/voz/dora/",
+  name: "Aoede",
+  dir: "/voz/aoede/",
   keys: [
     "04f318f2",
     "052de681",

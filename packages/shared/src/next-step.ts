@@ -125,7 +125,9 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
   const act = byId(content.activities);
 
   // 1. O que já está em andamento vem primeiro: fechar um ciclo começado é o passo mais leve.
-  const planned = s.experiments.filter(e => e.status === "planejado").sort((a, b) => b.ts - a.ts)[0];
+  // experimento com dia marcado só aparece a partir daquele dia (spec dentro-fora-habito-cartao)
+  const today = dayKey(now, s.profile.timezone);
+  const planned = s.experiments.filter(e => e.status === "planejado" && (!e.planDay || e.planDay <= today)).sort((a, b) => b.ts - a.ts)[0];
   if (planned) out.push({ kind: "experiment", id: planned.id, title: "Registrar o resultado do experimento", reason: "Você planejou este experimento. Anotar o que aconteceu, do jeito que foi, fecha o ciclo.", why: "pending", style: "experimento", diff: 1, dur: 5 });
 
   const active = s.quests.filter(q => q.status === "active" && act[q.activityId]).sort((a, b) => b.ts - a.ts)[0];

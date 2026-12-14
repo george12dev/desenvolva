@@ -7,7 +7,7 @@ import type { Experiment } from "../src/types";
 const exp = (o: Partial<Experiment>): Experiment => ({
   id: "e", ts: 1, status: "concluido", situation: "Fila do mercado", prediction: "Vão reparar que estou nervoso", beliefBefore: null, useBelief: false,
   safety: ["Ficar no celular"], tryBehavior: habitTry("Ficar no celular"), plan: "", diff: 1, doneTs: 10, facts: "", interp: "", happened: "nao",
-  beliefAfter: null, learning: "Ninguém reparou; deu para esperar sem o celular.", safetyDropped: true, ...o
+  beliefAfter: null, learning: "Ninguém reparou; deu para esperar sem o celular.", safetyDropped: true, planDay: null, ...o
 });
 const th = (id: string, ts: number, thought: string, response: string) => ({ id, ts, monsterId: "", thought, response, kind: "visao" as const });
 

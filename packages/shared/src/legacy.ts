@@ -29,7 +29,7 @@ export function fromLegacy(src: Any, { includeDemo = false } = {}): ImportPayloa
       situation: s(e.situation, 200), prediction: s(e.prediction), beliefBefore: e.beliefBefore ?? null, useBelief: e.beliefBefore != null,
       safety: e.safety ?? [], tryBehavior: s(e.tryBehavior, 300), plan: s(e.plan), diff: n(e.diff, 1),
       doneTs: e.doneTs ?? null, facts: s(e.facts), interp: s(e.interp), happened: e.happened ?? "", beliefAfter: e.beliefAfter ?? null,
-      learning: s(e.learning), safetyDropped: !!e.safetyDropped
+      learning: s(e.learning), safetyDropped: !!e.safetyDropped, planDay: null
     })),
     mindfulness: list("mind").map(m => ({ id: s(m.id, 40), ts: n(m.ts), practiceId: s(m.pid, 40), plannedSecs: n(m.planned), secs: n(m.secs), note: s(m.note) })),
     journal: list("journal").map(j => ({ id: s(j.id, 40), ts: n(j.ts), kind: j.kind === "reflexao" ? "reflexao" : "diario", prompt: s(j.prompt, 300), text: s(j.text), selfEsteem: j.estima ?? null, confidence: j.conf ?? null })),

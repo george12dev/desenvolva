@@ -1,7 +1,7 @@
 /* Esquema do banco (Postgres). user_id é o id do usuário no Supabase Auth.
    A API acessa com um papel privilegiado e sempre filtra por user_id.
    RLS fica ligado em todas as tabelas (migração 0001) para bloquear acesso direto pela chave anônima. */
-import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 const ts = (name = "ts") => timestamp(name, { withTimezone: true, mode: "date" }).notNull().defaultNow();
 
@@ -203,7 +203,8 @@ export const experiments = pgTable("experiments", {
   happened: text("happened").notNull().default(""),
   beliefAfter: smallint("belief_after"),
   learning: text("learning").notNull().default(""),
-  safetyDropped: boolean("safety_dropped").notNull().default(false)
+  safetyDropped: boolean("safety_dropped").notNull().default(false),
+  planDay: date("plan_day", { mode: "string" })
 }, t => [index("experiments_user_idx").on(t.userId)]);
 
 /** Pergunta da quinzena (0 a 10). Nunca rende XP. */

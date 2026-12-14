@@ -1,7 +1,7 @@
 "use client";
 import { useApp } from "./app-context";
 import { isHabitTest } from "@desenvolva/shared";
-import { ExperimentSheet, HabitTest, NewExperiment } from "./lab";
+import { ExperimentSheet, HabitTest, NewExperiment, shortDay } from "./lab";
 import { ago, Empty, Icon } from "./ui";
 import { ThoughtSheet } from "./bestiary";
 
@@ -23,7 +23,7 @@ export function LabView() {
       {planned.length > 0 && <><h2 className="sec-t">Planejados</h2><div className="grid2">{planned.map(e => (
         <div key={e.id} className="card mcard"><div className="row"><Icon n="flask" /><h3 style={{ flex: 1 }}>{e.situation}</h3></div><p className="mut sm">{e.plan}</p>
           <div className="row wrap"><button className="btn pri sm" onClick={() => sheet(isHabitTest(e) ? <HabitTest existing={e} /> : <NewExperiment existing={e} />)}>Registrar resultado</button><button className="btn ghost sm" onClick={() => sheet(<ExperimentSheet id={e.id} />)}>Detalhes</button></div>
-          <p className="xs dim">Planejado {ago(e.ts)}. Sem prazo.</p></div>
+          <p className="xs dim">{e.planDay ? `Para ${shortDay(e.planDay)}.` : `Planejado ${ago(e.ts)}. Sem prazo.`}</p></div>
       ))}</div></>}
       <h2 className="sec-t">Concluídos</h2>
       {done.length ? <div className="card"><div className="list">{done.map(e => (

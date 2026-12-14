@@ -1,7 +1,7 @@
 "use client";
 /* Laboratório de experimentos: teste curto de hábito (4 passos), assistente em 10 etapas e detalhe do experimento. */
 import { useState } from "react";
-import { habitTry, isHabitTest, type Experiment, type Happened } from "@desenvolva/shared";
+import { dayKey, habitTry, isHabitTest, type Experiment, type Happened } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, DIFF, Icon } from "./ui";
@@ -23,6 +23,27 @@ const STEPS = [
 export const HAPPENED: Record<string, string> = { nao: "Não aconteceu", parcial: "Aconteceu em parte", sim: "Aconteceu", incerto: "Não sei dizer" };
 const QUICK = ["Caminhar no shopping", "Comer em restaurante", "Ir a um show", "Conversa no trabalho", "Fila do mercado", "Academia"];
 
+/** "16/12" a partir de "2026-12-16". */
+export const shortDay = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+
+/** Quando vai fazer (opcional). Sem data, o experimento pode aparecer na Meta de hoje; com data, só a partir dela. */
+function PlanDay({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
+  const { state } = useApp();
+  const tz = state.profile.timezone;
+  const today = dayKey(Date.now(), tz), tomorrow = dayKey(Date.now() + 864e5, tz);
+  return (
+    <div style={{ marginTop: 14 }} data-testid="plan-day">
+      <p className="sm mut" style={{ marginBottom: 8 }}>Quando você vai fazer? <span className="xs">(opcional)</span></p>
+      <div className="chips">
+        <button type="button" className={`chip ${!value ? "sel" : ""}`} aria-pressed={!value} onClick={() => onChange(null)}>Sem data</button>
+        <button type="button" className={`chip ${value === tomorrow ? "sel" : ""}`} aria-pressed={value === tomorrow} onClick={() => onChange(tomorrow)}>Amanhã</button>
+        <input type="date" aria-label="Escolher dia" min={today} value={value ?? ""} onChange={e => onChange(e.target.value || null)} style={{ width: "auto" }} />
+      </div>
+      <p className="xs dim" style={{ marginTop: 6 }}>{value ? `A Meta de hoje só vai lembrar dele a partir de ${shortDay(value)}.` : "Sem data, ele pode aparecer na Meta de hoje."}</p>
+    </div>
+  );
+}
+
 type W = Omit<Experiment, "id" | "ts" | "status" | "doneTs" | "beliefBefore" | "beliefAfter"> & { beliefBefore: number; beliefAfter: number };
 
 export function NewExperiment({ existing }: { existing?: Experiment }) {
@@ -31,12 +52,12 @@ export function NewExperiment({ existing }: { existing?: Experiment }) {
   const [w, setW] = useState<W>(() => ({
     situation: existing?.situation ?? "", prediction: existing?.prediction ?? "", beliefBefore: existing?.beliefBefore ?? 60,
     useBelief: existing?.useBelief ?? true, safety: existing?.safety ?? [], tryBehavior: existing?.tryBehavior ?? "", plan: existing?.plan ?? "",
-    diff: existing?.diff ?? 1, facts: "", interp: "", learning: "", happened: "", beliefAfter: 50, safetyDropped: false
+    diff: existing?.diff ?? 1, facts: "", interp: "", learning: "", happened: "", beliefAfter: 50, safetyDropped: false, planDay: existing?.planDay ?? null
   }));
   const [custom, setCustom] = useState("");
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof W>(k: K, v: W[K]) => setW(p => ({ ...p, [k]: v }));
-  const plan = () => ({ situation: w.situation, prediction: w.prediction, beliefBefore: w.useBelief ? w.beliefBefore : null, useBelief: w.useBelief, safety: w.safety, tryBehavior: w.tryBehavior, plan: w.plan, diff: w.diff });
+  const plan = () => ({ situation: w.situation, prediction: w.prediction, beliefBefore: w.useBelief ? w.beliefBefore : null, useBelief: w.useBelief, safety: w.safety, tryBehavior: w.tryBehavior, plan: w.plan, diff: w.diff, planDay: w.planDay });
   const result = () => ({ facts: w.facts, interp: w.interp, learning: w.learning, happened: w.happened, beliefAfter: w.useBelief ? w.beliefAfter : null, safetyDropped: w.safetyDropped });
 
   const savePlan = async () => { setBusy(true); await reward(act("/experiments", plan()), "Experimento planejado. Volte quando fizer."); setBusy(false); };
@@ -85,6 +106,7 @@ export function NewExperiment({ existing }: { existing?: Experiment }) {
         <p className="sm mut" style={{ margin: "12px 0 8px" }}>Intensidade</p>
         <div className="chips">{[1, 2, 3].map(n => <button key={n} type="button" className={`chip ${w.diff === n ? "sel" : ""}`} onClick={() => set("diff", n)}>{DIFF[n]}</button>)}</div>
         <p className="xs dim" style={{ marginTop: 10 }}>Se parecer grande demais, diminua. Experimentos pequenos ensinam muito.</p>
+        {!existing && <PlanDay value={w.planDay} onChange={v => set("planDay", v)} />}
       </>}
       {step === 6 && <>
         <div className="card flat"><p className="xs mut">Seu experimento</p><p style={{ marginTop: 4 }}>{w.plan || w.tryBehavior}</p></div>
@@ -136,12 +158,13 @@ export function HabitTest({ existing }: { existing?: Experiment }) {
   const [habit, setHabit] = useState(existing?.safety[0] ?? "");
   const [custom, setCustom] = useState("");
   const [prediction, setPrediction] = useState(existing?.prediction ?? "");
+  const [planDay, setPlanDay] = useState<string | null>(null);
   const [happened, setHappened] = useState<Happened | "">("");
   const [facts, setFacts] = useState("");
   const [learning, setLearning] = useState("");
   const [busy, setBusy] = useState(false);
   const lower = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
-  const plan = () => ({ situation: situation.trim(), prediction: prediction.trim(), beliefBefore: null, useBelief: false, safety: [habit], tryBehavior: habitTry(habit), plan: `${situation.trim()}, sem ${lower(habit)}`, diff: 1 });
+  const plan = () => ({ situation: situation.trim(), prediction: prediction.trim(), beliefBefore: null, useBelief: false, safety: [habit], tryBehavior: habitTry(habit), plan: `${situation.trim()}, sem ${lower(habit)}`, diff: 1, planDay });
   const result = () => ({ facts: facts.trim(), interp: "", learning: learning.trim(), happened, beliefAfter: null, safetyDropped: true });
   const done = learning.trim() ? "Teste concluído. O que você aprendeu virou um cartão no seu Kit." : "Teste concluído. Você largou o hábito e viu o que aconteceu.";
   const savePlan = async () => { setBusy(true); await reward(act("/experiments", plan()), "Teste planejado. Volte aqui quando fizer."); setBusy(false); };
@@ -176,6 +199,7 @@ export function HabitTest({ existing }: { existing?: Experiment }) {
         <div className="card flat" style={{ marginBottom: 10 }}><p className="xs mut">Você vai largar de propósito</p><p style={{ marginTop: 4 }}>{habit}, em: {situation}</p></div>
         <textarea value={prediction} onChange={e => setPrediction(e.target.value)} placeholder="Ex.: se eu guardar o celular na fila, alguém vai comentar que estou parado sem fazer nada." aria-label="Previsão" autoFocus />
         <p className="xs dim" style={{ marginTop: 8 }}>“Alguém vai comentar” dá para conferir. “Vão me achar estranho” é um palpite sobre o que pensam.</p>
+        <PlanDay value={planDay} onChange={setPlanDay} />
       </>}
       {step === 3 && <>
         <div className="card flat"><p className="xs mut">Você previu</p><p style={{ marginTop: 4 }}>{prediction}</p></div>
@@ -206,7 +230,7 @@ export function ExperimentSheet({ id }: { id: string }) {
   const del = () => sheet(<Confirm title="Apagar este experimento?" text="O registro sai do laboratório. O XP já ganho continua no seu histórico." yes="Apagar" onYes={() => run(api(`/experiments/${id}`, { method: "DELETE" }), "Experimento apagado.").then(closeSheet)} />);
   return (
     <>
-      <p className="xs mut">{e.status === "concluido" ? "Concluído " + ago(e.doneTs!) : "Planejado " + ago(e.ts)}</p>
+      <p className="xs mut">{e.status === "concluido" ? "Concluído " + ago(e.doneTs!) : "Planejado " + ago(e.ts) + (e.planDay ? ` · para ${shortDay(e.planDay)}` : "")}</p>
       <h2>{e.situation}</h2>
       <div className="stack" style={{ marginTop: 14, gap: 12 }}>
         <div className="grid2">

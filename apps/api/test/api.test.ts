@@ -77,6 +77,11 @@ describe("API", () => {
     const s = await state();
     expect(s.experiments[0]).toMatchObject({ status: "concluido", beliefBefore: 70, beliefAfter: 30 });
   });
+  it("experimento guarda o dia planejado (opcional)", async () => {
+    const plan = await call("POST", "/v1/experiments", { situation: "Fila", prediction: "Alguém comenta", tryBehavior: "Sem celular", plan: "Esperar", planDay: "2030-01-15" });
+    expect((await state()).experiments.find((e: { id: string }) => e.id === plan.json.id)).toMatchObject({ planDay: "2030-01-15" });
+    expect((await call("POST", "/v1/experiments", { situation: "F", prediction: "p", tryBehavior: "t", plan: "p", planDay: "amanhã" })).status).toBe(422);
+  });
   it("valida a entrada", async () => {
     expect((await call("POST", "/v1/experiments", { situation: "" })).status).toBe(422);
   });

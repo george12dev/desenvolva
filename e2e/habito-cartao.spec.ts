@@ -28,3 +28,22 @@ test("testar um hábito de proteção e ler o cartão no Kit", async ({ page }) 
   await expect(card).toContainText("deu para esperar sem o celular");
   await expect(card).toContainText("Testado em: Fila do mercado");
 });
+
+/* Data opcional: experimento marcado para amanhã não entra na Meta de hoje e mostra o dia no Laboratório. */
+test("teste de hábito com data marcada para amanhã", async ({ page }) => {
+  await enter(page);
+  await page.goto("/laboratorio/");
+  await page.getByTestId("lab-new").getByRole("button", { name: "Testar um hábito" }).click();
+  const d = page.getByTestId("habit-test");
+  await d.getByLabel("Onde").fill("Padaria cheia");
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByRole("button", { name: "Ensaiar frases" }).click();
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByLabel("Previsão").fill("Vou travar ao pedir");
+  await d.getByTestId("plan-day").getByRole("button", { name: "Amanhã" }).click();
+  await expect(d.getByText(/só vai lembrar dele a partir de/)).toBeVisible();
+  await d.getByRole("button", { name: "Fazer depois" }).click();
+  await expect(page.getByText(/Para \d\d\/\d\d\./).first()).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByText("Registrar o resultado do experimento")).toHaveCount(0);
+});

@@ -1,7 +1,7 @@
 /* Voz guiada do mindfulness.
 
-   Principal: áudios gravados com uma voz neural (Dora, Kokoro, Apache-2.0), um MP3 curto por frase
-   em /voz/dora/ (gerados por scripts/voice). Soam iguais em qualquer aparelho e, depois da primeira
+   Principal: áudios gravados com uma voz neural (Aoede, Google Cloud Text-to-Speech), um MP3 curto por frase
+   em /voz/aoede/ (gerados por scripts/voice). Soam iguais em qualquer aparelho e, depois da primeira
    prática, ficam guardados pelo service worker para tocar sem internet.
 
    Reserva: a fala do próprio navegador (Web Speech API, pt-BR), só para frases sem áudio

@@ -424,23 +424,23 @@ test("mindfulness: voz guiada toca os áudios gravados com pausas, usa a voz do 
     } });
   });
   // Um áudio que não carrega: essa frase sai pela voz do aparelho.
-  await page.route("**/voz/dora/486b49b5.mp3", r => r.fulfill({ status: 404, body: "" }));
+  await page.route("**/voz/aoede/486b49b5.mp3", r => r.fulfill({ status: 404, body: "" }));
   await page.clock.install();
   await enter(page);
   await page.goto("/jornada/?win=habilidades");
   await page.getByRole("button", { name: "Respirar" }).click();
   const played = () => page.evaluate(() => (window as unknown as { __played: string[] }).__played.join(" | "));
   const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(" | "));
-  await expect(page.getByText("Voz: Dora")).toBeVisible();
+  await expect(page.getByText("Voz: Aoede")).toBeVisible();
   await page.clock.runFor(2000);
-  await expect.poll(played).toContain("dora/d6b5fc57.mp3"); // "Vamos começar."
+  await expect.poll(played).toContain("aoede/d6b5fc57.mp3"); // "Vamos começar."
   // frase por frase, com pausas; a que não carregou vai para a reserva e a prática segue
   await page.clock.runFor(10_000);
   await expect.poll(said).toBe("Encontre uma posição confortável.");
   await page.clock.runFor(20_000); // 3 min em 7 passos: o 2º passo começa por volta de 26 s
-  await expect.poll(played).toContain("dora/fa2676ee.mp3"); // "Agora, perceba o ar entrando…"
+  await expect.poll(played).toContain("aoede/fa2676ee.mp3"); // "Agora, perceba o ar entrando…"
   await page.getByRole("button", { name: "Pausar" }).click();
-  await expect.poll(played).toContain("dora/7945b30e.mp3"); // "Vamos fazer uma pausa."
+  await expect.poll(played).toContain("aoede/7945b30e.mp3"); // "Vamos fazer uma pausa."
   await page.getByRole("button", { name: "Continuar" }).click();
   // desligar fica lembrado neste aparelho
   await page.getByRole("button", { name: "Voz guiada ligada" }).click();
@@ -450,7 +450,7 @@ test("mindfulness: voz guiada toca os áudios gravados com pausas, usa a voz do 
   await page.clock.runFor(160_000);
   await expect(page.getByRole("heading", { name: "Prática concluída" })).toBeVisible();
   await page.clock.runFor(10_000);
-  await expect.poll(played).toContain("dora/c1a83e41.mp3"); // "Quando quiser, abra os olhos devagar."
+  await expect.poll(played).toContain("aoede/c1a83e41.mp3"); // "Quando quiser, abra os olhos devagar."
   expect(await said()).toBe("Encontre uma posição confortável.");
 });
 

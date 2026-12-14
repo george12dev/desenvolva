@@ -27,7 +27,8 @@
     "dev:admin": "pnpm --filter @desenvolva/admin dev",
     "e2e": "playwright test -c e2e",
     "voice:phrases": "tsx scripts/voice/phrases.ts",
-    "voice:generate": "tsx scripts/voice/phrases.ts | python3 scripts/voice/generate.py"
+    "voice:generate": "tsx scripts/voice/phrases.ts | python3 scripts/voice/generate_google.py",
+    "voice:generate:kokoro": "tsx scripts/voice/phrases.ts | python3 scripts/voice/generate.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

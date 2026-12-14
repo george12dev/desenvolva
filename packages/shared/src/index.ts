@@ -6,6 +6,7 @@ export * from "./legacy";
 export * from "./rpg";
 export * from "./rpg-skills";
 export * from "./kit-situations";
+export * from "./kit-now";
 export * from "./rumination";
 export * from "./rpg-monsters";
 export * from "./rpg-items";

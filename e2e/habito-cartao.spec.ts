@@ -20,6 +20,7 @@ test("testar um hábito de proteção e ler o cartão no Kit", async ({ page }) 
 
   await page.goto("/");
   await page.getByRole("button", { name: /^Kit/ }).first().click();
+  await page.getByTestId("kit-all").locator("summary").first().click(); // cartões ficam em "Outra coisa"
   const cards = page.getByTestId("pocket-cards");
   await cards.locator("summary").click();
   const card = cards.locator(".pcard").first();

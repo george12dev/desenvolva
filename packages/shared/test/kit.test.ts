@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KIT_MOMENTS, KIT_SITUATIONS, RUMINATION_STEPS, RUMINATION_SWITCH, RUMINATION_TOPICS, SKILLS } from "../src";
+import { KIT_MOMENTS, KIT_NOW, KIT_SITUATIONS, orderKitNow, RUMINATION_STEPS, RUMINATION_SWITCH, RUMINATION_TOPICS, SKILLS } from "../src";
 
 describe("Kit de bolso", () => {
   it("cada técnica aparece em exatamente um momento", () => {
@@ -46,5 +46,27 @@ describe("Kit de bolso: caminho Estou remoendo", () => {
   it("tem 5 ideias para mudar de atividade e o replay não está mais nas situações", () => {
     expect(RUMINATION_SWITCH).toHaveLength(5);
     expect(KIT_SITUATIONS.some(s => s.id === "replay")).toBe(false);
+  });
+});
+
+describe("Kit: O que está acontecendo agora?", () => {
+  it("tem no máximo 5 respostas, cada uma com situação e técnica que existem, ou um caminho", () => {
+    expect(KIT_NOW.length).toBeLessThanOrEqual(5);
+    expect(new Set(KIT_NOW.map(k => k.id)).size).toBe(KIT_NOW.length);
+    for (const k of KIT_NOW) {
+      if (k.path) { expect(k.situation).toBeUndefined(); continue; }
+      const si = KIT_SITUATIONS.find(s => s.id === k.situation);
+      expect(si, k.id).toBeTruthy();
+      expect(k.doNow, k.id).toBeTruthy();
+      expect(si!.skills, k.id).toContain(k.skill);
+      expect(SKILLS.some(s => s.id === k.skill)).toBe(true);
+    }
+    expect(KIT_NOW.some(k => k.path === "rumination")).toBe(true);
+  });
+  it("as mais tocadas sobem; empate mantém a ordem", () => {
+    expect(orderKitNow({}).map(k => k.id)).toEqual(KIT_NOW.map(k => k.id));
+    const o = orderKitNow({ remoendo: 3, olhando: 1 }).map(k => k.id);
+    expect(o.slice(0, 2)).toEqual(["remoendo", "olhando"]);
+    expect(o.slice(2)).toEqual(KIT_NOW.map(k => k.id).filter(id => id !== "remoendo" && id !== "olhando"));
   });
 });

@@ -62,12 +62,13 @@ describe("guia da jornada pelos NPCs", () => {
   it("apresentações somem quando a parte já foi usada ou dispensada", () => {
     const s = base();
     ninaDone(s);
-    expect(guideNow(s, mem({ heard: ["nina"] }), TODAY)!.id).toBe("intro:habilidades"); // o Kit de bolso, depois da primeira prática
-    const m = mem({ heard: ["nina"], seen: ["habilidades"] });
+    expect(guideNow(s, mem({ heard: ["nina"] }), TODAY)!.id).toBe("intro:trilhas"); // depois do Campo de Treino, as trilhas
+    expect(guideNow(s, mem({ heard: ["nina"], seen: ["trilhas"] }), TODAY)!.id).toBe("intro:habilidades"); // o Kit de bolso, depois da primeira prática
+    const m = mem({ heard: ["nina"], seen: ["trilhas", "habilidades"] });
     expect(guideNow(s, m, TODAY)!.id).toBe("intro:biblioteca");
     s.reads.l1 = 1;
-    expect(guideNow(s, m, TODAY)!.id).toBe("missao:lia"); // mentor da região do Aprendiz
-    expect(guideNow(s, mem({ heard: ["nina"], seen: ["habilidades", "biblioteca"] }), TODAY)!.id).toBe("missao:lia");
+    // missões novas de mentores de região viraram trilhas (docs/specs/trilhas.md)
+    expect(guideNow(s, m, TODAY)!.id).toBe("intro:estima");
   });
 
   it("'agora não' adia só até amanhã", () => {
@@ -81,7 +82,7 @@ describe("guia da jornada pelos NPCs", () => {
     const s = base();
     ninaDone(s);
     s.rpg.quests.lia = { startedTs: 20, doneTs: null };
-    const q = guideQueue(s, mem({ heard: ["nina"], seen: ["habilidades"] }), TODAY);
+    const q = guideQueue(s, mem({ heard: ["nina"], seen: ["trilhas", "habilidades"] }), TODAY);
     expect(q[0].id).toBe("intro:biblioteca");
     expect(q[q.length - 1].id).toBe("missao:lia");
   });

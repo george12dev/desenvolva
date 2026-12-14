@@ -7,9 +7,11 @@
    você registrou hoje: nada aqui dá ou tira XP. */
 import { dayKey } from "./rules";
 import { pickNextStep, rankNextSteps, type NextStep } from "./next-step";
+import { trailDay } from "./trails";
+import { TRAILS } from "./trilhas";
 import type { Content, UserState } from "./types";
 
-export type DayItemKind = "mission" | "mind" | "idea";
+export type DayItemKind = "mission" | "trail" | "mind" | "idea";
 export interface DayItem {
   kind: DayItemKind;
   /** missão: o passo sugerido; pausa: id da prática; ideia: id da lição ou do conceito estoico. */
@@ -17,6 +19,8 @@ export interface DayItem {
   id: string;
   title: string;
   idea?: "lesson" | "stoic";
+  /** passo da trilha ativa: id da trilha e índice do passo */
+  trail?: { id: string; name: string; step: number };
   done: boolean;
 }
 
@@ -76,6 +80,10 @@ export function dayPlan(s: UserState, content: Content, now = Date.now()): DayIt
       : s.completions.some(c => c.activityId === step.id && isToday(c.ts));
     items.push({ kind: "mission", step, id: step.id, title: step.title, done });
   }
+
+  // o passo da trilha ativa (só se ela já estava ativa no começo do dia; fica fixo até o dia virar)
+  const tr = trailDay(s, base, TRAILS, today);
+  if (tr) items.push({ kind: "trail", id: `${tr.trail.id}:${tr.step}`, title: tr.title, trail: { id: tr.trail.id, name: tr.trail.name, step: tr.step }, done: tr.done });
 
   const mind = rankNextSteps(base, content, at).find(x => x.kind === "mind" && x.id !== step?.id)?.id ?? content.practices.find(p => p.id !== step?.id)?.id;
   const p = content.practices.find(x => x.id === mind);

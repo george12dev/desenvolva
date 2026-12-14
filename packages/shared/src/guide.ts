@@ -108,6 +108,9 @@ interface Intro { id: string; npc: string; lines: string[]; action: GuideAction;
 
 /** Apresentações, na ordem. Cada uma some quando você já usou a parte do app ou disse que já sabe usar. */
 export const INTROS: Intro[] = [
+  { id: "trilhas", npc: "guia", lines: ["Agora que você conhece o básico, que tal um caminho com começo, meio e fim?", "Uma trilha leva você a um objetivo real, como puxar conversa, em passos pequenos. Sem prazo, e dá para pausar quando quiser."],
+    action: { k: "go", href: "/mapa/#trilhas" }, label: "Ver as trilhas", pointer: "conhecer as trilhas", done: s => Object.keys(s.trails ?? {}).length > 0,
+    when: s => questStatus(s, MENTOR_BY_ID.nina, s.rpg.quests.nina).done },
   { id: "habilidades", npc: "guia", lines: ["Montei um kit de bolso para você.", "São técnicas curtas para antes, durante e depois de uma situação difícil. Abra quando precisar; não precisa decorar nem desbloquear nada."],
     action: { k: "win", win: "habilidades" }, label: "Abrir o Kit de bolso", pointer: "conhecer o Kit de bolso", done: () => false, when: s => s.completions.length + s.mindfulness.length > 0 },
   { id: "biblioteca", npc: "epicteto", lines: ["Algumas coisas dependem de nós, outras não. Entender o porquê ajuda a praticar.", "Na Biblioteca há ideias de poucos minutos. Leia uma quando der vontade."],
@@ -146,7 +149,9 @@ export function guideQueue(s: UserState, mem: GuideMemory, today: string): Guide
   for (const id of Object.keys(s.rpg.quests)) { const m = MENTOR_BY_ID[id]; if (m) { const t = chainTalk(ctx, m); if (t.stage === "voltar") out.push(t); } }
   // 2) a ordem do guia: Nina, apresentações, mentor da região, mestre da classe, chefe
   const I = (id: string) => INTROS.find(x => x.id === id)!;
-  const order: (Mentor | Intro)[] = [training, I("habilidades"), I("biblioteca"), regional, I("estima"), I("laboratorio"), I("classe"), ...(master ? [master] : []), I("chefe")];
+  // as trilhas substituem as missões em cadeia: mentores de região e mestres de classe só aparecem para quem já aceitou
+  const started = (m: Mentor | null) => (m && s.rpg.quests[m.id] ? [m] : []);
+  const order: (Mentor | Intro)[] = [training, I("trilhas"), I("habilidades"), I("biblioteca"), ...started(regional), I("estima"), I("laboratorio"), I("classe"), ...started(master), I("chefe")];
   // A tarefa em andamento do guia principal segura o tutorial (um passo de cada vez); as de outros mentores
   // vão para o fim, para não travar as apresentações. "Agora não" adia qualquer uma até amanhã.
   const tail: GuideTalk[] = [];

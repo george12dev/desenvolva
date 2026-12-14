@@ -61,7 +61,7 @@ export function useGuide() {
 
 /* ---------- conversa ---------- */
 /** Executa o botão principal de uma conversa. */
-function useRunAction() {
+export function useRunAction() {
   const { sheet, closeSheet, run } = useApp();
   const { show } = useWindows();
   const router = useRouter();

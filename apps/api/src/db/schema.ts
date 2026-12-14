@@ -107,7 +107,10 @@ export const questProgress = pgTable("quest_progress", {
   userId: uuid("user_id").notNull(),
   mentorId: text("mentor_id").notNull(),
   startedAt: ts("started_at"),
-  doneAt: timestamp("done_at", { withTimezone: true, mode: "date" })
+  doneAt: timestamp("done_at", { withTimezone: true, mode: "date" }),
+  /** Só trilhas ("trilha:<id>"): quando ficou ativa por último e quando foi pausada por último. */
+  activeAt: timestamp("active_at", { withTimezone: true, mode: "date" }),
+  pausedAt: timestamp("paused_at", { withTimezone: true, mode: "date" })
 }, t => [primaryKey({ columns: [t.userId, t.mentorId] })]);
 
 /** Inscrições de notificação (Web Push) de cada aparelho. */

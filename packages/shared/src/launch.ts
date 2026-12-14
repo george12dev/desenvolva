@@ -39,7 +39,7 @@ export const USAGE_EVENTS = [
   // telas
   "tela:hoje", "tela:mapa", "tela:treinar", "tela:laboratorio", "tela:biblioteca", "tela:personagem", "tela:evolucao", "tela:perfil",
   // Hoje
-  "hoje:item:mission", "hoje:item:npc", "hoje:item:mind", "hoje:item:idea",
+  "hoje:item:mission", "hoje:item:npc", "hoje:item:mind", "hoje:item:idea", "hoje:item:trail", "trilha:comecar", "trilha:pausar",
   "hoje:mais-uma", "hoje:parar", "hoje:outra-sugestao", "hoje:escolher-outra",
   "hoje:kit", "hoje:area", "topo:kit", "recomeco:visto", "recomeco:pausa", "recomeco:tarefa", "recomeco:meta-completa",
   // outros

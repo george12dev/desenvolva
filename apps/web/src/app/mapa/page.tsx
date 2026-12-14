@@ -13,6 +13,7 @@ import { WorldPanel } from "@/components/world";
 import { JourneyView } from "@/components/journey-view";
 import { OpenWorld } from "@/components/open-world";
 import { useGameMode } from "@/lib/game-mode";
+import { TrailsCard } from "@/components/trails";
 
 function MapPage() {
   const { state } = useApp();
@@ -21,14 +22,16 @@ function MapPage() {
   useEffect(() => { if (location.hash === "#regioes" && !state.profile.rpgHidden) location.replace("/evolucao/#conquistas"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (state.profile.rpgHidden) return (
     <>
-      <PageHead title="Mapa" sub="Regiões e o caminho até aqui." />
+      <PageHead title="Mapa" sub="Sua trilha e o caminho até aqui." />
+      <TrailsCard />
       <JourneyView />
       <p className="sm" style={{ marginTop: 18 }}><Link className="link" href="/">Voltar para hoje</Link></p>
     </>
   );
   return (
     <>
-      <PageHead title="Mapa" sub="Com quem falar, suas missões e seus chefes." />
+      <PageHead title="Mapa" sub="Sua trilha, com quem falar e seus chefes." />
+      <TrailsCard />
       <GuideCard />
       {game ? <OpenWorld /> : <GuideScene />}
       {game && <p className="xs" style={{ margin: "8px 0 0", textAlign: "center" }}>

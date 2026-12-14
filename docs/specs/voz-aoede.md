@@ -1,6 +1,6 @@
 # Voz guiada com a Aoede (Google)
 
-> Status: feita · Data: 2026-12-14 · PR: #
+> Status: feita · Data: 2026-12-14 · PR: #72
 
 ## Por quê
 George ouviu amostras das vozes pt-BR do Google Cloud e da Dora (Kokoro) com o mesmo trecho e gostou mais da Aoede (Chirp 3 HD).

@@ -1,6 +1,6 @@
 # Como estou agora (medidor do dia)
 
-> Status: feita · Data: 2026-12-14 · PR: #
+> Status: feita · Data: 2026-12-14 · PR: #76
 
 ## Por quê
 George quer registrar a ansiedade e o humor quantas vezes quiser durante o dia, ver como o dia e a semana foram,

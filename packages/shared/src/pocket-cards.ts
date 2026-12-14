@@ -13,6 +13,9 @@ export const habitTry = (habit: string) => HABIT_PREFIX + habit;
 export const isHabitTest = (e: Pick<Experiment, "safety" | "tryBehavior">) =>
   e.safety.length === 1 && e.tryBehavior === habitTry(e.safety[0]!);
 
+/** Medos prontos para tocar no teste de hábito e no experimento (spec docs/specs/perguntas-simples-experimento.md). */
+export const FEAR_OPTIONS = ["Vão perceber que estou nervoso", "Vou travar", "Alguém vai comentar ou rir", "Vão achar estranho", "Vou ficar mal e ter que sair"];
+
 export interface PocketCard { id: string; ts: number; front: string; back: string; tested: boolean; where: string }
 
 export const POCKET_CARDS_MAX = 12;

@@ -108,7 +108,7 @@ export const SEED = (() => {
     { id: "c1", module: "C", name: "Planejar um experimento", skills: ["confianca", "autonomia"], type: "reflexao", period: "semanal", diff: 1, dur: 10, ctx: "casa", lab: true,
       desc: "Escolher uma situação e montar um experimento pequeno no Laboratório.",
       goal: "Transformar um medo em uma pergunta testável.",
-      steps: ["Abra o Laboratório e toque em Novo experimento.", "Escolha uma situação real da semana.", "Escreva a previsão e o experimento mais leve que faria sentido.", "Você não precisa fazer hoje. Planejar já conta."] },
+      steps: ["Abra o Laboratório e toque em Novo experimento.", "Escolha uma situação real da semana.", "Escreva o que você acha que vai acontecer e o teste mais leve que faria sentido.", "Você não precisa fazer hoje. Planejar já conta."] },
     // Módulo D — autoestima
     { id: "d1", module: "D", name: "Três itens de valor", skills: ["estima"], type: "reflexao", period: "diaria", diff: 1, dur: 5, ctx: "casa", inventory: true,
       desc: "Adicionar três itens ao seu Inventário de Valor.",

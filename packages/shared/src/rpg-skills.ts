@@ -49,7 +49,7 @@ const WHEN: Record<string, [string, string]> = {
   cima: ["acabar de passar por um momento constrangedor", "Pergunte: “isso vai importar daqui a um ano?”"],
   noite: ["o dia estiver terminando, antes de dormir", "Responda: “o que fiz hoje que valeu a pena?”"],
   premeditatio: ["tiver um compromisso que te deixa ansioso", "Nomeie uma coisa que pode dar errado e o que você faria se acontecesse."],
-  experimento: ["tiver certeza de que algo vai dar errado", "Escreva a previsão e teste com uma versão pequena da situação."],
+  experimento: ["tiver certeza de que algo vai dar errado", "Escreva o que você acha que vai acontecer e teste numa versão pequena da situação."],
   escudo: ["notar que está se protegendo (celular, ensaio, ficar no canto)", "Deixe o celular no bolso por um minuto enquanto espera."],
   previsao: ["estiver preocupado antes de uma situação", "Dê uma nota de 0 a 100 para o medo antes e de novo depois."],
   pergunta: ["a conversa travar ou você não souber o que dizer", "Pergunte: “e como foi isso?”"],
@@ -74,7 +74,7 @@ const MORE_EXAMPLES: Record<string, [string, string]> = {
   cima: ["Pense: quantas vezes você lembra do erro de outra pessoa?", "Imagine a cena vista de longe, como num filme."],
   noite: ["Anote uma coisa que você enfrentou hoje, mesmo pequena.", "Lembre um momento do dia em que esteve presente."],
   premeditatio: ["Se der branco, eu digo: “um segundo, perdi a ideia”.", "Se ninguém falar comigo, eu puxo assunto com uma pessoa."],
-  experimento: ["Previsão: “se eu perguntar, vão rir”. Teste com uma pergunta simples.", "Depois, anote o que aconteceu de verdade."],
+  experimento: ["Medo: “se eu perguntar, vão rir”. Teste com uma pergunta simples.", "Depois, anote o que aconteceu de verdade."],
   escudo: ["Entre numa sala sem conferir a roupa no reflexo.", "Numa conversa, fale sem planejar a frase seguinte."],
   previsao: ["Antes da ligação: medo 70. Depois: medo 30.", "Escreva o pior que imagina e confira depois se aconteceu."],
   pergunta: ["“O que você mais gosta nisso?”", "“Como você começou com isso?”"],
@@ -174,11 +174,11 @@ export const SKILLS: RpgSkill[] = [
     "Planeje, aja e depois compare o plano com o que aconteceu."
   ], [{ k: "exp", only: "all" }, { k: "read", ids: ["s7"] }], { kind: "lab" }),
 
-  S("experimento", "experimento", "Experimento Comportamental", "Testar uma previsão ansiosa na vida real e comparar com o que aconteceu.", [
-    "Escreva uma previsão e o quanto acredita nela.",
+  S("experimento", "experimento", "Experimento Comportamental", "Testar um medo na vida real e comparar com o que aconteceu.", [
+    "Escreva o que você acha que vai acontecer e o quanto acredita nisso.",
     "Planeje um experimento pequeno e possível.",
     "Faça o experimento e registre os fatos.",
-    "Compare previsão e realidade sem julgar o resultado.",
+    "Compare o que imaginou com o que aconteceu, sem se julgar.",
     "Desenhe experimentos em sequência, cada um um pouco maior."
   ], [{ k: "exp", only: "all" }], { kind: "lab" }),
   S("escudo", "experimento", "Largar o Escudo", "Soltar um comportamento de segurança (celular, ensaio, evitar olhar) e ver o que acontece.", [
@@ -188,11 +188,11 @@ export const SKILLS: RpgSkill[] = [
     "Solte o escudo numa situação um pouco mais difícil.",
     "Faça um experimento inteiro sem o escudo."
   ], [{ k: "exp", only: "safety" }, { k: "safetyAct" }], { kind: "habit" }),
-  S("previsao", "experimento", "Teste de Previsão", "Medir a crença antes e depois, para ver na prática o quanto a previsão se confirma.", [
-    "Dê uma nota de 0 a 100 para a previsão.",
+  S("previsao", "experimento", "Teste de Previsão", "Dar uma nota ao medo antes e depois, para ver o quanto ele acerta.", [
+    "Dê uma nota de 0 a 100 para o quanto acredita no medo.",
     "Depois do experimento, dê a nota de novo.",
-    "Separe fatos de interpretações no registro.",
-    "Procure a previsão que mais se repete e teste de novo.",
+    "Separe o que viu do que imaginou.",
+    "Procure o medo que mais se repete e teste de novo.",
     "Revise vários testes juntos e veja a tendência."
   ], [{ k: "exp", only: "tested" }], { kind: "lab" }),
 

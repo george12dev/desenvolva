@@ -23,7 +23,7 @@ describe("baixar meu diário", () => {
     expect(d.sections.map(s => s.id)).toEqual(["quinzena", "pensamentos", "experimentos", "aprendizados", "valor"]);
     expect(d.sections[0]!.entries[0]!.title).toBe("6 de 10");
     const exp = d.sections[2]!.entries[0]!;
-    expect(exp.lines).toContainEqual(["A previsão aconteceu?", "Não aconteceu"]);
+    expect(exp.lines).toContainEqual(["Aconteceu?", "Não aconteceu"]);
     expect(exp.lines).toContainEqual(["Quanto acreditava antes", "80%"]);
     expect(d.sections[3]!.entries).toHaveLength(1); // tarefa sem nota fica de fora
     expect(d.who).toBe("Ana");

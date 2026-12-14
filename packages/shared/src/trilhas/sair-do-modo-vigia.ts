@@ -27,7 +27,7 @@ export const SAIR_DO_MODO_VIGIA: Trail = {
     { name: "Na vida real", steps: [
       { title: "Atenção dentro e fora", text: "Num lugar com gente, fique uns minutos com a atenção em você e uns minutos no lugar. Depois compare.", cond: { k: "act", n: 1, ids: ["a17"] } },
       { title: "Sala de espera atenta", text: "Numa espera (fila, consultório, ponto de ônibus), fique com a atenção no lugar.", cond: { k: "act", n: 1, ids: ["a15"] } },
-      { title: "Largar o hábito", text: "Num lugar real, largue o hábito de propósito e confira se a sua previsão se cumpriu.", cond: { k: "expDone", n: 1 } },
+      { title: "Largar o hábito", text: "Num lugar real, largue o hábito de propósito e veja se o que você temia aconteceu.", cond: { k: "expDone", n: 1 } },
       { title: "O chefe da trilha", text: "Escolha um lugar que você evita e enfrente os degraus, um de cada vez.", cond: { k: "boss" } }
     ] }
   ],

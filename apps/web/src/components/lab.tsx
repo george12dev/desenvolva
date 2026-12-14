@@ -1,7 +1,7 @@
 "use client";
 /* Laboratório de experimentos: teste curto de hábito (4 passos), assistente em 10 etapas e detalhe do experimento. */
 import { useState } from "react";
-import { dayKey, habitTry, isHabitTest, type Experiment, type Happened } from "@desenvolva/shared";
+import { dayKey, FEAR_OPTIONS, habitTry, isHabitTest, type Experiment, type Happened } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, DIFF, Icon } from "./ui";
@@ -9,15 +9,15 @@ import { Confirm } from "./sheets";
 
 const STEPS = [
   { t: "Escolha uma situação", h: "Uma situação real, concreta e próxima." },
-  { t: "Qual é a previsão ou o medo?", h: "O que você teme que aconteça? Escreva como uma previsão." },
+  { t: "O que você tem medo que aconteça?", h: "Toque numa opção ou escreva com suas palavras." },
   { t: "Quanto você acredita nisso?", h: "Opcional. 0 é “não acredito nada”, 100 é “tenho certeza”." },
-  { t: "Comportamentos de segurança", h: "O que você costuma fazer para se proteger nessa situação?" },
-  { t: "O que você quer experimentar?", h: "Qual comportamento novo você quer testar no lugar?" },
-  { t: "Defina o experimento", h: "Realista e gradual. Pode ser uma versão pequena." },
-  { t: "Realize a experiência", h: "Quando fizer, volte aqui para registrar." },
-  { t: "O que realmente aconteceu?", h: "Separe o que você observou do que você interpretou." },
+  { t: "O que você faz para se proteger?", h: "Coisas que você faz ali para se sentir mais seguro. Marque quantas quiser." },
+  { t: "O que você quer fazer diferente?", h: "O que você vai tentar no lugar disso." },
+  { t: "Como vai ser o teste?", h: "Algo possível. Pode ser uma versão pequena." },
+  { t: "Agora é fazer", h: "Quando fizer, volte aqui para contar como foi." },
+  { t: "O que aconteceu de verdade?", h: "Separe o que você viu do que você imaginou." },
   { t: "O que você aprendeu?", h: "Uma frase que você quer levar com você." },
-  { t: "Previsão x resultado", h: "Compare o que você previu com o que observou." }
+  { t: "Comparar", h: "O que você imaginou e o que aconteceu." }
 ];
 
 export const HAPPENED: Record<string, string> = { nao: "Não aconteceu", parcial: "Aconteceu em parte", sim: "Aconteceu", incerto: "Não sei dizer" };
@@ -40,6 +40,15 @@ function PlanDay({ value, onChange }: { value: string | null; onChange: (v: stri
         <input type="date" aria-label="Escolher dia" min={today} value={value ?? ""} onChange={e => onChange(e.target.value || null)} style={{ width: "auto" }} />
       </div>
       <p className="xs dim" style={{ marginTop: 6 }}>{value ? `A Meta de hoje só vai lembrar dele a partir de ${shortDay(value)}.` : "Sem data, ele pode aparecer na Meta de hoje."}</p>
+    </div>
+  );
+}
+
+/** Medos prontos: tocar preenche o campo, que continua editável. */
+function Fears({ value, onPick }: { value: string; onPick: (v: string) => void }) {
+  return (
+    <div className="chips" style={{ marginTop: 10 }} data-testid="fear-options">
+      {FEAR_OPTIONS.map(x => <button key={x} type="button" className={`chip ${value === x ? "sel" : ""}`} aria-pressed={value === x} onClick={() => onPick(x)}>{x}</button>)}
     </div>
   );
 }
@@ -83,22 +92,22 @@ export function NewExperiment({ existing }: { existing?: Experiment }) {
         <div className="chips" style={{ marginTop: 10 }}>{QUICK.map(x => <button key={x} type="button" className="chip" onClick={() => set("situation", x)}>{x}</button>)}</div>
       </>}
       {step === 1 && <>
-        <textarea value={w.prediction} onChange={e => set("prediction", e.target.value)} placeholder="Ex.: as pessoas vão perceber que estou olhando e vão achar estranho." aria-label="Previsão" autoFocus />
-        <p className="xs dim" style={{ marginTop: 8 }}>Dica: escreva algo que daria para observar. “Vão rir de mim” é testável. “Vão me achar estranho” é uma interpretação sobre o que pensam.</p>
+        <textarea value={w.prediction} onChange={e => set("prediction", e.target.value)} placeholder="Ex.: as pessoas vão perceber que estou nervoso." aria-label="O que você tem medo que aconteça" autoFocus />
+        <Fears value={w.prediction} onPick={v => set("prediction", v)} />
       </>}
       {step === 2 && <>
-        <label className="check"><input type="checkbox" checked={w.useBelief} onChange={e => set("useBelief", e.target.checked)} /><span>Registrar a intensidade da crença</span></label>
-        {w.useBelief && <label className="f" style={{ marginTop: 12 }}><span>Crença: <b>{w.beliefBefore}</b>/100</span><input type="range" min={0} max={100} step={5} value={w.beliefBefore} onChange={e => set("beliefBefore", +e.target.value)} /></label>}
+        <label className="check"><input type="checkbox" checked={w.useBelief} onChange={e => set("useBelief", e.target.checked)} /><span>Dar uma nota de 0 a 100</span></label>
+        {w.useBelief && <label className="f" style={{ marginTop: 12 }}><span>Quanto acredita: <b>{w.beliefBefore}</b>/100</span><input type="range" min={0} max={100} step={5} value={w.beliefBefore} onChange={e => set("beliefBefore", +e.target.value)} /></label>}
       </>}
       {step === 3 && <>
         <div className="chips">{[...new Set([...content.safetySuggestions, ...w.safety])].map(x => <button key={x} type="button" className={`chip ${w.safety.includes(x) ? "sel" : ""}`} aria-pressed={w.safety.includes(x)} onClick={() => set("safety", w.safety.includes(x) ? w.safety.filter(s => s !== x) : [...w.safety, x])}>{x}</button>)}</div>
         <div className="row" style={{ marginTop: 12 }}>
-          <input type="text" value={custom} onChange={e => setCustom(e.target.value)} placeholder="Outro comportamento" aria-label="Outro comportamento" />
+          <input type="text" value={custom} onChange={e => setCustom(e.target.value)} placeholder="Outra coisa" aria-label="Outra coisa que você faz" />
           <button type="button" className="btn sm" aria-label="Adicionar" onClick={() => { const v = custom.trim(); if (v && !w.safety.includes(v)) set("safety", [...w.safety, v]); setCustom(""); }}><Icon n="plus" /></button>
         </div>
       </>}
       {step === 4 && <>
-        <input type="text" value={w.tryBehavior} onChange={e => set("tryBehavior", e.target.value)} placeholder="Ex.: deixar o olhar se mover naturalmente" aria-label="Comportamento a experimentar" autoFocus />
+        <input type="text" value={w.tryBehavior} onChange={e => set("tryBehavior", e.target.value)} placeholder="Ex.: deixar o olhar se mover naturalmente" aria-label="O que você quer fazer diferente" autoFocus />
         {w.safety.length > 0 && <><p className="xs mut" style={{ margin: "10px 0 6px" }}>Ou solte um dos que você marcou:</p><div className="chips">{w.safety.map(x => <button key={x} type="button" className="chip" onClick={() => set("tryBehavior", "Não " + lower(x))}>Não {lower(x)}</button>)}</div></>}
       </>}
       {step === 5 && <>
@@ -110,24 +119,24 @@ export function NewExperiment({ existing }: { existing?: Experiment }) {
       </>}
       {step === 6 && <>
         <div className="card flat"><p className="xs mut">Seu experimento</p><p style={{ marginTop: 4 }}>{w.plan || w.tryBehavior}</p></div>
-        <label className="check" style={{ marginTop: 12 }}><input type="checkbox" checked={w.safetyDropped} onChange={e => set("safetyDropped", e.target.checked)} /><span>Consegui reduzir o comportamento de segurança, mesmo que só em parte</span></label>
+        <label className="check" style={{ marginTop: 12 }}><input type="checkbox" checked={w.safetyDropped} onChange={e => set("safetyDropped", e.target.checked)} /><span>Consegui me proteger menos, mesmo que só um pouco</span></label>
         <p className="xs dim" style={{ marginTop: 10 }}>Se ainda não fez, salve como planejado e volte depois. Sem prazo.</p>
       </>}
       {step === 7 && <>
-        <label className="f">Fatos observados<textarea value={w.facts} onChange={e => set("facts", e.target.value)} placeholder="O que você viu e ouviu de fato?" /></label>
-        <label className="f" style={{ marginTop: 12 }}>Interpretações<textarea value={w.interp} onChange={e => set("interp", e.target.value)} placeholder="O que você imaginou que os outros pensaram?" /></label>
-        <p className="xs dim" style={{ marginTop: 8 }}>Não temos acesso ao que os outros pensam. Interpretações são hipóteses, não fatos.</p>
+        <label className="f">O que você viu e ouviu<textarea value={w.facts} onChange={e => set("facts", e.target.value)} placeholder="Só o que deu para ver e ouvir." /></label>
+        <label className="f" style={{ marginTop: 12 }}>O que você imaginou que pensaram<textarea value={w.interp} onChange={e => set("interp", e.target.value)} placeholder="Ex.: acho que me acharam esquisito." /></label>
+        <p className="xs dim" style={{ marginTop: 8 }}>Ninguém lê pensamentos. O que você imaginou é um palpite, não um fato.</p>
       </>}
       {step === 8 && <textarea value={w.learning} onChange={e => set("learning", e.target.value)} placeholder="Ex.: não preciso controlar meu olhar para continuar fazendo minhas coisas." aria-label="Aprendizado" autoFocus />}
       {step === 9 && <>
         <div className="grid2">
-          <div className="card flat"><p className="xs mut">Você previu</p><p style={{ marginTop: 4 }}>{w.prediction}</p></div>
-          <div className="card flat"><p className="xs mut">Você observou</p><p style={{ marginTop: 4 }}>{w.facts || "Sem registro"}</p></div>
+          <div className="card flat"><p className="xs mut">Você imaginou</p><p style={{ marginTop: 4 }}>{w.prediction}</p></div>
+          <div className="card flat"><p className="xs mut">Aconteceu</p><p style={{ marginTop: 4 }}>{w.facts || "Sem registro"}</p></div>
         </div>
-        <p className="sm mut" style={{ margin: "14px 0 8px" }}>A previsão aconteceu?</p>
+        <p className="sm mut" style={{ margin: "14px 0 8px" }}>O que você imaginou aconteceu?</p>
         <div className="chips">{(Object.entries(HAPPENED) as [Happened, string][]).map(([k, l]) => <button key={k} type="button" className={`chip ${w.happened === k ? "sel" : ""}`} onClick={() => set("happened", k)}>{k === "parcial" ? "Em parte" : l}</button>)}</div>
-        {w.useBelief && <label className="f" style={{ marginTop: 14 }}><span>Quanto você acredita na previsão agora: <b>{w.beliefAfter}</b>/100 <span className="xs">(antes: {w.beliefBefore})</span></span><input type="range" min={0} max={100} step={5} value={w.beliefAfter} onChange={e => set("beliefAfter", +e.target.value)} /></label>}
-        <p className="xs dim" style={{ marginTop: 10 }}>Qualquer resultado é informação. Se a previsão aconteceu, você também aprende como lidou com isso.</p>
+        {w.useBelief && <label className="f" style={{ marginTop: 14 }}><span>Quanto você acredita nisso agora: <b>{w.beliefAfter}</b>/100 <span className="xs">(antes: {w.beliefBefore})</span></span><input type="range" min={0} max={100} step={5} value={w.beliefAfter} onChange={e => set("beliefAfter", +e.target.value)} /></label>}
+        <p className="xs dim" style={{ marginTop: 10 }}>Qualquer resposta ajuda. Se aconteceu, você também vê como lidou com isso.</p>
       </>}
 
       <div className="row wrap" style={{ marginTop: 20 }}>
@@ -146,8 +155,8 @@ export function NewExperiment({ existing }: { existing?: Experiment }) {
 const HSTEPS = [
   { t: "Onde você vai testar?", h: "Um lugar ou situação real, que você vai viver em breve." },
   { t: "Qual hábito de proteção você vai largar?", h: "O que você faz para se sentir mais seguro ali, às vezes sem perceber. Escolha um." },
-  { t: "O que você prevê que acontece sem ele?", h: "Escreva algo concreto, que daria para ver acontecer ou não." },
-  { t: "Como foi?", h: "Confira se a previsão se cumpriu. Qualquer resposta é informação." }
+  { t: "Sem esse hábito, o que você acha que vai acontecer?", h: "Toque numa opção ou escreva com suas palavras." },
+  { t: "Como foi?", h: "Veja se o que você imaginou aconteceu. Qualquer resposta ajuda." }
 ];
 
 /** Teste curto de hábito de proteção (spec docs/specs/dentro-fora-habito-cartao.md). Grava um experimento comum. */
@@ -197,17 +206,17 @@ export function HabitTest({ existing }: { existing?: Experiment }) {
       </>}
       {step === 2 && <>
         <div className="card flat" style={{ marginBottom: 10 }}><p className="xs mut">Você vai largar de propósito</p><p style={{ marginTop: 4 }}>{habit}, em: {situation}</p></div>
-        <textarea value={prediction} onChange={e => setPrediction(e.target.value)} placeholder="Ex.: se eu guardar o celular na fila, alguém vai comentar que estou parado sem fazer nada." aria-label="Previsão" autoFocus />
-        <p className="xs dim" style={{ marginTop: 8 }}>“Alguém vai comentar” dá para conferir. “Vão me achar estranho” é um palpite sobre o que pensam.</p>
+        <textarea value={prediction} onChange={e => setPrediction(e.target.value)} placeholder="Ex.: alguém vai comentar que estou parado sem fazer nada." aria-label="O que você acha que vai acontecer" autoFocus />
+        <Fears value={prediction} onPick={setPrediction} />
         <PlanDay value={planDay} onChange={setPlanDay} />
       </>}
       {step === 3 && <>
-        <div className="card flat"><p className="xs mut">Você previu</p><p style={{ marginTop: 4 }}>{prediction}</p></div>
+        <div className="card flat"><p className="xs mut">Você imaginou</p><p style={{ marginTop: 4 }}>{prediction}</p></div>
         <p className="sm mut" style={{ margin: "14px 0 8px" }}>Isso aconteceu?</p>
         <div className="chips">{(Object.entries(HAPPENED) as [Happened, string][]).map(([k, l]) => <button key={k} type="button" className={`chip ${happened === k ? "sel" : ""}`} aria-pressed={happened === k} onClick={() => setHappened(k)}>{k === "parcial" ? "Em parte" : l}</button>)}</div>
         <label className="f" style={{ marginTop: 14 }}>O que aconteceu de fato? (opcional)<textarea value={facts} onChange={e => setFacts(e.target.value)} placeholder="O que você viu e ouviu." /></label>
         <label className="f" style={{ marginTop: 12 }}>O que você leva disso?<textarea value={learning} onChange={e => setLearning(e.target.value)} placeholder="Ex.: dá para esperar sem o celular; ninguém reparou." /></label>
-        <p className="xs dim" style={{ marginTop: 8 }}>Sua previsão e essa frase viram um cartão no Kit, para ler antes do próximo momento difícil.</p>
+        <p className="xs dim" style={{ marginTop: 8 }}>O que você imaginou e essa frase viram um cartão no Kit, para ler antes do próximo momento difícil.</p>
       </>}
 
       <div className="row wrap" style={{ marginTop: 20 }}>
@@ -234,13 +243,13 @@ export function ExperimentSheet({ id }: { id: string }) {
       <h2>{e.situation}</h2>
       <div className="stack" style={{ marginTop: 14, gap: 12 }}>
         <div className="grid2">
-          <div className="card flat"><p className="xs mut">Previsão</p><p style={{ marginTop: 4 }}>{e.prediction}</p>{e.beliefBefore != null && <p className="xs mut" style={{ marginTop: 6 }}>Crença antes: {e.beliefBefore}/100</p>}</div>
-          <div className="card flat"><p className="xs mut">Fatos observados</p><p style={{ marginTop: 4 }}>{e.facts || "Ainda não registrado"}</p>{e.status === "concluido" && e.beliefAfter != null && <p className="xs mut" style={{ marginTop: 6 }}>Crença depois: {e.beliefAfter}/100</p>}</div>
+          <div className="card flat"><p className="xs mut">O que você imaginou</p><p style={{ marginTop: 4 }}>{e.prediction}</p>{e.beliefBefore != null && <p className="xs mut" style={{ marginTop: 6 }}>Acreditava antes: {e.beliefBefore}/100</p>}</div>
+          <div className="card flat"><p className="xs mut">O que aconteceu</p><p style={{ marginTop: 4 }}>{e.facts || "Ainda não registrado"}</p>{e.status === "concluido" && e.beliefAfter != null && <p className="xs mut" style={{ marginTop: 6 }}>Acreditava depois: {e.beliefAfter}/100</p>}</div>
         </div>
-        {e.interp && <div><p className="xs mut">Interpretações (hipóteses)</p><p>{e.interp}</p></div>}
-        {e.safety.length > 0 && <div><p className="xs mut" style={{ marginBottom: 6 }}>Comportamentos de segurança</p><div className="chips">{e.safety.map(x => <span key={x} className="chip">{x}</span>)}</div></div>}
-        <div><p className="xs mut">Experimento</p><p>{e.plan}</p><p className="xs mut" style={{ marginTop: 4 }}>Comportamento testado: {e.tryBehavior} · {DIFF[e.diff]}{e.safetyDropped ? " · reduziu segurança" : ""}</p></div>
-        {e.happened && <div><p className="xs mut">A previsão aconteceu?</p><p>{HAPPENED[e.happened]}</p></div>}
+        {e.interp && <div><p className="xs mut">O que imaginou que pensaram (palpite)</p><p>{e.interp}</p></div>}
+        {e.safety.length > 0 && <div><p className="xs mut" style={{ marginBottom: 6 }}>O que fazia para se proteger</p><div className="chips">{e.safety.map(x => <span key={x} className="chip">{x}</span>)}</div></div>}
+        <div><p className="xs mut">O teste</p><p>{e.plan}</p><p className="xs mut" style={{ marginTop: 4 }}>Tentou: {e.tryBehavior} · {DIFF[e.diff]}{e.safetyDropped ? " · se protegeu menos" : ""}</p></div>
+        {e.happened && <div><p className="xs mut">Aconteceu o que imaginou?</p><p>{HAPPENED[e.happened]}</p></div>}
         {e.learning && <div className="note"><b style={{ color: "var(--ink)" }}>Aprendizado:</b> {e.learning}</div>}
       </div>
       <div className="row wrap" style={{ marginTop: 18 }}>

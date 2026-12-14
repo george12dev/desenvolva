@@ -30,7 +30,7 @@ export function LabView() {
         <button key={e.id} className="li" onClick={() => sheet(<ExperimentSheet id={e.id} />)}><span className="ic" style={{ color: "var(--gold)" }}><Icon n="flask" /></span><div className="tx"><b>{e.situation}</b><span>{e.learning || e.facts}</span></div><span className="dim xs" style={{ whiteSpace: "nowrap" }}>{ago(e.doneTs!)}</span></button>
       ))}</div></div> : <Empty>Nenhum experimento concluído ainda. O primeiro pode ser bem pequeno.</Empty>}
       <div className="grid2" style={{ marginTop: 16 }}>
-        <div className="card"><h3 style={{ marginBottom: 10 }}>Comportamentos de segurança mais comuns</h3>
+        <div className="card"><h3 style={{ marginBottom: 10 }}>Como você mais se protege</h3>
           {top.length ? top.map(([k, v]) => <div key={k} className="hbar"><span>{k}</span><span className="t"><i style={{ width: `${(v / mx) * 100}%`, background: "var(--violet)" }} /></span><span className="v">{v}</span></div>) : <p className="mut sm">Aparecem aqui conforme você registra.</p>}</div>
         <div className="card"><h3 style={{ marginBottom: 6 }}>Aprendizados</h3>
           {learned.length ? <div className="list">{learned.slice(0, 5).map(e => <div key={e.id} className="li"><span className="ic gold"><Icon n="star" /></span><div className="tx"><b style={{ fontWeight: 400, whiteSpace: "normal" }}>“{e.learning}”</b></div></div>)}</div> : <p className="mut sm">Seus aprendizados ficam reunidos aqui.</p>}</div>

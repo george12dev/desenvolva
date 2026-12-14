@@ -106,7 +106,7 @@ export const MORE_ACTIVITIES: Activity[] = [
   T({ id: "c5", module: "C", name: "Experimento no online", skills: ["confianca", "coragem"], type: "pratica", period: "semanal", diff: 2, dur: 10, ctx: "online", lab: true, safety: true },
     "Testar uma previsão em mensagem ou rede: mandar sem reler dez vezes, ou comentar algo.",
     "Usar o online como degrau para testar medos com menos peso.",
-    ["Escolha algo: mandar uma mensagem sem reler, comentar numa publicação, responder no grupo.", "Escreva a previsão: o que acha que vai acontecer?", "Faça e espere o tempo que for.", "Anote o que aconteceu de fato."]),
+    ["Escolha algo: mandar uma mensagem sem reler, comentar numa publicação, responder no grupo.", "Escreva o que você acha que vai acontecer.", "Faça e espere o tempo que for.", "Anote o que aconteceu de fato."]),
 
   // Módulo D — Autoestima
   T({ id: "d4", module: "D", name: "Uma coisa que fiz bem hoje", skills: ["estima"], type: "reflexao", period: "diaria", diff: 1, dur: 2, ctx: "casa", inventory: true },

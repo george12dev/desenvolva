@@ -69,6 +69,7 @@ function ActiveTrail({ t }: { t: Trail }) {
         {!state.profile.rpgHidden && mentor && <MentorSprite m={mentor} size={44} />}
         <div><h2>{t.name}</h2><p className="sm mut">{t.goal}</p></div>
       </div>
+      {st.step === 0 && !state.profile.rpgHidden && mentor && <p className="sm" style={{ margin: 0 }}>{mentor.name}: “{t.intro.join(" ")}”</p>}
       <Bar pct={(st.step / st.total) * 100} color="var(--teal)" />
       <ol className="trail-stages">{t.stages.map((g, i) => (
         <li key={g.name} className={i < st.stage ? "done" : i === st.stage ? "now" : ""}>{g.name}</li>
@@ -114,9 +115,8 @@ function TrailList({ active }: { active: Trail | null }) {
           <div className="tx" style={{ flex: 1 }}>
             <b>{t.name}</b>
             <span style={{ whiteSpace: "normal" }}>{st.done ? "Trilha concluída." : p ? `Pausada no passo ${st.step + 1} de ${st.total}.` : `${t.goal} ${st.total} passos, sem prazo.`}</span>
-            {!p && !state.profile.rpgHidden && mentor && <span className="xs mut" style={{ whiteSpace: "normal" }}>{mentor.name}: “{t.intro[0]}”</span>}
           </div>
-          {!st.done && <button className={`btn sm ${active ? "" : "pri"}`} onClick={() => start(t)}>{p ? "Voltar" : "Começar"}</button>}
+          {!st.done && <button className="btn sm" onClick={() => start(t)}>{p ? "Voltar" : "Começar"}</button>}
         </div>
       );
     })}</div>

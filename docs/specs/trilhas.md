@@ -1,6 +1,6 @@
 # Trilhas guiadas
 
-> Status: feita (motor + "Puxar conversa") · Data: 2026-12-14 · PR: #69
+> Status: feita (motor + 6 trilhas) · Data: 2026-12-14 · PR: #69
 
 ## Por quê
 George: "seria interessante ter trilhas dentro do app. Trilha coragem, trilha ansiedade social, trilha autoconfiança… quero que você entenda a ideia para que eu possa seguir com elas em paralelo."
@@ -39,23 +39,22 @@ Hoje não existe um caminho com começo, meio e fim para um objetivo real. As mi
 | Trilha | Área | Status |
 |---|---|---|
 | Puxar conversa | Conversa e coragem | feita |
-| Falar em grupo | Conversa e coragem | ideia |
-| Ser mais gentil comigo | Autoestima e autocompaixão | ideia |
-| Sair da cabeça | Atenção plena | ideia |
-| Desacelerar e dormir | Corpo e sono | ideia |
-| Sair do modo vigia | Atenção | ideia (ver abaixo) |
+| Falar em grupo | Conversa e coragem | feita |
+| Ser mais gentil comigo | Autoestima e autocompaixão | feita |
+| Sair da cabeça | Atenção plena | feita |
+| Desacelerar e dormir | Corpo e sono | feita |
+| Sair do modo vigia | Atenção | feita (ver abaixo) |
 
-### Candidata: sair do modo vigia (automonitoramento)
+### Sair do modo vigia (automonitoramento)
 George esclareceu (2026-12-14) que "a questão do olhar" é **automonitoramento**: ficar se vigiando como se estivesse sendo visto, principalmente em **lugares** (rua, ônibus, mercado, restaurante). Não é contato visual com uma pessoa. Isso vira uma **trilha própria**, na área **Atenção** (atenção autofocada), com lugares como cenário e o chefe sendo um lugar real que a pessoa escolhe:
 - Entender: "Atenção autofocada" (l1), "O efeito holofote" (l2), "Monitorar o olhar" (l4).
 - Treinar: "Três detalhes do lugar" (a6), "Ouvir o lugar por um minuto" (a7), "Sala de espera atenta" (a15).
 - Na vida real: "Caminhada no ambiente" (a1), "Compras sem ajustar a postura" (a2), "Refeição sem o celular" (a14), e o chefe num lugar que a pessoa evita.
-- Nome provisório: **"Sair do modo vigia"**.
+- Nome: **"Sair do modo vigia"**. George aprovou todas as trilhas em 2026-12-14.
 
 **Recomendação: manter separada de "Sair da cabeça".** "Sair da cabeça" é sobre remoer (pensamentos sobre o passado ou o futuro, em qualquer lugar). O modo vigia é atenção presa em si **agora**, diante de outras pessoas. As práticas são diferentes: uma solta pensamentos, a outra leva a atenção para fora, no lugar.
 
 ## Fora de escopo
-- As outras trilhas (cada uma vem numa thread só de conteúdo).
 - Item ou recompensa nova no fim da trilha.
 - Editar trilhas pelo admin (o conteúdo fica no código, como o Kit).
 - Modo jogo e mundo aberto (congelados).

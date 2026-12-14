@@ -4,7 +4,7 @@
    feito, duas saídas que valem o mesmo: "mais uma tarefa" (mostra a próxima sugestão) ou "parar por hoje". O resto fica recolhido em "Ver mais". */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { appPath, KIT_SITUATIONS, TRAILS, TRAIL_KEY, trailStatus, comeback, dayKey, dayPlan, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
+import { activeTrail, appPath, KIT_SITUATIONS, TRAILS, TRAIL_KEY, trailStatus, comeback, dayKey, dayPlan, levelInfo, MENTORS, pickNextStep, practicedToday, xpAmount, type DayItem, type GuideTalk, type NextStep as Step } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
@@ -22,7 +22,7 @@ import { KitSheet } from "@/components/kit";
 import { CheckinCard } from "@/components/checkin";
 import { QualityCard } from "@/components/quality";
 import { TrainNow } from "@/components/areas";
-import { useOpenTrailStep } from "@/components/trails";
+import { TodayTrail, useOpenTrailStep } from "@/components/trails";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 import { track } from "@/lib/usage";
 
@@ -261,6 +261,9 @@ function Home() {
   const wkActs = new Set(wk.map(t => t.src + t.ref + new Date(t.ts).toDateString())).size;
   const [cbSeen, setCbSeen] = useComebackSeen(dayKey(Date.now(), state.profile.timezone));
   const back = !!comeback(state) && !cbSeen;
+  // trilha ativa que ainda não está na meta (ex.: começou hoje): o passo dela fica à vista, no lugar de "O que treinar agora"
+  const trail = activeTrail(state, TRAILS);
+  const showTrail = !back && !!trail && !dayPlan(state, content).some(x => x.kind === "trail");
   return (
     <div className="home">
       <div className="page-h fade-in"><h1>{greet}{state.profile.name ? `, ${state.profile.name}` : ""}.</h1><p>Uma coisa de cada vez.</p></div>
@@ -273,7 +276,7 @@ function Home() {
         <Icon n="arrow" />
       </Link>}
       {back ? <Comeback onFull={setCbSeen} /> : <Today />}
-      {!back && <TrainNow />}
+      {showTrail && trail ? <TodayTrail t={trail} /> : !back && <TrainNow />}
       {!back && <QualityCard />}
       {!back && <CheckinCard />}
       <button className="card flat kitbtn hl" data-testid="kit-button" onClick={() => { track("hoje:kit"); sheet(<KitSheet />); }}>

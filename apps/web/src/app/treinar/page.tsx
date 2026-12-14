@@ -9,6 +9,8 @@ import { TabPanel } from "@/components/tabs";
 import { PracticeNav } from "@/components/practice-nav";
 import { ActCard, ActivitySheet, InventorySheet, JournalSheet, LessonSheet } from "@/components/sheets";
 import { MindPlayer } from "@/components/mind";
+import { HabitTest } from "@/components/lab";
+import { ThoughtSheet } from "@/components/bestiary";
 import { unlockSound } from "@/lib/voice";
 import { ago, DIFF, Empty, Icon, PageHead, SkillIcon, startOfDay } from "@/components/ui";
 
@@ -24,6 +26,14 @@ function Missions() {
   const all = content.activities.filter(a => !fs || a.skills.includes(fs as never));
   return (
     <>
+      {/* as duas ações do Laboratório mais usadas, à vista (docs/specs/trilhas-a-vista.md) */}
+      <div className="card flat" data-testid="practice-quick" style={{ marginBottom: 22 }}>
+        <p className="xs mut">Do Laboratório</p>
+        <div className="row wrap" style={{ marginTop: 8 }}>
+          <button className="btn" onClick={() => sheet(<ThoughtSheet />)}><Icon n="pen" />Registrar pensamento</button>
+          <button className="btn" onClick={() => sheet(<HabitTest />)}><Icon n="flask" />Testar um hábito</button>
+        </div>
+      </div>
       {active.length > 0 && <><h2 className="sec-t" style={{ marginTop: 0 }}>Em andamento</h2><div className="grid2">{active.map(q => <ActCard key={q.activityId} a={ACT[q.activityId]} />)}</div></>}
       <div className="hd" style={{ marginTop: active.length ? 26 : 0 }}><h2>Sugestões de tarefas</h2><button className="link" onClick={reroll}><Icon n="shuffle" /> Trocar sugestões</button></div>
       <div className="grid2">{recommend(state, content, "diaria", 2).map((a, i) => <ActCard key={a.id} a={a} primary={i === 0} />)}</div>

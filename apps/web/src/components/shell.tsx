@@ -18,7 +18,7 @@ import type { MarkPlace } from "@desenvolva/shared";
     O que está esperando por você não fica mais espalhado em "!" nas abas: vai para o sino (Notificações). */
 export const NAV: { href: string; label: string; icon: string; tour: string; also?: string[]; rpg?: boolean }[] = [
   { href: "/", label: "Hoje", icon: "home", tour: "nav-inicio" },
-  { href: "/mapa/", label: "Mapa", icon: "map", tour: "nav-mapa", rpg: true },
+  { href: "/mapa/", label: "Trilhas", icon: "compass", tour: "nav-trilhas" }, // aparece sempre, também com o RPG discreto (docs/specs/trilhas-a-vista.md)
   { href: "/treinar/", label: "Praticar", icon: "target", tour: "nav-treinar", also: ["/laboratorio/", "/biblioteca/"] },
   { href: "/jornada/", label: "Personagem", icon: "user", tour: "nav-jornada", also: ["/evolucao/"] }
 ];

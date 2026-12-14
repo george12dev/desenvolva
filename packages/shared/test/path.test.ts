@@ -17,6 +17,8 @@ describe("seu caminho no app", () => {
     expect(appPath(s)).toMatchObject({ next: 0, doneN: 1 });
     s.completions.push({ id: "c", ts: 1, activityId: "a1", note: "", safety: false, repeat: false });
     s.mindfulness.push({ id: "m", ts: 1, practiceId: "p", plannedSecs: 60, secs: 60, note: "" });
+    expect(appPath(s).steps[appPath(s).next].id).toBe("trilha"); // trilhas à vista (docs/specs/trilhas-a-vista.md)
+    s.trails = { "trilha:puxar-conversa": { startedTs: 1, activeTs: 1, pausedTs: null, doneTs: null } };
     expect(appPath(s).steps[appPath(s).next].id).toBe("estima");
   });
 

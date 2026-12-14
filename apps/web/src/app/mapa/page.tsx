@@ -22,7 +22,7 @@ function MapPage() {
   useEffect(() => { if (location.hash === "#regioes" && !state.profile.rpgHidden) location.replace("/evolucao/#conquistas"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (state.profile.rpgHidden) return (
     <>
-      <PageHead title="Mapa" sub="Sua trilha e o caminho até aqui." />
+      <PageHead title="Trilhas" sub="Um caminho guiado, um passo de cada vez. Embaixo, o caminho até aqui." />
       <TrailsCard />
       <JourneyView />
       <p className="sm" style={{ marginTop: 18 }}><Link className="link" href="/">Voltar para hoje</Link></p>
@@ -30,7 +30,7 @@ function MapPage() {
   );
   return (
     <>
-      <PageHead title="Mapa" sub="Sua trilha, com quem falar e seus chefes." />
+      <PageHead title="Trilhas" sub="Um caminho guiado, um passo de cada vez. Embaixo, o mapa, os mentores e os chefes." />
       <TrailsCard />
       <GuideCard />
       {game ? <OpenWorld /> : <GuideScene />}

@@ -22,3 +22,36 @@ test("começar a trilha Puxar conversa e fazer o primeiro passo", async ({ page 
   await card.getByRole("button", { name: "Pausar trilha" }).click();
   await expect(sec.locator('[data-trail-item="puxar-conversa"]').getByText(/Pausada no passo 2/)).toBeVisible();
 });
+
+/* docs/specs/trilhas-a-vista.md: a aba Trilhas aparece sempre, e a trilha começada hoje já aparece no Hoje. */
+test("trilha começada hoje aparece no Hoje, e a aba Trilhas fica com o RPG discreto", async ({ page }) => {
+  await enter(page);
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  await nav.getByRole("link", { name: "Trilhas" }).click();
+  await expect(page).toHaveURL(/\/mapa\/$/);
+  await page.locator('[data-trail-item="sair-da-cabeca"]').getByRole("button", { name: "Começar" }).click();
+  await expect(page.locator('#trilhas [data-trail="sair-da-cabeca"]')).toBeVisible();
+  await nav.getByRole("link", { name: "Hoje" }).click();
+  const card = page.getByTestId("today-trail");
+  await expect(card).toContainText("Sua trilha · Sair da cabeça");
+  await expect(card.getByRole("button")).toBeVisible();
+  await expect(page.getByTestId("train-now")).toHaveCount(0); // troca de lugar, o Hoje não ganha item
+  await page.goto("/perfil/");
+  await page.getByRole("switch", { name: "RPG discreto" }).click();
+  await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "true");
+  await expect(nav.getByRole("link")).toHaveText(["Hoje", "Trilhas", "Praticar", "Jornada"]);
+  await page.getByRole("switch", { name: "RPG discreto" }).click();
+  await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "false");
+});
+
+/* docs/specs/trilhas-a-vista.md: as duas ações do Laboratório ficam no topo de Praticar. */
+test("Praticar mostra Registrar pensamento e Testar um hábito no topo", async ({ page }) => {
+  await enter(page);
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Praticar" }).click();
+  const quick = page.getByTestId("practice-quick");
+  await quick.getByRole("button", { name: "Testar um hábito" }).click();
+  await expect(page.getByTestId("habit-test")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await quick.getByRole("button", { name: "Registrar pensamento" }).click();
+  await expect(page.getByRole("dialog")).toContainText("O que passou na sua cabeça?");
+});

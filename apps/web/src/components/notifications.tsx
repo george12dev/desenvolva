@@ -30,7 +30,7 @@ export function useNotices(here: MarkPlace | null): Notice[] {
   for (const [id, m] of Object.entries(marks).sort((a, b) => (a[1] === "?" ? -1 : 0) - (b[1] === "?" ? -1 : 0))) {
     const npc = MENTOR_BY_ID[id];
     if (!npc) continue;
-    out.push({ id: `npc:${id}`, icon: m === "?" ? "trophy" : "map", text: m === "?" ? `${npc.name} tem uma recompensa para você` : `${npc.name} quer falar com você`, sub: "Mapa", href: "/mapa/" });
+    out.push({ id: `npc:${id}`, icon: m === "?" ? "trophy" : "map", text: m === "?" ? `${npc.name} tem uma recompensa para você` : `${npc.name} quer falar com você`, sub: "Trilhas", href: "/mapa/" });
   }
   const seenHref = new Set<string>();
   for (const p of ORDER) {

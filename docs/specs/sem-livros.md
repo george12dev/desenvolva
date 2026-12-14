@@ -1,6 +1,6 @@
 # Sem livros e sem o botão Ler
 
-> Status: feita · Data: 2026-12-14 · PR: #
+> Status: feita · Data: 2026-12-14 · PR: #77
 
 ## Por quê
 George não achou a parte de livros interessante e só ele usa o app hoje: "acho que é interessante remover tudo".

@@ -1,6 +1,6 @@
 # Perguntas simples nos experimentos
 
-> Status: feita · Data: 2026-12-14 · PR: #
+> Status: feita · Data: 2026-12-14 · PR: #74
 
 ## Por quê
 George, no teste de hábito: "eu não entendi essa pergunta: O que você prevê que acontece sem ele?". Palavras como "previsão", "crença" e "comportamento de segurança" soam técnicas.

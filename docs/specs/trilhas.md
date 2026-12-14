@@ -1,6 +1,6 @@
 # Trilhas guiadas
 
-> Status: feita (motor + "Puxar conversa") · Data: 2026-12-14 · PR: #
+> Status: feita (motor + "Puxar conversa") · Data: 2026-12-14 · PR: #69
 
 ## Por quê
 George: "seria interessante ter trilhas dentro do app. Trilha coragem, trilha ansiedade social, trilha autoconfiança… quero que você entenda a ideia para que eu possa seguir com elas em paralelo."

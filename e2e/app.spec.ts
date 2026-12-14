@@ -178,31 +178,48 @@ test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo"
   await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "false");
 });
 
-test("Kit de bolso: atalhos de um toque e técnicas por momento, sem pontos", async ({ page }) => {
+test("Kit de bolso: uma pergunta, poucas respostas, 1 técnica e o resto recolhido", async ({ page }) => {
   await enter(page);
   await page.getByTestId("kit-button").click(); // do Início, mesmo sem janelas
   const dlg = page.getByRole("dialog");
   await expect(dlg.getByRole("heading", { name: "Kit de bolso" })).toBeVisible();
-  await expect(dlg.getByRole("heading", { name: "Por situação" })).toBeVisible();
+  await expect(dlg.getByRole("heading", { name: "O que está acontecendo agora?" })).toBeVisible();
+  // só a pergunta: 5 respostas + "Outra coisa" fechada; o resto não aparece
+  await expect(dlg.getByTestId("kit-now").locator("button[data-now]")).toHaveCount(5);
+  await expect(dlg.getByTestId("kit-all")).not.toHaveAttribute("open", "");
+  await expect(dlg.getByRole("button", { name: "Respirar" })).toBeHidden();
+  // uma resposta leva a 1 técnica com "Fazer agora"; as outras ficam recolhidas
+  await dlg.getByRole("button", { name: /Meu coração disparou/ }).click();
+  const ans = dlg.getByTestId("kit-now-answer");
+  await expect(ans.getByRole("heading", { name: "Respiração Âncora" })).toBeVisible();
+  await expect(ans).toContainText("Atenção plena"); // área da lista única
+  await expect(ans.getByRole("button", { name: "Fazer agora" })).toBeVisible();
+  await expect(ans.locator("[data-skill]").first()).toBeHidden();
+  await ans.getByText("Ver outras técnicas e frases").click();
+  await expect(ans.getByText("Posso sentir isso e continuar.").first()).toBeVisible();
+  await ans.getByRole("button", { name: "Voltar" }).click();
+  // a resposta usada sobe e ganha "você usa mais"
+  await expect(dlg.getByTestId("kit-now").locator("button[data-now]").first()).toHaveAttribute("data-now", "disparou");
+  await expect(dlg.getByText("você usa mais")).toBeVisible();
+  // "Outra coisa" guarda tudo o que já existia, recolhido
+  await dlg.getByTestId("kit-all").locator("summary").first().click();
   await expect(dlg.getByRole("button", { name: "Respirar" })).toBeVisible();
-  // tudo recolhido: nenhuma situação ou momento aberto
-  await expect(dlg.locator("details.kitrow[open]")).toHaveCount(0);
-  await dlg.getByText("Ficar vermelho, tremer ou suar").click();
+  await expect(dlg.locator("details.kitrow[name=kit][open]")).toHaveCount(0);
+  await dlg.locator("[data-situation=corpo] > summary").click();
   await expect(dlg.getByText("Posso sentir isso e continuar.").first()).toBeVisible();
   // abrir outro fecha o anterior
   await dlg.getByText("Na hora: a ansiedade subiu").click();
-  await expect(dlg.locator("details.kitrow[open]")).toHaveCount(1);
+  await expect(dlg.locator("details.kitrow[name=kit][open]")).toHaveCount(1);
   await dlg.getByRole("button", { name: /Varredura Corporal/ }).click();
   await expect(dlg.getByRole("heading", { name: "Varredura Corporal" })).toBeVisible();
   await expect(dlg.getByTestId("when-to-use")).toBeVisible();
   await expect(dlg.getByRole("button", { name: /Desbloquear|ponto/ })).toHaveCount(0);
   await expect(dlg.getByRole("button", { name: "Praticar agora" })).toBeVisible();
   await expect(dlg.getByTestId("more-examples").locator("li")).toHaveCount(2);
-  // caminho "Estou remoendo": no topo do Kit recolhido, 3 passos um por vez
+  // caminho "Estou remoendo": uma das respostas da pergunta, 3 passos um por vez
   await page.keyboard.press("Escape");
   await page.getByTestId("kit-button").click();
-  await expect(dlg.locator("details.kitrow[open]")).toHaveCount(0);
-  await page.getByTestId("rumination-button").click();
+  await dlg.getByRole("button", { name: /Não paro de pensar numa coisa/ }).click();
   await expect(dlg).toContainText("Passo 1 de 3");
   await expect(dlg.getByRole("button", { name: "Próximo" })).toBeDisabled();
   await dlg.getByRole("button", { name: /Algo que pode acontecer/ }).click();
@@ -218,6 +235,7 @@ test("Kit de bolso: atalhos de um toque e técnicas por momento, sem pontos", as
   await page.goto("/jornada/?win=habilidades"); // endereço antigo: vai para Personagem › Kit de bolso
   await expect(page).toHaveURL(/tab=kit/);
   await expect(page.getByTestId("pocket-kit")).toBeVisible();
+  await page.getByTestId("kit-all").locator("summary").first().click();
   await page.getByRole("button", { name: "Um pensamento apareceu" }).click();
   await expect(page.getByRole("dialog")).toContainText("O que passou na sua cabeça?");
   await page.keyboard.press("Escape");

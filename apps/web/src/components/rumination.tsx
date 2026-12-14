@@ -9,18 +9,6 @@ import { useApp } from "./app-context";
 import { ThoughtSheet } from "./bestiary";
 import { Icon } from "./ui";
 
-/** Botão de entrada, visível no topo do Kit mesmo com tudo recolhido. */
-export function RuminationButton() {
-  const { sheet } = useApp();
-  return (
-    <button className="card flat kitbtn hl" style={{ marginTop: 0, marginBottom: 12 }} data-testid="rumination-button" onClick={() => sheet(<RuminationPath />)}>
-      <span className="ic"><Icon n="shuffle" /></span>
-      <span className="tx"><b>Estou remoendo</b><span className="sm mut">3 passos para sair do loop: dar nome, acalmar o corpo, fechar o ciclo.</span></span>
-      <Icon n="arrow" />
-    </button>
-  );
-}
-
 function Breath({ onDone }: { onDone: () => void }) {
   const [left, setLeft] = useState(RUMINATION_BREATH_SECS);
   const [run, setRun] = useState(false);

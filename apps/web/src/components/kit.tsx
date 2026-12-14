@@ -4,8 +4,8 @@
    o "use quando" e um toque para praticar. Também guarda os atalhos de um toque e os seus cartões (pensamento
    e resposta), para ler antes de uma situação difícil. Nada aqui mexe em XP. */
 import { useRouter } from "next/navigation";
-import { AREAS, KIT_MOMENTS, KIT_SITUATIONS, pocketCards, SKILL_BY_ID, skillUses, type PocketCard, type RpgSkill } from "@desenvolva/shared";
-import { useState } from "react";
+import { APP_AREAS, appAreaOf, AREAS, KIT_MOMENTS, KIT_SITUATIONS, orderKitNow, pocketCards, SKILL_BY_ID, skillUses, type KitNow, type PocketCard, type RpgSkill } from "@desenvolva/shared";
+import { useEffect, useState } from "react";
 import { useApp } from "./app-context";
 import { MindPlayer } from "./mind";
 import { unlockSound } from "@/lib/voice";
@@ -15,7 +15,7 @@ import { ScrollIcon } from "./pixel";
 import { HabitTest } from "./lab";
 import { Icon } from "./ui";
 import { WhenToUse } from "./skill-hint";
-import { RuminationButton } from "./rumination";
+import { RuminationPath } from "./rumination";
 
 const momentOf = (id: string) => KIT_MOMENTS.find(m => m.skills.includes(id));
 const colorOf = (sk: RpgSkill) => AREAS.find(a => a.id === sk.area)?.color ?? "var(--blue)";
@@ -90,34 +90,97 @@ function SkillList({ ids }: { ids: string[] }) {
   );
 }
 
-/** Tudo recolhido: só os atalhos ficam abertos. Situações e momentos abrem ao tocar, um de cada vez
-    (`name` igual nos <details> = abrir um fecha o outro). Spec: docs/specs/kit-de-bolso.md */
+/* ---------- "O que está acontecendo agora?" (spec docs/specs/kit-o-que-acontece.md) ---------- */
+/** Quantas vezes cada resposta foi tocada neste aparelho: as mais usadas sobem. Fica só no aparelho. */
+const NOW_KEY = "desenvolva.kit.agora";
+const readCounts = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(NOW_KEY) || "{}"); } catch { return {}; } };
+const bump = (id: string) => { try { const c = readCounts(); c[id] = (c[id] ?? 0) + 1; localStorage.setItem(NOW_KEY, JSON.stringify(c)); } catch { /* sem armazenamento: só não reordena */ } };
+
+/** Uma resposta aberta: 1 técnica para fazer agora, os 3 passos e o resto recolhido. */
+function NowAnswer({ k, onBack }: { k: KitNow; onBack: () => void }) {
+  const { state, sheet, closeSheet } = useApp();
+  const router = useRouter();
+  const si = KIT_SITUATIONS.find(x => x.id === k.situation)!;
+  const sk = SKILL_BY_ID[k.skill!]!;
+  const area = APP_AREAS.find(a => a.id === appAreaOf(sk.area));
+  const practice = practiceAction(sk, sheet, href => { closeSheet(); router.push(href); });
+  const others = si.skills.filter(id => id !== sk.id && SKILL_BY_ID[id])
+    .sort((a, b) => skillUses(state, SKILL_BY_ID[b]!) - skillUses(state, SKILL_BY_ID[a]!));
+  return (
+    <div data-testid="kit-now-answer" data-now={k.id}>
+      <button className="link sm" onClick={onBack} style={{ paddingTop: 0 }}><span aria-hidden>←</span> Voltar</button>
+      <h3 style={{ fontSize: 18, margin: "0 0 10px" }}>{k.title}</h3>
+      <section className="card hardmoment" aria-labelledby="kit-faca-t" style={{ marginTop: 0 }}>
+        <p className="xs mut" style={{ margin: 0 }}>Faça isto agora{area ? ` · ${area.name}` : ""}</p>
+        <h4 id="kit-faca-t" style={{ fontSize: 17, margin: "2px 0 6px" }}>{sk.name}</h4>
+        <p className="sm" style={{ margin: "0 0 12px" }}>{k.doNow ?? sk.example}</p>
+        {practice
+          ? <button className="btn pri full" onClick={practice}><Icon n="play" />Fazer agora</button>
+          : <button className="btn full" onClick={() => sheet(<SkillDetail id={sk.id} />)}>Ver a técnica</button>}
+      </section>
+      <h4 className="sm" style={{ margin: "16px 0 6px" }}>Em 3 passos</h4>
+      <ol className="variants">{si.steps.map((t, i) => <li key={i}><b>{i + 1}</b> <span>{t}</span></li>)}</ol>
+      <details className="kitrow" style={{ marginTop: 14 }} data-testid="kit-now-more">
+        <summary><b>Ver outras técnicas e frases</b><span className="xs mut">Se essa não couber agora.</span></summary>
+        <ul className="kitphrases">{si.phrases.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        <SkillList ids={others} />
+      </details>
+    </div>
+  );
+}
+
+/** O Kit abre com uma pergunta e poucas respostas. Tudo o que já existia fica em "Outra coisa", recolhido.
+    Situações e momentos lá dentro abrem um de cada vez (`name` igual nos <details>). */
 export function PocketKit() {
+  const { sheet } = useApp();
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [open, setOpen] = useState<KitNow | null>(null);
+  useEffect(() => setCounts(readCounts()), []);
+  const list = orderKitNow(counts);
+  const choose = (k: KitNow) => {
+    bump(k.id); setCounts(readCounts());
+    if (k.path === "rumination") sheet(<RuminationPath />);
+    else setOpen(k);
+  };
+  const footer = <p className="xs dim" style={{ marginTop: 14 }}>O Kit não muda o XP de nenhuma prática e não substitui ajuda profissional. Em sofrimento intenso, ligue 188 (CVV, grátis, 24 horas) ou 192 (SAMU).</p>;
+  if (open) return <div className="kit" data-testid="pocket-kit"><NowAnswer k={open} onBack={() => setOpen(null)} />{footer}</div>;
   return (
     <div className="kit" data-testid="pocket-kit">
-      <p className="mut sm" style={{ margin: "0 0 12px" }}>Dicas curtas para levar para fora do app. Toque na situação que você está vivendo.</p>
-      <RuminationButton />
-      <Quick />
-      <div className="kitrows" style={{ marginTop: 8 }}><PocketCards /></div>
-      <h3 className="sec-t" style={{ fontSize: 16, margin: "20px 0 8px" }}>Por situação</h3>
-      <div className="kitrows" data-testid="kit-situations">{KIT_SITUATIONS.map(si => (
-        <details key={si.id} className="kitrow" name="kit" data-situation={si.id}>
-          <summary><b>{si.title}</b><span className="xs mut">{si.hint}</span></summary>
-          <ol className="variants">{si.steps.map((t, i) => <li key={i}><b>{i + 1}</b> <span>{t}</span></li>)}</ol>
-          <h4 className="sm" style={{ margin: "14px 0 6px" }}>Exemplos para usar</h4>
-          <ul className="kitphrases">{si.phrases.map((t, i) => <li key={i}>{t}</li>)}</ul>
-          <h4 className="sm" style={{ margin: "14px 0 6px" }}>Técnicas que ajudam</h4>
-          <SkillList ids={si.skills} />
+      <h3 style={{ fontSize: 17, margin: "0 0 10px" }}>O que está acontecendo agora?</h3>
+      <div className="kitrows" data-testid="kit-now">{list.map((k, i) => (
+        <button key={k.id} className="card flat kitbtn" style={{ marginTop: 0 }} data-now={k.id} onClick={() => choose(k)}>
+          <span className="tx"><b>{k.title}</b><span className="xs mut">{k.hint}</span></span>
+          {i === 0 && (counts[k.id] ?? 0) > 0 && <span className="chip" style={{ fontSize: 12 }}>você usa mais</span>}
+          <Icon n="arrow" />
+        </button>
+      ))}
+        <details className="kitrow" data-testid="kit-all">
+          <summary><b>Outra coisa</b><span className="xs mut">Ver tudo do Kit: atalhos, seus cartões, situações e momentos.</span></summary>
+          <div style={{ paddingBottom: 14 }}>
+            <Quick />
+            <div className="kitrows" style={{ marginTop: 8 }}><PocketCards /></div>
+            <h4 className="sm" style={{ margin: "18px 0 8px" }}>Por situação</h4>
+            <div className="kitrows" data-testid="kit-situations">{KIT_SITUATIONS.map(si => (
+              <details key={si.id} className="kitrow" name="kit" data-situation={si.id}>
+                <summary><b>{si.title}</b><span className="xs mut">{si.hint}</span></summary>
+                <ol className="variants">{si.steps.map((t, i) => <li key={i}><b>{i + 1}</b> <span>{t}</span></li>)}</ol>
+                <h4 className="sm" style={{ margin: "14px 0 6px" }}>Exemplos para usar</h4>
+                <ul className="kitphrases">{si.phrases.map((t, i) => <li key={i}>{t}</li>)}</ul>
+                <h4 className="sm" style={{ margin: "14px 0 6px" }}>Técnicas que ajudam</h4>
+                <SkillList ids={si.skills} />
+              </details>
+            ))}</div>
+            <h4 className="sm" style={{ margin: "18px 0 8px" }}>Por momento</h4>
+            <div className="kitrows">{KIT_MOMENTS.map(mo => (
+              <details key={mo.id} className="kitrow" name="kit" data-moment={mo.id}>
+                <summary><b>{mo.title}</b><span className="xs mut">{mo.hint}</span></summary>
+                <SkillList ids={mo.skills} />
+              </details>
+            ))}</div>
+          </div>
         </details>
-      ))}</div>
-      <h3 className="sec-t" style={{ fontSize: 16, margin: "20px 0 8px" }}>Por momento</h3>
-      <div className="kitrows">{KIT_MOMENTS.map(mo => (
-        <details key={mo.id} className="kitrow" name="kit" data-moment={mo.id}>
-          <summary><b>{mo.title}</b><span className="xs mut">{mo.hint}</span></summary>
-          <SkillList ids={mo.skills} />
-        </details>
-      ))}</div>
-      <p className="xs dim" style={{ marginTop: 14 }}>O Kit não muda o XP de nenhuma prática e não substitui ajuda profissional. Em sofrimento intenso, ligue 188 (CVV, grátis, 24 horas) ou 192 (SAMU).</p>
+      </div>
+      {footer}
     </div>
   );
 }

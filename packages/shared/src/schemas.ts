@@ -61,6 +61,8 @@ export const experimentFullInput = experimentPlanInput.extend(experimentResultIn
 export const mindInput = z.object({ practiceId: z.string().max(40), plannedSecs: z.number().int().min(0).max(7200), secs: z.number().int().min(0).max(7200), note: text().default("") });
 /** Pergunta da quinzena: um número de 0 a 10. */
 export const checkinInput = z.object({ score: z.number().int().min(0).max(10) });
+/** Como estou agora: ansiedade 0 a 10 e humor 1 a 5 (opcional). */
+export const moodInput = z.object({ anxiety: z.number().int().min(0).max(10), mood: z.number().int().min(1).max(5).nullable().default(null) });
 export const journalInput = z.object({ prompt: text(300).default(""), text: text(5000).min(1), selfEsteem: rating(10).default(null), confidence: rating(10).default(null) });
 export const inventoryInput = z.object({ category: z.string().max(40), text: text(160).min(1) });
 export const bookInput = z.object({ title: text(160).min(1), author: text(120).default(""), unit: text(20).default("páginas"), total: z.number().int().min(1).max(100000) });

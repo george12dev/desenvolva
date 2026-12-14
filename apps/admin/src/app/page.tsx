@@ -132,6 +132,7 @@ const EVENT_LABEL: Record<UsageEvent, string> = {
   "recomeco:tarefa": "Recomeço: tarefa curta", "recomeco:meta-completa": "Recomeço: quis a meta completa",
   "modo-jogo:ligado": "Modo jogo ligado", "monstro:pergunta-vista": "Pergunta dos monstrinhos mostrada", "contato:enviado": "Mensagem de contato enviada",
   "quinzena:respondida": "Pergunta da quinzena respondida", "quinzena:agora-nao": "Pergunta da quinzena adiada", "diario:pdf": "Diário baixado em PDF",
+  "humor:aberto": "Como estou agora: aberto", "humor:registrado": "Como estou agora: registrado", "humor:sugestao": "Como estou agora: seguiu a sugestão",
   "qualidade:respondida": "Qualidade do dia guardada", "qualidade:hoje-nao": "Qualidade do dia: hoje não"
 };
 interface UsageRow { day: string; event: string; count: number }

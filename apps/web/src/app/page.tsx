@@ -20,6 +20,7 @@ import { SkillHint } from "@/components/skill-hint";
 import { ReminderInvite } from "@/components/reminders";
 import { KitSheet } from "@/components/kit";
 import { CheckinCard } from "@/components/checkin";
+import { MoodButton } from "@/components/mood";
 import { QualityCard } from "@/components/quality";
 import { TrainNow } from "@/components/areas";
 import { TodayTrail, useOpenTrailStep } from "@/components/trails";
@@ -279,6 +280,7 @@ function Home() {
       {showTrail && trail ? <TodayTrail t={trail} /> : !back && <TrainNow />}
       {!back && <QualityCard />}
       {!back && <CheckinCard />}
+      {!back && <MoodButton />}
       <button className="card flat kitbtn hl" data-testid="kit-button" onClick={() => { track("hoje:kit"); sheet(<KitSheet />); }}>
         <span className="ic"><Icon n="wave" /></span>
         <span className="tx"><b>Momento difícil? Kit de bolso</b><span className="sm mut">Respirar agora ou dicas para {KIT_SITUATIONS.length} situações do dia a dia.</span></span>

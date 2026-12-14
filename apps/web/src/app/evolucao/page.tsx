@@ -8,6 +8,7 @@ import { HAPPENED } from "@/components/lab";
 import { ago, Empty, fmtD, Icon, localKey, PageHead, startOfDay } from "@/components/ui";
 import { useEffect } from "react";
 import { CheckinHistory } from "@/components/checkin";
+import { MoodHistory } from "@/components/mood";
 import { useApp } from "@/components/app-context";
 
 function Summary() {
@@ -81,6 +82,8 @@ function Summary() {
           </div>
         ))}
       </div>
+      <h2 className="sec-t" id="humor">Como você esteve</h2>
+      <MoodHistory />
       <h2 className="sec-t">Pergunta da quinzena</h2>
       <CheckinHistory />
       <h2 className="sec-t">Aprendizados</h2>

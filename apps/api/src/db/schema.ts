@@ -215,6 +215,15 @@ export const checkins = pgTable("checkins", {
   score: smallint("score").notNull()
 }, t => [index("checkins_user_idx").on(t.userId)]);
 
+/** Como estou agora: ansiedade 0–10 e humor 1–5 (opcional), quantas vezes quiser. Nunca rende XP. */
+export const moods = pgTable("moods", {
+  id: text("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  ts: ts(),
+  anxiety: smallint("anxiety").notNull(),
+  mood: smallint("mood")
+}, t => [index("moods_user_idx").on(t.userId)]);
+
 export const mindfulness = pgTable("mindfulness_sessions", {
   id: text("id").primaryKey(),
   userId: uuid("user_id").notNull(),
@@ -298,4 +307,4 @@ export const contentItems = pgTable("content_items", {
 }, t => [primaryKey({ columns: [t.type, t.id] })]);
 
 /** Tabelas com dados do usuário (para exportar e excluir). */
-export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests, contactMessages, checkins] as const;
+export const userTables = [characters, skillsLearned, thoughtRecords, cards, userItems, equipment, sockets, bosses, questProgress, xpTransactions, completions, quests, experiments, mindfulness, journal, inventory, reads, books, readingLogs, readingNotes, userAchievements, pushSubscriptions, appliedRequests, contactMessages, checkins, moods] as const;

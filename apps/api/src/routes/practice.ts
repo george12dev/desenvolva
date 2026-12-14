@@ -1,7 +1,7 @@
 /* Práticas que dão XP: missões, laboratório, mindfulness, diário, inventário, leituras e livros. */
 import { HTTPException } from "hono/http-exception";
 import { and, eq } from "drizzle-orm";
-import { bookInput, bookPatchInput, checkinInput, completeInput, experimentFullInput, experimentPlanInput, experimentResultInput, inventoryInput, journalInput, mindInput, noteInput, questInput, readingLogInput } from "@desenvolva/shared";
+import { bookInput, bookPatchInput, checkinInput, completeInput, experimentFullInput, experimentPlanInput, experimentResultInput, inventoryInput, journalInput, mindInput, moodInput, MOOD_DAY_MAX, dayKey, noteInput, questInput, readingLogInput } from "@desenvolva/shared";
 import { schema } from "../db";
 import { newId, ownRow, runAction, type ActionCtx } from "../services/game";
 import { body, uid, clientNow, type Api, type Kit } from "./kit";
@@ -65,6 +65,18 @@ export function practiceRoutes(app: Api, _kit: Kit) {
       }
       const id = newId();
       await x.db.insert(schema.checkins).values({ id, userId: x.userId, ts: x.now, score });
+      return id;
+    }));
+  });
+
+  /** Como estou agora. Nunca rende XP. Até MOOD_DAY_MAX registros por dia. */
+  app.post("/v1/moods", async c => {
+    const m = await body(c, moodInput);
+    return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
+      const tz = x.state.profile.timezone, today = dayKey(x.now.getTime(), tz);
+      if ((x.state.moods ?? []).filter(k => dayKey(k.ts, tz) === today).length >= MOOD_DAY_MAX) throw new HTTPException(429, { message: "Já são muitos registros hoje. Amanhã tem mais espaço." });
+      const id = newId();
+      await x.db.insert(schema.moods).values({ id, userId: x.userId, ts: x.now, anxiety: m.anxiety, mood: m.mood });
       return id;
     }));
   });

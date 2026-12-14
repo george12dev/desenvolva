@@ -45,6 +45,7 @@ export const USAGE_EVENTS = [
   // outros
   "modo-jogo:ligado", "monstro:pergunta-vista", "contato:enviado",
   "quinzena:respondida", "quinzena:agora-nao", "diario:pdf",
+  "humor:aberto", "humor:registrado", "humor:sugestao",
   "qualidade:respondida", "qualidade:hoje-nao"
 ] as const;
 export type UsageEvent = (typeof USAGE_EVENTS)[number];

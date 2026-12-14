@@ -1,6 +1,7 @@
 /* Tipos compartilhados entre API e web. Datas trafegam como epoch em milissegundos. */
 import type { RpgState } from "./rpg";
 import type { Checkin } from "./checkin";
+import type { Mood } from "./mood";
 import type { TrailProgress } from "./trails";
 
 export type SkillId = "atencao" | "mindful" | "estima" | "confianca" | "coragem" | "autonomia";
@@ -105,6 +106,8 @@ export interface UserState {
   achievements: Record<string, number>;
   /** Pergunta da quinzena (0 a 10), sem XP. */
   checkins: Checkin[];
+  /** Como estou agora: ansiedade 0–10 e humor opcional, sem XP (docs/specs/como-estou-agora.md). */
+  moods?: Mood[];
   rpg: RpgState;
   /** Trilhas guiadas começadas: "trilha:<id>" → progresso (docs/specs/trilhas.md). */
   trails?: Record<string, TrailProgress>;

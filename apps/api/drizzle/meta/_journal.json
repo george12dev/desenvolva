@@ -134,6 +134,13 @@
       "when": 1797256500809,
       "tag": "0018_experimento_dia",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797271889601,
+      "tag": "0019_como_estou_agora",
+      "breakpoints": true
     }
   ]
 }

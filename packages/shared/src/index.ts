@@ -25,6 +25,7 @@ export * from "./open-world";
 export * from "./launch";
 export * from "./diary";
 export * from "./checkin";
+export * from "./mood";
 export { NEW_MODULES } from "./seed-areas";
 export * from "./area-progress";
 export * from "./trails";

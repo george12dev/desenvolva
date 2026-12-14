@@ -48,7 +48,7 @@ const USER_ROWS = {
   learned: S.skillsLearned, thoughts: S.thoughtRecords, cardRows: S.cards, itemRows: S.userItems, equipRows: S.equipment,
   socketRows: S.sockets, bossRows: S.bosses, questRows: S.questProgress, xp: S.xpTransactions, comp: S.completions,
   qs: S.quests, exps: S.experiments, mind: S.mindfulness, jr: S.journal, inv: S.inventory, rd: S.reads, bk: S.books,
-  rl: S.readingLogs, rn: S.readingNotes, ach: S.userAchievements, ck: S.checkins
+  rl: S.readingLogs, rn: S.readingNotes, ach: S.userAchievements, ck: S.checkins, md: S.moods
 } as const;
 type UserRows = { [K in keyof typeof USER_ROWS]: (typeof USER_ROWS)[K]["$inferSelect"][] };
 
@@ -92,7 +92,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     got = (await selectState(db, userId))!;
   }
   const { p, ch } = got;
-  const { learned, thoughts, cardRows, itemRows, equipRows, socketRows, bossRows, questRows, xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach, ck } = got.rows;
+  const { learned, thoughts, cardRows, itemRows, equipRows, socketRows, bossRows, questRows, xp, comp, qs, exps, mind, jr, inv, rd, bk, rl, rn, ach, ck, md } = got.rows;
   const st: UserState = {
     profile: {
       id: p.id, name: p.name, email: p.email, priorities: p.priorities as PriorityId[], frequency: p.frequency, difficulty: p.difficulty,
@@ -118,6 +118,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
     readingLogs: rl.map(r => ({ id: r.id, ts: r.ts.getTime(), bookId: r.bookId, from: r.from, to: r.to })),
     readingNotes: rn.map(r => ({ id: r.id, ts: r.ts.getTime(), bookId: r.bookId, kind: r.kind as "nota" | "conceito" | "reflexao", text: r.text, activityId: r.activityId })),
     achievements: Object.fromEntries(ach.map(a => [a.achievementId, a.ts.getTime()])),
+    moods: md.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(m => ({ id: m.id, ts: m.ts.getTime(), anxiety: m.anxiety, mood: m.mood })),
     checkins: ck.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(c => ({ id: c.id, ts: c.ts.getTime(), score: c.score })),
     rpg: { character: toCharacter(ch), skills: Object.fromEntries(learned.map(l => [l.skillId, l.tier])),
       thoughts: thoughts.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(t => ({ id: t.id, ts: t.ts.getTime(), monsterId: t.monsterId, thought: t.thought, response: t.response, kind: t.kind as "visao" | "acao" | "nada" })),

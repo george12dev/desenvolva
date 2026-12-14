@@ -132,4 +132,20 @@ describe("API", () => {
     await call("DELETE", "/v1/me", undefined, "t2");
     expect((await db.select().from(schema.checkins)).every(r => r.userId !== U2)).toBe(true);
   });
+  it("como estou agora: sem XP, vários no dia, humor opcional, e sai na exclusão", async () => {
+    const xpBefore = (await state("t1")).xp.length;
+    const a = await call("POST", "/v1/moods", { anxiety: 7 });
+    expect(a.status).toBe(200);
+    expect(a.json.xp).toBe(0);
+    expect((await call("POST", "/v1/moods", { anxiety: 3, mood: 4 })).status).toBe(200);
+    const st = await state("t1");
+    expect(st.moods!.map(m => [m.anxiety, m.mood])).toEqual([[7, null], [3, 4]]);
+    expect(st.xp.length).toBe(xpBefore);
+    expect((await call("POST", "/v1/moods", { anxiety: 11 })).status).toBe(422);
+    expect((await call("POST", "/v1/moods", { anxiety: 5, mood: 6 })).status).toBe(422);
+    for (let i = 0; i < 28; i++) await call("POST", "/v1/moods", { anxiety: 1 });
+    expect((await call("POST", "/v1/moods", { anxiety: 1 })).status).toBe(429);
+    await call("DELETE", "/v1/me");
+    expect((await db.select().from(schema.moods)).every(r => r.userId !== U1)).toBe(true);
+  });
 });

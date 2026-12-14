@@ -41,17 +41,17 @@ function getPlayer(): HTMLAudioElement | null {
   return player;
 }
 
-if (typeof window !== "undefined") {
-  const unlock = () => {
-    const p = getPlayer();
-    if (p && !p.src) { p.src = SILENCE; p.play().then(() => p.pause()).catch(() => {}); }
-    if (speechOk()) {
-      try { const u = new SpeechSynthesisUtterance(""); u.volume = 0; window.speechSynthesis.speak(u); } catch { /* ok */ }
-      window.speechSynthesis.getVoices();
-    }
-    document.removeEventListener("pointerdown", unlock, true);
-  };
-  document.addEventListener("pointerdown", unlock, true);
+/** Destrava o áudio. Chame SÓ no toque que começa algo com som (a prática guiada).
+   Tocar qualquer áudio, mesmo silêncio, faz o celular pausar a música de outro app;
+   por isso nada de áudio ao abrir o app nem no primeiro toque qualquer. */
+export function unlockSound() {
+  if (!voiceOn()) return;
+  const p = getPlayer();
+  if (p && !p.src) { p.src = SILENCE; p.play().then(() => p.pause()).catch(() => {}); }
+  if (speechOk()) {
+    try { const u = new SpeechSynthesisUtterance(""); u.volume = 0; window.speechSynthesis.speak(u); } catch { /* ok */ }
+    window.speechSynthesis.getVoices();
+  }
 }
 
 /** Baixa (e o service worker guarda) os áudios de uma prática, para a próxima vez funcionar sem internet. */

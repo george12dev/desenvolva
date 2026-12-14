@@ -383,6 +383,28 @@ for (const path of ["/", "/treinar/", "/treinar/?tab=mindfulness", "/treinar/?ta
   });
 }
 
+test("abrir e tocar no app não mexe no áudio (a música de outro app continua); só a prática guiada destrava o som", async ({ page }) => {
+  await page.addInitScript(() => {
+    const calls: string[] = [];
+    Object.assign(window, { __audio: calls });
+    HTMLMediaElement.prototype.play = function () { calls.push("play"); return Promise.resolve(); };
+    const AC = window.AudioContext;
+    if (AC) window.AudioContext = class extends AC { constructor(o?: AudioContextOptions) { super(o); calls.push("AudioContext"); } };
+    if ("speechSynthesis" in window) {
+      const speak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+      window.speechSynthesis.speak = (u: SpeechSynthesisUtterance) => { calls.push("speak"); speak(u); };
+    }
+  });
+  const calls = () => page.evaluate(() => (window as unknown as { __audio: string[] }).__audio.join(","));
+  await enter(page);
+  await page.locator("body").click({ position: { x: 5, y: 200 } });
+  await page.goto("/jornada/?win=habilidades");
+  await page.locator("body").click({ position: { x: 5, y: 200 } });
+  expect(await calls()).toBe("");
+  await page.getByRole("button", { name: "Respirar" }).click();
+  await expect.poll(calls).toContain("play");
+});
+
 test("mindfulness: voz guiada toca os áudios gravados com pausas, usa a voz do aparelho só como reserva e avisa o fim", async ({ page }) => {
   // Player falso: guarda qual áudio tocou e "termina" em 300 ms (ou dá erro se o arquivo não carregar).
   // A fala do navegador também é falsa, para ver quando a reserva entra.

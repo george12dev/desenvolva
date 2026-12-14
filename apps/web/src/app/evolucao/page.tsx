@@ -41,12 +41,12 @@ function Summary() {
         <div className="stat"><b>{c.learnings}</b><span>aprendizados registrados</span></div>
       </div>
       <div className="grid2" style={{ marginTop: 16 }}>
-        <div className="card"><h3>Previsão x Realidade</h3><p className="mut sm" style={{ margin: "4px 0 10px" }}>Quanto você acreditava na previsão antes e depois de cada experimento.</p>
+        <div className="card"><h3>O que imaginou x o que aconteceu</h3><p className="mut sm" style={{ margin: "4px 0 10px" }}>Quanto você acreditava no seu medo antes e depois de cada experimento.</p>
           {done.length ? <>
             <PredictionChart experiments={state.experiments} />
             <div className="row wrap xs mut" style={{ gap: 14, marginTop: 6 }}><span><span className="dot" style={{ background: "#a08ce6" }} /> Antes</span><span><span className="dot" style={{ background: "#e7c67e" }} /> Depois</span></div>
             <div style={{ marginTop: 12 }}>{Object.entries(hc).map(([k, v]) => <div key={k} className="hbar"><span>{HAPPENED[k]}</span><span className="t"><i style={{ width: `${(v / done.length) * 100}%`, background: "var(--blue)" }} /></span><span className="v">{v}</span></div>)}</div>
-          </> : <Empty>Conclua um experimento para comparar previsão e realidade.</Empty>}</div>
+          </> : <Empty>Conclua um experimento para ver a comparação.</Empty>}</div>
         <div className="card"><h3>Dias com prática</h3><p className="mut sm" style={{ margin: "4px 0 12px" }}>Últimas 4 semanas: {activeDays} {activeDays === 1 ? "dia" : "dias"} com alguma prática. Dias vazios não apagam nada.</p>
           <div className="cal" aria-label="Calendário de 28 dias">{days.map(d => { const m = mindDays[localKey(d)] || 0; return <i key={d} className={m >= 2 ? "m2" : m ? "m1" : actDays[localKey(d)] ? "a" : ""} title={fmtD(d)} />; })}</div>
           <div className="row wrap xs mut" style={{ gap: 14, marginTop: 10 }}><span><span className="dot" style={{ background: "rgba(160,140,230,.8)" }} /> Mindfulness</span><span><span className="dot" style={{ background: "rgba(122,162,247,.5)" }} /> Outras práticas</span></div></div>

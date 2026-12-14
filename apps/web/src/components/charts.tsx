@@ -25,7 +25,7 @@ function Fig({ h, children }: { h: number; children: (w: number, h: number) => R
   return <div className="fig" ref={ref} style={{ minHeight: h }}>{s.w > 0 && <svg viewBox={`0 0 ${s.w} ${s.h}`}>{children(s.w, s.h)}</svg>}</div>;
 }
 
-/** Crença na previsão antes (roxo) e depois (dourado) de cada experimento. */
+/** Quanto acreditava no medo antes (roxo) e depois (dourado) de cada experimento. */
 export function PredictionChart({ experiments }: { experiments: Experiment[] }) {
   const ex = experiments.filter(e => e.status === "concluido" && e.beliefBefore != null).sort((a, b) => a.doneTs! - b.doneTs!).slice(-10);
   return (

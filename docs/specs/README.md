@@ -33,6 +33,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Voz guiada com a Aoede (Google)](voz-aoede.md) | feita |
 | [Uma qualidade sua, todo dia](qualidade-do-dia.md) | feita |
 | [Kit: "O que está acontecendo agora?"](kit-o-que-acontece.md) | feita |
+| [Perguntas simples nos experimentos](perguntas-simples-experimento.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

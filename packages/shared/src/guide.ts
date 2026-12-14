@@ -117,7 +117,7 @@ export const INTROS: Intro[] = [
     action: { k: "go", href: "/biblioteca/" }, label: "Abrir a Biblioteca", pointer: "conhecer a Biblioteca", done: s => n(s.reads) > 0 },
   { id: "estima", npc: "seneca", lines: ["Aqui a gente cuida do jardim com atenção, não com cobrança.", "No diário de autoestima você anota algo que fez ou valoriza, sem julgamento."],
     action: { k: "go", href: "/treinar/?tab=autoestima" }, label: "Abrir autoestima", pointer: "conhecer o diário de autoestima", done: s => s.journal.length + s.inventory.length > 0 },
-  { id: "laboratorio", npc: "rui", lines: ["Toda previsão ansiosa é uma hipótese. E hipótese a gente testa.", "No Laboratório você escolhe uma situação, anota o que prevê e depois vê o que aconteceu de verdade."],
+  { id: "laboratorio", npc: "rui", lines: ["O medo diz o que vai acontecer. Dá para testar se ele acerta.", "No Laboratório você escolhe uma situação, anota o que acha que vai acontecer e depois vê o que aconteceu de verdade."],
     action: { k: "go", href: "/laboratorio/" }, label: "Abrir o Laboratório", pointer: "conhecer o Laboratório", done: s => s.experiments.length > 0 },
   { id: "classe", npc: "guia", lines: ["Você terminou o tempo de Aprendiz. Hora de escolher um caminho.", "Toda classe pode praticar tudo; a classe muda a história e o visual. Dá para refazer a escolha uma vez em 7 dias."],
     action: { k: "class" }, label: "Escolher minha classe", pointer: "escolher sua classe", done: s => charInfo(s).cls.tier > 0, when: s => charInfo(s).canAdvance },

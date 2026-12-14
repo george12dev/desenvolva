@@ -22,12 +22,12 @@ export const FALAR_EM_GRUPO: Trail = {
     { name: "Treinar em casa", steps: [
       { title: "Falar um gosto seu", text: "Conte a alguém algo de que você gosta.", cond: { k: "act", n: 1, ids: ["e17"] } },
       { title: "Comentar no grupo", text: "Mande um comentário curto num grupo de mensagens (turma, trabalho, família).", cond: { k: "act", n: 1, ids: ["e20"] } },
-      { title: "Prever antes de falar", text: "Planeje um experimento: falar uma vez num grupo. Anote o que você acha que vai acontecer.", cond: { k: "expPlanned", n: 1 } }
+      { title: "Anotar o medo antes de falar", text: "Planeje um experimento: falar uma vez num grupo. Anote o que você acha que vai acontecer.", cond: { k: "expPlanned", n: 1 } }
     ] },
     { name: "Na vida real", steps: [
       { title: "Um comentário espontâneo", text: "Faça um comentário curto numa conversa, sem ensaiar.", cond: { k: "act", n: 1, ids: ["e2"] } },
       { title: "Uma fala na roda", text: "Diga algo numa conversa em grupo, do tamanho que der.", cond: { k: "act", n: 1, ids: ["e5"] } },
-      { title: "Ver o que aconteceu", text: "Conclua o experimento e compare com o que você previu.", cond: { k: "expDone", n: 1 } },
+      { title: "Ver o que aconteceu", text: "Conclua o experimento e compare com o que você imaginou.", cond: { k: "expDone", n: 1 } },
       { title: "O chefe da trilha", text: "Escolha um grupo real (aula, reunião, amigos) e enfrente os degraus, um de cada vez.", cond: { k: "boss" } }
     ] }
   ],

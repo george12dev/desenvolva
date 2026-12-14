@@ -24,7 +24,7 @@ export const PUXAR_CONVERSA: Trail = {
     { name: "Treinar em casa", steps: [
       { title: "Uma pausa antes", text: "Faça uma pausa de atenção plena, de qualquer duração.", cond: { k: "mind", n: 1 } },
       { title: "Contar algo do seu dia", text: "Conte algo do seu dia para alguém de casa ou por mensagem.", cond: { k: "act", n: 1, ids: ["e16"] } },
-      { title: "Prever antes de tentar", text: "Planeje um experimento: puxar uma conversa curta. Anote o que você acha que vai acontecer.", cond: { k: "expPlanned", n: 1 } }
+      { title: "Anotar o medo antes de tentar", text: "Planeje um experimento: puxar uma conversa curta. Anote o que você acha que vai acontecer.", cond: { k: "expPlanned", n: 1 } }
     ] },
     { name: "Na vida real", steps: [
       { title: "Cumprimentar primeiro", text: "Cumprimente alguém antes de ser cumprimentado.", cond: { k: "act", n: 1, ids: ["e10"] } },

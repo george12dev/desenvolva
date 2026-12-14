@@ -11,7 +11,8 @@ test("testar um hábito de proteção e ler o cartão no Kit", async ({ page }) 
   await d.getByRole("button", { name: "Continuar" }).click();
   await d.getByRole("button", { name: "Ficar no celular" }).click();
   await d.getByRole("button", { name: "Continuar" }).click();
-  await d.getByLabel("Previsão").fill("Alguém vai comentar que estou parado sem fazer nada");
+  await expect(d.getByRole("heading", { name: "Sem esse hábito, o que você acha que vai acontecer?" })).toBeVisible();
+  await d.getByLabel("O que você acha que vai acontecer").fill("Alguém vai comentar que estou parado sem fazer nada");
   await d.getByRole("button", { name: /Já fiz, registrar/ }).click();
   await d.getByRole("button", { name: "Não aconteceu" }).click();
   await d.getByLabel("O que você leva disso?").fill("Ninguém comentou; deu para esperar sem o celular.");
@@ -40,7 +41,8 @@ test("teste de hábito com data marcada para amanhã", async ({ page }) => {
   await d.getByRole("button", { name: "Continuar" }).click();
   await d.getByRole("button", { name: "Ensaiar frases" }).click();
   await d.getByRole("button", { name: "Continuar" }).click();
-  await d.getByLabel("Previsão").fill("Vou travar ao pedir");
+  await d.getByTestId("fear-options").getByRole("button", { name: "Vou travar" }).click();
+  await expect(d.getByLabel("O que você acha que vai acontecer")).toHaveValue("Vou travar");
   await d.getByTestId("plan-day").getByRole("button", { name: "Amanhã" }).click();
   await expect(d.getByText(/só vai lembrar dele a partir de/)).toBeVisible();
   await d.getByRole("button", { name: "Fazer depois" }).click();

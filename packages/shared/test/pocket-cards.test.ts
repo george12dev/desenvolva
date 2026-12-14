@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { habitTry, isHabitTest, pocketCards, POCKET_CARDS_MAX } from "../src/pocket-cards";
+import { FEAR_OPTIONS, habitTry, isHabitTest, pocketCards, POCKET_CARDS_MAX } from "../src/pocket-cards";
 import { SEED } from "../src/seed";
 import { TRAILS } from "../src/trilhas";
 import type { Experiment } from "../src/types";
@@ -54,5 +54,17 @@ describe("atenção dentro e fora", () => {
     const t = TRAILS.find(x => x.id === "sair-do-modo-vigia")!;
     const ids = t.stages.flatMap(s => s.steps).flatMap(s => ("ids" in s.cond ? s.cond.ids ?? [] : []));
     expect(ids).toContain("a17");
+  });
+});
+
+/* docs/specs/perguntas-simples-experimento.md */
+describe("FEAR_OPTIONS", () => {
+  it("tem até 6 opções curtas, sem jargão", () => {
+    expect(FEAR_OPTIONS.length).toBeGreaterThan(0);
+    expect(FEAR_OPTIONS.length).toBeLessThanOrEqual(6);
+    for (const f of FEAR_OPTIONS) {
+      expect(f.length).toBeLessThanOrEqual(32);
+      expect(f).not.toMatch(/previs|prev[êe]|crença/i);
+    }
   });
 });

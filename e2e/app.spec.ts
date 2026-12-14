@@ -414,6 +414,7 @@ test("abrir e tocar no app não mexe no áudio (a música de outro app continua)
   await page.locator("body").click({ position: { x: 5, y: 200 } });
   await page.goto("/jornada/?win=habilidades");
   await page.locator("body").click({ position: { x: 5, y: 200 } });
+  await page.getByTestId("kit-all").locator("summary").first().click(); // atalhos ficam em "Outra coisa"
   expect(await calls()).toBe("");
   await page.getByRole("button", { name: "Respirar" }).click();
   await expect.poll(calls).toContain("play");
@@ -446,6 +447,7 @@ test("mindfulness: voz guiada toca os áudios gravados com pausas, usa a voz do 
   await page.clock.install();
   await enter(page);
   await page.goto("/jornada/?win=habilidades");
+  await page.getByTestId("kit-all").locator("summary").first().click(); // atalhos ficam em "Outra coisa"
   await page.getByRole("button", { name: "Respirar" }).click();
   const played = () => page.evaluate(() => (window as unknown as { __played: string[] }).__played.join(" | "));
   const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(" | "));

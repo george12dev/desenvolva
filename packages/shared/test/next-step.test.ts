@@ -8,7 +8,7 @@ const base = (): UserState => ({
   profile: { id: "u", name: "", priorities: ["atencao"], frequency: 4, difficulty: 2, xpConfig: {} as never, favorites: [], timezone: "America/Sao_Paulo", onboarded: true, tourDone: false, isAdmin: false, maxLevel: 1, reroll: { day: "", n: 0 }, createdAt: 0, reminder: { enabled: false, time: "19:00", days: [] }, rpgHidden: false },
   xp: [], completions: [], quests: [], experiments: [], mindfulness: [], journal: [], inventory: [], reads: {}, books: [], readingLogs: [], readingNotes: [], achievements: {}, rpg: { character: NEW_CHARACTER(0), skills: {}, thoughts: [], cards: {}, items: {}, equipment: {}, sockets: {}, bosses: [], quests: {} }
 });
-const exp = (o: Partial<Experiment>): Experiment => ({ id: "x", ts: NOW - DAY, status: "concluido", situation: "s", prediction: "", beliefBefore: null, useBelief: false, safety: [], tryBehavior: "", plan: "", diff: 1, doneTs: NOW - DAY, facts: "", interp: "", happened: "", beliefAfter: null, learning: "", safetyDropped: false, ...o });
+const exp = (o: Partial<Experiment>): Experiment => ({ id: "x", ts: NOW - DAY, status: "concluido", situation: "s", prediction: "", beliefBefore: null, useBelief: false, safety: [], tryBehavior: "", plan: "", diff: 1, doneTs: NOW - DAY, facts: "", interp: "", happened: "", beliefAfter: null, learning: "", safetyDropped: false, planDay: null, ...o });
 const PRESSURE = /atras|perdeu|deveria|precisa|obrigat|sequ[êe]ncia|streak|ansiedade|\bxp\b/i;
 
 describe("próximo passo", () => {
@@ -25,6 +25,16 @@ describe("próximo passo", () => {
     expect(r.step).not.toBeNull();
     expect(r.step!.reason.length).toBeGreaterThan(10);
     expect(r.step!.reason.length).toBeLessThan(140);
+  });
+
+  it("experimento com dia marcado só aparece a partir daquele dia", () => {
+    const s = base();
+    const today = dayKey(NOW, "America/Sao_Paulo"), tomorrow = dayKey(NOW + DAY, "America/Sao_Paulo");
+    s.experiments.push(exp({ id: "fut", status: "planejado", doneTs: null, planDay: tomorrow }));
+    expect(rankNextSteps(s, content, NOW).some(x => x.kind === "experiment")).toBe(false);
+    expect(rankNextSteps(s, content, NOW + DAY)[0]).toMatchObject({ kind: "experiment", id: "fut" });
+    s.experiments[0]!.planDay = today;
+    expect(rankNextSteps(s, content, NOW)[0]).toMatchObject({ kind: "experiment", id: "fut" });
   });
 
   it("coisas em andamento vêm primeiro: experimento planejado, missão e degrau do chefe", () => {

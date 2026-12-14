@@ -22,12 +22,12 @@ export const SAIR_DO_MODO_VIGIA: Trail = {
     { name: "Treinar em casa", steps: [
       { title: "Sons ao redor", text: "Faça a prática Sons ao redor, de qualquer duração.", cond: { k: "mind", n: 1, ids: ["m3"] } },
       { title: "Ouvir o lugar", text: "Faça a tarefa Ouvir o lugar por um minuto, onde você estiver.", cond: { k: "act", n: 1, ids: ["a7"] } },
-      { title: "Prever antes de sair", text: "Planeje um experimento num lugar público: anote o que você acha que as pessoas vão reparar.", cond: { k: "expPlanned", n: 1 } }
+      { title: "Escolher um hábito de proteção", text: "No Laboratório, toque em Testar um hábito: escolha o que você faz para se proteger em lugares (celular na mão, fone, olhar o chão) e escreva o que acha que acontece sem ele.", cond: { k: "expPlanned", n: 1 } }
     ] },
     { name: "Na vida real", steps: [
-      { title: "Três detalhes do lugar", text: "Num lugar público, repare em três detalhes do ambiente.", cond: { k: "act", n: 1, ids: ["a6"] } },
+      { title: "Atenção dentro e fora", text: "Num lugar com gente, fique uns minutos com a atenção em você e uns minutos no lugar. Depois compare.", cond: { k: "act", n: 1, ids: ["a17"] } },
       { title: "Sala de espera atenta", text: "Numa espera (fila, consultório, ponto de ônibus), fique com a atenção no lugar.", cond: { k: "act", n: 1, ids: ["a15"] } },
-      { title: "Ver o que aconteceu", text: "Conclua o experimento e compare com o que você previu.", cond: { k: "expDone", n: 1 } },
+      { title: "Largar o hábito", text: "Num lugar real, largue o hábito de propósito e confira se a sua previsão se cumpriu.", cond: { k: "expDone", n: 1 } },
       { title: "O chefe da trilha", text: "Escolha um lugar que você evita e enfrente os degraus, um de cada vez.", cond: { k: "boss" } }
     ] }
   ],

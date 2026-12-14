@@ -33,7 +33,7 @@ export interface RpgSkill {
   /** Todos os exemplos (o primeiro é `example`), para a folha da técnica no Kit. */
   examples: string[];
   /** Onde praticar no app. */
-  practice: { kind: "activity" | "mind" | "stoic" | "lab" | "inventory" | "journal" | "thought"; id?: string };
+  practice: { kind: "activity" | "mind" | "stoic" | "lab" | "habit" | "inventory" | "journal" | "thought"; id?: string };
 }
 
 /** Quando usar cada técnica fora do app, com um exemplo que serve para muitas situações. */
@@ -187,7 +187,7 @@ export const SKILLS: RpgSkill[] = [
     "Solte o escudo por alguns segundos numa situação leve.",
     "Solte o escudo numa situação um pouco mais difícil.",
     "Faça um experimento inteiro sem o escudo."
-  ], [{ k: "exp", only: "safety" }, { k: "safetyAct" }], { kind: "lab" }),
+  ], [{ k: "exp", only: "safety" }, { k: "safetyAct" }], { kind: "habit" }),
   S("previsao", "experimento", "Teste de Previsão", "Medir a crença antes e depois, para ver na prática o quanto a previsão se confirma.", [
     "Dê uma nota de 0 a 100 para a previsão.",
     "Depois do experimento, dê a nota de novo.",

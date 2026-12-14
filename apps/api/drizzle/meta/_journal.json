@@ -127,6 +127,13 @@
       "when": 1797213810371,
       "tag": "0017_trilhas",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797256500809,
+      "tag": "0018_experimento_dia",
+      "breakpoints": true
     }
   ]
 }

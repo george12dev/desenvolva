@@ -78,6 +78,8 @@ export interface Experiment {
   safety: string[]; tryBehavior: string; plan: string; diff: number;
   doneTs: number | null; facts: string; interp: string; happened: Happened | "";
   beliefAfter: number | null; learning: string; safetyDropped: boolean;
+  /** Dia em que a pessoa pretende fazer (AAAA-MM-DD), opcional. Antes dele a Meta de hoje não sugere o experimento. */
+  planDay: string | null;
 }
 export interface MindSession { id: string; ts: number; practiceId: string; plannedSecs: number; secs: number; note: string }
 export interface JournalEntry { id: string; ts: number; kind: "diario" | "reflexao"; prompt: string; text: string; selfEsteem: number | null; confidence: number | null }

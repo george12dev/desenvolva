@@ -44,7 +44,9 @@ export const experimentPlanInput = z.object({
   safety: z.array(text(80)).max(30).default([]),
   tryBehavior: text(300).min(1),
   plan: text().min(1),
-  diff: z.number().int().min(1).max(3).default(1)
+  diff: z.number().int().min(1).max(3).default(1),
+  /** Dia planejado (opcional). Spec docs/specs/dentro-fora-habito-cartao.md */
+  planDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null)
 });
 export const experimentResultInput = z.object({
   facts: text().default(""),

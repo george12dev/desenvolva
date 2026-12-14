@@ -1,16 +1,18 @@
 "use client";
 /* Kit de bolso: as técnicas reais do app, agrupadas pelo momento em que ajudam (antes, na hora, depois).
    Substitui a antiga árvore de habilidades: sem pontos, sem cadeados, sem níveis para subir. O que importa é
-   o "use quando" e um toque para praticar. Também guarda os atalhos de um toque e as suas runas (as suas
-   respostas das cartas do Bestiário), para ler antes de uma situação difícil. Nada aqui mexe em XP. */
+   o "use quando" e um toque para praticar. Também guarda os atalhos de um toque e os seus cartões (pensamento
+   e resposta), para ler antes de uma situação difícil. Nada aqui mexe em XP. */
 import { useRouter } from "next/navigation";
-import { AREAS, KIT_MOMENTS, KIT_SITUATIONS, MONSTER_BY_ID, SKILL_BY_ID, skillUses, type RpgSkill } from "@desenvolva/shared";
+import { AREAS, KIT_MOMENTS, KIT_SITUATIONS, pocketCards, SKILL_BY_ID, skillUses, type PocketCard, type RpgSkill } from "@desenvolva/shared";
+import { useState } from "react";
 import { useApp } from "./app-context";
 import { MindPlayer } from "./mind";
 import { unlockSound } from "@/lib/voice";
 import { ThoughtSheet } from "./bestiary";
 import { ActivitySheet, InventorySheet, JournalSheet, StoicSheet } from "./sheets";
-import { MonsterSprite, ScrollIcon } from "./pixel";
+import { ScrollIcon } from "./pixel";
+import { HabitTest } from "./lab";
 import { Icon } from "./ui";
 import { WhenToUse } from "./skill-hint";
 import { RuminationButton } from "./rumination";
@@ -29,6 +31,7 @@ export function practiceAction(sk: RpgSkill, open: (node: React.ReactNode) => vo
     case "journal": return () => open(<JournalSheet />);
     case "thought": return () => open(<ThoughtSheet />);
     case "lab": return () => go("/laboratorio/");
+    case "habit": return () => open(<HabitTest />);
     default: return null;
   }
 }
@@ -48,20 +51,28 @@ function Quick() {
   );
 }
 
-/** Suas runas (respostas das cartas do Bestiário), recolhidas numa linha. */
-function Runes() {
+/** Seus cartões (spec docs/specs/dentro-fora-habito-cartao.md): na frente o pensamento ansioso, no verso a
+    resposta. Vêm sozinhos dos testes concluídos e dos pensamentos respondidos. Toque vira o cartão. */
+function PocketCards() {
   const { state } = useApp();
-  const runes = Object.entries(state.rpg.cards)
-    .map(([mid, rid]) => ({ m: MONSTER_BY_ID[mid], rec: state.rpg.thoughts.find(t => t.id === rid) }))
-    .filter((r): r is { m: NonNullable<typeof r.m>; rec: NonNullable<typeof r.rec> } => !!r.m && !!r.rec);
-  if (runes.length === 0) return null;
+  const cards = pocketCards(state);
+  if (cards.length === 0) return null;
   return (
-    <details className="kitrow" name="kit">
-      <summary><b>Suas runas</b><span className="xs mut">O que você já respondeu aos monstrinhos ({runes.length})</span></summary>
-      <ul className="runes">{runes.map(({ m, rec }) => (
-        <li key={m.id}><MonsterSprite m={m} size={32} /><div><span className="xs mut">Para o {m.name}</span><q>{rec.response}</q></div></li>
-      ))}</ul>
+    <details className="kitrow" name="kit" data-testid="pocket-cards">
+      <summary><b>Seus cartões</b><span className="xs mut">Leia antes do próximo momento difícil ({cards.length})</span></summary>
+      <ul className="pcards">{cards.map(c => <li key={c.id}><FlipCard c={c} /></li>)}</ul>
     </details>
+  );
+}
+
+function FlipCard({ c }: { c: PocketCard }) {
+  const [back, setBack] = useState(false);
+  return (
+    <button type="button" className="pcard" aria-pressed={back} onClick={() => setBack(!back)}>
+      <span className="side">{back ? (c.tested ? "O que você testou" : "Sua resposta") : "O pensamento"}</span>
+      <q>{back ? c.back : c.front}</q>
+      <span className="turn">{back ? (c.where ? `Testado em: ${c.where}` : "Toque para ver o pensamento") : "Toque para ver a resposta"}</span>
+    </button>
   );
 }
 
@@ -87,6 +98,7 @@ export function PocketKit() {
       <p className="mut sm" style={{ margin: "0 0 12px" }}>Dicas curtas para levar para fora do app. Toque na situação que você está vivendo.</p>
       <RuminationButton />
       <Quick />
+      <div className="kitrows" style={{ marginTop: 8 }}><PocketCards /></div>
       <h3 className="sec-t" style={{ fontSize: 16, margin: "20px 0 8px" }}>Por situação</h3>
       <div className="kitrows" data-testid="kit-situations">{KIT_SITUATIONS.map(si => (
         <details key={si.id} className="kitrow" name="kit" data-situation={si.id}>
@@ -105,7 +117,6 @@ export function PocketKit() {
           <SkillList ids={mo.skills} />
         </details>
       ))}</div>
-      <div className="kitrows" style={{ marginTop: 8 }}><Runes /></div>
       <p className="xs dim" style={{ marginTop: 14 }}>O Kit não muda o XP de nenhuma prática e não substitui ajuda profissional. Em sofrimento intenso, ligue 188 (CVV, grátis, 24 horas) ou 192 (SAMU).</p>
     </div>
   );

@@ -3,7 +3,7 @@
 import { and, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import {
-  buildContent, capReached, charInfo, earnedAchievements, itemsEarned, questStatus, MENTORS, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
+  buildContent, capReached, TRAILS, TRAIL_KEY, trailStatus, charInfo, earnedAchievements, itemsEarned, questStatus, MENTORS, isReturn, levelInfo, newAchievements, rpgDiff, xpAmount,
   DEFAULT_REMINDER, NEW_CHARACTER, type Character, type ActionResult, type Content, type ContentRow, type PriorityId, type SkillId, type UserState, type XpType
 } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
@@ -126,8 +126,9 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
       equipment: Object.fromEntries(equipRows.map(e => [e.slot, e.itemId])),
       sockets: Object.fromEntries(socketRows.map(x => [`${x.itemId}:${x.idx}`, x.monsterId])),
       bosses: bossRows.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(b => ({ id: b.id, ts: b.ts.getTime(), region: b.region, title: b.title, steps: b.steps, defeatedTs: ms(b.defeatedAt) })),
-      quests: Object.fromEntries(questRows.map(q => [q.mentorId, { startedTs: q.startedAt.getTime(), doneTs: ms(q.doneAt) }]))
-    }
+      quests: Object.fromEntries(questRows.filter(q => !q.mentorId.startsWith(TRAIL_KEY)).map(q => [q.mentorId, { startedTs: q.startedAt.getTime(), doneTs: ms(q.doneAt) }]))
+    },
+    trails: Object.fromEntries(questRows.filter(q => q.mentorId.startsWith(TRAIL_KEY)).map(q => [q.mentorId, { startedTs: q.startedAt.getTime(), activeTs: ms(q.activeAt), pausedTs: ms(q.pausedAt), doneTs: ms(q.doneAt) }]))
   };
   await persistDerived(db, userId, st);
   return st;
@@ -142,6 +143,14 @@ async function persistDerived(db: Db, userId: string, st: UserState) {
       const now = new Date();
       await db.update(S.questProgress).set({ doneAt: now }).where(and(eq(S.questProgress.userId, userId), eq(S.questProgress.mentorId, m.id)));
       q.doneTs = now.getTime();
+    }
+  }
+  for (const t of TRAILS) {
+    const p = st.trails?.[TRAIL_KEY + t.id];
+    if (p && !p.doneTs && trailStatus(st, t, p).done) {
+      const now = new Date();
+      await db.update(S.questProgress).set({ doneAt: now }).where(and(eq(S.questProgress.userId, userId), eq(S.questProgress.mentorId, TRAIL_KEY + t.id)));
+      p.doneTs = now.getTime();
     }
   }
   const fresh = itemsEarned(st, rpgExtras(st)).filter(id => !st.rpg.items[id]);

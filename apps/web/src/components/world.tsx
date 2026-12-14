@@ -64,8 +64,10 @@ export function MentorSheet({ id }: { id: string }) {
         <ItemIcon slot={reward.slot} color={reward.color} size={40} locked={!st.done} />
         <span className="sm">{st.done ? <>Você ganhou <b>{reward.name}</b>. Já está no visual do seu personagem.</> : <>No fim: <b>{reward.name}</b>.</>}</span>
       </div>
-      {!st.started && busy && <p className="note sm" style={{ marginBottom: 10 }}>Você já tem {ACTIVE_SOFT_MAX} missões em andamento. Focar em poucas costuma ajudar; dá para aceitar esta mesmo assim.</p>}
-      {!st.started && <button className={`btn full ${busy ? "" : "pri"}`} onClick={() => run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missão de ${m.name} aceita.`)}>{busy ? "Aceitar mesmo assim" : "Aceitar a missão"}</button>}
+      {!st.started && m.kind !== "treino" && <p className="note sm" style={{ marginBottom: 10 }}>As missões dos mentores viraram trilhas: caminhos maiores, com começo, meio e fim.</p>}
+      {!st.started && m.kind === "treino" && busy && <p className="note sm" style={{ marginBottom: 10 }}>Você já tem {ACTIVE_SOFT_MAX} missões em andamento. Focar em poucas costuma ajudar; dá para aceitar esta mesmo assim.</p>}
+      {!st.started && m.kind !== "treino" ? <a className="btn pri full" href="/mapa/#trilhas">Ver as trilhas</a>
+        : !st.started && <button className={`btn full ${busy ? "" : "pri"}`} onClick={() => run(api(`/rpg/quests/${m.id}`, { method: "POST" }), `Missão de ${m.name} aceita.`)}>{busy ? "Aceitar mesmo assim" : "Aceitar a missão"}</button>}
       <p className="xs dim" style={{ marginTop: 10 }}>{m.kind === "treino" ? "Sem prazo. O que você já fez também conta." : "Sem prazo. Conta o que você fizer depois de aceitar (leituras contam sempre)."}</p>
     </>
   );
@@ -86,30 +88,32 @@ function MentorRow({ m, tag }: { m: Mentor; tag?: string }) {
   );
 }
 
+/** O Campo de Treino e as missões que você já aceitou. Missões novas de mentores viraram trilhas (docs/specs/trilhas.md). */
 function Mentors() {
+  const { state } = useApp();
   const c = useChar();
   const { regional, training, master } = mentorsFor(c.cls);
   const mine = regional.find(m => m.region === c.cls.region);
-  const list = mine ? [mine, ...regional.filter(m => m !== mine)] : regional;
+  const list = (mine ? [mine, ...regional.filter(m => m !== mine)] : regional).filter(m => state.rpg.quests[m.id]);
   return (
     <div className="list">
       <MentorRow m={training} tag="Campo de Treino" />
-      {master ? <MentorRow m={master} tag={`Mestre de ${CLASS_BY_ID[master.classId!]?.name ?? "classe"}`} />
-        : <div className="li" style={{ opacity: 0.7 }}><span className="ic"><Icon n="lock" /></span><div className="tx"><b>Mestre da classe</b><span style={{ whiteSpace: "normal" }}>Aparece quando você escolher sua classe, no nível 10 de Aprendiz.</span></div></div>}
+      {master && state.rpg.quests[master.id] && <MentorRow m={master} tag={`Mestre de ${CLASS_BY_ID[master.classId!]?.name ?? "classe"}`} />}
       {list.map(m => <MentorRow key={m.id} m={m} tag={m === mine ? "Seu mentor" : undefined} />)}
     </div>
   );
 }
 
 /* ---------- chefes ---------- */
-function NewBossSheet() {
+/** Escolher um chefe. `template`: modelo pronto (ex.: o chefe de uma trilha), que a pessoa pode mudar. */
+export function NewBossSheet({ template }: { template?: { region: RegionId; title: string; steps: string[] } } = {}) {
   const { run, closeSheet } = useApp();
   const names = useRegionNames();
   const c = useChar();
-  const start = (REGION_IDS as readonly string[]).includes(c.cls.region) ? (c.cls.region as RegionId) : "vale";
+  const start = template?.region ?? ((REGION_IDS as readonly string[]).includes(c.cls.region) ? (c.cls.region as RegionId) : "vale");
   const [region, setRegion] = useState<RegionId>(start);
-  const [title, setTitle] = useState(BOSS_TEMPLATES[start].title);
-  const [steps, setSteps] = useState<string[]>(BOSS_TEMPLATES[start].steps);
+  const [title, setTitle] = useState(template?.title ?? BOSS_TEMPLATES[start].title);
+  const [steps, setSteps] = useState<string[]>(template?.steps ?? BOSS_TEMPLATES[start].steps);
   const [busy, setBusy] = useState(false);
   const pickRegion = (r: RegionId) => { setRegion(r); setTitle(BOSS_TEMPLATES[r].title); setSteps(BOSS_TEMPLATES[r].steps); };
   const ok = title.trim() && steps.length >= 3 && steps.every(s => s.trim());
@@ -261,7 +265,7 @@ export function WorldPanel({ scene = true }: { scene?: boolean } = {}) {
       {scene && <TrainingGround />}
       <QuestLog />
       <h2 id="mentores" className="sec-t" style={{ margin: "26px 0 10px" }}>Mentores</h2>
-      <p className="mut sm" style={{ marginBottom: 8 }}>Cada mentor tem uma missão de três tarefas curtas, sem prazo, que termina numa peça nova para o seu visual. Comece pelo Campo de Treino.</p>
+      <p className="mut sm" style={{ marginBottom: 8 }}>O Campo de Treino mostra o básico. Depois, o caminho segue pelas trilhas, lá em cima.</p>
       <Mentors />
       <div className="row between wrap" style={{ margin: "26px 0 10px", gap: 8 }}>
         <h2 id="chefes" className="sec-t" style={{ margin: 0 }}>Chefes</h2>

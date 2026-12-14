@@ -46,7 +46,7 @@ export function reminderText(items: DayItem[], seed: number): { title: string; b
   const open = items.filter(i => !i.done);
   if (!open.length) return null;
   const next = open[0];
-  const what = next.kind === "mission" ? `a missão "${next.title}"` : next.kind === "mind" ? `uma pausa de atenção plena (${next.title})` : `a ideia do dia, "${next.title}"`;
+  const what = next.kind === "mission" ? `a missão "${next.title}"` : next.kind === "trail" ? `o passo da trilha, "${next.title}"` : next.kind === "mind" ? `uma pausa de atenção plena (${next.title})` : `a ideia do dia, "${next.title}"`;
   const done = items.length - open.length;
   const pick = (xs: string[]) => xs[seed % xs.length];
   if (!done) return {

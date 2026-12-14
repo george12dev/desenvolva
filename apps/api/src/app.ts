@@ -17,6 +17,7 @@ import { rpgRoutes } from "./routes/rpg";
 import { practiceRoutes } from "./routes/practice";
 import { pushRoutes } from "./routes/push";
 import { adminRoutes } from "./routes/admin";
+import { trailRoutes } from "./routes/trails";
 
 export interface AppDeps {
   /** Banco para esta requisição (e função para fechar a conexão, se houver). */
@@ -134,6 +135,7 @@ export function createApp(deps: AppDeps) {
   meRoutes(app, kit);
   rpgRoutes(app, kit);
   practiceRoutes(app, kit);
+  trailRoutes(app, kit);
   pushRoutes(app, kit);
   adminRoutes(app, kit);
 

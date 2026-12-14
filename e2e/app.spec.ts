@@ -248,7 +248,7 @@ test("registrar pensamento vence o monstro e dá a carta", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("Efeito da carta");
 });
 
-test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar um mentor", async ({ page }) => {
+test("chefe: escolher uma situação real e enfrentar o primeiro degrau; trilhas no lugar das missões de mentor", async ({ page }) => {
   await enter(page);
   await page.goto("/evolucao/?tab=personagem&win=missoes"); // endereço antigo: vai para o Mapa
   await expect(page).toHaveURL(/\/mapa\//);
@@ -273,14 +273,10 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; aceitar
   await page.getByRole("button", { name: new RegExp(title) }).click();
   await expect(dlg).toContainText("Faltam 2 de 3 degraus");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: /Sêneca/ }).click();
-  const accept = dlg.getByRole("button", { name: "Aceitar a missão" });
-  if (await accept.isVisible()) await accept.click();
-  await expect(accept).toBeHidden();
-  await expect(dlg).toContainText("No fim: Colar");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("heading", { name: "Suas missões" })).toBeVisible();
-  await expect(page.locator(".quest", { hasText: "Sêneca" })).toBeVisible();
+  // missões novas de mentores de região viraram trilhas (docs/specs/trilhas.md): o Mapa mostra as trilhas, não o Sêneca
+  await expect(page.locator("#trilhas").getByRole("heading", { name: "Trilhas" })).toBeVisible();
+  await expect(page.locator('[data-trail-item="ser-mais-gentil-comigo"]')).toBeVisible();
+  await expect(page.locator("#mentores ~ .list").first().getByRole("button", { name: /Sêneca/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Escolha de classe" })).toBeVisible();
 });
 

@@ -4,6 +4,7 @@
 import { activeTrail, MENTOR_BY_ID, TRAIL_KEY, TRAILS, trailStatus, trailSteps, type Trail, type TrailCond, type UserState } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { track } from "@/lib/usage";
+import { unlockSound } from "@/lib/voice";
 import { useApp } from "./app-context";
 import { ThoughtSheet } from "./bestiary";
 import { NewExperiment } from "./lab";
@@ -30,7 +31,7 @@ export function useOpenTrailStep() {
     switch (c.k) {
       case "read": sheet(<LessonSheet id={c.id} />); return;
       case "thought": sheet(<ThoughtSheet monsterId={c.ids?.[0]} />); return;
-      case "mind": sheet(<MindPlayer id={c.ids?.[0] ?? "m1"} mins={5} />); return;
+      case "mind": unlockSound(); sheet(<MindPlayer id={c.ids?.[0] ?? "m1"} mins={5} />); return;
       case "act": sheet(c.ids?.length ? <ActivitySheet id={c.ids[0]} /> : <NewExperiment />); return;
       case "expPlanned": sheet(<NewExperiment />); return;
       case "expDone": {

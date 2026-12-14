@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { act } from "@/lib/api";
 import { useApp } from "./app-context";
 import { Icon } from "./ui";
-import { prefetchVoice, say, setVoiceOn, stopVoice, voiceName, voiceOn, voiceSupported } from "@/lib/voice";
+import { prefetchVoice, say, unlockSound, setVoiceOn, stopVoice, voiceName, voiceOn, voiceSupported } from "@/lib/voice";
 import { VOICE_LINES, spokenCue } from "@desenvolva/shared";
 
 function bell(ctx: AudioContext | null, vol = 0.25) {
@@ -78,7 +78,7 @@ export function MindPlayer({ id, mins }: { id: string; mins: number }) {
   };
   const toggleVoice = () => {
     const on = !voice; setVoiceOn(on); setVoice(on);
-    if (on) { spoken.current = step; say(...VOICE_LINES.on, ...(run ? spokenCue(m.cues[step]) : [])); }
+    if (on) { unlockSound(); spoken.current = step; say(...VOICE_LINES.on, ...(run ? spokenCue(m.cues[step]) : [])); }
   };
 
   const left = Math.max(0, total - el);

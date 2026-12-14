@@ -568,3 +568,11 @@ details.more:not([open]){padding-bottom:4px}
 .trail-stages li.now{border-color:var(--line2);color:inherit;font-weight:600}
 .trail-next{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:12px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.03)}
 .trail-next p{margin:0}
+
+/* Cartões de bolso (Kit): frente = pensamento ansioso, verso = resposta. Toque vira. */
+.pcards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pcard{display:grid;gap:6px;width:100%;min-height:96px;text-align:left;padding:14px 16px;border-radius:14px;font:inherit;color:var(--ink);cursor:pointer;border:1px dashed rgba(239,143,143,.45);background:rgba(239,143,143,.07)}
+.pcard[aria-pressed="true"]{border:1px solid rgba(108,196,176,.45);background:rgba(108,196,176,.1)}
+.pcard .side{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.pcard q{font-size:15px;line-height:1.45}
+.pcard .turn{font-size:12px;color:var(--mut)}

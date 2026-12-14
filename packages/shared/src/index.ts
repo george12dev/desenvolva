@@ -28,3 +28,4 @@ export { NEW_MODULES } from "./seed-areas";
 export * from "./area-progress";
 export * from "./trails";
 export { TRAILS } from "./trilhas";
+export * from "./pocket-cards";

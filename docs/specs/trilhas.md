@@ -50,6 +50,7 @@ George esclareceu (2026-12-14) que "a questão do olhar" é **automonitoramento*
 - Entender: "Atenção autofocada" (l1), "O efeito holofote" (l2), "Monitorar o olhar" (l4).
 - Treinar: "Três detalhes do lugar" (a6), "Ouvir o lugar por um minuto" (a7), "Sala de espera atenta" (a15).
 - Na vida real: "Caminhada no ambiente" (a1), "Compras sem ajustar a postura" (a2), "Refeição sem o celular" (a14), e o chefe num lugar que a pessoa evita.
+- 2026-12-14 ([spec](dentro-fora-habito-cartao.md)): "Três detalhes do lugar" virou "Atenção dentro e fora" (a17), e os passos de experimento usam o teste curto de hábito de proteção.
 - Nome: **"Sair do modo vigia"**. George aprovou todas as trilhas em 2026-12-14.
 
 **Recomendação: manter separada de "Sair da cabeça".** "Sair da cabeça" é sobre remoer (pensamentos sobre o passado ou o futuro, em qualquer lugar). O modo vigia é atenção presa em si **agora**, diante de outras pessoas. As práticas são diferentes: uma solta pensamentos, a outra leva a atenção para fora, no lugar.

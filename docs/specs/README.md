@@ -29,6 +29,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Caminho "Estou remoendo" no Kit](estou-remoendo.md) | feita |
 | [Registrar pensamento começando pelo que você pensou](registro-livre.md) | feita |
 | [Trilhas guiadas](trilhas.md) | feita (motor + 6 trilhas) |
+| [Atenção dentro e fora, teste de hábito e cartões](dentro-fora-habito-cartao.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

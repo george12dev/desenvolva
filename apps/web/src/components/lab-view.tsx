@@ -1,6 +1,7 @@
 "use client";
 import { useApp } from "./app-context";
-import { ExperimentSheet, NewExperiment } from "./lab";
+import { isHabitTest } from "@desenvolva/shared";
+import { ExperimentSheet, HabitTest, NewExperiment } from "./lab";
 import { ago, Empty, Icon } from "./ui";
 import { ThoughtSheet } from "./bestiary";
 
@@ -15,11 +16,13 @@ export function LabView() {
   return (
     <>
       <p className="mut sm" style={{ marginBottom: 14 }}>Transforme medos em perguntas e teste na vida real. O objetivo é aprender, não sentir menos ansiedade.</p>
-      <div className="card glow"><div className="row wrap between"><div style={{ flex: 1, minWidth: 220 }}><h3>Novo experimento</h3><p className="mut sm" style={{ marginTop: 4 }}>Dez etapas curtas. Dá para planejar agora e registrar o resultado depois.</p></div><button className="btn pri" onClick={() => sheet(<NewExperiment />)}><Icon n="plus" />Começar</button></div></div>
+      <div className="card glow" data-testid="lab-new"><h3>Novo experimento</h3><p className="mut sm" style={{ marginTop: 4 }}>Largue de propósito um hábito de proteção e confira se o que você teme acontece. Dá para planejar agora e registrar depois.</p>
+        <div className="row wrap" style={{ marginTop: 12 }}><button className="btn pri" onClick={() => sheet(<HabitTest />)}><Icon n="plus" />Testar um hábito</button><button className="btn ghost sm" onClick={() => sheet(<NewExperiment />)}>Experimento completo (10 etapas)</button></div>
+        <p className="xs dim" style={{ marginTop: 8 }}>Testar um hábito: 4 passos curtos.</p></div>
       <div className="card flat" style={{ marginTop: 12 }}><div className="row wrap between"><div style={{ flex: 1, minWidth: 220 }}><h3 style={{ fontSize: 16 }}>Um pensamento apareceu?</h3><p className="mut sm" style={{ marginTop: 4 }}>Escreva o que pensou e responda em um minuto.</p></div><button className="btn" onClick={() => sheet(<ThoughtSheet />)}>Registrar pensamento</button></div></div>
       {planned.length > 0 && <><h2 className="sec-t">Planejados</h2><div className="grid2">{planned.map(e => (
         <div key={e.id} className="card mcard"><div className="row"><Icon n="flask" /><h3 style={{ flex: 1 }}>{e.situation}</h3></div><p className="mut sm">{e.plan}</p>
-          <div className="row wrap"><button className="btn pri sm" onClick={() => sheet(<NewExperiment existing={e} />)}>Registrar resultado</button><button className="btn ghost sm" onClick={() => sheet(<ExperimentSheet id={e.id} />)}>Detalhes</button></div>
+          <div className="row wrap"><button className="btn pri sm" onClick={() => sheet(isHabitTest(e) ? <HabitTest existing={e} /> : <NewExperiment existing={e} />)}>Registrar resultado</button><button className="btn ghost sm" onClick={() => sheet(<ExperimentSheet id={e.id} />)}>Detalhes</button></div>
           <p className="xs dim">Planejado {ago(e.ts)}. Sem prazo.</p></div>
       ))}</div></>}
       <h2 className="sec-t">Concluídos</h2>

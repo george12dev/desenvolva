@@ -1,6 +1,6 @@
 # Kit: "O que está acontecendo agora?"
 
-> Status: feita · Data: 2026-12-14 · PR: #
+> Status: feita · Data: 2026-12-14 · PR: #73
 
 ## Por quê
 George: "o meu kit está com muita coisa e eu, quando preciso dele, não sei o que procurar." Num momento difícil a pessoa precisa chegar na técnica certa em poucos segundos.

@@ -1,6 +1,6 @@
 # Trilhas e ações à vista
 
-> Status: feita · Data: 2026-12-14 · PR: #
+> Status: feita · Data: 2026-12-14 · PR: #75
 
 ## Por quê
 George: "eu sinto também que as trilhas estão muito escondidas. Ou seja, além dela existem ações que estão um pouco escondidas."
@@ -37,7 +37,7 @@ O maior problema: as trilhas são o caminho principal, mas moram numa aba com ou
 - Mover itens do Perfil.
 
 ## Pronto quando
-- [ ] A navegação mostra Hoje, Trilhas, Praticar e Personagem; com o RPG discreto, Trilhas continua lá.
-- [ ] e2e: começar uma trilha e ver "Sua trilha" no Hoje no mesmo dia, com o botão do passo.
-- [ ] e2e: Praticar mostra Registrar pensamento e Testar um hábito no topo.
-- [ ] Screenshots antes/depois no PR.
+- [x] A navegação mostra Hoje, Trilhas, Praticar e Personagem; com o RPG discreto, Trilhas continua lá.
+- [x] e2e: começar uma trilha e ver "Sua trilha" no Hoje no mesmo dia, com o botão do passo.
+- [x] e2e: Praticar mostra Registrar pensamento e Testar um hábito no topo.
+- [x] Screenshots antes/depois no PR.

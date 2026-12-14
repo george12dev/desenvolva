@@ -1,6 +1,6 @@
 # Lembrar das provas na hora de tentar de novo
 
-> Status: feita · Data: 2026-12-14 · PR: #
+> Status: feita · Data: 2026-12-14 · PR: #75
 
 ## Por quê
 Da pesquisa de evidência, George só quis esta: "Lembrar das provas na hora de tentar de novo". O app já guarda se o que a pessoa temia aconteceu, mas isso só aparece na Evolução, longe do momento de planejar (ideia de expectativa violada, Craske).
@@ -22,6 +22,6 @@ Da pesquisa de evidência, George só quis esta: "Lembrar das provas na hora de 
 - Mostrar provas de situações diferentes.
 
 ## Pronto quando
-- [ ] Teste: `pastProof` acha a situação repetida (acentos, maiúsculas, uma dentro da outra) e conta as vezes que aconteceu por inteiro.
-- [ ] Teste: sem experimento concluído na mesma situação, não aparece nada.
-- [ ] e2e: concluir um teste de hábito, tocar "Testar de novo" e ver "Você já testou isso" com o que imaginou.
+- [x] Teste: `pastProof` acha a situação repetida (acentos, maiúsculas, uma dentro da outra) e conta as vezes que aconteceu por inteiro.
+- [x] Teste: sem experimento concluído na mesma situação, não aparece nada.
+- [x] e2e: concluir um teste de hábito, tocar "Testar de novo" e ver "Você já testou isso" com o que imaginou.

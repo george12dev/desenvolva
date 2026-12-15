@@ -11,9 +11,9 @@ describe("Kit de bolso", () => {
 
 describe("Kit de bolso: situações e exemplos", () => {
   const ids = new Set(SKILLS.map(s => s.id));
-  it("tem 11 situações, cada uma com 3 passos, frases e técnicas que existem", () => {
-    expect(KIT_SITUATIONS).toHaveLength(11);
-    expect(new Set(KIT_SITUATIONS.map(s => s.id)).size).toBe(11);
+  it("tem 14 situações (show, academia e lugar cheio entraram), cada uma com 3 passos, frases e técnicas que existem", () => {
+    expect(KIT_SITUATIONS).toHaveLength(14);
+    expect(new Set(KIT_SITUATIONS.map(s => s.id)).size).toBe(14);
     for (const s of KIT_SITUATIONS) {
       expect(s.steps).toHaveLength(3);
       expect(s.phrases.length).toBeGreaterThanOrEqual(2);

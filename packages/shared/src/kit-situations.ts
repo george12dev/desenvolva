@@ -126,5 +126,35 @@ export const KIT_SITUATIONS: KitSituation[] = [
     ],
     phrases: ["“Posso sentir medo e ir mesmo assim.”", "“Se der branco, eu digo: um segundo, perdi a ideia.”"],
     skills: ["dicotomia", "previsao", "premeditatio"]
+  },
+  {
+    id: "show", title: "Show, festa ou evento", hint: "Difícil relaxar, dançar ou levantar os braços com gente em volta.",
+    steps: [
+      "Note o pensamento “estão reparando em mim” e dê nome a ele, sem brigar.",
+      "Leve a atenção para a música: a batida, a letra, o som do lugar.",
+      "Deixe o corpo fazer um movimento pequeno junto: o pé, a cabeça, um braço."
+    ],
+    phrases: ["“Vim aqui para ouvir a música, não para ser avaliado.”", "Quase todo mundo está olhando para o palco ou para os amigos.", "Pode começar pequeno. Mexer o pé já conta."],
+    skills: ["rotular", "foco", "imperfeicao"]
+  },
+  {
+    id: "academia", title: "Treinar com gente por perto", hint: "Academia, quadra, parque: a sensação de estar sendo avaliado.",
+    steps: [
+      "Antes do exercício, uma respiração lenta e os ombros soltos.",
+      "Coloque a atenção no exercício: conte as repetições, sinta o músculo trabalhando.",
+      "Se a mente for para “como estou parecendo?”, volte para a próxima repetição."
+    ],
+    phrases: ["“Cada um aqui está pensando no próprio treino.”", "Pode usar o espelho para a técnica. Só não precisa usar para se vigiar."],
+    skills: ["foco", "ancora", "rotular"]
+  },
+  {
+    id: "andar", title: "Andar num lugar cheio", hint: "Shopping, calçada, estação: gente passando e você pensando em onde olhar.",
+    steps: [
+      "Dê nome: “estou vigiando meu olhar”. Não precisa resolver isso.",
+      "Deixe o olhar ir para coisas e pessoas, sem regra: uma vitrine, uma placa, alguém passando.",
+      "Siga no seu ritmo, sentindo os pés no chão."
+    ],
+    phrases: ["Não existe jeito certo de olhar.", "Se alguém notar seu olhar, é só um momento. Siga andando."],
+    skills: ["cronista", "rotular", "foco"]
   }
 ];

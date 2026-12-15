@@ -50,6 +50,14 @@ export const MORE_ACTIVITIES: Activity[] = [
     "Numa conversa em casa ou com a família, ouvir a pessoa até o fim antes de pensar na resposta.",
     "Treinar escuta sem estar preocupado com o próximo passo.",
     ["Escolha uma conversa do dia.", "Enquanto a pessoa fala, mantenha a atenção nas palavras dela.", "Quando ela terminar, faça uma pergunta sobre o que ouviu.", "Repare como a conversa seguiu."]),
+  T({ id: "a19", module: "A", name: "Shopping sem regra para o olhar", skills: ["atencao", "autonomia"], type: "pratica", period: "semanal", diff: 2, dur: 20, ctx: "comercio", safety: true, challenge: true },
+    "Circular por um shopping ou lugar cheio deixando o olhar livre, sem decidir antes para onde olhar.",
+    "O objetivo não é olhar certo. É parar de controlar o olhar e viver o passeio.",
+    ["Escolha um tempo curto: 10 ou 20 minutos num shopping, feira ou centro.", "Tenha algo para fazer: ver uma vitrine, procurar uma loja, tomar um café.", "Deixe o olhar ir para onde for: coisas, pessoas, placas. Sem regra para buscar ou desviar.", "Quando notar que está vigiando o olhar, diga “vigiando de novo” e volte para o que estava fazendo.", "No fim, repare no que aconteceu de fato."]),
+  T({ id: "a20", module: "A", name: "Treinar sem se acompanhar", skills: ["atencao", "mindful"], type: "pratica", period: "semanal", diff: 2, dur: 30, ctx: "academia", safety: true, challenge: true },
+    "Fazer um treino com gente por perto com a atenção no exercício, não em como você parece.",
+    "Trocar a vigilância de si pela sensação do corpo trabalhando.",
+    ["Escolha um treino que você já sabe fazer: academia, corrida, quadra.", "Em cada série, conte as repetições e sinta o músculo trabalhando.", "Se notar que está conferindo quem olha ou como você parece, volte para a próxima repetição.", "Espelho para a técnica pode. Só não precisa usar para se vigiar.", "Se ficar pesado, faça só uma parte do treino assim. Conta igual."]),
 
   // Módulo B — Mindfulness no dia a dia
   // spec docs/specs/dentro-fora-habito-cartao.md
@@ -220,6 +228,10 @@ export const MORE_ACTIVITIES: Activity[] = [
     "Fazer algo pequeno que chame um pouco de atenção: usar uma cor diferente, rir alto de algo engraçado, cantarolar baixinho.",
     "Testar o medo de ser notado em uma dose pequena e escolhida por você.",
     ["Escolha algo bem pequeno e seguro.", "Faça por alguns minutos num lugar público.", "Repare no que acontece de fato ao redor.", "Se ficar pesado, reduza o tamanho. Conta igual."]),
+  T({ id: "e26", module: "E", name: "Levantar os braços numa música", skills: ["coragem", "autonomia"], type: "pratica", period: "semanal", diff: 2, dur: 5, ctx: "show", safety: true, challenge: true },
+    "Num show, festa ou roda, levantar os braços ou mexer o corpo durante uma música que você gosta.",
+    "Participar da música pela experiência, não pela impressão. Um degrau antes de dançar uma música inteira.",
+    ["Escolha uma música que você gosta, num momento em que outras pessoas também estão curtindo.", "Comece pequeno: bater o pé, mexer a cabeça.", "No refrão, levante os braços ou bata palma acima da cabeça, do seu jeito.", "Se vier “estão me olhando”, volte para o som e para a letra.", "Não precisa parecer à vontade. O treino é participar."]),
 
   // Módulo F — Autonomia e estoicismo
   T({ id: "f3", module: "F", name: "Escolher pelo valor", skills: ["autonomia", "confianca"], type: "reflexao", period: "semanal", diff: 1, dur: 5, ctx: "casa" },
@@ -274,11 +286,11 @@ export const MORE_ACTIVITIES: Activity[] = [
 
 /** Técnica do Kit de bolso que cada tarefa nova treina (conta como uso da técnica). */
 export const MORE_ACTIVITY_SKILL: Record<string, string> = {
-  a7: "cronista", a8: "cronista", a9: "foco", a10: "foco", a11: "foco", a12: "escuta", a13: "foco", a14: "escudo", a15: "cronista", a16: "escuta", a17: "foco", a18: "cronista",
+  a7: "cronista", a8: "cronista", a9: "foco", a10: "foco", a11: "foco", a12: "escuta", a13: "foco", a14: "escudo", a15: "cronista", a16: "escuta", a17: "foco", a18: "cronista", a19: "cronista", a20: "foco",
   b1: "ancora", b2: "rotular", b3: "varredura", b4: "rotular", b5: "ancora", b6: "onda", b7: "varredura", b8: "foco",
   c2: "previsao", c3: "experimento", c4: "previsao", c5: "experimento",
   d4: "inventario", d5: "compaixao", d6: "inventario", d7: "compaixao", d8: "compaixao", d9: "inventario", d10: "imperfeicao", d11: "imperfeicao", d12: "inventario", d13: "compaixao",
   e10: "assunto", e11: "assunto", e12: "pergunta", e13: "semensaio", e14: "pergunta", e15: "revelacao", e16: "revelacao", e17: "revelacao", e18: "semensaio",
-  e19: "assunto", e20: "semensaio", e21: "semensaio", e22: "revelacao", e23: "pergunta", e24: "onda", e25: "imperfeicao",
+  e19: "assunto", e20: "semensaio", e21: "semensaio", e22: "revelacao", e23: "pergunta", e24: "onda", e25: "imperfeicao", e26: "imperfeicao",
   f3: "dicotomia", f4: "cima", f5: "premeditatio", f6: "dicotomia", f7: "dicotomia", f8: "onda", f9: "dicotomia", f10: "compaixao", f11: "rotular", f12: "noite", f13: "dicotomia", f14: "cima"
 };

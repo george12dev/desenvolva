@@ -5,8 +5,8 @@ import { SKILLS, skillOfStep } from "../src/rpg-skills";
 import { contentSchemas } from "../src/schemas";
 
 describe("tarefas a mais", () => {
-  it("são 62 (60 + a17, spec dentro-fora-habito-cartao, + a18, spec escada-de-desafios), com ids únicos e válidas para o admin", () => {
-    expect(MORE_ACTIVITIES).toHaveLength(62);
+  it("são 65 (60 + a17, spec dentro-fora-habito-cartao, + a18, spec escada-de-desafios, + a19, a20, e26, spec lugares-reais-e-participar), com ids únicos e válidas para o admin", () => {
+    expect(MORE_ACTIVITIES).toHaveLength(65);
     const ids = SEED.ACTIVITIES.map(a => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const a of MORE_ACTIVITIES) expect(contentSchemas.activity.safeParse(a).success, a.id).toBe(true);
@@ -26,5 +26,13 @@ describe("tarefas a mais", () => {
   it("nunca pedem contato visual nem exposição forçada", () => {
     const all = MORE_ACTIVITIES.map(a => [a.name, a.desc, a.goal, ...a.steps].join(" ").toLowerCase()).join(" ");
     expect(all).not.toMatch(/olhos? nos olhos|contato visual|encar(e|ar)|obrigatóri/);
+  });
+  it("os desafios dos lugares reais estão na escada e não pedem contato visual", () => {
+    for (const id of ["a19", "a20", "e26"]) {
+      const a = MORE_ACTIVITIES.find(x => x.id === id)!;
+      expect(a.challenge, id).toBe(true);
+      expect(a.diff, id).toBe(2);
+    }
+    expect(MORE_ACTIVITIES.find(x => x.id === "a20")!.ctx).toBe("academia");
   });
 });

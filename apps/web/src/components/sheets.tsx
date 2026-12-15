@@ -2,7 +2,7 @@
 /* Folhas (modais) de detalhe e formulários. */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { asksWatch, focusOptions, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
+import { asksWatch, CHALLENGE_AIM, focusOptions, isChallenge, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
@@ -38,8 +38,13 @@ export function ActCard({ a, primary, reroll }: { a: Activity; primary?: boolean
   );
 }
 
+/** Aviso fixo em todo desafio: não é prova, não é nota. */
+export function ChallengeAim() {
+  return <div className="note" data-testid="challenge-aim" style={{ margin: "10px 0" }}><Icon n="compass" /> {CHALLENGE_AIM}</div>;
+}
+
 export function ActivitySheet({ id }: { id: string }) {
-  const { ACT, SK, state, sheet, run, savePrefs, closeSheet } = useApp();
+  const { ACT, SK, state, content, sheet, run, savePrefs, closeSheet } = useApp();
   const router = useRouter();
   const a = ACT[id];
   if (!a) return <p>Atividade não encontrada.</p>;
@@ -54,6 +59,7 @@ export function ActivitySheet({ id }: { id: string }) {
       <div className="chips" style={{ marginBottom: 14 }}><SkillChips ids={a.skills} skills={SK} /><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span><span className="chip">{a.period === "diaria" ? "Diária" : "Semanal"}</span></div>
       <p className="mut">{a.desc}</p>
       <div className="note" style={{ margin: "14px 0" }}><b style={{ color: "var(--ink)" }}>Objetivo:</b> {a.goal}</div>
+      {isChallenge(content, id) && <ChallengeAim />}
       <StepSkill kind="activity" id={id} />
       <h3 style={{ marginBottom: 8 }}>Como fazer</h3>
       <ol className="steps">{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>

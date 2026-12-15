@@ -6,7 +6,7 @@ import { ladder, ladderCurrent, ladderOptions, pickedToday, LADDER_TO_CLIMB, typ
 import { api } from "@/lib/api";
 import { track } from "@/lib/usage";
 import { useApp } from "./app-context";
-import { ActivitySheet } from "./sheets";
+import { ActivitySheet, ChallengeAim } from "./sheets";
 import { Diff, DIFF, Icon } from "./ui";
 
 const KEY = "desenvolva:escada";
@@ -38,6 +38,7 @@ export function Ladder({ inSheet }: { inSheet?: boolean }) {
     <div className="ladder" data-testid="ladder">
       {inSheet && <h2>Sua escada de desafios</h2>}
       <p className="mut sm">Desafios pequenos, do mais leve ao mais intenso. Escolha um e ele vira a tarefa de hoje.</p>
+      <ChallengeAim />
       <ol className="rungs" aria-label="Degraus">
         {[...rungs].reverse().map(r => (
           <li key={r.step} className={`${r.step === cur ? "on" : ""} ${r.open ? "" : "shut"}`}>

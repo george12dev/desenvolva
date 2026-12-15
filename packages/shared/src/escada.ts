@@ -8,6 +8,10 @@ export const LADDER_STEPS = [1, 2, 3] as const;
 export type LadderStep = (typeof LADDER_STEPS)[number];
 /** Quantos desafios diferentes feitos num degrau abrem o próximo. */
 export const LADDER_TO_CLIMB = 3;
+/** Aviso fixo dos desafios (docs/specs/lugares-reais-e-participar.md): desafio não é prova nem nota. */
+export const CHALLENGE_AIM = "O objetivo não é parecer natural nem sentir pouca ansiedade. É participar sem deixar o controle decidir.";
+/** O norte de longo prazo, no topo da Evolução. */
+export const LIFE_AIM = "Prestar menos atenção em como você é visto e mais no que está vivendo.";
 /** Quantos desafios a escada mostra para escolher. */
 export const LADDER_OPTIONS = 3;
 

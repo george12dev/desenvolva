@@ -75,7 +75,7 @@ export const SEED = (() => {
       explore: "Desafios livres que misturam tudo o que você praticou.", unlock: "Abre com as cinco regiões exploradas e o nível Praticante." }
   ];
 
-  const CONTEXTS: Record<string, string> = { rua: "Rua e passeios", comercio: "Lojas e serviços", trabalho: "Trabalho e estudo", social: "Amigos e grupos", show: "Shows e festas", casa: "Em casa", online: "Online e mensagens", familia: "Família" };
+  const CONTEXTS: Record<string, string> = { rua: "Rua e passeios", comercio: "Lojas e serviços", trabalho: "Trabalho e estudo", social: "Amigos e grupos", show: "Shows e festas", casa: "Em casa", online: "Online e mensagens", familia: "Família", academia: "Academia e esporte" };
 
   /* Atividades: missões e desafios. period: diaria | semanal. diff: 1 leve, 2 moderada, 3 intensa */
   const ACTIVITIES: Activity[] = [

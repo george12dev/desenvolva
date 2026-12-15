@@ -266,7 +266,7 @@ const OSTEPS = [
   { t: "O que você achou que ia acontecer?", h: "Toque numa opção ou escreva com suas palavras." },
   { t: "Aconteceu?", h: "Olhando agora, com calma. Qualquer resposta ajuda." }
 ];
-const OUT_PLACES = ["Shopping", "Mercado", "Farmácia", "Parque", "Restaurante", "Rua"];
+const OUT_PLACES = ["Shopping", "Mercado", "Farmácia", "Parque", "Restaurante", "Rua", "Academia", "Show ou evento"];
 
 /** Contar como foi uma saída, depois de sair (spec docs/specs/habitos-do-dia-a-dia.md). Grava um experimento concluído. */
 export function OutingReport() {

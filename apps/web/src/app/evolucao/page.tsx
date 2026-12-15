@@ -1,5 +1,5 @@
 "use client";
-import { areaProgress, counts } from "@desenvolva/shared";
+import { areaProgress, counts, LIFE_AIM } from "@desenvolva/shared";
 import { AreaBars } from "@/components/areas";
 import { isWin } from "@/components/windows";
 import { Shell } from "@/components/shell";
@@ -16,7 +16,7 @@ function Summary() {
   const { state, content, ACT } = useApp();
   const c = counts(state);
   const done = state.experiments.filter(e => e.status === "concluido").sort((a, b) => a.doneTs! - b.doneTs!);
-  const social = state.completions.filter(d => ACT[d.activityId] && ["social", "show", "comercio", "rua", "trabalho"].includes(ACT[d.activityId].ctx)).length + c.experiments;
+  const social = state.completions.filter(d => ACT[d.activityId] && ["social", "show", "comercio", "rua", "trabalho", "academia"].includes(ACT[d.activityId].ctx)).length + c.experiments;
   const today = startOfDay(Date.now());
   const days = Array.from({ length: 28 }, (_, i) => today - (27 - i) * 864e5);
   const mindDays: Record<string, number> = {}, actDays: Record<string, boolean> = {};
@@ -35,6 +35,7 @@ function Summary() {
   const rated = state.journal.filter(j => j.selfEsteem != null || j.confidence != null).length;
   return (
     <>
+      <div className="card flat" data-testid="life-aim" style={{ marginBottom: 12 }}><p className="xs mut"><Icon n="compass" /> Seu norte</p><p style={{ marginTop: 4 }}>{LIFE_AIM}</p></div>
       <div className="note" style={{ marginBottom: 16 }}>Estes registros são subjetivos e servem para você se observar com curiosidade. Não são avaliação clínica, não indicam gravidade nem “recuperação”.</div>
       <div className="stats">
         <div className="stat"><b>{c.experiments}</b><span>experimentos realizados</span></div>

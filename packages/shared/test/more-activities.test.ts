@@ -5,8 +5,8 @@ import { SKILLS, skillOfStep } from "../src/rpg-skills";
 import { contentSchemas } from "../src/schemas";
 
 describe("tarefas a mais", () => {
-  it("são 61 (60 + a17, spec dentro-fora-habito-cartao), com ids únicos e válidas para o admin", () => {
-    expect(MORE_ACTIVITIES).toHaveLength(61);
+  it("são 62 (60 + a17, spec dentro-fora-habito-cartao, + a18, spec escada-de-desafios), com ids únicos e válidas para o admin", () => {
+    expect(MORE_ACTIVITIES).toHaveLength(62);
     const ids = SEED.ACTIVITIES.map(a => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const a of MORE_ACTIVITIES) expect(contentSchemas.activity.safeParse(a).success, a.id).toBe(true);

@@ -1,6 +1,6 @@
 # Hábitos de proteção do dia a dia e "Contar como foi uma saída"
 
-> Status: feita · Data: 2026-12-15 · PR: #
+> Status: feita · Data: 2026-12-15 · PR: #78
 
 ## Por quê
 George contou uma saída (shopping, mercado, farmácia, parque): escaneava o lugar, se vigiava o tempo todo, falava mais baixo, ficava tenso por dentro e achava que estavam olhando. Pediu algo para uso **individual** e um jeito fácil de registrar um relato assim depois.

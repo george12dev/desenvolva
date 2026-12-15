@@ -173,7 +173,9 @@ export const completions = pgTable("activity_completions", {
   activityId: text("activity_id").notNull(),
   note: text("note").notNull().default(""),
   safety: boolean("safety").notNull().default(false),
-  repeat: boolean("repeat").notNull().default(false)
+  repeat: boolean("repeat").notNull().default(false),
+  /** "Quanto você ficou se vigiando?" 0–10, opcional, só em desafios de atenção (docs/specs/quanto-me-vigiei.md). */
+  watch: smallint("watch")
 }, t => [index("completions_user_idx").on(t.userId)]);
 
 export const quests = pgTable("quests", {

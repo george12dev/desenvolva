@@ -9,6 +9,7 @@ import { ago, Empty, fmtD, Icon, localKey, PageHead, startOfDay } from "@/compon
 import { useEffect } from "react";
 import { CheckinHistory } from "@/components/checkin";
 import { MoodHistory } from "@/components/mood";
+import { WatchHistory } from "@/components/watch";
 import { useApp } from "@/components/app-context";
 
 function Summary() {
@@ -48,6 +49,7 @@ function Summary() {
             <div className="row wrap xs mut" style={{ gap: 14, marginTop: 6 }}><span><span className="dot" style={{ background: "#a08ce6" }} /> Antes</span><span><span className="dot" style={{ background: "#e7c67e" }} /> Depois</span></div>
             <div style={{ marginTop: 12 }}>{Object.entries(hc).map(([k, v]) => <div key={k} className="hbar"><span>{HAPPENED[k]}</span><span className="t"><i style={{ width: `${(v / done.length) * 100}%`, background: "var(--blue)" }} /></span><span className="v">{v}</span></div>)}</div>
           </> : <Empty>Conclua um experimento para ver a comparação.</Empty>}</div>
+        <WatchHistory />
         <div className="card"><h3>Dias com prática</h3><p className="mut sm" style={{ margin: "4px 0 12px" }}>Últimas 4 semanas: {activeDays} {activeDays === 1 ? "dia" : "dias"} com alguma prática. Dias vazios não apagam nada.</p>
           <div className="cal" aria-label="Calendário de 28 dias">{days.map(d => { const m = mindDays[localKey(d)] || 0; return <i key={d} className={m >= 2 ? "m2" : m ? "m1" : actDays[localKey(d)] ? "a" : ""} title={fmtD(d)} />; })}</div>
           <div className="row wrap xs mut" style={{ gap: 14, marginTop: 10 }}><span><span className="dot" style={{ background: "rgba(160,140,230,.8)" }} /> Mindfulness</span><span><span className="dot" style={{ background: "rgba(122,162,247,.5)" }} /> Outras práticas</span></div></div>

@@ -39,6 +39,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Como estou agora (medidor do dia)](como-estou-agora.md) | feita |
 | [Sem livros e sem o botão Ler](sem-livros.md) | feita |
 | [Escada de desafios](escada-de-desafios.md) | feita |
+| [Quanto você ficou se vigiando](quanto-me-vigiei.md) | feita |
 | [Hábitos do dia a dia, guia "modo vigia" e treino de 6 saídas](habitos-do-dia-a-dia.md) | feita |
 
 ## Descartadas

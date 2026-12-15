@@ -95,7 +95,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
       consentAt: p.consentAt?.getTime() ?? null, consentVersion: p.consentVersion ?? null
     },
     xp: xp.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(t => ({ id: t.id, ts: t.ts.getTime(), amount: t.amount, type: t.type as XpType, label: t.label, src: t.src, ref: t.ref, skills: t.skills as SkillId[] })),
-    completions: comp.map(c => ({ id: c.id, ts: c.ts.getTime(), activityId: c.activityId, note: c.note, safety: c.safety, repeat: c.repeat })),
+    completions: comp.map(c => ({ id: c.id, ts: c.ts.getTime(), activityId: c.activityId, note: c.note, safety: c.safety, repeat: c.repeat, watch: c.watch })),
     quests: qs.map(q => ({ activityId: q.activityId, status: q.status as "active" | "later", ts: q.ts.getTime() })),
     experiments: exps.map(e => ({
       id: e.id, ts: e.ts.getTime(), status: e.status as "planejado" | "concluido", situation: e.situation, prediction: e.prediction,

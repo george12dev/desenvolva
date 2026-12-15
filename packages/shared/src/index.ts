@@ -35,3 +35,4 @@ export * from "./vigia";
 export * from "./proofs";
 export * from "./quality";
 export * from "./escada";
+export * from "./watch";

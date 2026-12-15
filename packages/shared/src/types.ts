@@ -68,7 +68,7 @@ export interface Profile {
 export interface Reminder { enabled: boolean; time: string; time2?: string; days: number[] }
 export const DEFAULT_REMINDER: Reminder = { enabled: false, time: "19:00", days: [0, 1, 2, 3, 4, 5, 6] };
 export interface XpTx { id: string; ts: number; amount: number; type: XpType; label: string; src: string; ref: string; skills: SkillId[] }
-export interface Completion { id: string; ts: number; activityId: string; note: string; safety: boolean; repeat: boolean }
+export interface Completion { id: string; ts: number; activityId: string; note: string; safety: boolean; repeat: boolean; /** 0–10, opcional (docs/specs/quanto-me-vigiei.md) */ watch?: number | null }
 export interface Quest { activityId: string; status: "active" | "later"; ts: number }
 export type Happened = "nao" | "parcial" | "sim" | "incerto";
 export interface Experiment {

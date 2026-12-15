@@ -2,12 +2,13 @@
 /* Folhas (modais) de detalhe e formulários. */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { focusOptions, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
+import { asksWatch, focusOptions, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
 import { NewExperiment } from "./lab";
 import { StepSkill } from "./skill-hint";
+import { WatchScale } from "./watch";
 
 
 export const MODULES: Record<string, string> = { A: "Atenção externa", B: "Mindfulness", C: "TCC e experimentos", D: "Autoestima", E: "Confiança e espontaneidade", F: "Autonomia e estoicismo", ...NEW_MODULES };
@@ -73,10 +74,11 @@ export function CompleteSheet({ id }: { id: string }) {
   const { ACT, reward } = useApp();
   const a = ACT[id];
   const [busy, setBusy] = useState(false);
+  const [watch, setWatch] = useState<number | null>(null);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setBusy(true);
     const f = new FormData(e.currentTarget);
-    await reward(act(`/activities/${id}/complete`, { note: String(f.get("note") || "").trim(), safety: f.has("safety"), repeat: f.has("repeat") }), "Participação registrada.", { ask: a.ctx === "casa" ? "casa" : "social" });
+    await reward(act(`/activities/${id}/complete`, { note: String(f.get("note") || "").trim(), safety: f.has("safety"), repeat: f.has("repeat"), watch: asksWatch(a) ? watch : null }), "Participação registrada.", { ask: a.ctx === "casa" ? "casa" : "social" });
     setBusy(false);
   };
   return (
@@ -84,6 +86,7 @@ export function CompleteSheet({ id }: { id: string }) {
       <h2>{a.name}</h2>
       <p className="mut sm" style={{ marginBottom: 16 }}>Participar já é o que conta. Sentir ansiedade durante não diminui nada.</p>
       <form className="stack" onSubmit={submit}>
+        {asksWatch(a) && <WatchScale value={watch} onChange={setWatch} />}
         <label className="f">O que você aprendeu ou percebeu? (opcional)<textarea name="note" placeholder="Ex.: o desconforto apareceu e eu continuei a caminhada." /></label>
         {a.safety && <label className="check"><input type="checkbox" name="safety" /><span>Reduzi intencionalmente um comportamento de segurança<br /><span className="xs mut">Ex.: deixei de ajustar a postura, guardei o celular, não disfarcei o olhar.</span></span></label>}
         <label className="check"><input type="checkbox" name="repeat" /><span>Quero repetir esta atividade outras vezes</span></label>

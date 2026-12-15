@@ -86,3 +86,37 @@ test("testar de novo mostra o que você já descobriu nessa situação", async (
   await expect(proof).toContainText("Não aconteceu");
   await expect(proof).toContainText("Ninguém ligou.");
 });
+
+/* docs/specs/habitos-do-dia-a-dia.md: contar como foi uma saída em 4 passos de toque; os hábitos vão para o Testar um hábito. */
+test("contar como foi uma saída", async ({ page }) => {
+  await enter(page);
+  await page.goto("/laboratorio/");
+  await page.getByTestId("lab-new").getByRole("button", { name: /Contar como foi/ }).click();
+  const d = page.getByTestId("outing-report");
+  await d.getByRole("button", { name: "Shopping" }).click();
+  await d.getByRole("button", { name: "Parque" }).click();
+  await expect(d.getByLabel("Onde você foi")).toHaveValue("Shopping, Parque");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/1-onde.png` });
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByRole("button", { name: "Escanear o lugar" }).click();
+  await d.getByRole("button", { name: "Falar mais baixo" }).click();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/2-habitos.png` });
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByTestId("fear-options").getByRole("button", { name: "Vão ficar me olhando" }).click();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/3-o-que-achou.png` });
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByRole("button", { name: "Em parte" }).click();
+  await d.getByLabel(/O que você leva disso/).fill("Fiquei tenso, mas fui me soltando.");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4-aconteceu.png` });
+  await d.getByRole("button", { name: "Registrar saída" }).click();
+  await expect(page.getByText(/Saída registrada/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".card", { has: page.getByRole("heading", { name: "Como você mais se protege" }) })).toContainText("Falar mais baixo");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/5-laboratorio.png`, fullPage: true });
+
+  await page.getByTestId("lab-new").getByRole("button", { name: "Testar um hábito" }).click();
+  const h = page.getByTestId("habit-test");
+  await h.getByLabel("Onde").fill("Mercado");
+  await h.getByRole("button", { name: "Continuar" }).click();
+  await expect(h.getByRole("button", { name: "Falar mais baixo" })).toBeVisible();
+});

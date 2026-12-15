@@ -95,7 +95,7 @@ export const MONSTER_BY_ID: Record<string, Monster> = Object.fromEntries(MONSTER
 /** Palavras que costumam aparecer quando cada monstro fala. Sem acento e em minúsculas; "*" no fim = começo de palavra (brav* pega brava, bravo).
     Servem só para SUGERIR (nunca obrigar) um monstro a partir do que a pessoa escreveu. */
 const MONSTER_KEYS: Record<string, string[]> = {
-  holofote: ["todo mundo viu", "todos viram", "todo mundo percebeu", "olhando", "reparou", "repararam", "perceberam", "vai perceber", "vao perceber", "vao reparar", "notaram", "vermelho"],
+  holofote: ["todo mundo viu", "todos viram", "todo mundo percebeu", "olhando", "reparou", "repararam", "perceberam", "vai perceber", "vao perceber", "vao reparar", "notaram", "vermelho", "me olhar", "olhar pra mim", "olhando pra mim", "me observ*", "observando"],
   leitor: ["achou que", "acha que", "pensou que", "pensa que", "achando", "nao gosta de mim", "nao gostou", "esta brav*", "ta brav*", "entediad*", "julgando"],
   vidente: ["e se", "vai dar errado", "vai ser um", "nunca mais", "vou travar", "vou perder", "o pior", "desastre", "vou ser demitid*", "vai acabar"],
   ensaiador: ["decorar", "ensaiar", "ensaiando", "preparar", "o que vou dizer", "o que eu vou falar", "roteiro"],

@@ -1,7 +1,7 @@
 "use client";
-/* Laboratório de experimentos: teste curto de hábito (4 passos), assistente em 10 etapas e detalhe do experimento. */
+/* Laboratório de experimentos: teste curto de hábito (4 passos), contar como foi uma saída, assistente em 10 etapas e detalhe do experimento. */
 import { useState } from "react";
-import { dayKey, FEAR_OPTIONS, habitTry, isHabitTest, pastProof, triedSituations, type Experiment, type Happened } from "@desenvolva/shared";
+import { dayKey, FEAR_OPTIONS, habitOptions, habitTry, isHabitTest, isOuting, OUTING_TRY, pastProof, triedSituations, type Experiment, type Happened } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, DIFF, Icon } from "./ui";
@@ -80,7 +80,7 @@ function Fears({ value, onPick }: { value: string; onPick: (v: string) => void }
 type W = Omit<Experiment, "id" | "ts" | "status" | "doneTs" | "beliefBefore" | "beliefAfter"> & { beliefBefore: number; beliefAfter: number };
 
 export function NewExperiment({ existing, situation }: { existing?: Experiment; situation?: string }) {
-  const { content, reward, closeSheet } = useApp();
+  const { content, state, reward, closeSheet } = useApp();
   const quick = useQuick();
   const [step, setStep] = useState(existing ? 6 : 0);
   const [w, setW] = useState<W>(() => ({
@@ -126,7 +126,7 @@ export function NewExperiment({ existing, situation }: { existing?: Experiment; 
         {w.useBelief && <label className="f" style={{ marginTop: 12 }}><span>Quanto acredita: <b>{w.beliefBefore}</b>/100</span><input type="range" min={0} max={100} step={5} value={w.beliefBefore} onChange={e => set("beliefBefore", +e.target.value)} /></label>}
       </>}
       {step === 3 && <>
-        <div className="chips">{[...new Set([...content.safetySuggestions, ...w.safety])].map(x => <button key={x} type="button" className={`chip ${w.safety.includes(x) ? "sel" : ""}`} aria-pressed={w.safety.includes(x)} onClick={() => set("safety", w.safety.includes(x) ? w.safety.filter(s => s !== x) : [...w.safety, x])}>{x}</button>)}</div>
+        <div className="chips">{[...new Set([...habitOptions(state.experiments, content.safetySuggestions), ...w.safety])].map(x => <button key={x} type="button" className={`chip ${w.safety.includes(x) ? "sel" : ""}`} aria-pressed={w.safety.includes(x)} onClick={() => set("safety", w.safety.includes(x) ? w.safety.filter(s => s !== x) : [...w.safety, x])}>{x}</button>)}</div>
         <div className="row" style={{ marginTop: 12 }}>
           <input type="text" value={custom} onChange={e => setCustom(e.target.value)} placeholder="Outra coisa" aria-label="Outra coisa que você faz" />
           <button type="button" className="btn sm" aria-label="Adicionar" onClick={() => { const v = custom.trim(); if (v && !w.safety.includes(v)) set("safety", [...w.safety, v]); setCustom(""); }}><Icon n="plus" /></button>
@@ -187,7 +187,7 @@ const HSTEPS = [
 
 /** Teste curto de hábito de proteção (spec docs/specs/dentro-fora-habito-cartao.md). Grava um experimento comum. */
 export function HabitTest({ existing, situation: again }: { existing?: Experiment; situation?: string }) {
-  const { content, reward, closeSheet } = useApp();
+  const { content, state, reward, closeSheet } = useApp();
   const quick = useQuick();
   const [step, setStep] = useState(existing ? 3 : 0);
   const [situation, setSituation] = useState(existing?.situation ?? again ?? "");
@@ -210,7 +210,7 @@ export function HabitTest({ existing, situation: again }: { existing?: Experimen
     else await reward(act("/experiments/complete", { ...plan(), ...result() }), done, { ask: "experimento" });
     setBusy(false);
   };
-  const habits = [...new Set([...content.safetySuggestions, ...(habit ? [habit] : [])])];
+  const habits = [...new Set([...habitOptions(state.experiments, content.safetySuggestions), ...(habit ? [habit] : [])])];
   const canNext = [situation.trim(), habit, prediction.trim()][step];
   const st = HSTEPS[step];
   return (
@@ -260,6 +260,78 @@ export function HabitTest({ existing, situation: again }: { existing?: Experimen
   );
 }
 
+const OSTEPS = [
+  { t: "Onde você foi?", h: "Toque nos lugares ou escreva." },
+  { t: "O que você fez para se proteger?", h: "Marque o que apareceu, mesmo sem querer. Pode ser mais de um." },
+  { t: "O que você achou que ia acontecer?", h: "Toque numa opção ou escreva com suas palavras." },
+  { t: "Aconteceu?", h: "Olhando agora, com calma. Qualquer resposta ajuda." }
+];
+const OUT_PLACES = ["Shopping", "Mercado", "Farmácia", "Parque", "Restaurante", "Rua"];
+
+/** Contar como foi uma saída, depois de sair (spec docs/specs/habitos-do-dia-a-dia.md). Grava um experimento concluído. */
+export function OutingReport() {
+  const { content, state, reward } = useApp();
+  const [step, setStep] = useState(0);
+  const [places, setPlaces] = useState("");
+  const [habits, setHabits] = useState<string[]>([]);
+  const [custom, setCustom] = useState("");
+  const [prediction, setPrediction] = useState("");
+  const [happened, setHappened] = useState<Happened | "">("");
+  const [learning, setLearning] = useState("");
+  const [busy, setBusy] = useState(false);
+  const opts = [...new Set([...habitOptions(state.experiments, content.safetySuggestions), ...habits])];
+  const has = (x: string) => places.toLowerCase().split(",").map(p => p.trim()).includes(x.toLowerCase());
+  const addPlace = (x: string) => { if (!has(x)) setPlaces(places.trim() ? `${places.trim().replace(/,$/, "")}, ${x}` : x); };
+  const toggle = (x: string) => setHabits(habits.includes(x) ? habits.filter(h => h !== x) : [...habits, x]);
+  const canNext = [places.trim(), true, prediction.trim()][step];
+  const save = async () => {
+    setBusy(true);
+    const situation = places.trim().slice(0, 200);
+    await reward(act("/experiments/complete", { situation, prediction: prediction.trim(), beliefBefore: null, useBelief: false, safety: habits, tryBehavior: OUTING_TRY, plan: situation, diff: 1, planDay: null, facts: "", interp: "", learning: learning.trim(), happened, beliefAfter: null, safetyDropped: false }),
+      habits.length ? "Saída registrada. Seus hábitos aparecem em “Como você mais se protege”." : "Saída registrada.", { ask: "social" });
+    setBusy(false);
+  };
+  const st = OSTEPS[step];
+  return (
+    <div data-testid="outing-report">
+      <p className="xs mut">Contar como foi uma saída · passo {step + 1} de 4</p>
+      <div className="wsteps">{OSTEPS.map((_, i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+      <h2>{st.t}</h2>
+      <p className="mut sm" style={{ marginBottom: 14 }}>{st.h}</p>
+
+      {step === 0 && <>
+        <input type="text" value={places} onChange={e => setPlaces(e.target.value)} placeholder="Ex.: shopping, mercado e parque" aria-label="Onde você foi" autoFocus />
+        <div className="chips" style={{ marginTop: 10 }}>{OUT_PLACES.map(x => <button key={x} type="button" className={`chip ${has(x) ? "sel" : ""}`} aria-pressed={has(x)} onClick={() => addPlace(x)}>{x}</button>)}</div>
+      </>}
+      {step === 1 && <>
+        <div className="chips">{opts.map(x => <button key={x} type="button" className={`chip ${habits.includes(x) ? "sel" : ""}`} aria-pressed={habits.includes(x)} onClick={() => toggle(x)}>{x}</button>)}</div>
+        <div className="row" style={{ marginTop: 12 }}>
+          <input type="text" value={custom} onChange={e => setCustom(e.target.value)} placeholder="Outro hábito" aria-label="Outro hábito" />
+          <button type="button" className="btn sm" aria-label="Usar este hábito" onClick={() => { const v = custom.trim(); if (v && !habits.includes(v)) setHabits([...habits, v]); setCustom(""); }}><Icon n="plus" /></button>
+        </div>
+        <p className="xs dim" style={{ marginTop: 8 }}>Notar já é um passo. Depois dá para testar largar um deles.</p>
+      </>}
+      {step === 2 && <>
+        <textarea value={prediction} onChange={e => setPrediction(e.target.value)} placeholder="Ex.: que as pessoas iam reparar em mim." aria-label="O que você achou que ia acontecer" autoFocus />
+        <Fears value={prediction} onPick={setPrediction} />
+      </>}
+      {step === 3 && <>
+        <div className="card flat"><p className="xs mut">Você achou que</p><p style={{ marginTop: 4 }}>{prediction}</p></div>
+        <div className="chips" style={{ marginTop: 12 }}>{(Object.entries(HAPPENED) as [Happened, string][]).map(([k, l]) => <button key={k} type="button" className={`chip ${happened === k ? "sel" : ""}`} aria-pressed={happened === k} onClick={() => setHappened(k)}>{k === "parcial" ? "Em parte" : l}</button>)}</div>
+        <label className="f" style={{ marginTop: 14 }}>O que você leva disso? (opcional)<textarea value={learning} onChange={e => setLearning(e.target.value)} placeholder="Ex.: fiquei tenso, mas fui me soltando; ninguém comentou nada." /></label>
+      </>}
+
+      <div className="row wrap" style={{ marginTop: 20 }}>
+        {step > 0 && <button className="btn ghost" onClick={() => setStep(step - 1)}><Icon n="back" />Voltar</button>}
+        <span style={{ flex: 1 }} />
+        {step < 3
+          ? <button className="btn pri" onClick={() => setStep(step + 1)} disabled={!canNext}>{step === 1 && !habits.length ? "Pular" : "Continuar"}<Icon n="arrow" /></button>
+          : <button className="btn pri" onClick={save} disabled={busy || !happened}>Registrar saída</button>}
+      </div>
+    </div>
+  );
+}
+
 export function ExperimentSheet({ id }: { id: string }) {
   const { state, sheet, run, closeSheet } = useApp();
   const e = state.experiments.find(x => x.id === id);
@@ -282,7 +354,7 @@ export function ExperimentSheet({ id }: { id: string }) {
       </div>
       <div className="row wrap" style={{ marginTop: 18 }}>
         {e.status === "planejado" && <button className="btn pri" onClick={() => sheet(isHabitTest(e) ? <HabitTest existing={e} /> : <NewExperiment existing={e} />)}>Registrar resultado</button>}
-        {e.status === "concluido" && <button className="btn" onClick={() => sheet(isHabitTest(e) ? <HabitTest situation={e.situation} /> : <NewExperiment situation={e.situation} />)}><Icon n="flask" />Testar de novo</button>}
+        {e.status === "concluido" && <button className="btn" onClick={() => sheet(isHabitTest(e) || isOuting(e) ? <HabitTest situation={e.situation} /> : <NewExperiment situation={e.situation} />)}><Icon n="flask" />Testar de novo</button>}
         <button className="btn ghost sm" onClick={del}><Icon n="trash" />Apagar registro</button>
       </div>
     </>

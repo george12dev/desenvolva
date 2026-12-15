@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FEAR_OPTIONS, habitTry, isHabitTest, pocketCards, POCKET_CARDS_MAX } from "../src/pocket-cards";
+import { DAILY_HABITS, FEAR_OPTIONS, habitOptions, habitTry, isHabitTest, isOuting, OUTING_TRY, pocketCards, POCKET_CARDS_MAX } from "../src/pocket-cards";
+import { suggestMonsters } from "../src/rpg-monsters";
 import { SEED } from "../src/seed";
 import { TRAILS } from "../src/trilhas";
 import type { Experiment } from "../src/types";
@@ -66,5 +67,28 @@ describe("FEAR_OPTIONS", () => {
       expect(f.length).toBeLessThanOrEqual(32);
       expect(f).not.toMatch(/previs|prev[êe]|crença/i);
     }
+  });
+});
+
+describe("hábitos do dia a dia e saídas (habitos-do-dia-a-dia.md)", () => {
+  it("põe os seus hábitos mais registrados primeiro, depois os do dia a dia, sem repetir", () => {
+    const o = habitOptions([{ safety: ["Falar mais baixo", "Ficar no celular"] }, { safety: ["Ficar no celular"] }], ["Ficar no celular", "Ensaiar frases"]);
+    expect(o.slice(0, 2)).toEqual(["Ficar no celular", "Falar mais baixo"]);
+    for (const h of DAILY_HABITS) expect(o).toContain(h);
+    expect(o).toContain("Ensaiar frases");
+    expect(new Set(o.map(x => x.toLowerCase())).size).toBe(o.length);
+  });
+  it("tem o medo de estarem olhando", () => {
+    expect(FEAR_OPTIONS).toContain("Vão ficar me olhando");
+  });
+  it("sugere o Holofote para quem acha que estão observando", () => {
+    expect(suggestMonsters("acho que podem estar me observando").map(m => m.id)).toContain("holofote");
+    expect(suggestMonsters("parece que todos vão me olhar").map(m => m.id)).toContain("holofote");
+  });
+  it("reconhece um relato de saída, que não é teste de hábito", () => {
+    const e = exp({ safety: ["Escanear o lugar", "Falar mais baixo"], tryBehavior: OUTING_TRY, safetyDropped: false });
+    expect(isOuting(e)).toBe(true);
+    expect(isHabitTest(e)).toBe(false);
+    expect(isOuting(exp({}))).toBe(false);
   });
 });

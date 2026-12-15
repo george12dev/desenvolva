@@ -38,6 +38,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Trilhas e ações à vista](trilhas-a-vista.md) | feita |
 | [Como estou agora (medidor do dia)](como-estou-agora.md) | feita |
 | [Sem livros e sem o botão Ler](sem-livros.md) | feita |
+| [Hábitos do dia a dia e contar uma saída](habitos-do-dia-a-dia.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

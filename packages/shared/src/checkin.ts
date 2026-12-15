@@ -34,7 +34,7 @@ export function nextCheckin(checkins: Checkin[], createdAt: number): number {
 /** Texto neutro sobre a série, sem elogio nem cobrança: só descreve. */
 export function checkinTrend(checkins: Checkin[]): string {
   const xs = [...checkins].sort((a, b) => a.ts - b.ts);
-  if (xs.length === 0) return "Ainda sem respostas. A pergunta aparece no Início a cada 2 semanas.";
+  if (xs.length === 0) return "Ainda sem respostas. A pergunta aparece em Hoje a cada 2 semanas.";
   if (xs.length === 1) return "Primeira resposta guardada. Com algumas respostas, dá para ver como isso muda com o tempo.";
   const first = xs[0]!.score, last = xs[xs.length - 1]!.score;
   if (last < first) return `Da primeira resposta (${first}) para a última (${last}), a ansiedade atrapalhou menos. Variações de uma quinzena para outra são normais.`;

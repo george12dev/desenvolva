@@ -69,7 +69,7 @@ export function CheckinHistory() {
       )}
       <p className="sm" style={{ marginTop: 8 }}>{checkinTrend(xs)}</p>
       {xs.length > 0 && xs[xs.length - 1]!.score >= 8 && <p className="sm mut" style={{ marginTop: 6 }}>Se está pesando muito, conversar com um psicólogo pode ajudar. O app continua aqui como apoio.</p>}
-      <p className="xs dim" style={{ marginTop: 6 }}>{next > Date.now() ? `Próxima pergunta a partir de ${diaryDate(next, tz)}, no Início.` : "A pergunta está esperando no Início."}</p>
+      <p className="xs dim" style={{ marginTop: 6 }}>{next > Date.now() ? `Próxima pergunta a partir de ${diaryDate(next, tz)}, em Hoje.` : "A pergunta está esperando em Hoje."}</p>
     </div>
   );
 }

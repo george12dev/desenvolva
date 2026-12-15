@@ -1,11 +1,11 @@
 "use client";
 /* Laboratório de experimentos: teste curto de hábito (4 passos), contar como foi uma saída, assistente em 10 etapas e detalhe do experimento. */
 import { useState } from "react";
-import { dayKey, FEAR_OPTIONS, habitOptions, habitTry, isHabitTest, isOuting, OUTING_TRY, pastProof, triedSituations, type Experiment, type Happened } from "@desenvolva/shared";
+import { dayKey, FEAR_OPTIONS, habitOptions, habitTry, isHabitTest, isOuting, OUTING_TRY, outsideTip, pastProof, triedSituations, type Experiment, type Happened } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, DIFF, Icon } from "./ui";
-import { Confirm } from "./sheets";
+import { ActivitySheet, Confirm } from "./sheets";
 
 const STEPS = [
   { t: "Escolha uma situação", h: "Uma situação real, concreta e próxima." },
@@ -186,12 +186,12 @@ const HSTEPS = [
 ];
 
 /** Teste curto de hábito de proteção (spec docs/specs/dentro-fora-habito-cartao.md). Grava um experimento comum. */
-export function HabitTest({ existing, situation: again }: { existing?: Experiment; situation?: string }) {
+export function HabitTest({ existing, situation: again, habit: pick }: { existing?: Experiment; situation?: string; habit?: string }) {
   const { content, state, reward, closeSheet } = useApp();
   const quick = useQuick();
-  const [step, setStep] = useState(existing ? 3 : 0);
+  const [step, setStep] = useState(existing ? 3 : again && pick ? 2 : 0);
   const [situation, setSituation] = useState(existing?.situation ?? again ?? "");
-  const [habit, setHabit] = useState(existing?.safety[0] ?? "");
+  const [habit, setHabit] = useState(existing?.safety[0] ?? pick ?? "");
   const [custom, setCustom] = useState("");
   const [prediction, setPrediction] = useState(existing?.prediction ?? "");
   const [planDay, setPlanDay] = useState<string | null>(null);
@@ -270,7 +270,7 @@ const OUT_PLACES = ["Shopping", "Mercado", "Farmácia", "Parque", "Restaurante",
 
 /** Contar como foi uma saída, depois de sair (spec docs/specs/habitos-do-dia-a-dia.md). Grava um experimento concluído. */
 export function OutingReport() {
-  const { content, state, reward } = useApp();
+  const { content, state, reward, sheet } = useApp();
   const [step, setStep] = useState(0);
   const [places, setPlaces] = useState("");
   const [habits, setHabits] = useState<string[]>([]);
@@ -288,8 +288,9 @@ export function OutingReport() {
     setBusy(true);
     const situation = places.trim().slice(0, 200);
     await reward(act("/experiments/complete", { situation, prediction: prediction.trim(), beliefBefore: null, useBelief: false, safety: habits, tryBehavior: OUTING_TRY, plan: situation, diff: 1, planDay: null, facts: "", interp: "", learning: learning.trim(), happened, beliefAfter: null, safetyDropped: false }),
-      habits.length ? "Saída registrada. Seus hábitos aparecem em “Como você mais se protege”." : "Saída registrada.", { ask: "social" });
+      "Saída registrada.");
     setBusy(false);
+    sheet(<NextOuting situation={situation} habits={habits} fear={prediction.trim()} />);
   };
   const st = OSTEPS[step];
   return (
@@ -328,6 +329,38 @@ export function OutingReport() {
           ? <button className="btn pri" onClick={() => setStep(step + 1)} disabled={!canNext}>{step === 1 && !habits.length ? "Pular" : "Continuar"}<Icon n="arrow" /></button>
           : <button className="btn pri" onClick={save} disabled={busy || !happened}>Registrar saída</button>}
       </div>
+    </div>
+  );
+}
+
+/** Depois de contar a saída: o que treinar na próxima. Largar um hábito de propósito (teste curto) e uma ação para fora na hora. */
+function NextOuting({ situation, habits, fear }: { situation: string; habits: string[]; fear: string }) {
+  const { sheet, closeSheet } = useApp();
+  const [habit, setHabit] = useState(habits[0] ?? "");
+  return (
+    <div data-testid="next-outing">
+      <p className="xs mut">Para a próxima saída</p>
+      <h2>Agora é treinar</h2>
+      <p className="mut sm" style={{ marginBottom: 14 }}>Contar ajuda a enxergar. O que muda é testar na próxima vez. Dois passos pequenos:</p>
+      <div className="card flat" style={{ marginBottom: 12 }}>
+        <p className="xs mut">1 · Largue um hábito de propósito</p>
+        {habits.length
+          ? <>
+            {habits.length > 1 && <div className="chips" style={{ marginTop: 8 }}>{habits.map(x => <button key={x} type="button" className={`chip ${habit === x ? "sel" : ""}`} aria-pressed={habit === x} onClick={() => setHabit(x)}>{x}</button>)}</div>}
+            <p className="sm" style={{ marginTop: 8 }}>Na próxima vez em {situation}, tente <b>não</b> fazer: {habit.charAt(0).toLowerCase() + habit.slice(1)}. Depois confira se o que você teme acontece.</p>
+            <button className="btn pri sm" style={{ marginTop: 10 }} onClick={() => sheet(<HabitTest situation={situation} habit={habit} />)}><Icon n="flask" />Planejar o teste</button>
+          </>
+          : <>
+            <p className="sm" style={{ marginTop: 8 }}>Na próxima saída, repare no que você faz para se proteger. Depois escolha um para largar.</p>
+            <button className="btn sm" style={{ marginTop: 10 }} onClick={() => sheet(<HabitTest situation={situation} />)}><Icon n="flask" />Testar um hábito</button>
+          </>}
+      </div>
+      <div className="card flat">
+        <p className="xs mut">2 · Na hora, leve a atenção para fora</p>
+        <p className="sm" style={{ marginTop: 8 }}>{outsideTip(habit, fear)}</p>
+        <button className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => sheet(<ActivitySheet id="a17" />)}>Treinar antes: Atenção dentro e fora</button>
+      </div>
+      <div className="row" style={{ marginTop: 18 }}><span style={{ flex: 1 }} /><button className="btn ghost" onClick={closeSheet}>Fechar</button></div>
     </div>
   );
 }

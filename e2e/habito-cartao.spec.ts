@@ -110,6 +110,15 @@ test("contar como foi uma saída", async ({ page }) => {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4-aconteceu.png` });
   await d.getByRole("button", { name: "Registrar saída" }).click();
   await expect(page.getByText(/Saída registrada/)).toBeVisible();
+  const n = page.getByTestId("next-outing");
+  await expect(n).toContainText("quantas pessoas estão olhando");
+  await n.getByRole("button", { name: "Falar mais baixo" }).click();
+  await expect(n).toContainText("tente não fazer: falar mais baixo");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/6-proximo-passo.png` });
+  await n.getByRole("button", { name: "Planejar o teste" }).click();
+  const p = page.getByTestId("habit-test");
+  await expect(p.getByRole("heading", { name: "Sem esse hábito, o que você acha que vai acontecer?" })).toBeVisible();
+  await expect(p).toContainText("Falar mais baixo, em: Shopping, Parque");
   await page.keyboard.press("Escape");
   await expect(page.locator(".card", { has: page.getByRole("heading", { name: "Como você mais se protege" }) })).toContainText("Falar mais baixo");
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/5-laboratorio.png`, fullPage: true });

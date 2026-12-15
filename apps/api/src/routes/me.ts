@@ -1,6 +1,6 @@
 /* Estado, perfil, aceite, exportar/importar e excluir conta. */
 import { eq } from "drizzle-orm";
-import { fromLegacy, legacyExport, prefsInput, dayKey, consentInput, CONSENT_VERSION } from "@desenvolva/shared";
+import { fromLegacy, legacyExport, prefsInput, dayKey, consentInput, CONSENT_VERSION, pickInput, isChallenge } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
 import { deleteUserData, finalize, getContent, loadState } from "../services/game";
 import { body, uid, isAdmin, type Api, type Kit } from "./kit";
@@ -30,6 +30,17 @@ export function meRoutes(app: Api, { deps }: Kit) {
     const day = dayKey(Date.now(), st.profile.timezone);
     const n = st.profile.reroll.day === day ? st.profile.reroll.n + 1 : 1;
     await c.var.db.update(schema.profiles).set({ reroll: { day, n } }).where(eq(schema.profiles.id, uid(c)));
+    return c.json({ ok: true });
+  });
+
+  /** Escada de desafios: o desafio escolhido vira a tarefa de hoje. "Outra sugestão" (reroll) desfaz. */
+  app.post("/v1/me/pick", async c => {
+    const { id } = await body(c, pickInput);
+    const [st, content] = await Promise.all([loadState(c.var.db, uid(c)), getContent(c.var.db)]);
+    if (!isChallenge(content, id)) return c.json({ error: "Desafio não encontrado" }, 404);
+    const day = dayKey(Date.now(), st.profile.timezone);
+    const n = st.profile.reroll.day === day ? st.profile.reroll.n : 0;
+    await c.var.db.update(schema.profiles).set({ reroll: { day, n, pick: id } }).where(eq(schema.profiles.id, uid(c)));
     return c.json({ ok: true });
   });
 

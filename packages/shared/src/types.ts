@@ -56,7 +56,7 @@ export interface Profile {
   priorities: PriorityId[]; frequency: number; difficulty: number;
   xpConfig: Record<XpType, number>; favorites: string[];
   timezone: string; onboarded: boolean; tourDone: boolean; isAdmin: boolean;
-  maxLevel: number; reroll: { day: string; n: number }; createdAt: number;
+  maxLevel: number; reroll: { day: string; n: number; pick?: string }; createdAt: number;
   reminder: Reminder;
   /** Esconde a camada de jogo (classe, níveis de RPG) e deixa só a prática. */
   rpgHidden: boolean;

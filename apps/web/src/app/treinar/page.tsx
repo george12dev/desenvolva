@@ -12,6 +12,7 @@ import { MindPlayer } from "@/components/mind";
 import { HabitTest, OutingReport } from "@/components/lab";
 import { ThoughtSheet } from "@/components/bestiary";
 import { unlockSound } from "@/lib/voice";
+import { Ladder } from "@/components/ladder";
 import { ago, DIFF, Empty, Icon, PageHead, SkillIcon, startOfDay } from "@/components/ui";
 
 const TABS = ["missoes", "mindfulness", "autoestima"] as const;
@@ -35,6 +36,11 @@ function Missions() {
           <button className="btn" onClick={() => sheet(<OutingReport />)}><Icon n="pen" />Contar como foi uma saída</button>
         </div>
       </div>
+      {/* escada de desafios no topo (docs/specs/escada-de-desafios.md) */}
+      <div className="card" style={{ marginBottom: 22 }}>
+        <div className="row" style={{ marginBottom: 4 }}><Icon n="step" /><h2 style={{ margin: 0 }}>Sua escada de desafios</h2></div>
+        <Ladder />
+      </div>
       {active.length > 0 && <><h2 className="sec-t" style={{ marginTop: 0 }}>Em andamento</h2><div className="grid2">{active.map(q => <ActCard key={q.activityId} a={ACT[q.activityId]} />)}</div></>}
       <div className="hd" style={{ marginTop: active.length ? 26 : 0 }}><h2>Sugestões de tarefas</h2><button className="link" onClick={reroll}><Icon n="shuffle" /> Trocar sugestões</button></div>
       <div className="grid2">{recommend(state, content, "diaria", 2).map((a, i) => <ActCard key={a.id} a={a} primary={i === 0} />)}</div>
@@ -44,7 +50,7 @@ function Missions() {
         <div key={a.id} className="li"><SkillIcon skill={SK[a.skills[0]]} size={36} /><div className="tx"><b>{a.name}</b><span>Guardada {ago(q.ts)}. Sem prazo.</span></div><button className="btn sm" onClick={() => run(api(`/quests/${a.id}`, { method: "PUT", body: { status: "active" } }), `Tarefa retomada: ${a.name}`)}>Retomar</button></div>
       ); })}</div></div></>}
       <details className="more" style={{ marginTop: 26 }}>
-        <summary>Desafios graduais, com filtro por dificuldade e lugar</summary>
+        <summary>Todos os desafios, com filtro por dificuldade e lugar</summary>
         <div style={{ marginTop: 14 }}><Challenges /></div>
       </details>
       <details className="more">

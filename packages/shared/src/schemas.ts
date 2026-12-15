@@ -34,6 +34,8 @@ export const pushSubInput = z.object({
 export const pushUnsubInput = z.object({ endpoint: z.string().url().max(1000) });
 
 export const completeInput = z.object({ note: text().default(""), safety: z.boolean().default(false), repeat: z.boolean().default(false) });
+/** Desafio escolhido na escada para virar a tarefa de hoje (docs/specs/escada-de-desafios.md). */
+export const pickInput = z.object({ id: z.string().min(1).max(60) });
 export const questInput = z.object({ status: z.enum(["active", "later"]) });
 
 export const experimentPlanInput = z.object({

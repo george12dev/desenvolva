@@ -10,6 +10,7 @@ import { useApp } from "@/components/app-context";
 import { Shell } from "@/components/shell";
 import { NewExperiment } from "@/components/lab";
 import { MindPlayer } from "@/components/mind";
+import { LadderSheet } from "@/components/ladder";
 import { unlockSound } from "@/lib/voice";
 import { StepSheet } from "@/components/world";
 import { CharStrip } from "@/components/character";
@@ -47,7 +48,7 @@ function NextStep({ extra, onRest }: { extra?: boolean; onRest?: () => void }) {
   const { state, content, SK, ACT, run } = useApp();
   const openStep = useOpenStep();
   const { step, total } = pickNextStep(state, content);
-  if (!step) return <div className="card next" data-tour="mission"><p className="mut">Nenhuma sugestão agora. Explore em <Link href="/treinar/">Treinar</Link>.</p></div>;
+  if (!step) return <div className="card next" data-tour="mission"><p className="mut">Nenhuma sugestão agora. Explore em <Link href="/treinar/">Praticar</Link>.</p></div>;
   const a = step.kind === "quest" || step.kind === "activity" ? ACT[step.id] : null;
   const planned = step.kind === "experiment" ? state.experiments.find(e => e.id === step.id) : null;
   const open = () => openStep(step);
@@ -180,6 +181,9 @@ function Today() {
           <button className="link sm" onClick={() => { track("hoje:outra-sugestao"); run(api("/me/reroll", { method: "POST" })); }}><Icon n="shuffle" /> Outra sugestão de tarefa</button>
           <Link className="link sm" href="/treinar/" onClick={() => track("hoje:escolher-outra")}>Escolher outra coisa</Link>
         </div>}
+        {/* escada de desafios: troca a tarefa do dia, sem item novo (docs/specs/escada-de-desafios.md) */}
+        {mission && !mission.done && !rest && <button className="link sm" data-testid="prefer-challenge" style={{ alignSelf: "flex-start" }} onClick={() => sheet(<LadderSheet />)}>
+          <Icon n="step" /> {m?.why === "picked" ? "Trocar de desafio" : "Prefiro um desafio"}</button>}
         {rest ? <>
           <p className="mut sm">Você praticou hoje e escolheu parar. Isso também é cuidar de si. Amanhã aparece uma nova meta, e nada se perde se você não vier.</p>
           <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={() => setChoice("more")}>Mudei de ideia, quero continuar</button>

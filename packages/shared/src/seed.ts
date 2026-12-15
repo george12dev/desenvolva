@@ -232,7 +232,7 @@ export const SEED = (() => {
       tryIt: "Faça a missão “Pausa na comparação” na próxima vez que notar uma." },
     { id: "l13", module: "E", title: "A confiança vem depois", skills: ["confianca", "coragem"], mins: 3,
       body: ["É comum esperar se sentir confiante para então agir. Na prática, a ordem costuma ser inversa: a confiança cresce depois de agir algumas vezes.", "Autoconfiança, aqui, é a disposição de agir com incerteza, não a ausência de dúvida.", "Comece por desafios pequenos. Cada um é um voto a favor de “eu consigo agir mesmo sem garantia”."],
-      tryIt: "Em Praticar, abra “Desafios graduais” e escolha um desafio leve." },
+      tryIt: "Em Praticar, use “Sua escada de desafios” e escolha um desafio leve." },
     { id: "l14", module: "E", title: "O replay depois do evento", skills: ["mindful", "estima"], mins: 3,
       body: ["Depois de interações, muita gente revisa tudo mentalmente: o que disse, como soou, o que deveria ter feito.", "Esse replay costuma focar nos piores momentos e reforça a ideia de que fomos mal, mesmo quando não há evidência disso.", "Notar o replay e voltar para o presente é um treino de mindfulness aplicado."],
       tryIt: "Experimente o desafio “Sem replay depois”." },

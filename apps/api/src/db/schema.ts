@@ -19,7 +19,7 @@ export const profiles = pgTable("profiles", {
   tourDone: boolean("tour_done").notNull().default(false),
   isAdmin: boolean("is_admin").notNull().default(false),
   maxLevel: smallint("max_level").notNull().default(1),
-  reroll: jsonb("reroll").$type<{ day: string; n: number }>().notNull().default({ day: "", n: 0 }),
+  reroll: jsonb("reroll").$type<{ day: string; n: number; pick?: string }>().notNull().default({ day: "", n: 0 }),
   reminder: jsonb("reminder").$type<{ enabled: boolean; time: string; time2?: string; days: number[] }>().notNull().default({ enabled: false, time: "19:00", days: [0, 1, 2, 3, 4, 5, 6] }),
   /** Dia (no fuso do usuário) e horários já enviados, "AAAA-MM-DD:12". Sem ":", vale só o primeiro horário (formato antigo). */
   reminderSent: text("reminder_sent").notNull().default(""),

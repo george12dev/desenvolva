@@ -148,6 +148,20 @@
       "when": 1797277116408,
       "tag": "0020_sem_livros",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797357102789,
+      "tag": "0021_textos_lugares",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797359101593,
+      "tag": "0022_quanto_me_vigiei",
+      "breakpoints": true
     }
   ]
 }

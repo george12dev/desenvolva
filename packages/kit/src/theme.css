@@ -589,3 +589,16 @@ details.more:not([open]){padding-bottom:4px}
 .moodweek .col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .moodweek .bar { width: 100%; max-width: 34px; height: 110px; display: flex; align-items: flex-end; border-radius: 8px 8px 3px 3px; background: rgba(255,255,255,.04); }
 .moodweek .bar i { display: block; width: 100%; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #a08ce6, #7aa2f7); }
+/* Escada de desafios */
+.ladder{display:grid;gap:10px}
+.ladder .rungs{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.ladder .rungs li:nth-child(1){padding-left:32px}.ladder .rungs li:nth-child(2){padding-left:16px}
+.ladder .rung{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.ladder .rung:disabled{cursor:default;opacity:.55}
+.ladder li.on .rung{border-color:var(--teal);background:rgba(45,212,191,.08)}
+.ladder .rung-n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line2)}
+.ladder li.on .rung-n{border-color:var(--teal)}
+.ladder .rung-t{display:flex;flex-direction:column;gap:2px}
+.ladder .li .tx span{white-space:normal}
+.ladder .li{align-items:flex-start}
+.ladder .col{display:flex;flex-direction:column}

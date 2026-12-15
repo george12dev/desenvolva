@@ -15,10 +15,11 @@ import { byId, dayKey, DAY, isReturn } from "./rules";
 import { AREAS, FOCUS_AREAS, NEW_AREAS, type AreaId } from "./rpg";
 import { SKILLS } from "./rpg-skills";
 import { MENTOR_BY_ID, bossHp, questStatus, type QuestCond } from "./rpg-world";
+import { pickedToday } from "./escada";
 import type { Content, ModuleId, UserState } from "./types";
 
 export type NextStepKind = "experiment" | "quest" | "boss" | "activity" | "mind";
-export type NextStepWhy = "pending" | "quest" | "boss" | "gentle" | "style" | "revisit" | "new" | "priority" | "favorite" | "mentor" | "newArea" | "default";
+export type NextStepWhy = "pending" | "quest" | "boss" | "gentle" | "style" | "revisit" | "new" | "priority" | "favorite" | "mentor" | "newArea" | "picked" | "default";
 
 export interface NextStep {
   kind: NextStepKind;
@@ -218,6 +219,10 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
 /** O passo mostrado agora: a n-ésima opção da lista, onde n = quantas vezes você pediu "outra sugestão" hoje. */
 export function pickNextStep(s: UserState, content: Content, now = Date.now(), opts: { extraScore?: ExtraScore } = {}): { step: NextStep | null; index: number; total: number } {
   const list = rankNextSteps(s, content, now, opts);
+  // desafio escolhido na escada para hoje: ele é a tarefa do dia ("outra sugestão" desfaz)
+  const picked = pickedToday(s, now);
+  const pa = picked ? content.activities.find(a => a.id === picked) : null;
+  if (pa) return { step: { kind: "activity", id: pa.id, title: pa.name, style: activityStyle(pa.id, pa.module), diff: pa.diff, dur: pa.dur, why: "picked", reason: "Você escolheu este desafio na sua escada." }, index: 0, total: Math.max(list.length, 1) };
   if (!list.length) return { step: null, index: 0, total: 0 };
   const day = dayKey(now, s.profile.timezone);
   const n = s.profile.reroll?.day === day ? s.profile.reroll.n : 0;

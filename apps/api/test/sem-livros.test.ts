@@ -13,11 +13,11 @@ afterAll(() => rmSync(before, { recursive: true, force: true }));
 
 describe("migração sem livros", () => {
   it("apaga livros, conquista Leitor e Marcador, e mantém o XP", async () => {
-    // banco como estava antes: todas as migrações menos a 0020
+    // banco como estava antes: só as migrações anteriores à 0020
     cpSync("./drizzle", before, { recursive: true });
     const jp = join(before, "meta/_journal.json");
     const j = JSON.parse(readFileSync(jp, "utf8"));
-    j.entries = j.entries.filter((e: { tag: string }) => e.tag !== "0020_sem_livros");
+    j.entries = j.entries.filter((e: { idx: number }) => e.idx < 20);
     writeFileSync(jp, JSON.stringify(j));
     const pg = new PGlite();
     const d = drizzle(pg);

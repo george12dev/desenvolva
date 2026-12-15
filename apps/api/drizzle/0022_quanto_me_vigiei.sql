@@ -1,0 +1,1 @@
+ALTER TABLE "activity_completions" ADD COLUMN "watch" smallint;

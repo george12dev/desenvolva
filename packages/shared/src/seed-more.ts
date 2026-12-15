@@ -57,6 +57,11 @@ export const MORE_ACTIVITIES: Activity[] = [
     "Um teste curto num lugar com gente: alguns minutos com a atenção em você e alguns com a atenção no lugar.",
     "Ver na prática o que muda quando a atenção sai de você: no desconforto e no que você consegue notar.",
     ["Escolha um lugar com gente onde você vai ficar um tempo: fila, espera, ônibus, praça.", "Parte 1, uns 3 minutos: repare em você. Como está seu rosto, sua postura, o que você acha que os outros estão vendo.", "Parte 2, uns 3 minutos: leve a atenção para fora. Sons, cores, o que as pessoas estão fazendo, o que acontece no lugar.", "Compare as duas partes: em qual você ficou mais desconfortável? Em qual notou mais coisas do lugar? Anote numa frase ao concluir."]),
+  // vindo de uma orientação que George recebeu (docs/specs/escada-de-desafios.md)
+  T({ id: "a18", module: "A", name: "Deixar o olhar passear", skills: ["atencao", "mindful"], type: "pratica", period: "diaria", diff: 1, dur: 10, ctx: "rua", safety: true, challenge: true },
+    "Andando na rua, deixar o olhar ir para as coisas e as pessoas sem vigiar para onde ele vai.",
+    "Não existe jeito certo de olhar. O objetivo é parar de vigiar, não olhar certo.",
+    ["Escolha um trajeto curto a pé.", "Deixe o olhar passear: uma vitrine, uma árvore, uma pessoa. Fique 1 ou 2 segundos e volte para o caminho.", "Sem regra: não precisa buscar o olhar de ninguém nem desviar.", "Se vier o pensamento “fui descoberto”, não brigue com ele. Só continue andando.", "No fim, repare no que aconteceu de fato. Quase sempre, nada."]),
   T({ id: "b1", module: "B", name: "Três respirações antes de entrar", skills: ["mindful"], type: "pratica", period: "diaria", diff: 1, dur: 1, ctx: "rua" },
     "Fazer três respirações lentas antes de entrar num lugar ou começar uma conversa.",
     "Ter um gesto curto para chegar ao presente antes de algo que preocupa.",
@@ -269,7 +274,7 @@ export const MORE_ACTIVITIES: Activity[] = [
 
 /** Técnica do Kit de bolso que cada tarefa nova treina (conta como uso da técnica). */
 export const MORE_ACTIVITY_SKILL: Record<string, string> = {
-  a7: "cronista", a8: "cronista", a9: "foco", a10: "foco", a11: "foco", a12: "escuta", a13: "foco", a14: "escudo", a15: "cronista", a16: "escuta", a17: "foco",
+  a7: "cronista", a8: "cronista", a9: "foco", a10: "foco", a11: "foco", a12: "escuta", a13: "foco", a14: "escudo", a15: "cronista", a16: "escuta", a17: "foco", a18: "cronista",
   b1: "ancora", b2: "rotular", b3: "varredura", b4: "rotular", b5: "ancora", b6: "onda", b7: "varredura", b8: "foco",
   c2: "previsao", c3: "experimento", c4: "previsao", c5: "experimento",
   d4: "inventario", d5: "compaixao", d6: "inventario", d7: "compaixao", d8: "compaixao", d9: "inventario", d10: "imperfeicao", d11: "imperfeicao", d12: "inventario", d13: "compaixao",

@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { focusOptions, type PriorityId, type XpType } from "@desenvolva/shared";
+import { focusOptions, placeOptions, type PriorityId, type XpType } from "@desenvolva/shared";
 import { api, flushQueue } from "@/lib/api";
 import { busy } from "@/lib/busy";
 import { LOCAL_MODE, signOut } from "@/lib/auth";
@@ -14,6 +14,7 @@ import { DiarySheet } from "@/components/diary";
 import { monsterAskOn, setMonsterAsk } from "@/lib/monster-ask";
 import { useGameMode } from "@/lib/game-mode";
 import { ContactSheet } from "@/components/contact";
+import { useMyPlaces } from "@/lib/places";
 
 function Profile() {
   const { state, content, savePrefs, sheet, closeSheet, toast, startTour, accountName } = useApp();
@@ -23,6 +24,8 @@ function Profile() {
   const [xp, setXp] = useState<Record<string, number>>({ ...p.xpConfig });
   const [ask, setAsk] = useState(monsterAskOn);
   const [game, setGame] = useGameMode();
+  const [places, setPlaces] = useMyPlaces();
+  const togglePlace = (id: string) => setPlaces(places.includes(id) ? places.filter(x => x !== id) : [...places, id]);
 
   const exportJson = async () => {
     try {
@@ -55,6 +58,9 @@ function Profile() {
           <div><p className="sm mut" style={{ marginBottom: 8 }}>Áreas em destaque (quantas quiser)</p>
             <div className="chips">{focusOptions(content.skills).map(s => <button key={s.id} type="button" className={`chip ${p.priorities.includes(s.id) ? "sel" : ""}`} onClick={() => togglePrio(s.id)} aria-pressed={p.priorities.includes(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div>
             <p className="xs dim" style={{ marginTop: 6 }}>Você pode praticar todas as áreas, sempre. Marcar só dá um empurrão nas sugestões.</p></div>
+          <div id="lugares" data-testid="my-places"><p className="sm mut" style={{ marginBottom: 8 }}>Seus lugares (opcional)</p>
+            <div className="chips">{placeOptions(content).map(x => <button key={x.id} type="button" className={`chip ${places.includes(x.id) ? "sel" : ""}`} onClick={() => togglePlace(x.id)} aria-pressed={places.includes(x.id)}>{x.name}</button>)}</div>
+            <p className="xs dim" style={{ marginTop: 6 }}>Marque os lugares que pesam para você. A escada de desafios mostra primeiro os desafios deles. Não esconde nada. Só neste aparelho.</p></div>
           <div><p className="sm mut" style={{ marginBottom: 8 }}>Frequência desejada (dias por semana)</p>
             <div className="chips">{[1, 2, 3, 4, 5, 6, 7].map(n => <button key={n} type="button" className={`chip ${p.frequency === n ? "sel" : ""}`} onClick={() => savePrefs({ frequency: n })}>{n}</button>)}</div>
             <p className="xs dim" style={{ marginTop: 6 }}>Só ajusta quantas sugestões aparecem. Não vira cobrança.</p></div>

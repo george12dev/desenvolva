@@ -45,14 +45,20 @@ export function ladderCurrent(rungs: LadderRung[], saved: number | null | undefi
 
 function hash(str: string) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
-/** Os desafios do degrau para escolher hoje: primeiro os que você ainda não fez, numa ordem que muda por dia
-    (e com "outros desafios", `shift`). Fixos durante o dia, para a lista não pular. */
-export function ladderOptions(s: UserState, content: Content, step: LadderStep, now = Date.now(), shift = 0): Activity[] {
+/** Lugares que dá para marcar em "Seus lugares" (docs/specs/meus-lugares.md): os contextos do app, menos "Em casa". */
+export function placeOptions(content: Content): { id: string; name: string }[] {
+  return Object.entries(content.contexts).filter(([id]) => id !== "casa").map(([id, name]) => ({ id, name }));
+}
+
+/** Os desafios do degrau para escolher hoje: primeiro os que você ainda não fez, e entre eles os dos seus lugares
+    (`places`, opcional); depois numa ordem que muda por dia (e com "outros desafios", `shift`). Fixos durante o dia. */
+export function ladderOptions(s: UserState, content: Content, step: LadderStep, now = Date.now(), shift = 0, places: string[] = []): Activity[] {
   const day = dayKey(now, s.profile.timezone);
   const doneIds = new Set(s.completions.map(c => c.activityId));
   const list = challenges(content).filter(a => a.diff === step)
     .map(a => ({ a, k: hash(`${day}:${shift}:${a.id}`) }))
-    .sort((x, y) => Number(doneIds.has(x.a.id)) - Number(doneIds.has(y.a.id)) || x.k - y.k)
+    .sort((x, y) => Number(doneIds.has(x.a.id)) - Number(doneIds.has(y.a.id))
+      || Number(!places.includes(x.a.ctx)) - Number(!places.includes(y.a.ctx)) || x.k - y.k)
     .map(x => x.a);
   return list.slice(0, LADDER_OPTIONS);
 }

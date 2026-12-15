@@ -2,8 +2,10 @@
 /* Escada de desafios (docs/specs/escada-de-desafios.md): 3 degraus, 3 desafios para escolher;
    o escolhido vira a tarefa de hoje. Subir é um toque seu e só abre com 3 feitos no degrau de baixo. */
 import { useEffect, useState } from "react";
-import { ladder, ladderCurrent, ladderOptions, pickedToday, LADDER_TO_CLIMB, type LadderStep } from "@desenvolva/shared";
+import { ladder, ladderCurrent, ladderOptions, placeOptions, pickedToday, LADDER_TO_CLIMB, type LadderStep } from "@desenvolva/shared";
 import { api } from "@/lib/api";
+import Link from "next/link";
+import { useMyPlaces } from "@/lib/places";
 import { track } from "@/lib/usage";
 import { useApp } from "./app-context";
 import { ActivitySheet, ChallengeAim } from "./sheets";
@@ -26,7 +28,9 @@ export function Ladder({ inSheet }: { inSheet?: boolean }) {
   const cur = ladderCurrent(rungs, saved);
   const rung = rungs.find(r => r.step === cur)!;
   const next = rungs.find(r => r.step === cur + 1);
-  const options = ladderOptions(state, content, cur, Date.now(), shift);
+  const [places] = useMyPlaces();
+  const options = ladderOptions(state, content, cur, Date.now(), shift, places);
+  const placeNames = placeOptions(content).filter(p => places.includes(p.id)).map(p => p.name);
   const picked = pickedToday(state);
   const go = (s: LadderStep) => { setSaved(s); setShift(0); };
   const choose = async (id: string, name: string) => {
@@ -70,6 +74,9 @@ export function Ladder({ inSheet }: { inSheet?: boolean }) {
         })}
       </div>
       <button className="link sm" style={{ marginTop: 10 }} onClick={() => setShift(n => n + 1)}><Icon n="shuffle" /> Outros desafios</button>
+      <p className="xs mut" data-testid="ladder-places" style={{ marginTop: 10 }}>
+        {placeNames.length ? <>Primeiro os desafios de: {placeNames.join(", ")}. </> : <>Quer ver primeiro os desafios dos lugares que pesam para você? </>}
+        <Link href="/perfil/#lugares" onClick={() => { if (inSheet) closeSheet(); }}>{placeNames.length ? "Mudar no Perfil" : "Escolher no Perfil"}</Link></p>
       <p className="xs dim" style={{ marginTop: 8 }}>Escolher é opcional, e voltar a um degrau de baixo também vale.</p>
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KIT_MOMENTS, KIT_NOW, KIT_SITUATIONS, orderKitNow, RUMINATION_STEPS, RUMINATION_SWITCH, RUMINATION_TOPICS, SKILLS } from "../src";
+import { KIT_MOMENTS, KIT_NOW, KIT_SITUATIONS, orderKitNow, RUMINATION_STEPS, RUMINATION_SWITCH, RUMINATION_TOPICS, SKILLS, VIGIA_STEPS } from "../src";
 
 describe("Kit de bolso", () => {
   it("cada técnica aparece em exatamente um momento", () => {
@@ -62,6 +62,14 @@ describe("Kit: O que está acontecendo agora?", () => {
       expect(SKILLS.some(s => s.id === k.skill)).toBe(true);
     }
     expect(KIT_NOW.some(k => k.path === "rumination")).toBe(true);
+  });
+  it("se vigiar e achar que estão olhando abrem o guia de 1 minuto", () => {
+    const k = KIT_NOW.find(x => x.id === "olhando")!;
+    expect(k.path).toBe("vigia");
+    expect(k.title).toMatch(/vigiando/);
+    expect(VIGIA_STEPS.length).toBeLessThanOrEqual(5);
+    expect(VIGIA_STEPS.map(s => s.text).join(" ")).toMatch(/quantas pessoas/);
+    expect(VIGIA_STEPS.map(s => s.text).join(" ").toLowerCase()).not.toMatch(/olhos? nos olhos|contato visual|encar/);
   });
   it("as mais tocadas sobem; empate mantém a ordem", () => {
     expect(orderKitNow({}).map(k => k.id)).toEqual(KIT_NOW.map(k => k.id));

@@ -16,6 +16,7 @@ import { HabitTest } from "./lab";
 import { Icon } from "./ui";
 import { WhenToUse } from "./skill-hint";
 import { RuminationPath } from "./rumination";
+import { VigiaGuide } from "./vigia";
 
 const momentOf = (id: string) => KIT_MOMENTS.find(m => m.skills.includes(id));
 const colorOf = (sk: RpgSkill) => AREAS.find(a => a.id === sk.area)?.color ?? "var(--blue)";
@@ -140,6 +141,7 @@ export function PocketKit() {
   const choose = (k: KitNow) => {
     bump(k.id); setCounts(readCounts());
     if (k.path === "rumination") sheet(<RuminationPath />);
+    else if (k.path === "vigia") sheet(<VigiaGuide />);
     else setOpen(k);
   };
   const footer = <p className="xs dim" style={{ marginTop: 14 }}>O Kit não muda o XP de nenhuma prática e não substitui ajuda profissional. Em sofrimento intenso, ligue 188 (CVV, grátis, 24 horas) ou 192 (SAMU).</p>;

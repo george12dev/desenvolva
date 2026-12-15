@@ -14,7 +14,27 @@ export const isHabitTest = (e: Pick<Experiment, "safety" | "tryBehavior">) =>
   e.safety.length === 1 && e.tryBehavior === habitTry(e.safety[0]!);
 
 /** Medos prontos para tocar no teste de hábito e no experimento (spec docs/specs/perguntas-simples-experimento.md). */
-export const FEAR_OPTIONS = ["Vão perceber que estou nervoso", "Vou travar", "Alguém vai comentar ou rir", "Vão achar estranho", "Vou ficar mal e ter que sair"];
+export const FEAR_OPTIONS = ["Vão perceber que estou nervoso", "Vão ficar me olhando", "Vou travar", "Alguém vai comentar ou rir", "Vão achar estranho", "Vou ficar mal e ter que sair"];
+
+/** Hábitos de proteção comuns em lugares do dia a dia (spec docs/specs/habitos-do-dia-a-dia.md). */
+export const DAILY_HABITS = ["Escanear o lugar", "Me vigiar o tempo todo", "Falar mais baixo", "Ficar tenso, travado"];
+
+/** Opções de hábito para tocar: os seus mais registrados primeiro, depois os do dia a dia e os do conteúdo, sem repetir. */
+export function habitOptions(experiments: Pick<Experiment, "safety">[], suggestions: string[], max = 4): string[] {
+  const n = new Map<string, number>();
+  for (const e of experiments) for (const h of e.safety) n.set(h, (n.get(h) ?? 0) + 1);
+  const mine = [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([h]) => h);
+  const seen = new Set<string>(), out: string[] = [];
+  for (const h of [...mine, ...DAILY_HABITS, ...suggestions]) {
+    const k = h.trim().toLowerCase();
+    if (k && !seen.has(k)) { seen.add(k); out.push(h.trim()); }
+  }
+  return out;
+}
+
+/** "Contar como foi uma saída": relato gravado como experimento concluído, sem largar hábito. */
+export const OUTING_TRY = "Fui mesmo assim";
+export const isOuting = (e: Pick<Experiment, "tryBehavior">) => e.tryBehavior === OUTING_TRY;
 
 export interface PocketCard { id: string; ts: number; front: string; back: string; tested: boolean; where: string }
 

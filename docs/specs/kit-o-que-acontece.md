@@ -21,7 +21,7 @@ Dentro de cada situação: 3 passos, 2–3 frases e 3 técnicas (cada técnica a
 - O Kit abre com **uma pergunta**: "O que está acontecendo agora?" e **5 respostas** do dia a dia, mais "Outra coisa":
   1. Meu coração disparou → situação "Ficar vermelho, tremer ou suar" · técnica **Respiração Âncora**
   2. Travei, deu branco → situação "Deu branco" · técnica **Pergunta Aberta**
-  3. Sinto que estão me olhando → situação "Sendo visto" · técnica **Foco na Tarefa**
+  3. ~~Sinto que estão me olhando~~ → virou "Estou me vigiando, sinto que me olham", que abre o guia de 1 minuto ([habitos-do-dia-a-dia.md](habitos-do-dia-a-dia.md))
   4. Daqui a pouco tenho algo difícil → situação "Antes de um compromisso" · técnica **Dicotomia do Controle**
   5. Não paro de pensar numa coisa → abre direto o caminho [Estou remoendo](estou-remoendo.md)
 - Tocar numa resposta mostra, na mesma folha: **1 técnica recomendada** com "Fazer agora", os 3 passos da situação e "Ver outras técnicas e frases" recolhido (as outras técnicas da situação, as mais praticadas primeiro). Botão "Voltar" para a pergunta.

@@ -9,7 +9,7 @@ import { TabPanel } from "@/components/tabs";
 import { PracticeNav } from "@/components/practice-nav";
 import { ActCard, ActivitySheet, InventorySheet, JournalSheet, LessonSheet } from "@/components/sheets";
 import { MindPlayer } from "@/components/mind";
-import { HabitTest } from "@/components/lab";
+import { HabitTest, OutingReport } from "@/components/lab";
 import { ThoughtSheet } from "@/components/bestiary";
 import { unlockSound } from "@/lib/voice";
 import { ago, DIFF, Empty, Icon, PageHead, SkillIcon, startOfDay } from "@/components/ui";
@@ -32,6 +32,7 @@ function Missions() {
         <div className="row wrap" style={{ marginTop: 8 }}>
           <button className="btn" onClick={() => sheet(<ThoughtSheet />)}><Icon n="pen" />Registrar pensamento</button>
           <button className="btn" onClick={() => sheet(<HabitTest />)}><Icon n="flask" />Testar um hábito</button>
+          <button className="btn" onClick={() => sheet(<OutingReport />)}><Icon n="pen" />Contar como foi uma saída</button>
         </div>
       </div>
       {active.length > 0 && <><h2 className="sec-t" style={{ marginTop: 0 }}>Em andamento</h2><div className="grid2">{active.map(q => <ActCard key={q.activityId} a={ACT[q.activityId]} />)}</div></>}

@@ -1,6 +1,6 @@
 # Meus lugares
 
-> Status: feita · Data: 2026-12-15 · PR: #
+> Status: feita · Data: 2026-12-15 · PR: #81
 
 ## Por quê
 Ideia que George aprovou: escolher os lugares que pesam para você e ver primeiro os desafios desses lugares na escada. Antes, a escada sorteava entre todos.

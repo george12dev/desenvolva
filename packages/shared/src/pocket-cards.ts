@@ -32,22 +32,6 @@ export function habitOptions(experiments: Pick<Experiment, "safety">[], suggesti
   return out;
 }
 
-/** O que fazer na hora, com a atenção para fora, para cada hábito do dia a dia (spec docs/specs/habitos-do-dia-a-dia.md). */
-const OUTSIDE_TIPS: Record<string, string> = {
-  "escanear o lugar": "Em vez de checar tudo, escolha uma coisa só e repare nela: uma cor, um som, um cheiro.",
-  "me vigiar o tempo todo": "Quando notar que está se vigiando, volte para o que está fazendo: o que as mãos pegam, o que você ouve.",
-  "falar mais baixo": "Fale uma frase no seu volume normal e repare como a outra pessoa reage.",
-  "ficar tenso, travado": "Solte os ombros e a mandíbula e sinta os pés no chão por três respirações."
-};
-const OUTSIDE_DEFAULT = "Repare em três detalhes do lugar: uma cor, um som e alguém fazendo algo comum.";
-const LOOKING_TIP = "Faça a conta na hora: quantas pessoas estão olhando para você de verdade agora?";
-
-/** Uma ação de atenção para fora para a próxima saída. Se o medo era de estarem olhando, conferir na hora vem primeiro. */
-export function outsideTip(habit: string, fear = ""): string {
-  if (/olhand|olhar|reparar|observ/i.test(fear)) return LOOKING_TIP;
-  return OUTSIDE_TIPS[habit.trim().toLowerCase()] ?? OUTSIDE_DEFAULT;
-}
-
 /** "Contar como foi uma saída": relato gravado como experimento concluído, sem largar hábito. */
 export const OUTING_TRY = "Fui mesmo assim";
 export const isOuting = (e: Pick<Experiment, "tryBehavior">) => e.tryBehavior === OUTING_TRY;

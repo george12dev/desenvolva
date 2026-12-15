@@ -2,6 +2,12 @@
    estar sendo observado na rua, no ônibus, no mercado. Não é sobre contato visual: é levar a atenção para fora. */
 import type { Trail } from "../trails";
 
+/** Toda saída do treino tem o mesmo formato, para virar costume: antes, durante e depois. */
+const SAIDA = (onde: string) =>
+  `${onde} Antes: em Testar um hábito, escolha um hábito para largar e diga o que você acha que vai acontecer. ` +
+  "Durante: se a tensão vier, abra o Kit em “Estou me vigiando” e siga o guia de 1 minuto. " +
+  "Depois: registre se aconteceu (ou use Contar como foi uma saída).";
+
 export const SAIR_DO_MODO_VIGIA: Trail = {
   id: "sair-do-modo-vigia",
   name: "Sair do modo vigia",
@@ -26,8 +32,9 @@ export const SAIR_DO_MODO_VIGIA: Trail = {
     ] },
     { name: "Na vida real", steps: [
       { title: "Atenção dentro e fora", text: "Num lugar com gente, fique uns minutos com a atenção em você e uns minutos no lugar. Depois compare.", cond: { k: "act", n: 1, ids: ["a17"] } },
-      { title: "Sala de espera atenta", text: "Numa espera (fila, consultório, ponto de ônibus), fique com a atenção no lugar.", cond: { k: "act", n: 1, ids: ["a15"] } },
-      { title: "Largar o hábito", text: "Num lugar real, largue o hábito de propósito e veja se o que você temia aconteceu.", cond: { k: "expDone", n: 1 } },
+      { title: "Saídas 1 e 2: lugar tranquilo", text: SAIDA("Um lugar com pouca gente: farmácia, padaria, uma rua calma."), cond: { k: "expDone", n: 2 } },
+      { title: "Saídas 3 e 4: lugar com mais gente", text: SAIDA("Mercado, shopping, ônibus: onde o modo vigia costuma aparecer."), cond: { k: "expDone", n: 2 } },
+      { title: "Saídas 5 e 6: ficar mais tempo", text: SAIDA("Um lugar movimentado, por 20 minutos ou mais: praça de alimentação, parque, feira."), cond: { k: "expDone", n: 2 } },
       { title: "O chefe da trilha", text: "Escolha um lugar que você evita e enfrente os degraus, um de cada vez.", cond: { k: "boss" } }
     ] }
   ],

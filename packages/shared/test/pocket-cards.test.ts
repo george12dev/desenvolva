@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outsideTip, DAILY_HABITS, FEAR_OPTIONS, habitOptions, habitTry, isHabitTest, isOuting, OUTING_TRY, pocketCards, POCKET_CARDS_MAX } from "../src/pocket-cards";
+import { DAILY_HABITS, FEAR_OPTIONS, habitOptions, habitTry, isHabitTest, isOuting, OUTING_TRY, pocketCards, POCKET_CARDS_MAX } from "../src/pocket-cards";
 import { suggestMonsters } from "../src/rpg-monsters";
 import { SEED } from "../src/seed";
 import { TRAILS } from "../src/trilhas";
@@ -93,12 +93,3 @@ describe("hábitos do dia a dia e saídas (habitos-do-dia-a-dia.md)", () => {
   });
 });
 
-describe("próximo passo depois de uma saída", () => {
-  it("dá uma ação para fora para cada hábito do dia a dia e uma padrão", () => {
-    for (const h of DAILY_HABITS) expect(outsideTip(h)).not.toBe(outsideTip("qualquer coisa"));
-    expect(outsideTip("Falar mais baixo")).toMatch(/volume normal/);
-  });
-  it("se o medo é de estarem olhando, sugere conferir quantos olham de verdade", () => {
-    expect(outsideTip("Falar mais baixo", "Vão ficar me olhando")).toMatch(/quantas pessoas/);
-  });
-});

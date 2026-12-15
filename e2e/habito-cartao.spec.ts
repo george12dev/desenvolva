@@ -110,15 +110,6 @@ test("contar como foi uma saída", async ({ page }) => {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4-aconteceu.png` });
   await d.getByRole("button", { name: "Registrar saída" }).click();
   await expect(page.getByText(/Saída registrada/)).toBeVisible();
-  const n = page.getByTestId("next-outing");
-  await expect(n).toContainText("quantas pessoas estão olhando");
-  await n.getByRole("button", { name: "Falar mais baixo" }).click();
-  await expect(n).toContainText("tente não fazer: falar mais baixo");
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/6-proximo-passo.png` });
-  await n.getByRole("button", { name: "Planejar o teste" }).click();
-  const p = page.getByTestId("habit-test");
-  await expect(p.getByRole("heading", { name: "Sem esse hábito, o que você acha que vai acontecer?" })).toBeVisible();
-  await expect(p).toContainText("Falar mais baixo, em: Shopping, Parque");
   await page.keyboard.press("Escape");
   await expect(page.locator(".card", { has: page.getByRole("heading", { name: "Como você mais se protege" }) })).toContainText("Falar mais baixo");
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/5-laboratorio.png`, fullPage: true });
@@ -128,4 +119,39 @@ test("contar como foi uma saída", async ({ page }) => {
   await h.getByLabel("Onde").fill("Mercado");
   await h.getByRole("button", { name: "Continuar" }).click();
   await expect(h.getByRole("button", { name: "Falar mais baixo" })).toBeVisible();
+});
+
+/* docs/specs/habitos-do-dia-a-dia.md: na hora, o Kit abre o guia de 1 minuto do modo vigia. */
+test("guia de 1 minuto do modo vigia no Kit", async ({ page }) => {
+  await enter(page);
+  await page.getByTestId("kit-button").click();
+  const dlg = page.getByRole("dialog");
+  await expect(dlg.getByTestId("kit-now").locator("button[data-now]")).toHaveCount(5);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/7-kit-pergunta.png` });
+  await dlg.getByRole("button", { name: /Estou me vigiando/ }).click();
+  const g = page.getByTestId("vigia-guide");
+  await expect(g.getByRole("heading", { name: "Dê nome" })).toBeVisible();
+  await g.getByRole("button", { name: /Próximo/ }).click();
+  await g.getByRole("button", { name: /Próximo/ }).click();
+  await g.getByRole("button", { name: "Um som que eu ouço" }).click();
+  await expect(g.getByRole("button", { name: /Um som que eu ouço/ })).toHaveAttribute("aria-pressed", "true");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/8-guia-tres-coisas.png` });
+  await g.getByRole("button", { name: /Próximo/ }).click();
+  await expect(g).toContainText("quantas pessoas estão olhando");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/9-guia-confira.png` });
+  await g.getByRole("button", { name: /Próximo/ }).click();
+  await g.getByRole("button", { name: /Pronto/ }).click();
+  await expect(g.getByRole("heading", { name: "Você voltou para fora" })).toBeVisible();
+});
+
+/* A trilha Sair do modo vigia vira um treino de 6 saídas, sempre com antes, durante e depois. */
+test("trilha Sair do modo vigia mostra as 6 saídas", async ({ page }) => {
+  await enter(page);
+  await page.goto("/mapa/");
+  await page.locator("[data-trail-item='sair-do-modo-vigia']").getByRole("button", { name: "Começar" }).click();
+  const card = page.locator("[data-trail='sair-do-modo-vigia']").first();
+  await card.getByText("Ver todos os passos").click();
+  await expect(card.getByText("Saídas 3 e 4: lugar com mais gente")).toBeVisible();
+  await expect(card).toContainText("Durante: se a tensão vier, abra o Kit");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/10-trilha-saidas.png`, fullPage: true });
 });

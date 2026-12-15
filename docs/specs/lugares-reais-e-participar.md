@@ -1,6 +1,6 @@
 # Lugares reais, desafios novos e "participar sem o controle decidir"
 
-> Status: feita · Data: 2026-12-15 · PR: #
+> Status: feita · Data: 2026-12-15 · PR: #80
 
 ## Por quê
 George trouxe um resumo do que mais pesa para ele: lugares cheios, shows, academia, caminhar com gente passando, e o hábito de controlar o olhar e se avaliar. Frase dele: "quero prestar menos atenção em como estou sendo percebido e mais atenção em viver o que está acontecendo". O app já cobria boa parte; faltavam alguns lugares e um recado claro de que o desafio não é prova.

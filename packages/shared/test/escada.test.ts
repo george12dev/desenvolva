@@ -55,4 +55,15 @@ describe("escada de desafios (docs/specs/escada-de-desafios.md)", () => {
     s.profile.reroll = { day: "2026-12-15", n: 1 }; // "outra sugestão" desfaz
     expect(dayPlan(s, content, NOW)[0].step?.why).not.toBe("picked");
   });
+
+  it("seus lugares vêm primeiro entre os não feitos, sem esconder nenhum (docs/specs/meus-lugares.md)", () => {
+    const s = base();
+    const show = of(2).filter(a => a.ctx === "show");
+    expect(show.length).toBeGreaterThan(0);
+    const a = ladderOptions(s, content, 2, NOW, 0, ["show"]);
+    expect(a.slice(0, show.length).every(x => x.ctx === "show")).toBe(true);
+    done(s, show.map(x => x.id));
+    expect(ladderOptions(s, content, 2, NOW, 0, ["show"]).some(x => x.ctx === "show")).toBe(false); // feitos vão para o fim
+    expect(ladderOptions(base(), content, 2, NOW, 0, []).map(x => x.id)).toEqual(ladderOptions(base(), content, 2, NOW).map(x => x.id));
+  });
 });

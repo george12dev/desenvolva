@@ -15,6 +15,7 @@ import { monsterAskOn, setMonsterAsk } from "@/lib/monster-ask";
 import { useGameMode } from "@/lib/game-mode";
 import { ContactSheet } from "@/components/contact";
 import { useMyPlaces } from "@/lib/places";
+import { useFocus } from "@/components/focus";
 
 function Profile() {
   const { state, content, savePrefs, sheet, closeSheet, toast, startTour, accountName } = useApp();
@@ -24,6 +25,7 @@ function Profile() {
   const [xp, setXp] = useState<Record<string, number>>({ ...p.xpConfig });
   const [ask, setAsk] = useState(monsterAskOn);
   const [game, setGame] = useGameMode();
+  const [focusOn, setFocusOn] = useFocus();
   const [places, setPlaces] = useMyPlaces();
   const togglePlace = (id: string) => setPlaces(places.includes(id) ? places.filter(x => x !== id) : [...places, id]);
 
@@ -66,6 +68,10 @@ function Profile() {
             <p className="xs dim" style={{ marginTop: 6 }}>Só ajusta quantas sugestões aparecem. Não vira cobrança.</p></div>
           <div><p className="sm mut" style={{ marginBottom: 8 }}>Dificuldade das sugestões</p>
             <div className="chips">{[1, 2, 3].map(n => <button key={n} type="button" className={`chip ${p.difficulty === n ? "sel" : ""}`} onClick={() => savePrefs({ difficulty: n })}>{DIFF[n]}</button>)}</div></div>
+          <div className="row between" style={{ gap: 12 }} data-testid="focus-switch">
+            <div><p className="sm">Meu foco: olhar, confiança e calma</p><p className="xs dim">O Hoje sugere só tarefas de se vigiar e do olhar, experimentos, estoicismo e pausas. Nada é apagado: o resto continua em Praticar. Só neste aparelho.</p></div>
+            <button type="button" role="switch" aria-checked={focusOn} className={`switch ${focusOn ? "on" : ""}`} onClick={() => setFocusOn(!focusOn)} aria-label="Meu foco"><i /></button>
+          </div>
           <div className="row between" style={{ gap: 12 }}>
             <div><p className="sm">RPG discreto</p><p className="xs dim">Esconde classe, níveis de RPG e personagem. A prática e o XP continuam iguais.</p></div>
             <button type="button" role="switch" aria-checked={p.rpgHidden} className={`switch ${p.rpgHidden ? "on" : ""}`} onClick={() => savePrefs({ rpgHidden: !p.rpgHidden })} aria-label="RPG discreto"><i /></button>

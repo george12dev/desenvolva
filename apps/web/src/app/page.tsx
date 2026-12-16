@@ -27,6 +27,7 @@ import { TrainNow } from "@/components/areas";
 import { TodayTrail, useOpenTrailStep } from "@/components/trails";
 import { Bar, DIFF, Diff, Feed, feed, Icon, SkillIcon } from "@/components/ui";
 import { track } from "@/lib/usage";
+import { useFocus, useFocusContent } from "@/components/focus";
 
 
 const stepLabel = (step: Step) => step.kind === "experiment" ? "Registrar agora" : step.kind === "quest" ? "Continuar" : step.kind === "boss" ? "Ver o degrau" : "Começar";
@@ -111,7 +112,9 @@ function useGiver(step: Step | undefined) {
 
 /** Meta de hoje (checklist "Seu dia"). Os itens se marcam sozinhos quando você registra a prática. */
 function Today() {
-  const { state, content, ACT, sheet, run } = useApp();
+  const { state, content: all0, ACT, sheet, run } = useApp();
+  const content = useFocusContent(all0);
+  const [focus] = useFocus();
   const openStep = useOpenStep();
   const openTrail = useOpenTrailStep();
   const now = Date.now();
@@ -123,7 +126,7 @@ function Today() {
   const gd = guide.day(planDone);
   // com uma trilha na meta, ela é o caminho: a conversa do NPC fica só no aviso "quem procurar" (meta curta)
   const hasTrail = plan.some(x => x.kind === "trail");
-  const npc: Row | null = gd && !hasTrail ? { kind: "npc", id: gd.talk.id, title: gd.title, done: gd.done, talk: gd.talk } : null;
+  const npc: Row | null = gd && !hasTrail && !focus ? { kind: "npc", id: gd.talk.id, title: gd.title, done: gd.done, talk: gd.talk } : null;
   const items: Row[] = npc ? [...plan.slice(0, 1), npc, ...plan.slice(1)] : plan;
   const pinDay = guide.pinDay;
   const needPin = !state.profile.rpgHidden && guide.mem.day?.date !== guide.today && (planDone || !!gd);
@@ -258,7 +261,9 @@ function AppPath() {
 }
 
 function Home() {
-  const { state, content, SK, sheet } = useApp();
+  const { state, content: all0, SK, sheet } = useApp();
+  const content = useFocusContent(all0);
+  const [focus] = useFocus();
   const L = levelInfo(state, content.levels);
   const h = new Date().getHours();
   const greet = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
@@ -281,8 +286,8 @@ function Home() {
         <Icon n="arrow" />
       </Link>}
       {back ? <Comeback onFull={setCbSeen} /> : <Today />}
-      {showTrail && trail ? <TodayTrail t={trail} /> : !back && <TrainNow />}
-      {!back && <QualityCard />}
+      {showTrail && trail ? <TodayTrail t={trail} /> : !back && !focus && <TrainNow />}
+      {!back && !focus && <QualityCard />}
       {!back && <CheckinCard />}
       {!back && <MoodButton />}
       <button className="card flat kitbtn hl" data-testid="kit-button" onClick={() => { track("hoje:kit"); sheet(<KitSheet />); }}>
@@ -291,9 +296,10 @@ function Home() {
         <Icon n="arrow" />
       </button>
       {/* no recomeço, só a porta pequena e o kit: o resto volta depois do primeiro registro */}
-      {!back && (state.profile.rpgHidden ? <AppPath /> : <GuidePointer />)}
-      {!back && <ReminderInvite />}
-      {!back && <details className="more">
+      {!back && !focus && (state.profile.rpgHidden ? <AppPath /> : <GuidePointer />)}
+      {!back && !focus && <ReminderInvite />}
+      {focus && <p className="xs dim" data-testid="focus-note" style={{ marginTop: 14 }}>Meu foco ligado: só olhar, confiança e calma. O resto continua em Praticar. <Link className="link" href="/perfil/">Mudar no Perfil</Link></p>}
+      {!back && !focus && <details className="more">
         <summary>Ver mais</summary>
         <div className="card" style={{ marginTop: 16 }}><div className="hd"><h3>Atividades recentes</h3><Link className="link" href="/evolucao/">Ver evolução</Link></div><Feed items={feed(state.xp, 5)} skills={SK} />
           <p className="xs dim" style={{ marginTop: 10 }}>Nos últimos 7 dias: {wkActs} atividades. Isso é só um retrato, não uma meta.</p></div>

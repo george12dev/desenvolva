@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { enter } from "./helpers";
+import { enter, focusOff } from "./helpers";
 
 test("Uma qualidade sua: responder no Hoje guarda no Inventário de Valor", async ({ page }) => {
+  await focusOff(page);
   await enter(page);
   // o modo local usa uma conta só: tira o que outros testes puseram no Inventário (com algo de hoje, o cartão some)
   await page.goto("/treinar/?tab=autoestima");

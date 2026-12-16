@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { enter, suggestedMission, xpOnHome } from "./helpers";
+import { enter, suggestedMission, xpOnHome, focusOff } from "./helpers";
 
 test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
+  await focusOff(page);
   await enter(page);
   await expect(page.getByText("Meta de hoje", { exact: true })).toBeVisible();
   await expect(page.locator(".next.day .daylist li")).toHaveCount(4);
@@ -343,6 +344,7 @@ test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async 
 });
 
 test("guia pelos NPCs: a meta de hoje traz a Nina, ela oferece a missão e o diário mostra a tarefa", async ({ page }) => {
+  await focusOff(page);
   await enter(page);
   const item = page.locator('.daylist li[data-kind="npc"]');
   await expect(item).toContainText("Fale com Instrutora Nina");

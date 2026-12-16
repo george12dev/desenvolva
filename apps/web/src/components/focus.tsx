@@ -1,5 +1,5 @@
 "use client";
-/* Meu foco (docs/specs/meu-foco.md, PROPOSTA): liga por padrão; desliga no Perfil. Guardado só neste aparelho. */
+/* Meu foco (docs/specs/meu-foco.md): liga por padrão; desliga no Perfil. Guardado só neste aparelho. */
 import { useEffect, useState } from "react";
 import { focusContent, type Content } from "@desenvolva/shared";
 

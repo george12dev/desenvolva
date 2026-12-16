@@ -1,4 +1,4 @@
-/* Meu foco (docs/specs/meu-foco.md, PROPOSTA): George quer melhorar só em duas frentes,
+/* Meu foco (docs/specs/meu-foco.md): George quer melhorar só em duas frentes,
    (1) se vigiar e o olhar (holofote, "fui descoberto") e (2) confiança, ansiedade e estoicismo.
    Com o foco ligado, o app sugere só o que é dessas frentes. Nada é apagado: é só um filtro. */
 import type { Content, ModuleId } from "./types";

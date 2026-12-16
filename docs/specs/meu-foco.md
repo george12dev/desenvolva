@@ -1,6 +1,6 @@
 # Meu foco: olhar, confiança e calma
 
-> Status: proposta · Data: 2026-12-16 · PR: #
+> Status: feita · Data: 2026-12-16 · PR: #82
 
 ## Por quê
 "Tem muita coisa no app e eu só quero melhorar em duas coisas": se vigiar (principalmente o olhar) e confiança, ansiedade e estoicismo.
@@ -21,5 +21,5 @@
 - Trilha "Calma estoica" (proposta separada).
 
 ## Pronto quando
-- [ ] Com o foco ligado, o Hoje não mostra os itens que saem e a tarefa é de A, B, C ou F.
-- [ ] Desligar no Perfil volta o Hoje como antes.
+- [x] Com o foco ligado, o Hoje não mostra os itens que saem e a tarefa é de A, B, C ou F.
+- [x] Desligar no Perfil volta o Hoje como antes.

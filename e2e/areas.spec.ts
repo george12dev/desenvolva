@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { enter } from "./helpers";
+import { enter, focusOff } from "./helpers";
 
 test("Hoje diz o que treinar agora e Evolução mostra as 7 áreas", async ({ page }) => {
+  await focusOff(page);
   await enter(page);
   const card = page.getByTestId("train-now");
   await expect(card).toBeVisible();

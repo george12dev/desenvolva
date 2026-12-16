@@ -36,3 +36,4 @@ export * from "./proofs";
 export * from "./quality";
 export * from "./escada";
 export * from "./watch";
+export * from "./foco";

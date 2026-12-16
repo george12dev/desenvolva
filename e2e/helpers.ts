@@ -47,3 +47,8 @@ export async function acceptConsent(page: Page) {
   await page.getByRole("checkbox", { name: /saúde emocional/ }).check();
   await page.getByRole("button", { name: "Concordo e quero começar" }).click();
 }
+
+/** Desliga o "Meu foco" (docs/specs/meu-foco.md) para testar o Hoje completo. */
+export async function focusOff(page: Page) {
+  await page.addInitScript(() => { try { localStorage.setItem("desenvolva:foco", "0"); } catch { /* sem armazenamento */ } });
+}

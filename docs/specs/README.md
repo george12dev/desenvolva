@@ -43,6 +43,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Hábitos do dia a dia, guia "modo vigia" e treino de 6 saídas](habitos-do-dia-a-dia.md) | feita |
 | [Lugares reais, desafios novos e "participar sem o controle decidir"](lugares-reais-e-participar.md) | feita |
 | [Meus lugares](meus-lugares.md) | feita |
+| [Meu foco: olhar, confiança e calma](meu-foco.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

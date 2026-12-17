@@ -1,47 +1,8 @@
-name = "desenvolva-api"
-main = "src/worker.ts"
-compatibility_date = "2026-11-01"
+name = "desenvolva-app-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-WEB_ORIGIN = "http://localhost:3000,http://localhost:3001"
-# SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
-# ADMIN_EMAILS = "voce@exemplo.com"
-# VAPID_PUBLIC_KEY = "chave pública gerada por npx @pushforge/builder vapid"
-# VAPID_CONTACT = "mailto:voce@exemplo.com"
-
-# Segredos (não versionar): defina com `wrangler secret put NOME`
-#   DATABASE_URL               conexão do pooler do Supabase (porta 6543)
-#   SUPABASE_URL
-#   SUPABASE_SERVICE_ROLE_KEY  opcional, para excluir a conta de login junto com os dados
-#   SUPABASE_JWT_SECRET        opcional, só se o projeto usar a chave JWT legada
-#   SENTRY_DSN                 opcional, para receber os erros no Sentry (plano grátis)
-#   VAPID_PRIVATE_JWK          opcional, para lembretes (JSON gerado por `npx @pushforge/builder vapid`)
-
-# Logs e erros no painel do Cloudflare (Workers Logs, grátis)
-[observability]
-enabled = true
-
-# Limite de pedidos (grátis). namespace_id: qualquer número inteiro único na sua conta.
-[[ratelimits]]
-name = "RATE_WRITES"
-namespace_id = "1001"
-  [ratelimits.simple]
-  limit = 60
-  period = 60
-
-[[ratelimits]]
-name = "RATE_IP"
-namespace_id = "1002"
-  [ratelimits.simple]
-  limit = 30
-  period = 60
-
-# Lembretes: verifica a cada 15 minutos quem está no horário (cron grátis do Workers)
-[triggers]
-crons = ["*/15 * * * *"]
-
-# Opcional (recomendado): Hyperdrive para conexões mais rápidas
-# [[hyperdrive]]
-# binding = "HYPERDRIVE"
-# id = "ID_DO_HYPERDRIVE"
+# Endereço do site que pode chamar a API (CORS). Em produção vem do deploy.
+WEB_ORIGIN = "http://localhost:3000"

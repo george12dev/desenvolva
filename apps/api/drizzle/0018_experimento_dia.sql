@@ -1,1 +1,0 @@
-ALTER TABLE "experiments" ADD COLUMN "plan_day" date;

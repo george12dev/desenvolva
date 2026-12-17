@@ -1,44 +1,38 @@
 {
-  "name": "desenvolva",
+  "name": "desenvolva-app",
   "private": true,
-  "version": "0.2.0",
-  "description": "DESENVOLVA — jornada gamificada de desenvolvimento pessoal",
   "packageManager": "pnpm@10.28.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "pnpm -r --parallel --filter ./apps/* dev",
-    "dev:api": "pnpm --filter @desenvolva/api dev",
-    "dev:web": "pnpm --filter @desenvolva/web dev",
     "build": "pnpm -r build",
+    "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "lint": "eslint apps/api packages/shared scripts",
-    "db:generate": "pnpm --filter @desenvolva/api db:generate",
-    "db:migrate": "pnpm --filter @desenvolva/api db:migrate",
-    "db:seed": "pnpm --filter @desenvolva/api db:seed",
-    "dev:local": "concurrently -n api,web,admin -c yellow,cyan,magenta \"pnpm --filter @desenvolva/api dev:local\" \"pnpm --filter @desenvolva/web dev\" \"pnpm --filter @desenvolva/admin dev\"",
-    "db:up": "docker compose up -d --wait db",
-    "db:down": "docker compose down",
-    "db:reset": "docker compose down -v && docker compose up -d --wait db",
-    "db:psql": "docker compose exec db psql -U desenvolva -d desenvolva",
-    "dev:docker": "pnpm db:up && cross-env DATABASE_URL=postgres://desenvolva:desenvolva@localhost:54329/desenvolva pnpm dev:local",
-    "dev:admin": "pnpm --filter @desenvolva/admin dev",
-    "e2e": "playwright test -c e2e",
-    "voice:phrases": "tsx scripts/voice/phrases.ts",
-    "voice:generate": "tsx scripts/voice/phrases.ts | python3 scripts/voice/generate_google.py",
-    "voice:generate:kokoro": "tsx scripts/voice/phrases.ts | python3 scripts/voice/generate.py"
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "e2e": "playwright test --trace off"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.1",
-    "@eslint/js": "^9.39.5",
-    "@playwright/test": "1.63.0",
-    "concurrently": "9.2.5",
-    "cross-env": "7.0.3",
-    "eslint": "^9.39.5",
-    "globals": "^17.15.0",
-    "tsx": "^4.23.15",
-    "typescript-eslint": "^8.75.0"
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "globals": "^17.0.0",
+    "@next/eslint-plugin-next": "^16.5.3",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "@playwright/test": "^1.66.0",
+    "@axe-core/playwright": "^4.14.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "sharp"
+    ]
   }
 }

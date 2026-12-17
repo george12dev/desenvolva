@@ -1,1 +1,0 @@
-ALTER TABLE "experiments" ADD COLUMN "activity_id" text;

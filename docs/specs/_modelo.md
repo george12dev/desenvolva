@@ -1,18 +1,23 @@
-# <Nome da funcionalidade>
+# Nome da funcionalidade
 
-> Status: proposta | decidida | feita | congelada | descartada · Data: AAAA-MM-DD · PR: #
+**Estado:** Rascunho | Em construção | Feito
 
-## Por quê
-Uma ou duas frases: o problema que George sentiu, nas palavras dele.
+## Para quê
 
-## O que muda
-- O que a pessoa vê e faz de diferente (telas, botões, textos).
+Uma ou duas frases: que problema da pessoa isso resolve e em qual etapa do ciclo (Perceber, Escolher, Experimentar, Refletir, Evoluir).
+
+## O que a pessoa vê e faz
+
+Passo a passo curto.
 
 ## Regras
-- O que precisa ser sempre verdade (ex.: nunca tira XP, nunca volta atrás).
 
-## Fora de escopo
-- O que esta spec **não** faz, para ninguém aumentar sem pedir.
+- Regra 1
 
-## Pronto quando
-- [ ] Critério que dá para conferir no app ou num teste.
+## Fora do escopo
+
+- O que não entra agora.
+
+## Como sabemos que funciona
+
+- Testes que cobrem.

@@ -1,6 +1,6 @@
 # Repetir um passo da trilha
 
-> Status: feita · Data: 2026-12-17 · PR: #
+> Status: feita · Data: 2026-12-17 · PR: #87
 
 ## Por quê
 George: "Eu gostaria de poder repetir algum passo, mesmo após concluí-lo."

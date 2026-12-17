@@ -1,22 +1,27 @@
 import { expect, test } from "@playwright/test";
 import { enter } from "./helpers";
 
-/* docs/specs/dentro-fora-habito-cartao.md: o teste curto de hábito conclui em 4 passos e vira um cartão no Kit. */
-test("testar um hábito de proteção e ler o cartão no Kit", async ({ page }) => {
+/* docs/specs/experimento-dois-momentos.md: um experimento só, antes (4 passos) e depois (3), vira um cartão no Kit. */
+test("experimento em dois momentos: largar um hábito e ler o cartão no Kit", async ({ page }) => {
   await enter(page);
   await page.goto("/laboratorio/");
-  await page.getByTestId("lab-new").getByRole("button", { name: "Testar um hábito" }).click();
-  const d = page.getByTestId("habit-test");
-  await d.getByLabel("Onde").fill("Fila do mercado");
+  await page.getByTestId("lab-new").getByRole("button", { name: "Novo experimento" }).click();
+  const d = page.getByTestId("experiment");
+  await expect(d.getByText("Antes · passo 1 de 4")).toBeVisible();
+  await d.getByLabel("Situação").fill("Fila do mercado");
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByLabel("O que você acha que vai acontecer").fill("Alguém vai comentar que estou parado sem fazer nada");
   await d.getByRole("button", { name: "Continuar" }).click();
   await d.getByRole("button", { name: "Ficar no celular" }).click();
   await d.getByRole("button", { name: "Continuar" }).click();
-  await expect(d.getByRole("heading", { name: "Sem esse hábito, o que você acha que vai acontecer?" })).toBeVisible();
-  await d.getByLabel("O que você acha que vai acontecer").fill("Alguém vai comentar que estou parado sem fazer nada");
-  await d.getByRole("button", { name: /Já fiz, registrar/ }).click();
+  await d.getByTestId("try-ideas").getByRole("button", { name: "Não ficar no celular" }).click();
+  await d.getByRole("button", { name: /Já fiz, contar como foi/ }).click();
+  await expect(d.getByText("Depois · passo 1 de 3")).toBeVisible();
   await d.getByRole("button", { name: "Não aconteceu" }).click();
-  await d.getByLabel("O que você leva disso?").fill("Ninguém comentou; deu para esperar sem o celular.");
-  await d.getByRole("button", { name: "Concluir teste" }).click();
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByRole("button", { name: "Pular" }).click();
+  await d.getByLabel("O que você leva disso").fill("Ninguém comentou; deu para esperar sem o celular.");
+  await d.getByRole("button", { name: "Concluir experimento" }).click();
   await expect(page.getByText(/virou um cartão no seu Kit/)).toBeVisible();
 
   await page.goto("/");
@@ -32,17 +37,19 @@ test("testar um hábito de proteção e ler o cartão no Kit", async ({ page }) 
 });
 
 /* Data opcional: experimento marcado para amanhã não entra na Meta de hoje e mostra o dia no Laboratório. */
-test("teste de hábito com data marcada para amanhã", async ({ page }) => {
+test("experimento com data marcada para amanhã", async ({ page }) => {
   await enter(page);
   await page.goto("/laboratorio/");
-  await page.getByTestId("lab-new").getByRole("button", { name: "Testar um hábito" }).click();
-  const d = page.getByTestId("habit-test");
-  await d.getByLabel("Onde").fill("Padaria cheia");
-  await d.getByRole("button", { name: "Continuar" }).click();
-  await d.getByRole("button", { name: "Ensaiar frases" }).click();
+  await page.getByTestId("lab-new").getByRole("button", { name: "Novo experimento" }).click();
+  const d = page.getByTestId("experiment");
+  await d.getByLabel("Situação").fill("Padaria cheia");
   await d.getByRole("button", { name: "Continuar" }).click();
   await d.getByTestId("fear-options").getByRole("button", { name: "Vou travar" }).click();
   await expect(d.getByLabel("O que você acha que vai acontecer")).toHaveValue("Vou travar");
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByRole("button", { name: "Ensaiar frases" }).click();
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByTestId("try-ideas").getByRole("button", { name: "Não ensaiar frases" }).click();
   await d.getByTestId("plan-day").getByRole("button", { name: "Amanhã" }).click();
   await expect(d.getByText(/só vai lembrar dele a partir de/)).toBeVisible();
   await d.getByRole("button", { name: "Fazer depois" }).click();
@@ -55,18 +62,21 @@ test("teste de hábito com data marcada para amanhã", async ({ page }) => {
 test("testar de novo mostra o que você já descobriu nessa situação", async ({ page }) => {
   await enter(page);
   await page.goto("/laboratorio/");
-  await page.getByTestId("lab-new").getByRole("button", { name: "Testar um hábito" }).click();
-  const d = page.getByTestId("habit-test");
-  await d.getByLabel("Onde").fill("Ônibus lotado");
-  await d.getByRole("button", { name: "Continuar" }).click();
-  await d.getByRole("button", { name: "Ficar no celular" }).click();
+  await page.getByTestId("lab-new").getByRole("button", { name: "Novo experimento" }).click();
+  const d = page.getByTestId("experiment");
+  await d.getByLabel("Situação").fill("Ônibus lotado");
   await d.getByRole("button", { name: "Continuar" }).click();
   await expect(d.getByTestId("past-proof")).toHaveCount(0); // primeira vez: nada para lembrar
   await d.getByLabel("O que você acha que vai acontecer").fill("Vão achar estranho eu sem o celular");
-  await d.getByRole("button", { name: /Já fiz, registrar/ }).click();
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByRole("button", { name: "Continuar" }).click(); // proteção: pode pular
+  await d.getByLabel("O que você vai experimentar").fill("Guardar o celular");
+  await d.getByRole("button", { name: /Já fiz, contar como foi/ }).click();
   await d.getByRole("button", { name: "Não aconteceu" }).click();
-  await d.getByLabel("O que você leva disso?").fill("Ninguém ligou.");
-  await d.getByRole("button", { name: "Concluir teste" }).click();
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await d.getByRole("button", { name: "Pular" }).click();
+  await d.getByLabel("O que você leva disso").fill("Ninguém ligou.");
+  await d.getByRole("button", { name: "Concluir experimento" }).click();
   await expect(page.getByText(/virou um cartão no seu Kit/)).toBeVisible();
   const none = page.getByRole("button", { name: "Nenhum", exact: true });
   if (await none.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await none.click();
@@ -75,16 +85,28 @@ test("testar de novo mostra o que você já descobriu nessa situação", async (
   await page.reload();
   await page.getByRole("button", { name: /Ônibus lotado/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Testar de novo" }).click();
-  const again = page.getByTestId("habit-test");
-  await expect(again.getByLabel("Onde")).toHaveValue("Ônibus lotado");
-  await again.getByRole("button", { name: "Continuar" }).click();
-  await again.getByRole("button", { name: "Ficar no celular" }).click();
+  const again = page.getByTestId("experiment");
+  await expect(again.getByLabel("Situação")).toHaveValue("Ônibus lotado");
   await again.getByRole("button", { name: "Continuar" }).click();
   const proof = again.getByTestId("past-proof");
   await expect(proof).toContainText("Você já testou isso");
   await expect(proof).toContainText("Vão achar estranho eu sem o celular");
   await expect(proof).toContainText("Não aconteceu");
   await expect(proof).toContainText("Ninguém ligou.");
+});
+
+/* docs/specs/experimento-dois-momentos.md: todo desafio pode virar experimento, já preenchido pelo desafio. */
+test("desafio feito como experimento", async ({ page }) => {
+  await enter(page);
+  await page.goto("/treinar/");
+  const all = page.locator("details.more").filter({ hasText: "Todos os desafios" });
+  await all.locator("summary").click();
+  await all.locator(".mcard").first().getByRole("button", { name: /^Ver/ }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByTestId("as-experiment").click();
+  const d = page.getByTestId("experiment");
+  await expect(d.getByTestId("from-challenge")).toBeVisible();
+  await expect(d.getByLabel("Situação")).not.toHaveValue("");
 });
 
 /* docs/specs/habitos-do-dia-a-dia.md: contar como foi uma saída em 4 passos de toque; os hábitos vão para o Testar um hábito. */
@@ -114,9 +136,11 @@ test("contar como foi uma saída", async ({ page }) => {
   await expect(page.locator(".card", { has: page.getByRole("heading", { name: "Como você mais se protege" }) })).toContainText("Falar mais baixo");
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/5-laboratorio.png`, fullPage: true });
 
-  await page.getByTestId("lab-new").getByRole("button", { name: "Testar um hábito" }).click();
-  const h = page.getByTestId("habit-test");
-  await h.getByLabel("Onde").fill("Mercado");
+  await page.getByTestId("lab-new").getByRole("button", { name: "Novo experimento" }).click();
+  const h = page.getByTestId("experiment");
+  await h.getByLabel("Situação").fill("Mercado");
+  await h.getByRole("button", { name: "Continuar" }).click();
+  await h.getByLabel("O que você acha que vai acontecer").fill("Vão reparar");
   await h.getByRole("button", { name: "Continuar" }).click();
   await expect(h.getByRole("button", { name: "Falar mais baixo" })).toBeVisible();
 });

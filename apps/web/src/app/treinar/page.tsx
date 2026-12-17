@@ -9,7 +9,7 @@ import { TabPanel } from "@/components/tabs";
 import { PracticeNav } from "@/components/practice-nav";
 import { ActCard, ActivitySheet, InventorySheet, JournalSheet, LessonSheet } from "@/components/sheets";
 import { MindPlayer } from "@/components/mind";
-import { HabitTest, OutingReport } from "@/components/lab";
+import { NewExperiment, OutingReport } from "@/components/lab";
 import { ThoughtSheet } from "@/components/bestiary";
 import { unlockSound } from "@/lib/voice";
 import { Ladder } from "@/components/ladder";
@@ -32,7 +32,7 @@ function Missions() {
         <p className="xs mut">Do Laboratório</p>
         <div className="row wrap" style={{ marginTop: 8 }}>
           <button className="btn" onClick={() => sheet(<ThoughtSheet />)}><Icon n="pen" />Registrar pensamento</button>
-          <button className="btn" onClick={() => sheet(<HabitTest />)}><Icon n="flask" />Testar um hábito</button>
+          <button className="btn" onClick={() => sheet(<NewExperiment />)}><Icon n="flask" />Novo experimento</button>
           <button className="btn" onClick={() => sheet(<OutingReport />)}><Icon n="pen" />Contar como foi uma saída</button>
         </div>
       </div>

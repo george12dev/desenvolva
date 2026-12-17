@@ -48,7 +48,9 @@ export const experimentPlanInput = z.object({
   plan: text().min(1),
   diff: z.number().int().min(1).max(3).default(1),
   /** Dia planejado (opcional). Spec docs/specs/dentro-fora-habito-cartao.md */
-  planDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null)
+  planDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
+  /** Desafio de onde veio ("Fazer como experimento"). Spec docs/specs/experimento-dois-momentos.md */
+  activityId: z.string().min(1).max(60).nullable().default(null)
 });
 export const experimentResultInput = z.object({
   facts: text().default(""),

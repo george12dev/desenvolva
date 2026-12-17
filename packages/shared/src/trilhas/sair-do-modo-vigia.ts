@@ -4,7 +4,7 @@ import type { Trail } from "../trails";
 
 /** Toda saída do treino tem o mesmo formato, para virar costume: antes, durante e depois. */
 const SAIDA = (onde: string) =>
-  `${onde} Antes: em Testar um hábito, escolha um hábito para largar e diga o que você acha que vai acontecer. ` +
+  `${onde} Antes: em Novo experimento, escolha um hábito para largar e diga o que você acha que vai acontecer. ` +
   "Durante: se a tensão vier, abra o Kit em “Estou me vigiando” e siga o guia de 1 minuto. " +
   "Depois: registre se aconteceu (ou use Contar como foi uma saída).";
 
@@ -28,7 +28,7 @@ export const SAIR_DO_MODO_VIGIA: Trail = {
     { name: "Treinar em casa", steps: [
       { title: "Sons ao redor", text: "Faça a prática Sons ao redor, de qualquer duração.", cond: { k: "mind", n: 1, ids: ["m3"] } },
       { title: "Ouvir o lugar", text: "Faça a tarefa Ouvir o lugar por um minuto, onde você estiver.", cond: { k: "act", n: 1, ids: ["a7"] } },
-      { title: "Escolher um hábito de proteção", text: "No Laboratório, toque em Testar um hábito: escolha o que você faz para se proteger em lugares (celular na mão, fone, olhar o chão) e escreva o que acha que acontece sem ele.", cond: { k: "expPlanned", n: 1 } }
+      { title: "Escolher um hábito de proteção", text: "No Laboratório, toque em Novo experimento: escolha o que você faz para se proteger em lugares (celular na mão, fone, olhar o chão) e escreva o que acha que acontece sem ele.", cond: { k: "expPlanned", n: 1 } }
     ] },
     { name: "Na vida real", steps: [
       { title: "Atenção dentro e fora", text: "Num lugar com gente, fique uns minutos com a atenção em você e uns minutos no lugar. Depois compare.", cond: { k: "act", n: 1, ids: ["a17"] } },

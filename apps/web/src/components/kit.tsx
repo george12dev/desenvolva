@@ -12,7 +12,7 @@ import { unlockSound } from "@/lib/voice";
 import { ThoughtSheet } from "./bestiary";
 import { ActivitySheet, InventorySheet, JournalSheet, StoicSheet } from "./sheets";
 import { ScrollIcon } from "./pixel";
-import { HabitTest } from "./lab";
+import { NewExperiment } from "./lab";
 import { Icon } from "./ui";
 import { WhenToUse } from "./skill-hint";
 import { RuminationPath } from "./rumination";
@@ -32,7 +32,7 @@ export function practiceAction(sk: RpgSkill, open: (node: React.ReactNode) => vo
     case "journal": return () => open(<JournalSheet />);
     case "thought": return () => open(<ThoughtSheet />);
     case "lab": return () => go("/laboratorio/");
-    case "habit": return () => open(<HabitTest />);
+    case "habit": return () => open(<NewExperiment />);
     default: return null;
   }
 }

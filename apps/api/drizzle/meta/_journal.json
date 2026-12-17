@@ -162,6 +162,13 @@
       "when": 1797359101593,
       "tag": "0022_quanto_me_vigiei",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797532011658,
+      "tag": "0023_experimento_do_desafio",
+      "breakpoints": true
     }
   ]
 }

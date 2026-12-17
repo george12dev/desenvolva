@@ -66,4 +66,18 @@ describe("XP de tarefa só uma vez por dia (docs/specs/tarefa-uma-vez-por-dia.md
     const st = (await (await req("GET", "/v1/state")).json()) as UserState;
     expect(st.completions.filter(c => c.activityId === "a1")).toHaveLength(2);
   });
+  it("desafio feito como experimento conta como desafio feito, com o XP do experimento (docs/specs/experimento-dois-momentos.md)", async () => {
+    const content = buildContent(null);
+    const ch = challenges(content).find(a => a.diff === 2)!;
+    const before = (await (await req("GET", "/v1/state")).json()) as UserState;
+    const plan = await (await req("POST", "/v1/experiments", { situation: ch.name, prediction: "Vão reparar", tryBehavior: ch.name, plan: ch.name, useBelief: false, activityId: ch.id })).json() as { id: string };
+    let st = (await (await req("GET", "/v1/state")).json()) as UserState;
+    expect(st.experiments.find(e => e.id === plan.id)?.activityId).toBe(ch.id);
+    expect((await req("POST", `/v1/experiments/${plan.id}/result`, { happened: "nao", learning: "Ninguém reparou" })).status).toBe(200);
+    st = (await (await req("GET", "/v1/state")).json()) as UserState;
+    expect(st.completions.filter(c => c.activityId === ch.id).length).toBe(before.completions.filter(c => c.activityId === ch.id).length + 1);
+    const xp = st.xp.filter(t => t.ref === plan.id).map(t => t.type).sort();
+    expect(xp).toEqual(["aprendizado", "experimento", "reflexao"]);
+    expect(st.xp.some(t => t.ref === ch.id && t.ts > Date.now() - 60_000)).toBe(false);
+  });
 });

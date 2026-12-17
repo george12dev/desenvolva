@@ -43,7 +43,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="app">
       <a className="skip" href="#main">Pular para o conteúdo</a>
       <header className="top">
-        <Link className="brand" href="/" style={{ textDecoration: "none", color: "inherit" }}><b><Icon n="compass" /></b>DESENVOLVA</Link>
+        <Link className="brand" href="/" style={{ textDecoration: "none", color: "inherit" }}><b><Icon n="compass" /></b>Desenvolva</Link>
         <span className="sp" />
         {/* Kit de bolso em destaque: um toque de qualquer página (George pediu mais destaque) */}
         <button className="kitpill" data-testid="kit-top" aria-label="Kit de bolso" onClick={() => { track("topo:kit"); sheet(<KitSheet />); }}><Icon n="wave" /><span>Kit</span></button>

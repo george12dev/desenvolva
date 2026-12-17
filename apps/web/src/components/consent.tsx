@@ -26,7 +26,7 @@ export function ConsentGate({ onDone }: { onDone: () => Promise<void> }) {
 
   return (
     <main className="auth" id="main"><section className="card stack" style={{ width: "min(560px, 100%)" }} aria-labelledby="consent-t" data-testid="consent">
-      <div className="brand"><b><Icon n="compass" /></b>DESENVOLVA</div>
+      <div className="brand"><b><Icon n="compass" /></b>Desenvolva</div>
       <h1 id="consent-t" style={{ fontSize: 24 }}>Antes de começar: seus dados</h1>
       <p>Aqui você vai registrar coisas sobre a sua saúde emocional: situações que evita, pensamentos, ansiedade e reflexões. A lei (LGPD) chama isso de <b>dado sensível</b>, e por isso pedimos o seu aceite separado.</p>
       <ul className="stack sm" style={{ paddingLeft: 18, gap: 6 }}>

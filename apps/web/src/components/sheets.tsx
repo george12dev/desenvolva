@@ -272,7 +272,7 @@ export function Onboarding() {
   };
   return (
     <>
-      <div className="brand" style={{ marginBottom: 16 }}><b><Icon n="compass" /></b>DESENVOLVA</div>
+      <div className="brand" style={{ marginBottom: 16 }}><b><Icon n="compass" /></b>Desenvolva</div>
       <h2 style={{ fontSize: 26 }}>Uma jornada para viver com mais liberdade.</h2>
       <p className="mut" style={{ margin: "10px 0 14px" }}>Aqui você ganha experiência por participar, experimentar e refletir. Nunca por sentir menos ansiedade, e nada é perdido em dias sem prática.</p>
       <p className="principle" style={{ marginBottom: 18 }}>{content.principle}</p>

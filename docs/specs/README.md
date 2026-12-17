@@ -47,6 +47,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Olhar livre em 4 semanas](olhar-4-semanas.md) | proposta |
 | [Tarefa feita não volta no mesmo dia](tarefa-uma-vez-por-dia.md) | feita |
 | [Foco principal: autoestima e confiança](foco-autoestima.md) | proposta |
+| [Visual "Noite calma"](visual-noite-calma.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

@@ -22,13 +22,19 @@ export async function enter(page: Page) {
   }).toPass({ timeout: 20_000 });
 }
 
-export const xpOnHome = async (page: Page) => Number(await page.locator(".lvstrip .gold").innerText());
+/** XP total, lido no histórico da Evolução (o nível saiu do Hoje: docs/specs/hoje-tres-portas.md). Volta para o Hoje. */
+export async function xpOnHome(page: Page) {
+  await page.goto("/evolucao/");
+  const t = await page.getByText(/transações, total \d+ XP/).innerText();
+  await page.goto("/");
+  return Number(/total (\d+) XP/.exec(t)![1]);
+}
 
 /** Botão do próximo passo do Início quando ele é uma missão (pede "outra sugestão" até chegar numa). */
 export async function suggestedMission(page: Page) {
-  // com a missão do checklist feita, o Início pergunta antes de mostrar outra
-  const more = page.getByRole("button", { name: /^(Mais uma tarefa|Mudei de ideia, quero continuar)$/ });
-  await expect(page.locator(".next").first()).toBeVisible();
+  // se o dia foi encerrado ("Parar por hoje"), volta
+  const more = page.getByRole("button", { name: /^Mudei de ideia$/ });
+  await expect(page.locator(".next").or(more).first()).toBeVisible();
   if (await more.isVisible()) await more.click();
   const card = page.locator(".next[data-kind]");
   for (let i = 0; i < 8; i++) {

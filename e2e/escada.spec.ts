@@ -16,7 +16,7 @@ test("escolher um desafio na escada troca a tarefa do dia, pelo Praticar e pelo 
   await enter(page);
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
   // se um teste anterior escolheu "parar por hoje", volta
-  const back = page.getByRole("button", { name: "Mudei de ideia, quero continuar" });
+  const back = page.getByRole("button", { name: "Mudei de ideia" });
   if (await back.isVisible()) await back.click();
   const prefer = page.getByTestId("prefer-challenge");
   if (await prefer.isVisible()) { await prefer.scrollIntoViewIfNeeded(); await shot(page, "1-hoje-prefiro-um-desafio"); }
@@ -34,11 +34,11 @@ test("escolher um desafio na escada troca a tarefa do dia, pelo Praticar e pelo 
   await expect(ladder.getByText("Tarefa de hoje", { exact: true })).toBeVisible();
   await shot(page, "4-praticar-escada-no-topo", page.locator(".card", { has: ladder }));
 
-  // Hoje: o desafio virou a tarefa 1, e dá para trocar pela escada
+  // Hoje: o desafio virou a sugestão do dia, e dá para trocar pela porta "Quero um desafio"
   await nav.getByRole("link", { name: "Hoje" }).click();
-  const mission = page.locator('.daylist li[data-kind="mission"]');
+  const mission = page.locator(".next[data-kind]");
   await expect(mission).toContainText(first);
-  await expect(prefer).toHaveText(/Trocar de desafio/);
+  await expect(mission).toContainText("Seu desafio de hoje");
   await prefer.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Sua escada de desafios" })).toBeVisible();
@@ -48,7 +48,7 @@ test("escolher um desafio na escada troca a tarefa do dia, pelo Praticar e pelo 
   await other.getByRole("button", { name: "Escolher" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(mission).toContainText(name);
-  await shot(page, "3-desafio-virou-tarefa", page.locator(".next.day"));
+  await shot(page, "3-desafio-virou-tarefa", mission);
 });
 
 /* docs/specs/quanto-me-vigiei.md: pergunta opcional ao concluir um desafio de atenção, e a linha na Evolução. */

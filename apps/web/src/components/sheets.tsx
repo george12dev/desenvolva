@@ -2,7 +2,7 @@
 /* Folhas (modais) de detalhe e formulários. */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { asksWatch, CHALLENGE_AIM, focusOptions, isChallenge, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
+import { activityDoneToday, asksWatch, CHALLENGE_AIM, focusOptions, isChallenge, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
@@ -21,7 +21,7 @@ export function ActCard({ a, primary, reroll }: { a: Activity; primary?: boolean
   return (
     <div className="card mcard fade-in">
       <div className="row" style={{ alignItems: "flex-start" }}><SkillIcon skill={SK[a.skills[0]]} /><div style={{ flex: 1 }}><h3>{a.name}</h3><p className="mut sm" style={{ marginTop: 4 }}>{a.desc}</p></div></div>
-      <div className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span><span className="chip">{a.period === "diaria" ? "Diária" : "Semanal"}</span><span className="chip gold">+{xp} XP</span></div>
+      <div className="meta"><span className="chip"><Icon n="clock" />{a.dur} min</span><span className="chip"><Diff d={a.diff} /> {DIFF[a.diff]}</span><span className="chip">{a.period === "diaria" ? "Diária" : "Semanal"}</span>{activityDoneToday(state, a.id) ? <span className="chip">Feita hoje</span> : <span className="chip gold">+{xp} XP</span>}</div>
       <div className="row wrap">
         <button className={`btn ${primary ? "pri" : "blue"} sm`} onClick={() => sheet(<ActivitySheet id={a.id} />)}>{primary ? "Ver tarefa" : "Ver"}</button>
         {q?.status === "active" ? (
@@ -63,7 +63,7 @@ export function ActivitySheet({ id }: { id: string }) {
       <StepSkill kind="activity" id={id} />
       <h3 style={{ marginBottom: 8 }}>Como fazer</h3>
       <ol className="steps">{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-      <p className="xs dim" style={{ marginTop: 12 }}>Recompensa: +{x[a.type]} XP por participar{a.safety ? `, +${x.seguranca} se reduzir um comportamento de segurança` : ""}, +{x.aprendizado} ao registrar um aprendizado.{doneN ? ` Você já fez ${doneN}×.` : ""}</p>
+      <p className="xs dim" style={{ marginTop: 12 }}>Recompensa: +{x[a.type]} XP por participar{a.safety ? `, +${x.seguranca} se reduzir um comportamento de segurança` : ""}, +{x.aprendizado} ao registrar um aprendizado.{doneN ? ` Você já fez ${doneN}×.` : ""}{activityDoneToday(state, id) ? " Feita hoje: repetir vale como treino, mas o XP dela volta amanhã." : ""}</p>
       <div className="row wrap" style={{ marginTop: 18 }}>
         {a.lab && <button className="btn blue" onClick={() => sheet(<NewExperiment />)}>Abrir Laboratório</button>}
         {a.inventory && <button className="btn blue" onClick={() => { closeSheet(); router.push("/treinar/?tab=autoestima"); }}>Abrir Inventário</button>}

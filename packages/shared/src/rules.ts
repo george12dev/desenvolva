@@ -39,6 +39,12 @@ export function capReached(state: Pick<UserState, "xp" | "profile">, src: string
   return !!cap && countToday(state, cap.type, src, now) >= cap.max;
 }
 
+/** A tarefa já foi concluída hoje? Concluir de novo no mesmo dia vale, mas não dá XP outra vez. */
+export function activityDoneToday(s: Pick<UserState, "completions" | "profile">, id: string, now = Date.now()): boolean {
+  const tz = s.profile.timezone, today = dayKey(now, tz);
+  return s.completions.some(c => c.activityId === id && dayKey(c.ts, tz) === today);
+}
+
 export const xpTotal = (s: Pick<UserState, "xp">) => s.xp.reduce((a, t) => a + t.amount, 0);
 
 export function skillPoints(s: Pick<UserState, "xp">): Record<SkillId, number> {

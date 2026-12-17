@@ -45,6 +45,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Meus lugares](meus-lugares.md) | feita |
 | [Meu foco: olhar, confiança e calma](meu-foco.md) | feita |
 | [Olhar livre em 4 semanas](olhar-4-semanas.md) | proposta |
+| [Tarefa feita não volta no mesmo dia](tarefa-uma-vez-por-dia.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

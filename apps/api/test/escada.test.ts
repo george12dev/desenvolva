@@ -54,3 +54,16 @@ describe("quanto você ficou se vigiando (docs/specs/quanto-me-vigiei.md)", () =
     expect(xpWith).toBe(1); // a resposta não dá XP extra
   });
 });
+
+describe("XP de tarefa só uma vez por dia (docs/specs/tarefa-uma-vez-por-dia.md)", () => {
+  it("concluir a mesma tarefa de novo no mesmo dia grava, mas não dá XP", async () => {
+    const xpOf = async () => ((await (await req("GET", "/v1/state")).json()) as UserState).xp.filter(t => t.ref === "a1").length;
+    const r1 = await (await req("POST", "/v1/activities/a1/complete", {})).json() as { xp: number };
+    expect(r1.xp).toBeGreaterThan(0);
+    const r2 = await (await req("POST", "/v1/activities/a1/complete", { note: "de novo" })).json() as { xp: number };
+    expect(r2.xp).toBe(0);
+    expect(await xpOf()).toBe(1);
+    const st = (await (await req("GET", "/v1/state")).json()) as UserState;
+    expect(st.completions.filter(c => c.activityId === "a1")).toHaveLength(2);
+  });
+});

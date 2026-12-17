@@ -32,6 +32,7 @@ export function Voce() {
 
       <nav aria-label="Mais em Você" className={styles.list}>
         <RowLink href="/voce/historico/">Histórico</RowLink>
+        <RowLink href="/voce/biblioteca/">Biblioteca</RowLink>
         <RowLink href="/voce/objetivos/">Seus objetivos</RowLink>
         <RowLink href="/privacidade/">Privacidade</RowLink>
       </nav>

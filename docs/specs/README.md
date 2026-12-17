@@ -9,3 +9,4 @@ Toda funcionalidade começa aqui. Copie [`_modelo.md`](_modelo.md), preencha e a
 | [Entrar, aceite e onboarding](onboarding-aceite.md)                    | Feito  |
 | [Hoje, Experiência e Como foi?](ciclo-experiencia.md)                  | Feito  |
 | [Registro livre, histórico, marcos e Você](registro-historico-voce.md) | Feito  |
+| [Apoio e biblioteca](apoio-biblioteca.md)                              | Feito  |

@@ -1,6 +1,8 @@
 # Meu foco: olhar, confiança e calma
 
 > Status: feita · Data: 2026-12-16 · PR: #82
+>
+> Atualizada em 2026-12-17: o foco principal virou autoestima e confiança, e o olhar ficou na trilha. Ver [foco-autoestima.md](foco-autoestima.md).
 
 ## Por quê
 "Tem muita coisa no app e eu só quero melhorar em duas coisas": se vigiar (principalmente o olhar) e confiança, ansiedade e estoicismo.

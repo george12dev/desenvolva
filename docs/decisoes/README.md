@@ -15,3 +15,4 @@ Uma linha por decisão, com o porquê. Detalhes na [Fase 3](https://claude.ai/ar
 | 9   | Fonte instalada pelo npm (Fontsource), não Google Fonts                                 | Nenhuma chamada a serviço externo ao abrir o app                                 |
 | 10  | Casos de uso testados contra PGlite (Postgres real em memória), não repositórios falsos | Testa SQL, migrations e restrições de verdade, com a mesma velocidade            |
 | 11  | `pnpm dev` da API roda em Node com PGlite; `dev:worker` roda no Wrangler                | Local sem nenhuma conta; o Worker usa Postgres via Hyperdrive                    |
+| 12  | Site e API como Workers separados, deploy pelo GitHub Actions após CI verde             | Um lugar só (Cloudflare), nada publica com teste quebrado                        |

@@ -26,6 +26,10 @@ pnpm check        # lint + formatação + tipos + testes
 pnpm --filter @desenvolva/web build && pnpm e2e   # testes de fluxo
 ```
 
+## Colocar no ar
+
+Passo a passo das contas em [docs/DEPLOY.md](docs/DEPLOY.md). Depois de configurado, cada merge na `main` com CI verde publica sozinho.
+
 ## Estrutura
 
 ```

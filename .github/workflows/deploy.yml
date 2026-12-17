@@ -1,0 +1,84 @@
+name: Deploy
+
+# Publica só depois do CI verde na main. Fica desligado até a variável DEPLOY_ENABLED = true.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Migrations do banco
+        run: pnpm --filter @desenvolva/api db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Hyperdrive (cria se não existir)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/hyperdrive/configs"
+          auth=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json")
+          id=$(curl -fsS "${auth[@]}" "$api" | jq -r '.result[] | select(.name=="desenvolva-app-db") | .id' | head -n1)
+          if [ -z "$id" ]; then
+            body=$(node -e '
+              const u = new URL(process.env.DATABASE_URL);
+              console.log(JSON.stringify({ name: "desenvolva-app-db", origin: {
+                scheme: "postgresql", host: u.hostname, port: Number(u.port || 5432),
+                database: u.pathname.slice(1) || "postgres",
+                user: decodeURIComponent(u.username), password: decodeURIComponent(u.password) },
+                caching: { disabled: true } }));')
+            id=$(curl -fsS "${auth[@]}" -X POST "$api" --data "$body" | jq -r '.result.id')
+          fi
+          printf '\n[[hyperdrive]]\nbinding = "HYPERDRIVE"\nid = "%s"\n' "$id" >> apps/api/wrangler.toml
+
+      - name: API
+        working-directory: apps/api
+        run: |
+          pnpm exec wrangler deploy \
+            --var ENVIRONMENT:production \
+            --var WEB_ORIGIN:${{ vars.WEB_URL }} \
+            --var SUPABASE_URL:${{ vars.SUPABASE_URL }}
+          printf '%s' "$SERVICE_KEY" | pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      - name: Site
+        run: |
+          pnpm --filter @desenvolva/web build
+          pnpm --filter @desenvolva/web run deploy
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.API_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+
+      - name: Conferir
+        run: curl -fsS "${{ vars.API_URL }}/health"

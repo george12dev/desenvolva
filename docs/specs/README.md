@@ -11,3 +11,4 @@ Toda funcionalidade começa aqui. Copie [`_modelo.md`](_modelo.md), preencha e a
 | [Registro livre, histórico, marcos e Você](registro-historico-voce.md)  | Feito  |
 | [Apoio e biblioteca](apoio-biblioteca.md)                               | Feito  |
 | [Offline, exportar, apagar e privacidade](offline-dados-privacidade.md) | Feito  |
+| [Deploy no Cloudflare](deploy.md)                                       | Feito  |

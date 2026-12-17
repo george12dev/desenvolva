@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { fromLegacy, legacyExport, prefsInput, dayKey, consentInput, CONSENT_VERSION, pickInput, isChallenge } from "@desenvolva/shared";
 import { schema, type Db } from "../db";
 import { deleteUserData, finalize, getContent, loadState } from "../services/game";
-import { body, uid, isAdmin, type Api, type Kit } from "./kit";
+import { body, uid, type Api, type Kit } from "./kit";
 
 export function meRoutes(app: Api, { deps }: Kit) {
   /* ---------- estado e perfil ---------- */
@@ -11,8 +11,8 @@ export function meRoutes(app: Api, { deps }: Kit) {
 
   app.patch("/v1/me", async c => {
     const p = await body(c, prefsInput);
-    // valores de XP só mudam pelo admin: mudar o próprio XP tiraria o sentido do número
-    if (p.xpConfig && !(await isAdmin(c))) delete p.xpConfig;
+    // a tabela de XP é uma só, no código (docs/specs/xp-vida-real.md): ninguém muda pelo app
+    delete p.xpConfig;
     if (Object.keys(p).length) await c.var.db.update(schema.profiles).set(p).where(eq(schema.profiles.id, uid(c)));
     return c.json({ ok: true });
   });

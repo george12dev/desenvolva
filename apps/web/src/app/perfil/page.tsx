@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { focusOptions, placeOptions, type PriorityId, type XpType } from "@desenvolva/shared";
+import { focusOptions, placeOptions, type PriorityId } from "@desenvolva/shared";
 import { api, flushQueue } from "@/lib/api";
 import { busy } from "@/lib/busy";
 import { LOCAL_MODE, signOut } from "@/lib/auth";
@@ -23,7 +23,6 @@ function Profile() {
   const router = useRouter();
   const p = state.profile;
   const [name, setName] = useState(p.name);
-  const [xp, setXp] = useState<Record<string, number>>({ ...p.xpConfig });
   const [ask, setAsk] = useState(monsterAskOn);
   const [game, setGame] = useGameMode();
   const [pillars, setPillars] = usePillars();
@@ -45,7 +44,6 @@ function Profile() {
     onYes={async () => { try { await busy(api("/me", { method: "DELETE" })); closeSheet(); await signOut(); router.replace("/entrar/"); } catch (e) { toast(e instanceof Error ? e.message : "Erro ao excluir.", "x"); } }} />);
   const togglePrio = (id: PriorityId) => savePrefs({ priorities: p.priorities.includes(id) ? p.priorities.filter(x => x !== id) : [...p.priorities, id] });
   const saveName = async (e: FormEvent) => { e.preventDefault(); await savePrefs({ name: name.trim() }); toast("Ajustes salvos."); };
-  const saveXp = async (e: FormEvent) => { e.preventDefault(); const cfg = Object.fromEntries(Object.entries(xp).map(([k, v]) => [k, Math.max(0, Math.min(200, Math.round(v) || 0))])) as Record<XpType, number>; await savePrefs({ xpConfig: cfg }); toast("Valores de XP salvos."); };
 
   return (
     <>
@@ -86,16 +84,6 @@ function Profile() {
           </div>}
           <div className="row wrap"><button className="btn blue" onClick={startTour}><Icon n="help" />Rever o tour</button><button className="btn ghost" onClick={async () => { await busy(flushQueue().catch(() => null)); await signOut(); router.replace("/entrar/"); }}><Icon n="logout" />Sair</button></div>
         </div>
-        {/* valores de XP: só para quem administra (mudar o próprio XP tiraria o sentido do número) */}
-        {p.isAdmin && <details className="card xpcfg"><summary className="sm">Administração: valores de XP</summary>
-        <form className="stack" style={{ marginTop: 12 }} onSubmit={saveXp}>
-          <p className="xs dim">Quanto XP cada tipo de prática vale. Não precisa mexer: os valores padrão já funcionam.</p>
-          {(Object.entries(content.xpTypes) as [XpType, { label: string }][]).map(([k, v]) => (
-            <label key={k} className="f" style={{ gridTemplateColumns: "minmax(0,1fr) 90px", alignItems: "center" }}>{v.label}<input type="number" min={0} max={200} value={xp[k] ?? content.xpTypes[k].xp} onChange={e => setXp({ ...xp, [k]: +e.target.value })} /></label>
-          ))}
-          <button className="btn" type="submit">Salvar valores</button>
-          <p className="xs dim">Novos valores valem para as próximas atividades. O histórico fica como está.</p>
-        </form></details>}
       </div>
       <h2 className="sec-t">Lembretes</h2>
       <RemindersCard />

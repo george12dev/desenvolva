@@ -52,7 +52,7 @@ describe("API", () => {
   it("concluir missão concede XP com transações auditáveis", async () => {
     const r = await call("POST", "/v1/activities/a1/complete", { note: "aprendi", safety: true });
     expect(r.status).toBe(200);
-    expect(r.json.xp).toBe(25 + 20 + 30);
+    expect(r.json.xp).toBe(30 + 15 + 20); // prática + aprendizado + hábito de proteção (docs/specs/xp-vida-real.md)
     expect(r.json.achievements.map((a: any) => a.id)).toContain("first");
     const s = await state();
     expect(s.xp).toHaveLength(3);
@@ -70,9 +70,9 @@ describe("API", () => {
   });
   it("experimento planejado e depois concluído", async () => {
     const plan = await call("POST", "/v1/experiments", { situation: "Shopping", prediction: "Vão rir", beliefBefore: 70, safety: ["Evitar olhar"], tryBehavior: "Olhar livre", plan: "Andar 10 min", diff: 1 });
-    expect(plan.json.xp).toBe(15);
+    expect(plan.json.xp).toBe(10);
     const res = await call("POST", `/v1/experiments/${plan.json.id}/result`, { facts: "Nada", learning: "Posso andar", happened: "nao", beliefAfter: 30, safetyDropped: true });
-    expect(res.json.xp).toBe(40 + 20 + 30);
+    expect(res.json.xp).toBe(50 + 15 + 20);
     expect((await call("POST", `/v1/experiments/${plan.json.id}/result`, {})).status).toBe(409);
     const s = await state();
     expect(s.experiments[0]).toMatchObject({ status: "concluido", beliefBefore: 70, beliefAfter: 30 });
@@ -86,7 +86,7 @@ describe("API", () => {
     expect((await call("POST", "/v1/experiments", { situation: "" })).status).toBe(422);
   });
   it("leitura só rende XP uma vez", async () => {
-    expect((await call("POST", "/v1/reads/l1")).json.xp).toBe(15);
+    expect((await call("POST", "/v1/reads/l1")).json.xp).toBe(5);
     expect((await call("POST", "/v1/reads/l1")).json.xp).toBe(0);
   });
   it("dados de um usuário não aparecem para outro", async () => {

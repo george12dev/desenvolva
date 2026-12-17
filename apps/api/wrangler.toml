@@ -4,5 +4,6 @@ compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
+ENVIRONMENT = "development"
 # Endereço do site que pode chamar a API (CORS). Em produção vem do deploy.
 WEB_ORIGIN = "http://localhost:3000"

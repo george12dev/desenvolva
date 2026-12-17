@@ -18,9 +18,18 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
   ],
-  webServer: {
-    command: 'node e2e/serve.mjs',
-    url: 'http://localhost:3100/hoje/',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: 'node e2e/serve.mjs',
+      url: 'http://localhost:3100/hoje/',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // API local com banco em memória e login de teste.
+      command: 'pnpm --filter @desenvolva/api start:local',
+      url: 'http://localhost:8787/health',
+      env: { PGLITE_DIR: 'memory', WEB_ORIGIN: 'http://localhost:3100', PORT: '8787' },
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

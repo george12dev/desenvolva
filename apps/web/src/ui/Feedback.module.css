@@ -1,0 +1,50 @@
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  padding: var(--e-4) 18px;
+  border-radius: var(--r-bloco);
+  background: var(--branco);
+}
+
+.error {
+  color: var(--alerta);
+  font-weight: 600;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar {
+  height: 14px;
+  border-radius: 6px;
+  background: #eeebe4;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tinta-suave);
+  font-size: var(--t-apoio);
+}
+
+.track {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.seg {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--linha);
+}
+
+.on {
+  background: var(--folha);
+}

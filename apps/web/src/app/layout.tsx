@@ -2,7 +2,6 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@/ui/globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { AppShell } from '@/ui/AppShell';
 
 export const metadata: Metadata = {
   title: 'Desenvolva',
@@ -20,9 +19,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>
-        <AppShell>{children}</AppShell>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

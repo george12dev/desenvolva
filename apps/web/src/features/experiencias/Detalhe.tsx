@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Experiment } from '@desenvolva/core';
-import { findExperience } from '@desenvolva/content';
+import { findExperience, readingForExperience } from '@desenvolva/content';
 import { api } from '@/lib/api';
 import { newId } from '@/lib/useLoad';
 import { Button } from '@/ui/Button';
@@ -22,6 +22,7 @@ export function Detalhe({ experienceKey }: { experienceKey: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!exp) return null;
+  const reading = readingForExperience(exp.key);
 
   async function tryIt() {
     setBusy(true);
@@ -73,6 +74,11 @@ export function Detalhe({ experienceKey }: { experienceKey: string }) {
       <Button block busy={busy} onClick={() => void tryIt()}>
         Vou tentar
       </Button>
+      {reading ? (
+        <Link href={`/voce/biblioteca/${reading.key}/`} className={styles.line}>
+          <strong>Entender por quê</strong> · {reading.duration}
+        </Link>
+      ) : null}
     </div>
   );
 }

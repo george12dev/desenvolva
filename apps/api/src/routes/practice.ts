@@ -6,11 +6,17 @@ import { schema } from "../db";
 import { newId, ownRow, runAction, type ActionCtx } from "../services/game";
 import { body, uid, clientNow, type Api, type Kit } from "./kit";
 
-/** Concluir um experimento: XP do experimento, do aprendizado e de largar um comportamento de segurança. */
-export async function finishExp(x: ActionCtx, id: string, situation: string, r: { learning: string; safetyDropped: boolean }) {
+/** Concluir um experimento: XP do experimento, do aprendizado e de largar um comportamento de segurança.
+    Se veio de um desafio, o desafio também conta como feito (sem XP a mais: o XP é o do experimento). */
+export async function finishExp(x: ActionCtx, id: string, situation: string, r: { learning: string; safetyDropped: boolean }, activityId?: string | null) {
   await x.grant("experimento", "Experimento: " + situation, "exp", id, ["confianca", "coragem", "autonomia"]);
   if (r.learning) await x.grant("aprendizado", "Aprendizado do experimento", "exp", id, ["autonomia", "mindful"]);
   if (r.safetyDropped) await x.grant("seguranca", "Comportamento de segurança reduzido", "exp", id, ["atencao", "coragem"]);
+  const a = activityId ? x.content.activities.find(a => a.id === activityId) : null;
+  if (a) {
+    await x.db.insert(schema.completions).values({ id: newId(), userId: x.userId, ts: x.now, activityId: a.id, note: r.learning, safety: r.safetyDropped && !!a.safety, repeat: false, watch: null });
+    await x.db.delete(schema.quests).where(and(eq(schema.quests.userId, x.userId), eq(schema.quests.activityId, a.id)));
+  }
 }
 
 export function practiceRoutes(app: Api, _kit: Kit) {
@@ -90,7 +96,7 @@ export function practiceRoutes(app: Api, _kit: Kit) {
       const id = newId();
       await x.db.insert(schema.experiments).values({ ...e, beliefBefore: e.useBelief ? e.beliefBefore : null, beliefAfter: e.useBelief ? e.beliefAfter : null, id, userId: x.userId, ts: x.now, status: "concluido", doneAt: x.now });
       await x.grant("reflexao", "Experimento planejado", "exp", id, ["autonomia", "confianca"]);
-      await finishExp(x, id, e.situation, e);
+      await finishExp(x, id, e.situation, e, e.activityId);
       return id;
     }));
   });
@@ -103,7 +109,7 @@ export function practiceRoutes(app: Api, _kit: Kit) {
       if (!e) throw new HTTPException(404, { message: "Experimento não encontrado" });
       if (e.status === "concluido") throw new HTTPException(409, { message: "Este experimento já foi concluído" });
       await x.db.update(schema.experiments).set({ ...r, beliefAfter: e.useBelief ? r.beliefAfter : null, status: "concluido", doneAt: x.now }).where(ownRow(schema.experiments, id, x.userId));
-      await finishExp(x, id, e.situation, r);
+      await finishExp(x, id, e.situation, r, e.activityId);
       return id;
     }));
   });

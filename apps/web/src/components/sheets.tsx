@@ -65,7 +65,9 @@ export function ActivitySheet({ id }: { id: string }) {
       <ol className="steps">{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
       <p className="xs dim" style={{ marginTop: 12 }}>Recompensa: +{x[a.type]} XP por participar{a.safety ? `, +${x.seguranca} se reduzir um comportamento de segurança` : ""}, +{x.aprendizado} ao registrar um aprendizado.{doneN ? ` Você já fez ${doneN}×.` : ""}{activityDoneToday(state, id) ? " Feita hoje: repetir vale como treino, mas o XP dela volta amanhã." : ""}</p>
       <div className="row wrap" style={{ marginTop: 18 }}>
-        {a.lab && <button className="btn blue" onClick={() => sheet(<NewExperiment />)}>Abrir Laboratório</button>}
+        {/* todo desafio pode virar experimento: o que você acha que vai acontecer antes, e o que aconteceu depois (docs/specs/experimento-dois-momentos.md) */}
+        {isChallenge(content, id) && <button className="btn blue" data-testid="as-experiment" onClick={() => sheet(<NewExperiment activity={a} />)}><Icon n="flask" />Fazer como experimento</button>}
+        {a.lab && !isChallenge(content, id) && <button className="btn blue" onClick={() => sheet(<NewExperiment />)}>Novo experimento</button>}
         {a.inventory && <button className="btn blue" onClick={() => { closeSheet(); router.push("/treinar/?tab=autoestima"); }}>Abrir Inventário</button>}
         <button className="btn pri" onClick={() => sheet(<CompleteSheet id={id} />)}><Icon n="check" />Concluir</button>
         {(!q || q.status === "later") && <button className="btn" onClick={() => setQuest("active")}>{q ? "Retomar" : "Aceitar tarefa"}</button>}

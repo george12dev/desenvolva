@@ -205,7 +205,9 @@ export const experiments = pgTable("experiments", {
   beliefAfter: smallint("belief_after"),
   learning: text("learning").notNull().default(""),
   safetyDropped: boolean("safety_dropped").notNull().default(false),
-  planDay: date("plan_day", { mode: "string" })
+  planDay: date("plan_day", { mode: "string" }),
+  /** Desafio de onde o experimento veio (docs/specs/experimento-dois-momentos.md). Opcional. */
+  activityId: text("activity_id")
 }, t => [index("experiments_user_idx").on(t.userId)]);
 
 /** Pergunta da quinzena (0 a 10). Nunca rende XP. */

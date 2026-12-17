@@ -1,14 +1,14 @@
 "use client";
 /* Trilhas guiadas (docs/specs/trilhas.md): o cartão do Mapa e o botão de cada passo.
    As regras estão em packages/shared/src/trails.ts; o conteúdo em packages/shared/src/trilhas/. */
-import { activeTrail, FOCUS_TRAILS, isHabitTest, MENTOR_BY_ID, TRAIL_KEY, TRAILS, trailStatus, trailSteps, type Trail, type TrailCond, type UserState } from "@desenvolva/shared";
+import { activeTrail, FOCUS_TRAILS, MENTOR_BY_ID, TRAIL_KEY, TRAILS, trailStatus, trailSteps, type Trail, type TrailCond, type UserState } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { track } from "@/lib/usage";
 import { unlockSound } from "@/lib/voice";
 import { useApp } from "./app-context";
 import { useFocus } from "./focus";
 import { ThoughtSheet } from "./bestiary";
-import { HabitTest, NewExperiment } from "./lab";
+import { NewExperiment } from "./lab";
 import { MindPlayer } from "./mind";
 import { MentorSprite } from "./pixel";
 import { ActivitySheet, LessonSheet } from "./sheets";
@@ -34,11 +34,11 @@ export function useOpenTrailStep() {
       case "thought": sheet(<ThoughtSheet monsterId={c.ids?.[0]} />); return;
       case "mind": unlockSound(); sheet(<MindPlayer id={c.ids?.[0] ?? "m1"} mins={5} />); return;
       case "act": sheet(c.ids?.length ? <ActivitySheet id={c.ids[0]} /> : <NewExperiment />); return;
-      case "expPlanned": sheet(<HabitTest />); return;
+      case "expPlanned": sheet(<NewExperiment />); return;
       case "expDone": {
         // um teste planejado abre o resultado; senão, o teste curto de hábito (docs/specs/habitos-do-dia-a-dia.md)
         const planned = [...state.experiments].reverse().find(e => e.status === "planejado");
-        sheet(!planned ? <HabitTest /> : isHabitTest(planned) ? <HabitTest existing={planned} /> : <NewExperiment existing={planned} />); return;
+        sheet(<NewExperiment existing={planned ?? undefined} />); return;
       }
       case "boss": {
         // o chefe escolhido depois do passo anterior, se já existe; senão, o modelo da trilha (dá para mudar os textos)

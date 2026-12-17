@@ -101,7 +101,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
       id: e.id, ts: e.ts.getTime(), status: e.status as "planejado" | "concluido", situation: e.situation, prediction: e.prediction,
       beliefBefore: e.beliefBefore, useBelief: e.useBelief, safety: e.safety, tryBehavior: e.tryBehavior, plan: e.plan, diff: e.diff,
       doneTs: ms(e.doneAt), facts: e.facts, interp: e.interp, happened: e.happened as UserState["experiments"][number]["happened"],
-      beliefAfter: e.beliefAfter, learning: e.learning, safetyDropped: e.safetyDropped, planDay: e.planDay ?? null
+      beliefAfter: e.beliefAfter, learning: e.learning, safetyDropped: e.safetyDropped, planDay: e.planDay ?? null, activityId: e.activityId ?? null
     })),
     mindfulness: mind.map(m => ({ id: m.id, ts: m.ts.getTime(), practiceId: m.practiceId, plannedSecs: m.plannedSecs, secs: m.secs, note: m.note })),
     journal: jr.map(j => ({ id: j.id, ts: j.ts.getTime(), kind: j.kind as "diario" | "reflexao", prompt: j.prompt, text: j.text, selfEsteem: j.selfEsteem, confidence: j.confidence })),

@@ -5,7 +5,7 @@ import type { Trail } from "../trails";
 
 /** Uma saída com previsão e "como foi": o teste curto de hábito, no lugar da semana. */
 const SAIDA = (onde: string) =>
-  `${onde} Antes: em Testar um hábito, escolha um hábito de proteção para largar e escreva o que acha que vai acontecer. ` +
+  `${onde} Antes: em Novo experimento, escolha um hábito de proteção para largar e escreva o que acha que vai acontecer. ` +
   "Depois: conte como foi. Se a tensão vier, o Kit tem o guia “Estou me vigiando”.";
 
 export const OLHAR_LIVRE: Trail = {

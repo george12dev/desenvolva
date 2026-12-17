@@ -45,12 +45,12 @@ test("trilha começada hoje aparece no Hoje, e a aba Trilhas fica com o RPG disc
 });
 
 /* docs/specs/trilhas-a-vista.md: as duas ações do Laboratório ficam no topo de Praticar. */
-test("Praticar mostra Registrar pensamento e Testar um hábito no topo", async ({ page }) => {
+test("Praticar mostra Registrar pensamento e Novo experimento no topo", async ({ page }) => {
   await enter(page);
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Praticar" }).click();
   const quick = page.getByTestId("practice-quick");
-  await quick.getByRole("button", { name: "Testar um hábito" }).click();
-  await expect(page.getByTestId("habit-test")).toBeVisible();
+  await quick.getByRole("button", { name: "Novo experimento" }).click();
+  await expect(page.getByTestId("experiment")).toBeVisible();
   await page.keyboard.press("Escape");
   await quick.getByRole("button", { name: "Registrar pensamento" }).click();
   await expect(page.getByRole("dialog")).toContainText("O que passou na sua cabeça?");

@@ -5,3 +5,4 @@ export * from './experiment';
 export * from './me';
 export * from './today';
 export * from './usage';
+export * from './milestones';

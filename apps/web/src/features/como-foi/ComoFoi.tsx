@@ -84,7 +84,7 @@ function Form({ experiment }: { experiment: Experiment }) {
     }
   }
 
-  if (done) return <Done next={done.next} />;
+  if (done) return <Done result={done} />;
 
   const lived = status === 'fiz' || status === 'fiz-parte';
   return (
@@ -180,13 +180,23 @@ function Form({ experiment }: { experiment: Experiment }) {
   );
 }
 
-/** A reflexão fecha aqui: uma frase e, se quiser, um próximo passo. */
-function Done({ next }: { next: string | null }) {
-  const exp = next ? findExperience(next) : undefined;
+/** A reflexão fecha aqui: uma frase, marcos novos e, se quiser, um próximo passo. */
+export function Done({ result }: { result: OutcomeResponse }) {
+  const exp = result.next ? findExperience(result.next) : undefined;
   return (
     <div className={styles.full}>
       <h1 className={styles.titleBig}>Pronto, isso já conta.</h1>
       <p className={styles.soft}>Ficou guardado no que você já viveu.</p>
+      {result.milestones.length ? (
+        <ul className={styles.list} aria-label="Marcos novos">
+          {result.milestones.map((m) => (
+            <li key={m.key} className={styles.milestone}>
+              <span className={styles.sun} aria-hidden="true" />
+              {m.label}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {exp ? (
         <section aria-labelledby="proximo" className={styles.card}>
           <h2 id="proximo" className={styles.overline}>

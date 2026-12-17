@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   CONSENT_VERSION,
   errorBodySchema,
-  experimentSchema,
   outcomeResponseSchema,
   todayResponseSchema,
 } from '@desenvolva/core';
@@ -67,7 +66,7 @@ describe('ciclo de uma experiência', () => {
       prediction: 'vão me achar chato',
     });
     expect(r.status).toBe(201);
-    const e = experimentSchema.parse(r.json);
+    const e = outcomeResponseSchema.parse(r.json).experiment;
     expect(e).toMatchObject({
       title: 'Falar uma vez na reunião',
       pillar: 'confianca',
@@ -82,7 +81,7 @@ describe('ciclo de uma experiência', () => {
       source: 'catalogo',
       experienceKey: 'falar-uma-vez',
     });
-    expect(experimentSchema.parse(r.json).prediction).toBe('vão me achar chato');
+    expect(outcomeResponseSchema.parse(r.json).experiment.prediction).toBe('vão me achar chato');
   });
 
   it('o Hoje mostra o combinado e não o sugere de novo', async () => {
@@ -150,7 +149,7 @@ describe('experiência própria', () => {
       title: 'Ir à aula de dança',
       pillar: 'liberdade',
     });
-    expect(experimentSchema.parse(r.json)).toMatchObject({
+    expect(outcomeResponseSchema.parse(r.json).experiment).toMatchObject({
       source: 'propria',
       experienceKey: null,
       level: null,

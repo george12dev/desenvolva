@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { newId, useLoad } from '@/lib/useLoad';
 import { Button, ButtonLink } from '@/ui/Button';
 import { ErrorNotice, Skeleton } from '@/ui/Feedback';
+import { Icon } from '@/ui/icons';
 import { Tag } from '@/ui/Tag';
 import { metaLine, pillarName } from '../ciclo/labels';
 import styles from '../ciclo/ciclo.module.css';
@@ -143,6 +144,13 @@ export function Hoje() {
           </p>
         )}
       </section>
+
+      <Link href="/registrar/" className={styles.quiet}>
+        <span className={styles.plus}>
+          <Icon name="mais" size={20} />
+        </span>
+        <span>Registrar algo que vivi</span>
+      </Link>
 
       {livedCount > 0 ? (
         <Link href="/voce/" className={styles.line}>

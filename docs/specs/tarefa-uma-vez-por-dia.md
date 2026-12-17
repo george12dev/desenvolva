@@ -1,6 +1,6 @@
 # Tarefa feita não volta no mesmo dia
 
-> Status: feita · Data: 2026-12-17 · PR: #
+> Status: feita · Data: 2026-12-17 · PR: #83
 
 ## Por quê
 "Uma tarefa que executei várias vezes ficava no Hoje, como se não sumisse. Eu estava ganhando XP à vontade com ela."

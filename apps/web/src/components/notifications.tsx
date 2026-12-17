@@ -16,7 +16,7 @@ export interface Notice { id: string; icon: string; text: string; sub: string; h
 const PLACE: Record<MarkPlace, Omit<Notice, "id">> = {
   inicio: { icon: "home", text: "A meta de hoje está esperando", sub: "Hoje", href: "/" },
   treinar: { icon: "target", text: "Você tem missão em andamento", sub: "Praticar", href: "/treinar/" },
-  laboratorio: { icon: "flask", text: "Um experimento espera o resultado", sub: "Praticar › Laboratório", href: "/laboratorio/" },
+  laboratorio: { icon: "flask", text: "Um experimento espera o resultado", sub: "Experimentos", href: "/laboratorio/" },
   jornada: { icon: "spark", text: "Você já pode escolher sua classe", sub: "Personagem", href: "/jornada/" }
 };
 const ORDER: MarkPlace[] = ["inicio", "jornada", "treinar", "laboratorio"];

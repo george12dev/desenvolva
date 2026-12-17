@@ -14,13 +14,14 @@ import { KitSheet } from "./kit";
 import { track } from "@/lib/usage";
 import type { MarkPlace } from "@desenvolva/shared";
 
-/** Quatro lugares, um caminho para cada coisa. `also` = outras páginas que acendem a mesma aba.
-    O que está esperando por você não fica mais espalhado em "!" nas abas: vai para o sino (Notificações). */
+/** Quatro abas (docs/specs/abas-novas.md): Hoje, Experimentos, Praticar e Você. `also` = outras páginas que acendem
+    a mesma aba (Trilhas fica em Praticar; Evolução, Personagem e Perfil ficam em Você). Endereços antigos continuam valendo.
+    O que está esperando por você não fica em "!" nas abas: vai para o sino (Notificações). */
 export const NAV: { href: string; label: string; icon: string; tour: string; also?: string[]; rpg?: boolean }[] = [
   { href: "/", label: "Hoje", icon: "home", tour: "nav-inicio" },
-  { href: "/mapa/", label: "Trilhas", icon: "compass", tour: "nav-trilhas" }, // aparece sempre, também com o RPG discreto (docs/specs/trilhas-a-vista.md)
-  { href: "/treinar/", label: "Praticar", icon: "target", tour: "nav-treinar", also: ["/laboratorio/"] },
-  { href: "/jornada/", label: "Personagem", icon: "user", tour: "nav-jornada", also: ["/evolucao/"] }
+  { href: "/laboratorio/", label: "Experimentos", icon: "flask", tour: "nav-experimentos" },
+  { href: "/treinar/", label: "Praticar", icon: "target", tour: "nav-treinar", also: ["/mapa/"] },
+  { href: "/evolucao/", label: "Você", icon: "user", tour: "nav-voce", also: ["/jornada/", "/perfil/"] }
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -31,8 +32,7 @@ export function Shell({ children }: { children: ReactNode }) {
   // cada página "vê" o próprio sinal; a Mochila e o Equipamento são vistos na aba deles do Personagem
   const here = (norm(path) === "/laboratorio/" ? "laboratorio" : norm(path) === "/treinar/" ? "treinar" : norm(path) === "/jornada/" ? "jornada" : norm(path) === "/" ? "inicio" : null) as MarkPlace | null;
   useSeeWhile(here, true);
-  const rpg = !state.profile.rpgHidden;
-  const items = NAV.filter(n => rpg || !n.rpg).map(n => n.href === "/jornada/" && !rpg ? { ...n, label: "Jornada", icon: "map" } : n);
+  const items = NAV;
 
   useEffect(() => {
     if (!state.profile.onboarded) sheet(<Onboarding />);

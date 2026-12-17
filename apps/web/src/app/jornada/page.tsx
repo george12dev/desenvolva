@@ -14,6 +14,7 @@ import { JourneyView } from "@/components/journey-view";
 import { PocketKit } from "@/components/kit";
 import { Bestiary } from "@/components/bestiary";
 import { TabPanel, Tabs } from "@/components/tabs";
+import { YouNav } from "@/components/practice-nav";
 import { useTab } from "@/lib/use-tab";
 
 const TABS = ["kit", "bestiario"] as const;
@@ -35,7 +36,8 @@ function Journey() {
   const resumo = <p className="sm" style={{ marginTop: 18 }}><Link className="link" href="/evolucao/">Ver o resumo da sua evolução</Link></p>;
   if (hidden) return (
     <>
-      <PageHead title="Jornada" sub="Regiões, títulos e o seu Kit de bolso." />
+      <PageHead title="Você" sub="Jornada: regiões, títulos e o seu Kit de bolso." />
+      <YouNav current="personagem" rpgHidden />
       <JourneyView />
       <h2 className="sec-t">Kit de bolso</h2>
       <PocketKit />
@@ -44,7 +46,8 @@ function Journey() {
   );
   return (
     <>
-      <PageHead title="Personagem" sub="Sua ficha, o Kit de bolso e o Bestiário." />
+      <PageHead title="Você" sub="Personagem: sua ficha, o Kit de bolso e o Bestiário." />
+      <YouNav current="personagem" rpgHidden={false} />
       <CharacterPanel />
       <div style={{ marginTop: 18 }}><Tabs value={tab} onChange={setTab} items={ITEMS} label="Partes do personagem" /></div>
       <TabPanel key={tab} tab={tab} label={ITEMS.find(([k]) => k === tab)![1]}>

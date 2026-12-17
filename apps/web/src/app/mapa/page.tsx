@@ -14,6 +14,7 @@ import { JourneyView } from "@/components/journey-view";
 import { OpenWorld } from "@/components/open-world";
 import { useGameMode } from "@/lib/game-mode";
 import { TrailsCard } from "@/components/trails";
+import { PracticeNav } from "@/components/practice-nav";
 
 function MapPage() {
   const { state } = useApp();
@@ -22,7 +23,8 @@ function MapPage() {
   useEffect(() => { if (location.hash === "#regioes" && !state.profile.rpgHidden) location.replace("/evolucao/#conquistas"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (state.profile.rpgHidden) return (
     <>
-      <PageHead title="Trilhas" sub="Um caminho guiado, um passo de cada vez. Embaixo, o caminho até aqui." />
+      <PageHead title="Praticar" sub="Um caminho guiado, um passo de cada vez. Embaixo, o caminho até aqui." />
+      <PracticeNav current="trilhas" />
       <TrailsCard />
       <JourneyView />
       <p className="sm" style={{ marginTop: 18 }}><Link className="link" href="/">Voltar para hoje</Link></p>
@@ -30,7 +32,8 @@ function MapPage() {
   );
   return (
     <>
-      <PageHead title="Trilhas" sub="Um caminho guiado, um passo de cada vez. Embaixo, o mapa, os mentores e os chefes." />
+      <PageHead title="Praticar" sub="Um caminho guiado, um passo de cada vez. Embaixo, o mapa, os mentores e os chefes." />
+      <PracticeNav current="trilhas" />
       <TrailsCard />
       <GuideCard />
       {game ? <OpenWorld /> : <GuideScene />}

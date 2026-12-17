@@ -673,3 +673,8 @@ details.more{background:transparent}
 .howwas h2{margin:2px 0 4px}
 .home .sec-t{font-size:15px;color:var(--mut);font-weight:500;margin:26px 0 10px}
 .home .moodbtn{margin-top:22px}
+/* escolha de pilares (docs/specs/pilares-escolhidos.md) */
+button.chip.pillar{display:flex;width:100%;white-space:normal;text-align:left;border-radius:14px;padding:10px 14px;min-height:48px;color:var(--ink)}
+button.chip.pillar.sel{color:var(--ink)}
+/* provas do que você fez */
+.proofs .li .tx span{white-space:normal}

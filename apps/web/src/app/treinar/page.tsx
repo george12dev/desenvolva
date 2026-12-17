@@ -1,5 +1,5 @@
 "use client";
-import { NEW_MODULES, recommend } from "@desenvolva/shared";
+import { actionProofs, NEW_MODULES, recommend } from "@desenvolva/shared";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useTab } from "@/lib/use-tab";
@@ -126,6 +126,25 @@ function Challenges() {
   );
 }
 
+/** Provas do que você fez (docs/specs/pilares-escolhidos.md): o app junta sozinho experimentos e desafios feitos. */
+function Proofs() {
+  const { state, content } = useApp();
+  const [all, setAll] = useState(false);
+  const list = actionProofs(state, content);
+  const shown = all ? list : list.slice(0, 5);
+  return (
+    <div className="card flat proofs" data-testid="proofs" style={{ marginTop: 16 }}>
+      <h3 style={{ fontSize: 15 }}>Provas do que você fez</h3>
+      <p className="xs dim" style={{ margin: "4px 0 8px" }}>Coisas que você fez de verdade, mesmo sem se sentir pronto. O app junta sozinho.</p>
+      {list.length ? <div className="list">{shown.map(x => (
+        <div key={x.kind + x.id} className="li" style={{ padding: "8px 0", alignItems: "flex-start" }}><span className="ic"><Icon n={x.kind === "experimento" ? "flask" : "target"} /></span>
+          <div className="tx"><b style={{ fontWeight: 400, whiteSpace: "normal" }}>{x.text}</b><span>{x.kind === "experimento" ? "Experimento" : "Desafio"} · {ago(x.ts)}{x.detail ? ` · ${x.detail}` : ""}</span></div></div>
+      ))}</div> : <p className="dim sm">Quando você concluir um experimento ou um desafio, ele aparece aqui.</p>}
+      {list.length > 5 && <button className="link sm" style={{ marginTop: 6 }} onClick={() => setAll(!all)}>{all ? "Mostrar menos" : `Ver todas (${list.length})`}</button>}
+    </div>
+  );
+}
+
 function Esteem() {
   const { state, content, sheet, run } = useApp();
   const dayN = Math.floor(startOfDay(Date.now()) / 864e5);
@@ -145,6 +164,7 @@ function Esteem() {
           ))}</div> : <p className="dim sm">{c.hint}</p>}
         </div>
       ); })}</div>
+      <Proofs />
       <h2 className="sec-t">Diário de autoestima e confiança</h2>
       {recent.length ? <div className="card"><div className="list">{recent.map(j => (
         <div key={j.id} className="li" style={{ alignItems: "flex-start" }}><span className="ic" style={{ color: "var(--violet)" }}><Icon n="pen" /></span>

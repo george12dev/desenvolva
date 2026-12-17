@@ -24,6 +24,8 @@ export const profiles = pgTable("profiles", {
   /** Dia (no fuso do usuário) e horários já enviados, "AAAA-MM-DD:12". Sem ":", vale só o primeiro horário (formato antigo). */
   reminderSent: text("reminder_sent").notNull().default(""),
   rpgHidden: boolean("rpg_hidden").notNull().default(false),
+  /** Pilares escolhidos (docs/specs/pilares-escolhidos.md). Nulo = ainda não escolheu. */
+  pillars: text("pillars").array(),
   /** Aceite do uso de dados sensíveis (LGPD, art. 11): quando e qual versão do texto. Sem aceite, o app não abre. */
   consentAt: timestamp("consent_at", { withTimezone: true, mode: "date" }),
   consentVersion: smallint("consent_version"),

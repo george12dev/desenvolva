@@ -91,7 +91,7 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
       id: p.id, name: p.name, email: p.email, priorities: p.priorities as PriorityId[], frequency: p.frequency, difficulty: p.difficulty,
       xpConfig: { ...Object.fromEntries(Object.entries((await getContent(db)).xpTypes).map(([k, v]) => [k, v.xp])), ...p.xpConfig } as UserState["profile"]["xpConfig"], favorites: p.favorites, timezone: p.timezone, onboarded: p.onboarded,
       tourDone: p.tourDone, isAdmin: p.isAdmin, maxLevel: p.maxLevel, reroll: p.reroll, createdAt: p.createdAt.getTime(),
-      reminder: { ...DEFAULT_REMINDER, ...p.reminder }, rpgHidden: p.rpgHidden,
+      reminder: { ...DEFAULT_REMINDER, ...p.reminder }, rpgHidden: p.rpgHidden, pillars: (p.pillars ?? null) as UserState["profile"]["pillars"],
       consentAt: p.consentAt?.getTime() ?? null, consentVersion: p.consentVersion ?? null
     },
     xp: xp.sort((a, b) => a.ts.getTime() - b.ts.getTime()).map(t => ({ id: t.id, ts: t.ts.getTime(), amount: t.amount, type: t.type as XpType, label: t.label, src: t.src, ref: t.ref, skills: t.skills as SkillId[] })),

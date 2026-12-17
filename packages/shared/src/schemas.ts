@@ -19,6 +19,8 @@ export const prefsInput = z.object({
   onboarded: z.boolean().optional(),
   tourDone: z.boolean().optional(),
   rpgHidden: z.boolean().optional(),
+  // Pilares escolhidos (docs/specs/pilares-escolhidos.md): 1 a 3.
+  pillars: z.array(z.enum(["liberdade", "confianca", "consigo"])).min(1).max(3).optional(),
   reminder: z.object({
     enabled: z.boolean(),
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),

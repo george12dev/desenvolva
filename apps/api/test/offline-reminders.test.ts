@@ -56,6 +56,16 @@ describe("fila offline", () => {
   });
 });
 
+describe("pilares escolhidos (docs/specs/pilares-escolhidos.md)", () => {
+  it("começa sem escolha, salva 1 a 3 pilares e recusa vazio ou id estranho", async () => {
+    expect((await state()).profile.pillars ?? null).toBeNull();
+    expect((await call("PATCH", "/v1/me", { pillars: ["liberdade", "consigo"] })).status).toBe(200);
+    expect((await state()).profile.pillars).toEqual(["liberdade", "consigo"]);
+    expect((await call("PATCH", "/v1/me", { pillars: [] })).status).toBe(422);
+    expect((await call("PATCH", "/v1/me", { pillars: ["outro"] })).status).toBe(422);
+  });
+});
+
 describe("lembretes", () => {
   it("salva preferências e devolve no estado", async () => {
     const r = await call("PATCH", "/v1/me", { reminder: { enabled: true, time: "08:30", days: [1, 3, 5] } });

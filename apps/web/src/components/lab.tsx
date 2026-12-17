@@ -1,7 +1,7 @@
 "use client";
 /* Laboratório: o experimento em dois momentos (antes e depois), contar como foi uma saída e o detalhe do experimento. */
 import { useState } from "react";
-import { dayKey, FEAR_OPTIONS, habitOptions, OUTING_TRY, pastProof, triedSituations, type Activity, type Experiment, type Happened } from "@desenvolva/shared";
+import { ACT_LINE, dayKey, FEAR_OPTIONS, habitOptions, OUTING_TRY, pastProof, triedSituations, type Activity, type Experiment, type Happened } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, DIFF, Icon } from "./ui";
@@ -166,6 +166,7 @@ export function NewExperiment({ existing, situation: again, activity }: { existi
       {step === 6 && <>
         <textarea value={learning} onChange={e => setLearning(e.target.value)} placeholder="Ex.: dá para esperar sem o celular; ninguém reparou." aria-label="O que você leva disso" autoFocus />
         <p className="xs dim" style={{ marginTop: 8 }}>Opcional. O que você imaginou e essa frase viram um cartão no Kit, para ler antes do próximo momento difícil.</p>
+        <p className="sm gold" style={{ marginTop: 12 }} data-testid="act-line">{ACT_LINE} E você fez.</p>
       </>}
 
       <div className="row wrap" style={{ marginTop: 20 }}>

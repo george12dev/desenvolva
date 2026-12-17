@@ -48,6 +48,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Tarefa feita não volta no mesmo dia](tarefa-uma-vez-por-dia.md) | feita |
 | [Foco principal: autoestima e confiança](foco-autoestima.md) | proposta |
 | [Visual "Noite calma"](visual-noite-calma.md) | feita |
+| [Repetir um passo da trilha](repetir-passo-da-trilha.md) | feita |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

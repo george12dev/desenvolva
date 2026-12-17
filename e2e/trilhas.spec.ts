@@ -55,3 +55,28 @@ test("Praticar mostra Registrar pensamento e Testar um hábito no topo", async (
   await quick.getByRole("button", { name: "Registrar pensamento" }).click();
   await expect(page.getByRole("dialog")).toContainText("O que passou na sua cabeça?");
 });
+
+/* docs/specs/repetir-passo-da-trilha.md: passo feito ganha "Repetir", abre a mesma coisa e a trilha não volta. */
+test("repetir um passo já feito da trilha", async ({ page }) => {
+  await enter(page);
+  await page.goto("/mapa/");
+  const sec = page.locator("#trilhas");
+  await sec.locator('[data-trail-item="falar-em-grupo"]').getByRole("button", { name: /^(Começar|Voltar)$/ }).click();
+  const card = sec.locator('[data-trail="falar-em-grupo"]');
+  await expect(card).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  // o passo 1 é uma lição: se ainda não foi lida em outro teste, lê agora
+  if ((await card.getAttribute("data-step")) === "0") {
+    await card.getByRole("button", { name: "Ler" }).click();
+    await dialog.getByRole("button", { name: /Marcar como estudado/ }).click();
+    await page.keyboard.press("Escape");
+  }
+  await expect(card).not.toHaveAttribute("data-step", "0");
+  const step = await card.getAttribute("data-step");
+  await card.getByText("Ver todos os passos").click();
+  await expect(card.locator(`[data-step-item="${step}"]`).getByRole("button", { name: "Repetir" })).toHaveCount(0);
+  await card.locator('[data-step-item="0"]').getByRole("button", { name: "Repetir" }).click();
+  await expect(dialog.getByRole("heading", { name: "O efeito holofote" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveAttribute("data-step", step!);
+});

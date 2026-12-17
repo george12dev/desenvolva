@@ -70,6 +70,25 @@ describe("motor das trilhas", () => {
     mind(s, 1600);
     expect(trailStatus(s, t, s.trails![TRAIL_KEY + t.id]).step).toBe(2);
   });
+  it("repetir um passo já feito não faz a trilha voltar (docs/specs/repetir-passo-da-trilha.md)", () => {
+    const s = base();
+    start(s, T, 1000);
+    s.reads.l1 = 10; s.reads.l13 = 2000;
+    thought(s, 3000);
+    mind(s, 3500);
+    const before = trailStatus(s, T, s.trails![TRAIL_KEY + T.id]);
+    expect(before.step).toBe(4);
+    // repete o pensamento (passo 3) e a pausa (passo 4) depois
+    thought(s, 5000);
+    mind(s, 5100);
+    const after = trailStatus(s, T, s.trails![TRAIL_KEY + T.id]);
+    expect(after.step).toBe(4);
+    expect(after.doneAt.slice(0, 4)).toEqual(before.doneAt.slice(0, 4));
+    // trilha concluída continua concluída
+    s.trails![TRAIL_KEY + T.id].doneTs = 6000;
+    mind(s, 7000);
+    expect(trailStatus(s, T, s.trails![TRAIL_KEY + T.id]).done).toBe(true);
+  });
   it("uma trilha ativa por vez; pausada não é ativa; voltar mantém os passos feitos", () => {
     const s = base();
     const other: Trail = { ...T, id: "outra" };

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { Experiment, TodayResponse } from '@desenvolva/core';
 import { findExperience, findGoal } from '@desenvolva/content';
-import { api } from '@/lib/api';
+import { save } from '@/lib/queue';
 import { newId, useLoad } from '@/lib/useLoad';
 import { Button, ButtonLink } from '@/ui/Button';
 import { ErrorNotice, Skeleton } from '@/ui/Feedback';
@@ -25,6 +25,7 @@ export function Hoje() {
   const [skip, setSkip] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
   if (state.status === 'loading') {
     return (
@@ -59,11 +60,17 @@ export function Hoje() {
     setBusy(true);
     setError(null);
     try {
-      await api<Experiment>('POST', '/v1/experiments', {
+      const saved = await save<Experiment>('POST', '/v1/experiments', {
         id: newId(),
         source: 'catalogo',
         experienceKey: exp.key,
       });
+      if (!saved) {
+        setInfo(
+          'Sem internet agora. Ficou guardado no aparelho e vai sozinho quando a conexão voltar.',
+        );
+        return;
+      }
       setSkip(0);
       await reload();
     } catch (err) {
@@ -122,6 +129,11 @@ export function Hoje() {
             <p className={styles.soft}>{exp.purpose}</p>
             <p className={styles.small}>{metaLine(exp)}</p>
             {error ? <ErrorNotice message={error} /> : null}
+            {info ? (
+              <p className={styles.small} role="status">
+                {info}
+              </p>
+            ) : null}
             <div className={styles.actions}>
               <Button busy={busy} onClick={() => void tryIt()}>
                 Vou tentar

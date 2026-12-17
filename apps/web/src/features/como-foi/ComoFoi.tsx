@@ -11,7 +11,7 @@ import {
   type OutcomeStatus,
 } from '@desenvolva/core';
 import { findExperience } from '@desenvolva/content';
-import { api } from '@/lib/api';
+import { save } from '@/lib/queue';
 import { useLoad } from '@/lib/useLoad';
 import { Button, ButtonLink } from '@/ui/Button';
 import { ErrorNotice, Skeleton } from '@/ui/Feedback';
@@ -68,15 +68,15 @@ function Form({ experiment }: { experiment: Experiment }) {
   const [takeaway, setTakeaway] = useState(experiment.takeaway ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<OutcomeResponse | null>(null);
+  const [done, setDone] = useState<OutcomeResponse | 'offline' | null>(null);
 
   async function send(input: OutcomeInput, after?: () => void) {
     setBusy(true);
     setError(null);
     try {
-      const res = await api<OutcomeResponse>('PATCH', `/v1/experiments/${experiment.id}`, input);
+      const res = await save<OutcomeResponse>('PATCH', `/v1/experiments/${experiment.id}`, input);
       if (after) after();
-      else setDone(res);
+      else setDone(res ?? 'offline');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Algo deu errado.');
     } finally {
@@ -84,7 +84,7 @@ function Form({ experiment }: { experiment: Experiment }) {
     }
   }
 
-  if (done) return <Done result={done} />;
+  if (done) return <Done result={done === 'offline' ? null : done} />;
 
   const lived = status === 'fiz' || status === 'fiz-parte';
   return (
@@ -181,15 +181,20 @@ function Form({ experiment }: { experiment: Experiment }) {
 }
 
 /** A reflexão fecha aqui: uma frase, marcos novos e, se quiser, um próximo passo. */
-export function Done({ result }: { result: OutcomeResponse }) {
-  const exp = result.next ? findExperience(result.next) : undefined;
+export function Done({ result }: { result: OutcomeResponse | null }) {
+  const exp = result?.next ? findExperience(result.next) : undefined;
+  const won = result?.milestones ?? [];
   return (
     <div className={styles.full}>
       <h1 className={styles.titleBig}>Pronto, isso já conta.</h1>
-      <p className={styles.soft}>Ficou guardado no que você já viveu.</p>
-      {result.milestones.length ? (
+      <p className={styles.soft}>
+        {result
+          ? 'Ficou guardado no que você já viveu.'
+          : 'Sem internet agora: ficou no aparelho e vai sozinho quando a conexão voltar.'}
+      </p>
+      {won.length ? (
         <ul className={styles.list} aria-label="Marcos novos">
-          {result.milestones.map((m) => (
+          {won.map((m) => (
             <li key={m.key} className={styles.milestone}>
               <span className={styles.sun} aria-hidden="true" />
               {m.label}

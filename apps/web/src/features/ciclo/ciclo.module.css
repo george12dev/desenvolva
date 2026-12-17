@@ -393,3 +393,18 @@
   display: flex;
   color: var(--folha);
 }
+
+.check {
+  display: flex;
+  gap: var(--e-3);
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--folha);
+}

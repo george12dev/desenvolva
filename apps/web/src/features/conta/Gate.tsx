@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { MeResponse } from '@desenvolva/core';
+import { flushQueue } from '@/lib/queue';
 import { routeFor, useMe } from '@/lib/useMe';
 import { Button } from '@/ui/Button';
 import { ErrorNotice, Skeleton } from '@/ui/Feedback';
@@ -33,6 +34,16 @@ export function Gate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (target) router.replace(target);
   }, [target, router]);
+
+  // Envia o que ficou guardado sem internet, ao abrir e quando a conexão volta.
+  const ready = state.status === 'ready';
+  useEffect(() => {
+    if (!ready) return;
+    void flushQueue();
+    const onOnline = () => void flushQueue();
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [ready]);
 
   if (state.status === 'error') {
     return (

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Experiment } from '@desenvolva/core';
 import { findExperience, readingForExperience } from '@desenvolva/content';
-import { api } from '@/lib/api';
+import { save } from '@/lib/queue';
 import { newId } from '@/lib/useLoad';
 import { Button } from '@/ui/Button';
 import { ErrorNotice } from '@/ui/Feedback';
@@ -21,6 +21,7 @@ export function Detalhe({ experienceKey }: { experienceKey: string }) {
   const [antes, setAntes] = useState<AntesValue>({ prediction: '', protection: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   if (!exp) return null;
   const reading = readingForExperience(exp.key);
 
@@ -28,12 +29,19 @@ export function Detalhe({ experienceKey }: { experienceKey: string }) {
     setBusy(true);
     setError(null);
     try {
-      await api<Experiment>('POST', '/v1/experiments', {
+      const saved = await save<Experiment>('POST', '/v1/experiments', {
         id: newId(),
         source: 'catalogo',
         experienceKey: exp!.key,
         ...antes,
       });
+      if (!saved) {
+        setInfo(
+          'Sem internet agora. Ficou guardado no aparelho e vai sozinho quando a conexão voltar.',
+        );
+        setBusy(false);
+        return;
+      }
       router.push('/hoje/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Algo deu errado.');
@@ -71,6 +79,11 @@ export function Detalhe({ experienceKey }: { experienceKey: string }) {
       </ol>
       <Antes value={antes} onChange={setAntes} />
       {error ? <ErrorNotice message={error} /> : null}
+      {info ? (
+        <p className={styles.small} role="status">
+          {info}
+        </p>
+      ) : null}
       <Button block busy={busy} onClick={() => void tryIt()}>
         Vou tentar
       </Button>

@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import { LIMITS, PILLARS, PILLAR_NAMES, type OutcomeResponse, type Pillar } from '@desenvolva/core';
-import { api } from '@/lib/api';
+import { save as saveOrQueue } from '@/lib/queue';
 import { newId } from '@/lib/useLoad';
 import { Button } from '@/ui/Button';
 import { Choice } from '@/ui/Choice';
@@ -22,22 +22,21 @@ export function Registrar() {
   const [takeaway, setTakeaway] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<OutcomeResponse | null>(null);
+  const [done, setDone] = useState<OutcomeResponse | 'offline' | null>(null);
 
   async function save() {
     setBusy(true);
     setError(null);
     try {
-      setDone(
-        await api<OutcomeResponse>('POST', '/v1/experiments', {
-          id: newId(),
-          source: 'registro-livre',
-          title,
-          pillar,
-          happened,
-          takeaway,
-        }),
-      );
+      const res = await saveOrQueue<OutcomeResponse>('POST', '/v1/experiments', {
+        id: newId(),
+        source: 'registro-livre',
+        title,
+        pillar,
+        happened,
+        takeaway,
+      });
+      setDone(res ?? 'offline');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Algo deu errado.');
     } finally {
@@ -45,7 +44,7 @@ export function Registrar() {
     }
   }
 
-  if (done) return <Done result={done} />;
+  if (done) return <Done result={done === 'offline' ? null : done} />;
 
   return (
     <div className={styles.full}>

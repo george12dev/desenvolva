@@ -36,6 +36,7 @@ export async function signIn(): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
+  localStorage.removeItem('desenvolva.fila');
   if (AUTH_MODE === 'local') localStorage.removeItem(LOCAL_TOKEN);
   else await client().auth.signOut();
 }

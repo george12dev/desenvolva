@@ -21,7 +21,7 @@ Requisitos: Node 22 e pnpm 10.
 
 ```bash
 pnpm install
-pnpm dev          # site em http://localhost:3000 e API em http://localhost:8787
+pnpm dev          # site em http://localhost:3000 e API em http://localhost:8787 (banco local, login de teste)
 pnpm check        # lint + formatação + tipos + testes
 pnpm --filter @desenvolva/web build && pnpm e2e   # testes de fluxo
 ```

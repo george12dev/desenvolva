@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797538689171,
+      "tag": "0000_yellow_cloak",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797538694396,
+      "tag": "0001_rls-fechado",
+      "breakpoints": true
+    }
+  ]
+}

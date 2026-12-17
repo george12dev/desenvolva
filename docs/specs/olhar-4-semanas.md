@@ -1,6 +1,6 @@
 # Olhar livre em 4 semanas
 
-> Status: proposta · Data: 2026-12-16 · PR: #
+> Status: proposta · Data: 2026-12-16 · PR: #84
 
 ## Por quê
 George quer um plano simples para parar de se vigiar (o olhar, o holofote), feito só com o que já existe no app.

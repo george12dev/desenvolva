@@ -218,14 +218,16 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
 
 /** O passo mostrado agora: a n-ésima opção da lista, onde n = quantas vezes você pediu "outra sugestão" hoje. */
 export function pickNextStep(s: UserState, content: Content, now = Date.now(), opts: { extraScore?: ExtraScore } = {}): { step: NextStep | null; index: number; total: number } {
-  const list = rankNextSteps(s, content, now, opts);
-  // desafio escolhido na escada para hoje: ele é a tarefa do dia ("outra sugestão" desfaz)
+  // o que já foi feito hoje não volta como sugestão: senão "mais uma" repete a mesma tarefa sem fim
+  const tz = s.profile.timezone, today = dayKey(now, tz);
+  const doneToday = new Set(s.completions.filter(c => dayKey(c.ts, tz) === today).map(c => c.activityId));
+  const list = rankNextSteps(s, content, now, opts).filter(x => !((x.kind === "activity" || x.kind === "quest") && doneToday.has(x.id)));
+  // desafio escolhido na escada para hoje: ele é a tarefa do dia ("outra sugestão" desfaz), até ser feito
   const picked = pickedToday(s, now);
-  const pa = picked ? content.activities.find(a => a.id === picked) : null;
+  const pa = picked && !doneToday.has(picked) ? content.activities.find(a => a.id === picked) : null;
   if (pa) return { step: { kind: "activity", id: pa.id, title: pa.name, style: activityStyle(pa.id, pa.module), diff: pa.diff, dur: pa.dur, why: "picked", reason: "Você escolheu este desafio na sua escada." }, index: 0, total: Math.max(list.length, 1) };
   if (!list.length) return { step: null, index: 0, total: 0 };
-  const day = dayKey(now, s.profile.timezone);
-  const n = s.profile.reroll?.day === day ? s.profile.reroll.n : 0;
+  const n = s.profile.reroll?.day === today ? s.profile.reroll.n : 0;
   const index = n % list.length;
   return { step: list[index], index, total: list.length };
 }

@@ -26,7 +26,7 @@ export interface Trail {
   /** região do chefe da trilha */
   region: TrailRegion;
   intro: string[];
-  /** sempre 3: Entender, Treinar em casa, Na vida real */
+  /** 3 etapas (Entender, Treinar em casa, Na vida real) ou, num plano por semanas, 4 (Semana 1 a 4) */
   stages: { name: string; steps: TrailStep[] }[];
   /** modelo do chefe (a pessoa pode mudar os textos): situação + 3 a 5 degraus */
   boss: { title: string; steps: string[] };
@@ -67,7 +67,7 @@ export interface TrailStatus {
   started: boolean; done: boolean;
   /** índice do passo atual (= total quando terminou) */
   step: number; total: number;
-  /** etapa do passo atual (0, 1 ou 2) */
+  /** etapa do passo atual (de 0 até o número de etapas - 1) */
   stage: number;
   /** quantos registros o passo atual já tem e quantos pede */
   have: number; need: number;

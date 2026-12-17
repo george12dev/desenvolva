@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeTrail, buildContent, dayPlan, EMPTY_GUIDE, guideQueue, NEW_CHARACTER, MONSTERS, TRAIL_KEY, TRAILS, trailStatus, trailSteps, DAY } from "../src";
+import { activeTrail, buildContent, FOCUS_TRAILS, dayPlan, EMPTY_GUIDE, guideQueue, NEW_CHARACTER, MONSTERS, TRAIL_KEY, TRAILS, trailStatus, trailSteps, DAY } from "../src";
 import type { Trail, UserState } from "../src";
 
 const content = buildContent(null);
@@ -19,7 +19,10 @@ describe("formato das trilhas (para as threads de conteúdo)", () => {
     const monsters = new Set(MONSTERS.map(m => m.id));
     expect(new Set(TRAILS.map(t => t.id)).size).toBe(TRAILS.length);
     for (const t of TRAILS) {
-      expect(t.stages.map(g => g.name)).toEqual(["Entender", "Treinar em casa", "Na vida real"]);
+      // 3 etapas clássicas, ou um plano de 4 semanas (docs/specs/olhar-4-semanas.md)
+      const names = t.stages.map(g => g.name);
+      if (names.length === 4) names.forEach((n, i) => expect(n.startsWith(`Semana ${i + 1}`), n).toBe(true));
+      else expect(names).toEqual(["Entender", "Treinar em casa", "Na vida real"]);
       const steps = trailSteps(t);
       expect(steps.length).toBeGreaterThanOrEqual(8);
       expect(steps.length).toBeLessThanOrEqual(12);
@@ -129,5 +132,26 @@ describe("guia", () => {
     s.rpg.quests.lia = { startedTs: 20, doneTs: null };
     const q = guideQueue(s, { ...EMPTY_GUIDE, seen: [], heard: ["nina"], later: {} }, "2026-12-14");
     expect(q.some(t => t.id === "missao:lia")).toBe(true);
+  });
+});
+
+describe("Olhar livre em 4 semanas (docs/specs/olhar-4-semanas.md)", () => {
+  const t = TRAILS.find(x => x.id === "olhar-livre")!;
+  it("existe, está no foco e tem uma etapa por semana", () => {
+    expect(t).toBeTruthy();
+    expect(FOCUS_TRAILS).toContain("olhar-livre");
+    expect(t.stages).toHaveLength(4);
+    expect(t.area).toBe("atencao");
+  });
+  it("usa o que já existe: deixar o olhar passear, atenção para fora, previsão e como foi", () => {
+    const conds = trailSteps(t).map(x => x.cond);
+    const acts = conds.flatMap(c => (c.k === "act" ? c.ids ?? [] : []));
+    expect(acts).toEqual(expect.arrayContaining(["a7", "a18", "a17", "a19"]));
+    expect(conds.some(c => c.k === "expPlanned")).toBe(true);
+    expect(conds.some(c => c.k === "expDone")).toBe(true);
+  });
+  it("sem regra de postura e sem nota ao olhar", () => {
+    const all = [t.name, t.goal, ...t.intro, t.farewell, ...t.boss.steps, ...trailSteps(t).flatMap(x => [x.title, x.text])].join(" ");
+    expect(all).not.toMatch(/postura|nota|olhar certo|olhar nos olhos/i);
   });
 });

@@ -56,6 +56,21 @@ describe("escada de desafios (docs/specs/escada-de-desafios.md)", () => {
     expect(dayPlan(s, content, NOW)[0].step?.why).not.toBe("picked");
   });
 
+  it("depois de feito, o desafio escolhido não volta como \"mais uma\" (não dá para repetir sem fim)", () => {
+    const s = base();
+    const pick = of(1)[3];
+    s.profile.reroll = { day: "2026-12-15", n: 0, pick: pick.id };
+    s.completions.push({ id: "hoje", ts: NOW - 3600000, activityId: pick.id, note: "", safety: false, repeat: false });
+    // a meta de hoje continua igual, agora marcada como feita
+    const p = dayPlan(s, content, NOW);
+    expect(p[0].id).toBe(pick.id);
+    expect(p[0].done).toBe(true);
+    // a sugestão de "mais uma" é outra coisa, nunca algo já feito hoje
+    const next = pickNextStep(s, content, NOW).step;
+    expect(next?.id).not.toBe(pick.id);
+    expect(next?.why).not.toBe("picked");
+  });
+
   it("seus lugares vêm primeiro entre os não feitos, sem esconder nenhum (docs/specs/meus-lugares.md)", () => {
     const s = base();
     const show = of(2).filter(a => a.ctx === "show");

@@ -8,7 +8,7 @@ export const FOCUS_MODULES: ModuleId[] = ["A", "B", "C", "F"];
 /** Lições ligadas às duas frentes (as outras ficam em Praticar, só não aparecem como ideia do dia). */
 export const FOCUS_LESSONS = ["l1", "l2", "l3", "l4", "l5", "l6", "l8", "l9", "l13", "l14", "l15"];
 /** Trilhas das duas frentes. */
-export const FOCUS_TRAILS = ["sair-do-modo-vigia", "sair-da-cabeca"];
+export const FOCUS_TRAILS = ["olhar-livre", "sair-do-modo-vigia", "sair-da-cabeca"];
 
 /** O conteúdo como o foco vê: tarefas dos módulos do foco e desafios da escada; lições do foco; todos os textos estoicos. */
 export function focusContent(content: Content): Content {

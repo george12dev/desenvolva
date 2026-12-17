@@ -6,6 +6,7 @@
 "Uma tarefa que executei várias vezes ficava no Hoje, como se não sumisse. Eu estava ganhando XP à vontade com ela."
 
 ## O que muda
+(Os dois primeiros itens entraram no PR #84; este PR traz o XP e o "Feita hoje".)
 - O desafio escolhido em "Prefiro um desafio", depois de feito, sai do próximo passo. Na Meta de hoje ele aparece como feito.
 - "Mais uma tarefa" nunca sugere uma tarefa já feita hoje.
 - Concluir a mesma tarefa de novo no mesmo dia continua possível (fica registrado), mas não dá XP outra vez. O cartão mostra "Feita hoje".

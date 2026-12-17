@@ -4,6 +4,7 @@ import { findGoal } from '@desenvolva/content';
 import type { Db } from '../db/client';
 import { goals, profiles } from '../db/schema';
 import { AppError } from '../http/errors';
+import { bumpUsage } from './usage';
 
 export async function getMe(db: Db, userId: string): Promise<MeResponse> {
   const [profile] = await db.select().from(profiles).where(eq(profiles.userId, userId));
@@ -70,6 +71,8 @@ export async function completeOnboarding(db: Db, userId: string, now = new Date(
   await requireConsent(db, userId);
   const me = await getMe(db, userId);
   if (me.goals.length === 0) throw new AppError('validation', 'Escolha pelo menos um objetivo.');
+  const first = !me.profile?.onboardedAt;
   await db.update(profiles).set({ onboardedAt: now }).where(eq(profiles.userId, userId));
+  if (first) await bumpUsage(db, 'onboarding-fim', now);
   return getMe(db, userId);
 }

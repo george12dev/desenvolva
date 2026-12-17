@@ -1,18 +1,5 @@
-import { Page, EmptyState } from '@/ui/Page';
-import { ButtonLink } from '@/ui/Button';
+import { Hoje } from '@/features/hoje/Hoje';
 
-export default function Hoje() {
-  return (
-    <Page title="Hoje">
-      <EmptyState
-        title="Sua primeira experiência vai aparecer aqui."
-        text="Comece por algo leve. Um minuto já conta."
-        action={
-          <ButtonLink href="/experiencias/" variant="outline">
-            Ver experiências
-          </ButtonLink>
-        }
-      />
-    </Page>
-  );
+export default function HojePage() {
+  return <Hoje />;
 }

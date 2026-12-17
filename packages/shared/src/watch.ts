@@ -9,9 +9,13 @@ export const WATCH_SCALE: [low: string, high: string] = ["0 · nada", "10 · o t
 /** Quantas respostas a Evolução mostra. */
 export const WATCH_SHOWN = 20;
 
-/** A pergunta aparece nos desafios de atenção (módulo A). */
+/** Desligada desde o passo 6 dos três pilares (docs/specs/simplificar.md): o pilar 1 é sobre participar,
+    não fiscalizar. As respostas antigas continuam na Evolução. Para religar, troque para true. */
+export const WATCH_ASK_ON = false;
+
+/** A pergunta aparecia nos desafios de atenção (módulo A). */
 export function asksWatch(a: Pick<Activity, "module">): boolean {
-  return a.module === "A";
+  return WATCH_ASK_ON && a.module === "A";
 }
 
 /** As respostas, da mais antiga para a mais nova (só as últimas WATCH_SHOWN). */

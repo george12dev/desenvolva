@@ -1,5 +1,5 @@
-import { Page } from '@/ui/Page';
+import { Lista } from '@/features/experiencias/Lista';
 
-export default function Experiencias() {
-  return <Page title="Experiências" lead="Pequenas coisas para tentar na vida real." />;
+export default function ExperienciasPage() {
+  return <Lista />;
 }

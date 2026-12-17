@@ -22,6 +22,8 @@ const PATHS = {
   voltar: <path d="M15 5l-7 7 7 7" />,
   seta: <path d="M9 6l6 6-6 6" />,
   fechar: <path d="M6 6l12 12M18 6L6 18" />,
+  abrir: <path d="M6 9l6 6 6-6" />,
+  recolher: <path d="M6 15l6-6 6 6" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

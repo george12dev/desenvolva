@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { routePath } from 'hono/route';
 import { AppError, errorResponse } from './http/errors';
 import { requireUser } from './http/auth';
+import { experimentRoutes, todayRoutes } from './http/experiments';
 import { meRoutes } from './http/me';
 import type { AppEnv, Deps } from './http/types';
 
@@ -33,6 +34,8 @@ export function createApp(options: AppOptions) {
   });
   app.use('/v1/*', requireUser);
   app.route('/v1/me', meRoutes);
+  app.route('/v1/today', todayRoutes);
+  app.route('/v1/experiments', experimentRoutes);
 
   app.notFound((c) => errorResponse(c, 'not_found', 'Rota não encontrada.'));
 

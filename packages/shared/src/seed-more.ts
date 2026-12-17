@@ -58,6 +58,11 @@ export const MORE_ACTIVITIES: Activity[] = [
     "Fazer um treino com gente por perto com a atenção no exercício, não em como você parece.",
     "Trocar a vigilância de si pela sensação do corpo trabalhando.",
     ["Escolha um treino que você já sabe fazer: academia, corrida, quadra.", "Em cada série, conte as repetições e sinta o músculo trabalhando.", "Se notar que está conferindo quem olha ou como você parece, volte para a próxima repetição.", "Espelho para a técnica pode. Só não precisa usar para se vigiar.", "Se ficar pesado, faça só uma parte do treino assim. Conta igual."]),
+  // academia sem o celular de escudo (docs/specs/academia-sem-celular.md)
+  T({ id: "a21", module: "A", name: "Um intervalo sem celular", skills: ["atencao", "mindful"], type: "pratica", period: "diaria", diff: 1, dur: 10, ctx: "academia", safety: true, challenge: true },
+    "Na academia, passar um intervalo entre as séries com o celular guardado, deixando o olhar ir para o lugar.",
+    "Ver que dá para estar ali sem o celular de escudo, e que a sensação de ser observado sobe e desce sozinha.",
+    ["Antes de ir, faça uma previsão: “sem o celular, vão ficar me olhando”. De 0 a 10, quanto você acredita nisso?", "Num intervalo entre as séries, guarde o celular no bolso ou na bolsa. Um intervalo só já vale.", "Deixe o olhar ir para o lugar: um aparelho, a janela, alguém treinando. Fica 1 ou 2 segundos e segue. Não precisa conferir quem está olhando.", "Se vier “todo mundo está me vendo”, dê nome: “é o holofote”. Ele não precisa sumir. Volte para a próxima série.", "No fim, compare com a previsão. Na próxima ida, tente dois intervalos. Depois, metade do treino. O treino inteiro é o desafio “Treinar sem se acompanhar”."]),
 
   // Módulo B — Mindfulness no dia a dia
   // spec docs/specs/dentro-fora-habito-cartao.md
@@ -286,7 +291,7 @@ export const MORE_ACTIVITIES: Activity[] = [
 
 /** Técnica do Kit de bolso que cada tarefa nova treina (conta como uso da técnica). */
 export const MORE_ACTIVITY_SKILL: Record<string, string> = {
-  a7: "cronista", a8: "cronista", a9: "foco", a10: "foco", a11: "foco", a12: "escuta", a13: "foco", a14: "escudo", a15: "cronista", a16: "escuta", a17: "foco", a18: "cronista", a19: "cronista", a20: "foco",
+  a7: "cronista", a8: "cronista", a9: "foco", a10: "foco", a11: "foco", a12: "escuta", a13: "foco", a14: "escudo", a15: "cronista", a16: "escuta", a17: "foco", a18: "cronista", a19: "cronista", a20: "foco", a21: "foco",
   b1: "ancora", b2: "rotular", b3: "varredura", b4: "rotular", b5: "ancora", b6: "onda", b7: "varredura", b8: "foco",
   c2: "previsao", c3: "experimento", c4: "previsao", c5: "experimento",
   d4: "inventario", d5: "compaixao", d6: "inventario", d7: "compaixao", d8: "compaixao", d9: "inventario", d10: "imperfeicao", d11: "imperfeicao", d12: "inventario", d13: "compaixao",

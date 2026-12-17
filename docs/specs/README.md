@@ -49,6 +49,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Foco principal: autoestima e confiança](foco-autoestima.md) | proposta |
 | [Visual "Noite calma"](visual-noite-calma.md) | feita |
 | [Repetir um passo da trilha](repetir-passo-da-trilha.md) | feita |
+| [Academia sem o celular de escudo](academia-sem-celular.md) | proposta |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

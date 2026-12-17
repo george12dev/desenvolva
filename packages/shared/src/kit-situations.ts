@@ -144,7 +144,7 @@ export const KIT_SITUATIONS: KitSituation[] = [
       "Coloque a atenção no exercício: conte as repetições, sinta o músculo trabalhando.",
       "Se a mente for para “como estou parecendo?”, volte para a próxima repetição."
     ],
-    phrases: ["“Cada um aqui está pensando no próprio treino.”", "Pode usar o espelho para a técnica. Só não precisa usar para se vigiar."],
+    phrases: ["“Cada um aqui está pensando no próprio treino.”", "Pode usar o espelho para a técnica. Só não precisa usar para se vigiar.", "O celular pode ficar no bolso entre as séries. A sensação de ser visto sobe e depois desce sozinha."],
     skills: ["foco", "ancora", "rotular"]
   },
   {

@@ -5,8 +5,8 @@ import { SKILLS, skillOfStep } from "../src/rpg-skills";
 import { contentSchemas } from "../src/schemas";
 
 describe("tarefas a mais", () => {
-  it("são 65 (60 + a17, spec dentro-fora-habito-cartao, + a18, spec escada-de-desafios, + a19, a20, e26, spec lugares-reais-e-participar), com ids únicos e válidas para o admin", () => {
-    expect(MORE_ACTIVITIES).toHaveLength(65);
+  it("são 65 (60 + a17, spec dentro-fora-habito-cartao, + a18, spec escada-de-desafios, + a19, a20, e26, spec lugares-reais-e-participar, + a21, spec academia-sem-celular), com ids únicos e válidas para o admin", () => {
+    expect(MORE_ACTIVITIES).toHaveLength(66);
     const ids = SEED.ACTIVITIES.map(a => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const a of MORE_ACTIVITIES) expect(contentSchemas.activity.safeParse(a).success, a.id).toBe(true);
@@ -34,5 +34,16 @@ describe("tarefas a mais", () => {
       expect(a.diff, id).toBe(2);
     }
     expect(MORE_ACTIVITIES.find(x => x.id === "a20")!.ctx).toBe("academia");
+  });
+  it("o intervalo sem celular é o degrau leve da academia, abaixo de treinar sem se acompanhar", () => {
+    const a = MORE_ACTIVITIES.find(x => x.id === "a21")!;
+    expect(a.challenge).toBe(true);
+    expect(a.module).toBe("A");
+    expect(a.ctx).toBe("academia");
+    expect(a.diff).toBe(1);
+    expect(MORE_ACTIVITIES.find(x => x.id === "a20")!.diff).toBe(2);
+    const text = [a.name, a.desc, a.goal, ...a.steps].join(" ").toLowerCase();
+    expect(text).toMatch(/celular/);
+    expect(text).not.toMatch(/postura|olhos? nos olhos|contato visual|precisa olhar/);
   });
 });

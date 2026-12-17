@@ -56,6 +56,25 @@ function StepButton({ t, index, pri }: { t: Trail; index: number; pri?: boolean 
   return <button className={`btn ${pri ? "pri" : ""}`} onClick={() => open(t, index)}>{LABEL[k]}</button>;
 }
 
+/** Lista de passos. Os feitos (índice < done) ganham "Repetir" (docs/specs/repetir-passo-da-trilha.md):
+    abre o mesmo que o passo abriu da primeira vez; a trilha não volta, porque só se cria um registro novo. */
+function StepList({ t, done }: { t: Trail; done: number }) {
+  const open = useOpenTrailStep();
+  const repeat = (i: number) => { track("trilha:repetir"); open(t, i); };
+  return (
+    <>
+      <ul className="list" style={{ marginTop: 8, padding: 0, listStyle: "none" }}>{trailSteps(t).map((x, i) => (
+        <li key={i} className="li" data-step-item={i} style={{ opacity: i > done ? 0.6 : 1 }}>
+          <span className="ic"><Icon n={i < done ? "check" : i === done ? "target" : "step"} /></span>
+          <div className="tx" style={{ flex: 1 }}><b>{x.title}</b><span style={{ whiteSpace: "normal" }}>{x.text}</span></div>
+          {i < done && <button className="btn sm" onClick={() => repeat(i)}>Repetir</button>}
+        </li>
+      ))}</ul>
+      {done > 0 && <p className="xs dim" style={{ marginTop: 6 }}>Repetir não muda o seu progresso na trilha.</p>}
+    </>
+  );
+}
+
 /** A trilha ativa: etapa, próximo passo com um botão e a lista de passos. */
 function ActiveTrail({ t }: { t: Trail }) {
   const { state, run } = useApp();
@@ -84,12 +103,7 @@ function ActiveTrail({ t }: { t: Trail }) {
       </div>}
       <details className="daymore">
         <summary className="link sm">Ver todos os passos</summary>
-        <ul className="list" style={{ marginTop: 8, padding: 0, listStyle: "none" }}>{steps.map((x, i) => (
-          <li key={i} className="li" style={{ opacity: i > st.step ? 0.6 : 1 }}>
-            <span className="ic"><Icon n={i < st.step ? "check" : i === st.step ? "target" : "step"} /></span>
-            <div className="tx"><b>{x.title}</b><span style={{ whiteSpace: "normal" }}>{x.text}</span></div>
-          </li>
-        ))}</ul>
+        <StepList t={t} done={st.step} />
       </details>
       <p className="xs dim">Sem prazo. Cada passo se marca sozinho quando você faz.</p>
       <button className="link sm" style={{ alignSelf: "flex-start" }} onClick={pause}>Pausar trilha</button>
@@ -120,6 +134,10 @@ function TrailList({ active }: { active: Trail | null }) {
           <div className="tx" style={{ flex: 1 }}>
             <b>{t.name}</b>
             <span style={{ whiteSpace: "normal" }}>{st.done ? "Trilha concluída." : p ? `Pausada no passo ${st.step + 1} de ${st.total}.` : `${t.goal} ${st.total} passos, sem prazo.`}</span>
+            {st.done && <details className="daymore">
+              <summary className="link sm">Ver os passos</summary>
+              <StepList t={t} done={st.total} />
+            </details>}
           </div>
           {!st.done && <button className="btn sm" onClick={() => start(t)}>{p ? "Voltar" : "Começar"}</button>}
         </div>

@@ -11,7 +11,7 @@
 
    Ponto de extensão: `rankNextSteps` aceita `extraScore`, uma função opcional que soma pontos a um
    candidato (por exemplo, vinda de uma camada de IA). O motor continua decidindo e explicando. */
-import { byId, dayKey, DAY, isReturn } from "./rules";
+import { activityDoneToday, byId, dayKey, DAY, isReturn } from "./rules";
 import { AREAS, FOCUS_AREAS, NEW_AREAS, type AreaId } from "./rpg";
 import { SKILLS } from "./rpg-skills";
 import { MENTOR_BY_ID, bossHp, questStatus, type QuestCond } from "./rpg-world";
@@ -144,6 +144,8 @@ export function rankNextSteps(s: UserState, content: Content, now = Date.now(), 
 
   // 2. Práticas novas, pontuadas por regras simples.
   const busy = new Set(s.quests.map(q => q.activityId));
+  // tarefa já feita hoje não volta como sugestão no mesmo dia (docs/specs/tarefa-uma-vez-por-dia.md)
+  for (const c of s.completions) if (dayKey(c.ts, s.profile.timezone) === today) busy.add(c.activityId);
   const pool: Candidate[] = [
     ...content.activities.filter(a => a.period === "diaria" && !busy.has(a.id))
       .map(a => ({ kind: "activity" as const, id: a.id, title: a.name, style: activityStyle(a.id, a.module), diff: a.diff, dur: a.dur, skills: a.skills })),
@@ -221,7 +223,8 @@ export function pickNextStep(s: UserState, content: Content, now = Date.now(), o
   const list = rankNextSteps(s, content, now, opts);
   // desafio escolhido na escada para hoje: ele é a tarefa do dia ("outra sugestão" desfaz)
   const picked = pickedToday(s, now);
-  const pa = picked ? content.activities.find(a => a.id === picked) : null;
+  // depois de feito hoje, ele já não é o próximo passo (a meta do dia mostra como feito)
+  const pa = picked && !activityDoneToday(s, picked, now) ? content.activities.find(a => a.id === picked) : null;
   if (pa) return { step: { kind: "activity", id: pa.id, title: pa.name, style: activityStyle(pa.id, pa.module), diff: pa.diff, dur: pa.dur, why: "picked", reason: "Você escolheu este desafio na sua escada." }, index: 0, total: Math.max(list.length, 1) };
   if (!list.length) return { step: null, index: 0, total: 0 };
   const day = dayKey(now, s.profile.timezone);

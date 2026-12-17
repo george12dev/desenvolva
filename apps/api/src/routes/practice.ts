@@ -1,7 +1,7 @@
 /* Práticas que dão XP: missões, laboratório, mindfulness, diário, inventário e leituras de lições e textos estoicos. */
 import { HTTPException } from "hono/http-exception";
 import { and, eq } from "drizzle-orm";
-import { checkinInput, completeInput, experimentFullInput, experimentPlanInput, experimentResultInput, inventoryInput, journalInput, mindInput, moodInput, MOOD_DAY_MAX, dayKey, questInput, asksWatch } from "@desenvolva/shared";
+import { activityDoneToday, checkinInput, completeInput, experimentFullInput, experimentPlanInput, experimentResultInput, inventoryInput, journalInput, mindInput, moodInput, MOOD_DAY_MAX, dayKey, questInput, asksWatch } from "@desenvolva/shared";
 import { schema } from "../db";
 import { newId, ownRow, runAction, type ActionCtx } from "../services/game";
 import { body, uid, clientNow, type Api, type Kit } from "./kit";
@@ -20,9 +20,11 @@ export function practiceRoutes(app: Api, _kit: Kit) {
     return c.json(await runAction(c.var.db, uid(c), clientNow(c), async x => {
       const a = x.content.activities.find(a => a.id === c.req.param("id"));
       if (!a) throw new HTTPException(404, { message: "Atividade não encontrada" });
-      await x.grant(a.type, a.name, "act", a.id, a.skills);
-      if (input.note) await x.grant("aprendizado", "Aprendizado: " + a.name, "act", a.id, a.skills);
-      if (input.safety && a.safety) await x.grant("seguranca", "Menos escudo: " + a.name, "act", a.id, ["atencao", ...a.skills.filter(s => s !== "atencao")]);
+      // a mesma tarefa de novo no mesmo dia fica registrada, mas não dá XP outra vez (docs/specs/tarefa-uma-vez-por-dia.md)
+      const again = activityDoneToday(x.state, a.id, x.now.getTime());
+      if (!again) await x.grant(a.type, a.name, "act", a.id, a.skills);
+      if (!again && input.note) await x.grant("aprendizado", "Aprendizado: " + a.name, "act", a.id, a.skills);
+      if (!again && input.safety && a.safety) await x.grant("seguranca", "Menos escudo: " + a.name, "act", a.id, ["atencao", ...a.skills.filter(s => s !== "atencao")]);
       const id = newId();
       await x.db.insert(schema.completions).values({ id, userId: x.userId, ts: x.now, activityId: a.id, note: input.note, safety: input.safety && !!a.safety, repeat: input.repeat, watch: asksWatch(a) ? input.watch : null });
       await x.db.delete(schema.quests).where(and(eq(schema.quests.userId, x.userId), eq(schema.quests.activityId, a.id)));

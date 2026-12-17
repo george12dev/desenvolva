@@ -67,3 +67,27 @@ describe("escada de desafios (docs/specs/escada-de-desafios.md)", () => {
     expect(ladderOptions(base(), content, 2, NOW, 0, []).map(x => x.id)).toEqual(ladderOptions(base(), content, 2, NOW).map(x => x.id));
   });
 });
+
+describe("tarefa concluída hoje não volta (docs/specs/tarefa-uma-vez-por-dia.md)", () => {
+  it("o desafio escolhido, depois de feito, sai do próximo passo; a meta mostra ele como feito", () => {
+    const s = base();
+    const pick = of(1)[0];
+    s.profile.reroll = { day: "2026-12-15", n: 0, pick: pick.id };
+    expect(pickNextStep(s, content, NOW).step?.id).toBe(pick.id);
+    s.completions.push({ id: "hoje", ts: NOW - 3600000, activityId: pick.id, note: "", safety: false, repeat: false });
+    expect(pickNextStep(s, content, NOW).step?.id).not.toBe(pick.id); // "Mais uma tarefa" não repete a mesma
+    const m = dayPlan(s, content, NOW)[0];
+    expect(m.id).toBe(pick.id);
+    expect(m.done).toBe(true);
+  });
+
+  it("nenhuma tarefa feita hoje aparece de novo como próximo passo", () => {
+    const s = base();
+    for (let i = 0; i < 6; i++) {
+      const st = pickNextStep(s, content, NOW).step!;
+      if (st.kind !== "activity") break;
+      s.completions.push({ id: `h${i}`, ts: NOW - 60000, activityId: st.id, note: "", safety: false, repeat: false });
+      expect(pickNextStep(s, content, NOW).step?.id).not.toBe(st.id);
+    }
+  });
+});

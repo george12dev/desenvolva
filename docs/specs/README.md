@@ -44,6 +44,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 | [Lugares reais, desafios novos e "participar sem o controle decidir"](lugares-reais-e-participar.md) | feita |
 | [Meus lugares](meus-lugares.md) | feita |
 | [Meu foco: olhar, confiança e calma](meu-foco.md) | feita |
+| [Olhar livre em 4 semanas](olhar-4-semanas.md) | proposta |
 
 ## Descartadas
 - Ajuda em crise no ponto da crise (fica o botão "Momento difícil?" como está).

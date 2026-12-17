@@ -286,6 +286,8 @@ function Home() {
         <Icon n="arrow" />
       </Link>}
       {back ? <Comeback onFull={setCbSeen} /> : <Today />}
+      {/* com o foco, autoestima vem antes da trilha (docs/specs/foco-autoestima.md) */}
+      {!back && focus && <QualityCard />}
       {showTrail && trail ? <TodayTrail t={trail} /> : !back && !focus && <TrainNow />}
       {!back && !focus && <QualityCard />}
       {!back && <CheckinCard />}
@@ -298,7 +300,7 @@ function Home() {
       {/* no recomeço, só a porta pequena e o kit: o resto volta depois do primeiro registro */}
       {!back && !focus && (state.profile.rpgHidden ? <AppPath /> : <GuidePointer />)}
       {!back && !focus && <ReminderInvite />}
-      {focus && <p className="xs dim" data-testid="focus-note" style={{ marginTop: 14 }}>Meu foco ligado: só olhar, confiança e calma. O resto continua em Praticar. <Link className="link" href="/perfil/">Mudar no Perfil</Link></p>}
+      {focus && <p className="xs dim" data-testid="focus-note" style={{ marginTop: 14 }}>Meu foco ligado: autoestima e confiança. O olhar fica na sua trilha e no Kit. <Link className="link" href="/perfil/">Mudar no Perfil</Link></p>}
       {!back && !focus && <details className="more">
         <summary>Ver mais</summary>
         <div className="card" style={{ marginTop: 16 }}><div className="hd"><h3>Atividades recentes</h3><Link className="link" href="/evolucao/">Ver evolução</Link></div><Feed items={feed(state.xp, 5)} skills={SK} />

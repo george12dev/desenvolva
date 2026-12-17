@@ -69,7 +69,7 @@ function Profile() {
           <div><p className="sm mut" style={{ marginBottom: 8 }}>Dificuldade das sugestões</p>
             <div className="chips">{[1, 2, 3].map(n => <button key={n} type="button" className={`chip ${p.difficulty === n ? "sel" : ""}`} onClick={() => savePrefs({ difficulty: n })}>{DIFF[n]}</button>)}</div></div>
           <div className="row between" style={{ gap: 12 }} data-testid="focus-switch">
-            <div><p className="sm">Meu foco: olhar, confiança e calma</p><p className="xs dim">O Hoje sugere só tarefas de se vigiar e do olhar, experimentos, estoicismo e pausas. Nada é apagado: o resto continua em Praticar. Só neste aparelho.</p></div>
+            <div><p className="sm">Meu foco: autoestima e confiança</p><p className="xs dim">O Hoje sugere tarefas de autoestima, coragem, experimentos, estoicismo e pausas. O olhar fica na trilha e no Kit, quando você escolher. Nada é apagado: o resto continua em Praticar. Só neste aparelho.</p></div>
             <button type="button" role="switch" aria-checked={focusOn} className={`switch ${focusOn ? "on" : ""}`} onClick={() => setFocusOn(!focusOn)} aria-label="Meu foco"><i /></button>
           </div>
           <div className="row between" style={{ gap: 12 }}>

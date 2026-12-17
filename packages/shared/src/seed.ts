@@ -24,14 +24,16 @@ export const SEED = (() => {
   ];
 
   /* Tipos de XP (valores padrão, editáveis no Perfil) */
+  // Tabela de XP dos três pilares (docs/specs/xp-vida-real.md, decisão de George em 17/12): vida real vale mais.
+  // Vale só daqui para frente: o histórico fica como está.
   const XP_TYPES: Record<XpType, { label: string; xp: number }> = {
-    mindfulness: { label: "Prática de mindfulness", xp: 20 },
-    reflexao: { label: "Reflexão", xp: 15 },
-    leitura: { label: "Leitura", xp: 15 },
-    experimento: { label: "Experimento comportamental", xp: 40 },
-    seguranca: { label: "Redução intencional de comportamento de segurança", xp: 30 },
-    aprendizado: { label: "Registro de aprendizado", xp: 20 },
-    pratica: { label: "Prática no mundo real (missão ou desafio)", xp: 25 }
+    experimento: { label: "Experimento na vida real", xp: 50 },
+    pratica: { label: "Prática no mundo real (tarefa ou desafio)", xp: 30 },
+    seguranca: { label: "Largar de propósito um hábito de proteção", xp: 20 },
+    mindfulness: { label: "Prática de atenção plena", xp: 15 },
+    aprendizado: { label: "Registro de aprendizado", xp: 15 },
+    reflexao: { label: "Reflexão", xp: 10 },
+    leitura: { label: "Leitura", xp: 5 }
   };
 
   const LEVELS: Level[] = [
@@ -48,7 +50,7 @@ export const SEED = (() => {
       conds: [{ k: "experiments", min: 3, label: "Concluir 3 experimentos" }, { k: "areas", min: 4, label: "Praticar 4 atributos diferentes" }] },
     { n: 5, name: "Autônomo", xp: 1400, color: "#d9b56a",
       desc: "Suas escolhas seguem seus valores mais do que o olhar dos outros.",
-      conds: [{ k: "experiments", min: 6, label: "Concluir 6 experimentos" }, { k: "inventory", min: 5, label: "Ter 5 itens no Inventário de Valor" }, { k: "reads", min: 4, label: "Estudar 4 conteúdos" }] },
+      conds: [{ k: "experiments", min: 6, label: "Concluir 6 experimentos" }] },
     { n: 6, name: "Livre para viver", xp: 2200, color: "#f3d48b",
       desc: "Ansiedade pode aparecer, pessoas podem olhar, e mesmo assim você participa da vida.",
       conds: [{ k: "experiments", min: 10, label: "Concluir 10 experimentos" }, { k: "areas", min: 6, label: "Praticar os 6 atributos" }, { k: "learnings", min: 15, label: "Registrar 15 aprendizados" }] }

@@ -61,7 +61,7 @@ Um único objeto de estado, versionado, com coleções. Cada entidade tem `id` e
 
 ## 5. Gamificação (regras)
 
-- XP padrão: mindfulness 20, reflexão 15, leitura 15, experimento 40, redução de comportamento de segurança 30, registro de aprendizado 20. Editável só no admin (mudar o próprio XP tiraria o sentido do número).
+- Tabela de XP (docs/specs/xp-vida-real.md): experimento 50, prática ou desafio 30, largar hábito de proteção 20, atenção plena 15, aprendizado 15, reflexão 10, leitura 5. Uma tabela só, no código; ninguém muda pelo app. O histórico fica como foi.
 - **Nunca** há XP por "menos ansiedade" ou "menos medo", e **nunca** se perde XP. Nível alcançado não regride.
 - Níveis exigem XP **e** experiências (ex.: Praticante pede 1 experimento e 3 práticas de mindfulness), nunca estados emocionais.
 - Sem streaks: a evolução mostra "dias com prática nas últimas 4 semanas", apenas informativo. Existe a conquista **Recomeço**, por voltar depois de uma pausa.

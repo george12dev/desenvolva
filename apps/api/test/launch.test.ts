@@ -101,10 +101,11 @@ describe("contagem anônima de uso", () => {
 });
 
 describe("valores de XP", () => {
-  it("pessoa comum não muda o próprio XP; o admin muda", async () => {
+  it("ninguém muda a tabela de XP pelo app, nem o admin (docs/specs/xp-vida-real.md)", async () => {
     const full = (n: number) => ({ mindfulness: 20, reflexao: 20, leitura: 10, experimento: 40, seguranca: 30, aprendizado: 20, pratica: n });
     expect((await call("PATCH", "/v1/me", { xpConfig: full(200) }, "adm")).status).toBe(200);
-    expect((await state("adm")).profile.xpConfig.pratica).toBe(200);
+    expect((await state("adm")).profile.xpConfig.pratica).toBe(30);
+    expect((await state("adm")).profile.xpConfig.experimento).toBe(50);
     await call("PATCH", "/v1/me", { xpConfig: full(199), name: "Ana" });
     const p = (await state()).profile;
     expect(p.xpConfig.pratica).not.toBe(199);

@@ -89,7 +89,8 @@ export async function loadState(db: Db, userId: string): Promise<UserState> {
   const st: UserState = {
     profile: {
       id: p.id, name: p.name, email: p.email, priorities: p.priorities as PriorityId[], frequency: p.frequency, difficulty: p.difficulty,
-      xpConfig: { ...Object.fromEntries(Object.entries((await getContent(db)).xpTypes).map(([k, v]) => [k, v.xp])), ...p.xpConfig } as UserState["profile"]["xpConfig"], favorites: p.favorites, timezone: p.timezone, onboarded: p.onboarded,
+      // uma tabela só para todos (docs/specs/xp-vida-real.md): valores antigos salvos em xp_config ficam no banco, sem uso
+      xpConfig: Object.fromEntries(Object.entries((await getContent(db)).xpTypes).map(([k, v]) => [k, v.xp])) as UserState["profile"]["xpConfig"], favorites: p.favorites, timezone: p.timezone, onboarded: p.onboarded,
       tourDone: p.tourDone, isAdmin: p.isAdmin, maxLevel: p.maxLevel, reroll: p.reroll, createdAt: p.createdAt.getTime(),
       reminder: { ...DEFAULT_REMINDER, ...p.reminder }, rpgHidden: p.rpgHidden, pillars: (p.pillars ?? null) as UserState["profile"]["pillars"],
       consentAt: p.consentAt?.getTime() ?? null, consentVersion: p.consentVersion ?? null

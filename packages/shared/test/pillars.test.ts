@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionProofs, buildContent, chosenPillars, isChallenge, LESSON_PILLAR, MODULE_PILLAR, PILLARS, pillarContent, pillarOfActivity, pillarOfTrail, TAGLINE, TRAILS, TRAIL_PILLAR, trailRank } from "../src";
+import { actionProofs, pillarActions, buildContent, chosenPillars, isChallenge, LESSON_PILLAR, MODULE_PILLAR, PILLARS, pillarContent, pillarOfActivity, pillarOfTrail, TAGLINE, TRAILS, TRAIL_PILLAR, trailRank } from "../src";
 
 const content = buildContent(null);
 
@@ -65,5 +65,15 @@ describe("provas do que você fez", () => {
     }, content);
     expect(p.map(x => x.id)).toEqual(["e2", "c1", "e1"]);
     expect(p[1]!.text).toBe("Responder sem explicar demais");
+  });
+});
+
+describe("ações por pilar na Evolução", () => {
+  it("conta tarefas e experimentos vindos de desafio, por pilar; o resto é apoio", () => {
+    const r = pillarActions({
+      completions: [{ activityId: "a18" }, { activityId: "d14" }, { activityId: "d14" }, { activityId: "b1" }],
+      experiments: [{ status: "concluido", activityId: "e10" }, { status: "planejado", activityId: "e10" }, { status: "concluido", activityId: null }]
+    }, content);
+    expect(r).toEqual({ liberdade: 1, confianca: 1, consigo: 2 });
   });
 });

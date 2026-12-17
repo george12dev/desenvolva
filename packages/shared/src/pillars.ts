@@ -86,3 +86,17 @@ export const trailRank = (id: string, pillars: readonly PillarId[]): number => {
   const p = pillarOfTrail(id);
   return p && pillars.includes(p) ? 1 : 2;
 };
+
+/** Quantas ações reais em cada pilar (docs/specs/evolucao-por-pilar.md): tarefas e desafios feitos do pilar, e
+    experimentos que vieram de um desafio do pilar. Só soma; não mede ansiedade nem cobra frequência. */
+export function pillarActions(
+  s: { completions: { activityId: string }[]; experiments: { status: string; activityId?: string | null }[] },
+  content: Pick<Content, "activities">
+): Record<PillarId, number> {
+  const mod = new Map(content.activities.map(a => [a.id, a.module]));
+  const out: Record<PillarId, number> = { liberdade: 0, confianca: 0, consigo: 0 };
+  const add = (id: string | null | undefined) => { const m = id ? mod.get(id) : undefined; const p = m ? pillarOfModule(m) : null; if (p) out[p]++; };
+  for (const c of s.completions) add(c.activityId);
+  for (const e of s.experiments) if (e.status === "concluido") add(e.activityId);
+  return out;
+}

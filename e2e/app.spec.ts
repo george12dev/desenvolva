@@ -488,8 +488,11 @@ test("modo jogo: o Mapa vira um mundo aberto e o NPC com sinal abre a mesma conv
   // o Mapa não tem mais o atalho do modo jogo: ele liga no Perfil
   await page.goto("/mapa/");
   await expect(page.getByRole("button", { name: "Modo jogo: andar pelo mundo aberto" })).toHaveCount(0);
+  // congelado (docs/specs/simplificar.md): o Perfil só mostra o interruptor para quem já ligou
   await page.goto("/perfil/");
-  await page.getByRole("switch", { name: "Modo jogo" }).click();
+  await expect(page.getByRole("switch", { name: "RPG discreto" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Modo jogo" })).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem("desenvolva.gameMode", "on"));
   await page.goto("/mapa/");
   const world = page.getByRole("application");
   await expect(world).toBeVisible();

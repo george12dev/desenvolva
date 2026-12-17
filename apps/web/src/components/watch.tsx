@@ -28,6 +28,8 @@ export function WatchHistory() {
   const W = 320, H = 120, P = 18;
   const x = (i: number) => xs.length < 2 ? W / 2 : P + (i * (W - 2 * P)) / (xs.length - 1);
   const y = (v: number) => P + ((10 - v) * (H - 2 * P)) / 10;
+  // a pergunta está desligada (docs/specs/simplificar.md): o cartão só aparece para quem já tem respostas
+  if (!xs.length) return null;
   return (
     <div className="card" data-testid="watch-history">
       <h3>Quanto você se vigiou</h3>

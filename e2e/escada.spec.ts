@@ -51,29 +51,20 @@ test("escolher um desafio na escada troca a tarefa do dia, pelo Praticar e pelo 
   await shot(page, "3-desafio-virou-tarefa", mission);
 });
 
-/* docs/specs/quanto-me-vigiei.md: pergunta opcional ao concluir um desafio de atenção, e a linha na Evolução. */
-test("quanto você ficou se vigiando: responder ao concluir e ver na Evolução", async ({ page }) => {
+/* docs/specs/simplificar.md: a pergunta "Quanto você ficou se vigiando?" está desligada; sem respostas, a Evolução não mostra o cartão. */
+test("quanto você ficou se vigiando: a pergunta não aparece mais ao concluir", async ({ page }) => {
   await enter(page);
   await page.goto("/treinar/");
   const det = page.locator("details", { has: page.getByText("Todos os desafios, com filtro") });
   await det.locator("summary").click();
-  for (const v of [8, 6]) {
-    const card = det.locator(".mcard", { hasText: "Deixar o olhar passear" });
-    await card.getByRole("button", { name: "Ver" }).click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: "Concluir" }).click();
-    const scale = dialog.getByTestId("watch-scale");
-    await expect(scale).toContainText("Quanto você ficou se vigiando?");
-    await scale.getByRole("button", { name: String(v), exact: true }).click();
-    if (v === 6) await shot(page, "6-concluir-quanto-se-vigiou", scale);
-    await dialog.getByRole("button", { name: "Registrar participação" }).click();
-    await expect(dialog.getByTestId("watch-scale")).toHaveCount(0);
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-  }
+  const card = det.locator(".mcard", { hasText: "Deixar o olhar passear" });
+  await card.getByRole("button", { name: "Ver" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Concluir" }).click();
+  await expect(dialog.getByRole("button", { name: "Registrar participação" })).toBeVisible();
+  await expect(dialog.getByTestId("watch-scale")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Registrar participação" }).click();
+  await page.keyboard.press("Escape");
   await page.goto("/evolucao/");
-  const hist = page.getByTestId("watch-history");
-  await expect(hist).toContainText("Quanto você se vigiou");
-  await expect(hist.locator("circle")).toHaveCount(2);
-  await shot(page, "7-evolucao-quanto-se-vigiou", hist);
+  await expect(page.getByTestId("watch-history")).toHaveCount(0);
 });

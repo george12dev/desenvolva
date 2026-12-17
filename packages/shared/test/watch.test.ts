@@ -5,8 +5,8 @@ import type { Completion } from "../src";
 const c = (ts: number, watch?: number | null): Completion => ({ id: `c${ts}`, ts, activityId: "a18", note: "", safety: false, repeat: false, watch });
 
 describe("quanto você ficou se vigiando (docs/specs/quanto-me-vigiei.md)", () => {
-  it("pergunta só nos desafios de atenção", () => {
-    expect(asksWatch({ module: "A" })).toBe(true);
+  it("a pergunta está desligada (docs/specs/simplificar.md); o histórico continua", () => {
+    expect(asksWatch({ module: "A" })).toBe(false);
     expect(asksWatch({ module: "E" })).toBe(false);
   });
   it("a linha ignora quem não respondeu e vem em ordem", () => {

@@ -40,8 +40,8 @@ describe("escada de desafios", () => {
   });
 });
 
-describe("quanto você ficou se vigiando (docs/specs/quanto-me-vigiei.md)", () => {
-  it("guarda a resposta só nos desafios de atenção, e não muda o XP", async () => {
+describe("quanto você ficou se vigiando (desligada em docs/specs/simplificar.md)", () => {
+  it("não guarda mais a resposta, e não muda o XP", async () => {
     const before = (await (await req("GET", "/v1/state")).json()) as UserState;
     expect((await req("POST", "/v1/activities/a18/complete", { watch: 7 })).status).toBe(200);
     const xpWith = ((await (await req("GET", "/v1/state")).json()) as UserState).xp.length - before.xp.length;
@@ -49,7 +49,7 @@ describe("quanto você ficou se vigiando (docs/specs/quanto-me-vigiei.md)", () =
     expect((await req("POST", "/v1/activities/e10/complete", { watch: 3 })).status).toBe(200);
     expect((await req("POST", "/v1/activities/a18/complete", { watch: 11 })).status).toBe(422);
     const st = (await (await req("GET", "/v1/state")).json()) as UserState;
-    expect(st.completions.filter(c => c.activityId === "a18").map(c => c.watch ?? null).sort()).toEqual([7, null]);
+    expect(st.completions.filter(c => c.activityId === "a18").map(c => c.watch ?? null)).toEqual([null, null]);
     expect(st.completions.find(c => c.activityId === "e10")?.watch ?? null).toBeNull();
     expect(xpWith).toBe(1); // a resposta não dá XP extra
   });

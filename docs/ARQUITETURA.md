@@ -1,6 +1,6 @@
 # DESENVOLVA — Arquitetura
 
-*Uma jornada para viver com mais liberdade.*
+*Menos preocupação. Mais vida.*
 
 Pergunta-guia de todas as decisões: **isto ajuda a viver com mais liberdade, ou só aumenta o automonitoramento?**
 

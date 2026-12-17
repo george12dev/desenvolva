@@ -14,6 +14,7 @@ Regras gerais do produto ficam no [README](../../README.md#princípios-de-produt
 
 | Spec | Status |
 |---|---|
+| [Três pilares: Menos preocupação. Mais vida.](tres-pilares.md) | decidida (em passos) |
 | [Personagem enxuto com 3 abas](personagem-enxuto.md) | feita |
 | [Notificações no lugar dos sinais](notificacoes.md) | feita |
 | [Modo jogo e mundo aberto](modo-jogo-congelado.md) | congelada |

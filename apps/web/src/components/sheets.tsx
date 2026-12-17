@@ -2,7 +2,7 @@
 /* Folhas (modais) de detalhe e formulários. */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { activityDoneToday, asksWatch, CHALLENGE_AIM, focusOptions, isChallenge, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
+import { activityDoneToday, asksWatch, TAGLINE, CHALLENGE_AIM, focusOptions, isChallenge, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
@@ -184,7 +184,7 @@ export function StoicSheet({ id }: { id: string }) {
       <p className="xs mut">{s.author}</p><h2>{s.concept}</h2>
       <div className="stack" style={{ marginTop: 14, gap: 14 }}>
         <div><p className="xs mut">Explicação simples</p><p>{s.explain}</p></div>
-        <div><p className="xs mut">Na ansiedade social</p><p>{s.apply}</p></div>
+        <div><p className="xs mut">No dia a dia</p><p>{s.apply}</p></div>
         <div className="card flat"><p className="xs mut">Pergunta de reflexão</p><p className="quote" style={{ fontSize: 17 }}>{s.question}</p><button className="btn blue sm" style={{ marginTop: 10 }} onClick={() => sheet(<JournalSheet prompt={s.question} />)}>Responder no diário</button></div>
         <div className="note"><b style={{ color: "var(--ink)" }}>Ação prática:</b> {s.action}</div>
       </div>
@@ -273,8 +273,8 @@ export function Onboarding() {
   return (
     <>
       <div className="brand" style={{ marginBottom: 16 }}><b><Icon n="compass" /></b>Desenvolva</div>
-      <h2 style={{ fontSize: 26 }}>Uma jornada para viver com mais liberdade.</h2>
-      <p className="mut" style={{ margin: "10px 0 14px" }}>Aqui você ganha experiência por participar, experimentar e refletir. Nunca por sentir menos ansiedade, e nada é perdido em dias sem prática.</p>
+      <h2 style={{ fontSize: 26 }}>{TAGLINE}</h2>
+      <p className="mut" style={{ margin: "10px 0 14px" }}>Para pensar menos em como você está sendo visto e participar mais da própria vida. Você ganha experiência por experimentar coisas na vida real, nunca por sentir menos ansiedade, e nada se perde em dias sem prática.</p>
       <p className="principle" style={{ marginBottom: 18 }}>{content.principle}</p>
       <div className="stack">
         <label className="f">Como quer ser chamado? (opcional)<input type="text" value={name} onChange={e => setName(e.target.value)} maxLength={40} autoComplete="off" /></label>

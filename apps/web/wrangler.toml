@@ -1,8 +1,0 @@
-# Publica o build estático (out/) no Cloudflare Workers, com arquivos estáticos (grátis).
-# O deploy é feito pelo GitHub Actions (.github/workflows/deploy.yml).
-name = "desenvolva"
-compatibility_date = "2026-11-01"
-
-[assets]
-directory = "./out"
-not_found_handling = "404-page"

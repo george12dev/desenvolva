@@ -1,28 +1,26 @@
 {
   "name": "@desenvolva/web",
-  "version": "0.2.0",
+  "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev --port 3000",
     "build": "next build",
-    "start": "npx serve out -l 3000",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@desenvolva/kit": "workspace:*",
-    "@desenvolva/shared": "workspace:*",
-    "@supabase/supabase-js": "2.120.0",
-    "jspdf": "4.2.1",
-    "next": "16.4.6",
-    "react": "19.2.9",
-    "react-dom": "19.2.9"
+    "@desenvolva/content": "workspace:*",
+    "@desenvolva/core": "workspace:*",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "typescript": "5.9.3",
-    "vitest": "3.2.7"
+    "@types/node": "26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "vitest": "^5.1.2"
   }
 }

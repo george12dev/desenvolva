@@ -1,0 +1,10 @@
+.tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: var(--e-1) 10px;
+  border-radius: var(--r-etiqueta);
+  background: var(--folha-clara);
+  color: var(--folha);
+  font-size: 0.75rem;
+  font-weight: 600;
+}

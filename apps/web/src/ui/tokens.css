@@ -1,0 +1,40 @@
+/* Tokens do design system (Fase 2). Toda cor e medida da interface sai daqui. */
+:root {
+  --papel: #f6f4ef;
+  --branco: #ffffff;
+  --linha: #e3e0d8;
+  --tinta: #1b1f1d;
+  --tinta-suave: #5b625e;
+  --folha: #2f6b57;
+  --folha-escura: #1f4d3e;
+  --folha-clara: #e4eee9;
+  --sol: #e9a23b;
+  --alerta: #b3412e;
+
+  --fonte: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --t-titulo: 1.75rem; /* 28 */
+  --t-titulo-g: 1.875rem; /* 30 */
+  --t-subtitulo: 1.375rem; /* 22 */
+  --t-destaque: 1rem; /* 16 */
+  --t-corpo: 0.9375rem; /* 15 */
+  --t-apoio: 0.8125rem; /* 13 */
+
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 20px;
+  --e-6: 24px;
+  --e-7: 28px;
+  --e-8: 32px;
+
+  --r-controle: 14px;
+  --r-bloco: 20px;
+  --r-etiqueta: 999px;
+
+  --toque: 44px;
+  --botao: 52px;
+  --abas: 84px;
+  --coluna: 600px;
+  --movimento: 200ms;
+}

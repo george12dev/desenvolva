@@ -661,3 +661,15 @@ details.more{background:transparent}
 /* a meta do dia não leva faixa: quem leva é a tarefa atual dentro dela */
 .card.next.day{border-left:1px solid var(--line)}
 .ach>div.off{opacity:1;border-style:dashed}.ach>div.off b{color:var(--mut)}
+/* ---------- Hoje com 3 portas (docs/specs/hoje-tres-portas.md) ---------- */
+.doors{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:18px;overflow:hidden;margin-top:14px;background:var(--card)}
+.door{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px;text-align:left;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);cursor:pointer;font:inherit}
+.door:first-child{border-top:0}
+.door:hover,.door:focus-visible{background:rgba(240,196,108,.06)}
+.door .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(240,196,108,.12);color:var(--gold)}
+.door .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.door .tx b{font-family:var(--fh,inherit);font-size:17px;font-weight:500}
+.door>svg:last-child{color:var(--mut);flex:none}
+.howwas h2{margin:2px 0 4px}
+.home .sec-t{font-size:15px;color:var(--mut);font-weight:500;margin:26px 0 10px}
+.home .moodbtn{margin-top:22px}

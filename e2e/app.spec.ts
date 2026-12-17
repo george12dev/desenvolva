@@ -2,33 +2,31 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { enter, suggestedMission, xpOnHome, focusOff } from "./helpers";
 
-test("Início mostra o checklist do dia e 5 abas", async ({ page }) => {
+/* docs/specs/hoje-tres-portas.md */
+test("Hoje: uma pergunta, 3 portas, uma sugestão e as abas", async ({ page }) => {
   await focusOff(page);
   await enter(page);
-  await expect(page.getByText("Meta de hoje", { exact: true })).toBeVisible();
-  await expect(page.locator(".next.day .daylist li")).toHaveCount(4);
-  // a conversa com o NPC é um item da meta (e o aviso abaixo não repete a mesma coisa)
-  await expect(page.locator('.daylist li[data-kind="npc"]')).toContainText("Instrutora Nina");
+  await expect(page.getByText("O que você quer fazer agora?")).toBeVisible();
+  await expect(page.getByTestId("doors").getByRole("button")).toHaveCount(3);
+  await expect(page.getByTestId("door-situation")).toContainText("Tenho uma situação pela frente");
+  await expect(page.getByTestId("prefer-challenge")).toContainText("Quero um desafio");
+  await expect(page.getByTestId("kit-button")).toContainText("Momento difícil");
+  // o RPG e o checklist saíram do Hoje
+  await expect(page.locator(".charstrip, .lvstrip, .daylist")).toHaveCount(0);
   await expect(page.getByTestId("guide-pointer")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^(Começar|Continuar|Registrar agora|Ver o degrau)$/ })).toBeVisible();
-  // o porquê, a técnica e a recompensa ficam em "Detalhes": à vista só título, tempo e botão
-  await expect(page.getByTestId("next-why").first()).toBeHidden();
-  await page.locator('.daylist li[data-kind="mission"]').getByText("Detalhes").click();
+  // o porquê fica em "Por que esta?"
+  await expect(page.getByTestId("next-why")).toBeHidden();
+  await page.locator(".next").getByText("Por que esta?").click();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
-  await expect(page.getByTestId("next-why")).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
   await expect(nav).toHaveText(["Hoje", "Trilhas", "Praticar", "Personagem"]);
-  // sem barra de janelas por cima das páginas: um caminho para cada coisa
   await expect(page.getByRole("navigation", { name: "Janelas do personagem" })).toHaveCount(0);
-  await expect(page.getByText("Atividades recentes")).toBeHidden();
-  await page.getByText("Ver mais").click();
-  await expect(page.getByText("Atividades recentes")).toBeVisible();
 });
 
-test("a meta de hoje diz qual habilidade cada item treina e quando usar", async ({ page }) => {
+test("a sugestão diz qual habilidade treina e quando usar", async ({ page }) => {
   await enter(page);
-  await page.locator(".next.day").getByText("Detalhes").first().click();
-  const hint = page.locator(".next.day").getByTestId("skill-hint").first();
+  await page.locator(".next").getByText("Por que esta?").click();
+  const hint = page.locator(".next").getByTestId("skill-hint").first();
   await expect(hint).toContainText(/Do Kit de bolso: .+, use quando/);
   await hint.click();
   const dlg = page.getByRole("dialog");
@@ -64,22 +62,20 @@ test("concluir a missão sugerida concede XP", async ({ page }) => {
   await expect.poll(() => xpOnHome(page)).toBeGreaterThan(before);
 });
 
-test("checklist do dia: a missão se marca sozinha, depois mais uma ou parar por hoje", async ({ page }) => {
+test("depois de praticar, dá para parar por hoje e mudar de ideia", async ({ page }) => {
   await enter(page);
   await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
   await page.getByRole("button", { name: "Registrar participação" }).click();
   await expect(page.locator(".toast")).toContainText("XP");
-  const day = page.locator(".next.day");
-  await expect(day.locator('li[data-kind="mission"]')).toHaveClass(/done/);
   await page.getByRole("button", { name: "Nenhum", exact: true }).click(); // pergunta dos monstrinhos: um toque pula
   await page.getByRole("button", { name: "Parar por hoje" }).click();
-  await expect(day).toContainText("Dia encerrado");
+  await expect(page.getByTestId("day-rest")).toContainText("Dia encerrado");
   await page.reload();
-  await expect(page.locator(".next.day")).toContainText("Dia encerrado");
-  await page.getByRole("button", { name: "Mudei de ideia, quero continuar" }).click();
-  await expect(page.getByText("Mais uma, se quiser")).toBeVisible();
-  await expect(page.locator(".next[data-kind]")).toBeVisible();
+  await expect(page.getByTestId("day-rest")).toContainText("Dia encerrado");
+  await page.getByRole("button", { name: "Mudei de ideia" }).click();
+  await expect(page.getByTestId("day-rest")).toHaveCount(0);
+  await expect(page.getByTestId("doors")).toBeVisible();
 });
 
 test("ao concluir, pergunta se algum monstrinho apareceu e abre o registro dele", async ({ page }) => {
@@ -157,12 +153,9 @@ test("dados deste aparelho são da conta: ações de outra conta não são envia
   expect(await page.evaluate(() => [localStorage.getItem("desenvolva.cache"), localStorage.getItem("desenvolva.fila")])).toEqual([null, null]);
 });
 
-test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo", async ({ page }) => {
+test("personagem fica na Jornada, fora do Hoje, e o RPG discreto esconde tudo", async ({ page }) => {
   await enter(page);
-  // um só nível visível no Início: "Nível N"; o nível de classe fica na ficha
-  await expect(page.locator(".charstrip")).toContainText(/Nível \d+/);
-  await expect(page.locator(".charstrip")).toContainText("Aprendiz");
-  await expect(page.locator(".charstrip")).not.toContainText(/Nível de Aprendiz/);
+  await expect(page.locator(".charstrip")).toHaveCount(0);
   await page.goto("/evolucao/?tab=jornada"); // endereço antigo: vai para a Jornada
   await expect(page).toHaveURL(/\/jornada\//);
   await expect(page.getByRole("heading", { name: "Aprendiz" })).toBeVisible();
@@ -171,9 +164,8 @@ test("personagem aparece no Início e na Jornada, e o RPG discreto esconde tudo"
   const sw = page.getByRole("switch", { name: "RPG discreto" });
   await sw.click();
   await expect(sw).toHaveAttribute("aria-checked", "true");
-  await page.goto("/");
-  await expect(page.locator(".charstrip")).toHaveCount(0);
-  await expect(page.locator(".lvstrip")).toBeVisible();
+  await page.goto("/jornada/");
+  await expect(page.getByRole("img", { name: "Personagem: Aprendiz" })).toHaveCount(0);
   await page.goto("/perfil/");
   await page.getByRole("switch", { name: "RPG discreto" }).click();
   await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "false");
@@ -343,25 +335,21 @@ test("Campo de Treino aparece para todos, com a Fita de Aprendiz no fim", async 
   await expect(page.getByRole("dialog")).toContainText("O que passou na sua cabeça?");
 });
 
-test("guia pelos NPCs: a meta de hoje traz a Nina, ela oferece a missão e o diário mostra a tarefa", async ({ page }) => {
+test("guia pelos NPCs: a Nina fica em Trilhas, oferece a missão e o diário mostra a tarefa", async ({ page }) => {
   await focusOff(page);
   await enter(page);
-  const item = page.locator('.daylist li[data-kind="npc"]');
-  await expect(item).toContainText("Fale com Instrutora Nina");
-  await item.getByRole("button", { name: "Falar" }).click();
+  await expect(page.locator(".giver, .daylist")).toHaveCount(0); // o Hoje não leva NPC
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Trilhas/ }).click();
+  const card = page.getByTestId("guide-card");
+  await expect(card).toContainText("Instrutora Nina");
+  await card.getByRole("button", { name: "Falar" }).click();
   const dlg = page.getByRole("dialog");
   await expect(dlg).toContainText("Boas-vindas ao Campo de Treino");
   await dlg.getByRole("button", { name: "Continuar" }).click();
   await dlg.getByRole("button", { name: "Aceitar a missão" }).click();
   await expect(page.locator(".toast")).toContainText("Missão de Instrutora Nina aceita");
-  // o Campo de Treino conta o que já foi feito antes de aceitar: a tarefa de agora depende dos testes anteriores
   await expect(dlg).toContainText(/Tarefa \d de 3: /);
   await page.keyboard.press("Escape");
-  // aceitar já conta na meta de hoje; a tarefa seguinte aparece como extra, sem cobrança
-  await expect(item).toHaveClass(/done/);
-  await expect(page.getByTestId("guide-pointer")).toContainText("Tarefa de Instrutora Nina: ");
-  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Trilhas/ }).click();
-  await expect(page.getByTestId("guide-card")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Suas missões" })).toBeVisible();
   await expect(page.locator(".quest", { hasText: "Instrutora Nina" })).toBeVisible();
 });

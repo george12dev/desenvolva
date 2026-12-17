@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { enter, focusOff } from "./helpers";
+import { enter } from "./helpers";
 
 test("Uma qualidade sua: responder no Hoje guarda no Inventário de Valor", async ({ page }) => {
-  await focusOff(page);
-  await enter(page);
+  await enter(page); // com Meu foco (autoestima e confiança), o cartão fica no Hoje
   // o modo local usa uma conta só: tira o que outros testes puseram no Inventário (com algo de hoje, o cartão some)
   await page.goto("/treinar/?tab=autoestima");
   const remove = page.getByRole("button", { name: "Remover" });

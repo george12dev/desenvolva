@@ -126,6 +126,7 @@ const EVENT_LABEL: Record<UsageEvent, string> = {
   "tela:laboratorio": "Tela Laboratório", "tela:personagem": "Tela Personagem", "tela:evolucao": "Tela Evolução",
   "tela:perfil": "Tela Perfil", "hoje:item:mission": "Hoje: abriu a tarefa", "hoje:item:npc": "Hoje: abriu a conversa do NPC",
   "hoje:item:mind": "Hoje: abriu a pausa", "hoje:item:idea": "Hoje: abriu a ideia do dia", "hoje:item:trail": "Hoje: abriu o passo da trilha", "trilha:comecar": "Trilhas: começou ou voltou", "trilha:pausar": "Trilhas: pausou", "trilha:repetir": "Trilhas: repetiu um passo", "hoje:mais-uma": "Hoje: Mais uma tarefa",
+  "hoje:como-foi": "Hoje: Como foi? (experimento)", "hoje:porta:situacao": "Hoje: porta Tenho uma situação", "hoje:porta:desafio": "Hoje: porta Quero um desafio", "hoje:porta:kit": "Hoje: porta Momento difícil", "hoje:sugestao": "Hoje: abriu a sugestão",
   "hoje:parar": "Hoje: Parar por hoje", "hoje:outra-sugestao": "Hoje: Outra sugestão", "hoje:escolher-outra": "Hoje: Escolher outra coisa",
   "escada:aberta": "Escada de desafios: abriu pelo Hoje", "escada:escolhida": "Escada: escolheu desafio para hoje", "escada:subir": "Escada: subiu de degrau",
   "hoje:kit": "Momento difícil? (Kit de bolso)", "hoje:area": "O que treinar agora: tarefa", "topo:kit": "Kit de bolso pelo topo", "recomeco:visto": "Recomeço: mostrado", "recomeco:pausa": "Recomeço: pausa de 2 min",

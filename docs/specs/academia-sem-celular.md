@@ -1,6 +1,6 @@
 # Academia sem o celular de escudo
 
-> Status: proposta · Data: 2026-12-17 · PR: #
+> Status: proposta · Data: 2026-12-17 · PR: #88
 
 ## Por quê
 George, na academia com umas 15 pessoas: "parecia que eu estava sendo observado o tempo todo". Olhou e ninguém olhava, mas a sensação ficou, e ele passou o treino no celular para não olhar para onde as pessoas estavam.

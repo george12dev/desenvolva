@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { milestoneSchema } from './milestones';
 import { PILLARS } from './pillars';
 
 export const EXPERIMENT_SOURCES = ['catalogo', 'propria', 'registro-livre'] as const;
@@ -52,6 +53,15 @@ export const newExperimentInputSchema = z.discriminatedUnion('source', [
   }),
   z.object({
     id: z.uuid(),
+    source: z.literal('registro-livre'),
+    title: z.string().trim().min(1).max(LIMITS.title),
+    pillar: z.enum(PILLARS).nullish(),
+    status: z.enum(['fiz', 'fiz-parte']).default('fiz'),
+    happened: optionalText(LIMITS.after),
+    takeaway: optionalText(LIMITS.takeaway),
+  }),
+  z.object({
+    id: z.uuid(),
     source: z.literal('propria'),
     title: z.string().trim().min(1).max(LIMITS.title),
     pillar: z.enum(PILLARS).nullish(),
@@ -82,6 +92,8 @@ export type Experiment = z.infer<typeof experimentSchema>;
 
 export const outcomeResponseSchema = z.object({
   experiment: experimentSchema,
+  /** Marcos alcançados agora (para avisar uma vez só). */
+  milestones: z.array(milestoneSchema),
   /** Próxima experiência sugerida (chave do catálogo), ou null. */
   next: z.string().nullable(),
 });
@@ -104,3 +116,19 @@ export const LEVEL_NAMES: Record<Level, string> = {
   medio: 'Médio',
   ousado: 'Mais ousado',
 };
+
+export const historyPageSchema = z.object({
+  items: z.array(experimentSchema),
+  /** Passe em `?antes=` para a próxima página; null quando acabou. */
+  nextCursor: z.string().nullable(),
+});
+export type HistoryPage = z.infer<typeof historyPageSchema>;
+
+export const progressResponseSchema = z.object({
+  livedCount: z.number().int(),
+  byPillar: z.record(z.enum(PILLARS), z.number().int()),
+  milestones: z.array(milestoneSchema),
+  /** Últimos aprendizados anotados ("O que você leva disso?"). */
+  takeaways: z.array(z.object({ id: z.string(), title: z.string(), text: z.string() })),
+});
+export type ProgressResponse = z.infer<typeof progressResponseSchema>;

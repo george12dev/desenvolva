@@ -8,13 +8,20 @@ import { Button } from '@/ui/Button';
 import { ErrorNotice, Skeleton } from '@/ui/Feedback';
 import pageStyles from '@/ui/Page.module.css';
 
-const MeContext = createContext<MeResponse | null>(null);
+const MeContext = createContext<{ me: MeResponse; reload: () => Promise<void> } | null>(null);
 
 /** Perfil da pessoa já carregado (só dentro das abas). */
 export function useCurrentMe() {
-  const me = useContext(MeContext);
-  if (!me) throw new Error('useCurrentMe fora do Gate');
-  return me;
+  const ctx = useContext(MeContext);
+  if (!ctx) throw new Error('useCurrentMe fora do Gate');
+  return ctx.me;
+}
+
+/** Busca o perfil de novo (ex.: depois de trocar objetivos). */
+export function useReloadMe() {
+  const ctx = useContext(MeContext);
+  if (!ctx) throw new Error('useReloadMe fora do Gate');
+  return ctx.reload;
 }
 
 /** Só mostra as abas para quem entrou, aceitou e terminou o onboarding. */
@@ -48,5 +55,5 @@ export function Gate({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <MeContext.Provider value={state.me}>{children}</MeContext.Provider>;
+  return <MeContext.Provider value={{ me: state.me, reload }}>{children}</MeContext.Provider>;
 }

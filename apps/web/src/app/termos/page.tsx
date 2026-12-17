@@ -8,9 +8,9 @@ const H = ({ children }: { children: string }) => <h2 style={{ fontSize: 18 }}>{
 export default function Termos() {
   return (
     <PublicPage title="Termos de uso">
-      <p className="sm mut">Atualizados em 12 de dezembro de 2026.</p>
+      <p className="sm mut">Atualizados em 17 de dezembro de 2026.</p>
       <H>O que é</H>
-      <p>O DESENVOLVA é um app gratuito de prática e reflexão para lidar melhor com a ansiedade social. Você registra pequenos experimentos, pausas de atenção plena, leituras e reflexões, e ganha experiência por participar, nunca por sentir menos ansiedade.</p>
+      <p>O DESENVOLVA é um app gratuito de desenvolvimento pessoal, com práticas inspiradas em abordagens psicológicas, para ganhar confiança, espontaneidade e liberdade para ser você. Você registra pequenos experimentos, pausas de atenção plena, leituras e reflexões, e ganha experiência por participar, nunca por sentir menos ansiedade.</p>
       <H>O que ele não é</H>
       <p>Não é terapia, não faz diagnóstico, não promete cura e não é um serviço de emergência. Ninguém acompanha seus registros. Se a ansiedade estiver limitando muito sua vida, procure um psicólogo ou psiquiatra. Em sofrimento intenso, ligue para o CVV (188) ou o SAMU (192).</p>
       <H>Quem pode usar</H>

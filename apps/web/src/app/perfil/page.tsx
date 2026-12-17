@@ -114,7 +114,7 @@ function Profile() {
         <p className="sm mut">Procure um psicólogo ou psiquiatra se a ansiedade estiver limitando muito sua vida, se surgirem pensamentos de se machucar, ou se você sentir que precisa de mais apoio. Terapia cognitivo-comportamental é uma abordagem com boa base de evidências para ansiedade social.</p>
         <p className="sm mut">No Brasil, o CVV atende 24 horas pelo telefone <b style={{ color: "var(--ink)" }}>188</b> (ligação gratuita) e em <a href="https://cvv.org.br" target="_blank" rel="noopener noreferrer">cvv.org.br</a>. Em emergências, ligue <b style={{ color: "var(--ink)" }}>192</b> (SAMU).</p>
       </div></div></div>
-      <p className="xs dim" style={{ margin: "20px 0" }}>DESENVOLVA · Uma jornada para viver com mais liberdade.</p>
+      <p className="xs dim" style={{ margin: "20px 0" }}>DESENVOLVA · Menos preocupação. Mais vida.</p>
     </>
   );
 }

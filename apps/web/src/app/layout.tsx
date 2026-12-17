@@ -7,7 +7,7 @@ import { BusyBar } from "@/components/busy-bar";
 
 export const metadata: Metadata = {
   title: "DESENVOLVA",
-  description: "Uma jornada para viver com mais liberdade.",
+  description: "Menos preocupação. Mais vida. Prática de confiança, espontaneidade e liberdade para ser você.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
   appleWebApp: { capable: true, title: "DESENVOLVA", statusBarStyle: "black-translucent" },

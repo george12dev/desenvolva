@@ -1,8 +1,8 @@
 # DESENVOLVA
 
-*Uma jornada para viver com mais liberdade.*
+*Menos preocupação. Mais vida.*
 
-Plataforma gamificada de desenvolvimento pessoal com foco em atenção externa, mindfulness, autoestima, autoconfiança, coragem e autonomia emocional. Você ganha XP por **participar, experimentar e refletir**, nunca por sentir menos ansiedade. Nada é perdido em dias sem prática.
+Plataforma de desenvolvimento pessoal, com identidade de RPG, para pensar menos em como você está sendo visto e participar mais da própria vida. Três pilares organizam tudo: **liberdade para ser você**, **confiança e espontaneidade** e **relação consigo mesmo** (veja [docs/specs/tres-pilares.md](docs/specs/tres-pilares.md)). O centro são experimentos na vida real. Você ganha XP por **experimentar e agir**, nunca por sentir menos ansiedade. Nada é perdido em dias sem prática.
 
 > O DESENVOLVA é uma ferramenta de prática e reflexão. Não substitui psicoterapia, não faz diagnóstico e não promete cura.
 

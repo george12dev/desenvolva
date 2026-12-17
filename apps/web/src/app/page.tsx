@@ -22,7 +22,7 @@ import { QualityCard } from "@/components/quality";
 import { TodayTrail } from "@/components/trails";
 import { DIFF, Diff, Icon } from "@/components/ui";
 import { track } from "@/lib/usage";
-import { useFocus, useFocusContent } from "@/components/focus";
+import { usePillars, usePillarContent } from "@/components/focus";
 
 
 const stepLabel = (step: Step) => step.kind === "experiment" ? "Registrar agora" : step.kind === "quest" ? "Continuar" : step.kind === "boss" ? "Ver o degrau" : "Começar";
@@ -130,7 +130,7 @@ function Doors() {
 /** Uma sugestão só: o passo da sua trilha ou o próximo passo (sem o experimento planejado, que já está em "Como foi?"). */
 function Suggestion() {
   const { state, content: all0, ACT, run, sheet } = useApp();
-  const content = useFocusContent(all0);
+  const content = usePillarContent(all0);
   const openStep = useOpenStep();
   const [choice, setChoice] = useDayChoice(dayKey(Date.now(), state.profile.timezone));
   const trail = activeTrail(state, TRAILS);
@@ -170,7 +170,7 @@ function Suggestion() {
    e uma sugestão só. O RPG (nível, personagem, NPCs) fica em Personagem; humor e quinzena, discretos, embaixo. */
 function Home() {
   const { state, content } = useApp();
-  const [focus] = useFocus();
+  const [pillars] = usePillars();
   const h = new Date().getHours();
   const greet = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   const [cbSeen, setCbSeen] = useComebackSeen(dayKey(Date.now(), state.profile.timezone));
@@ -182,7 +182,7 @@ function Home() {
       {!back && <HowWasIt />}
       <Doors />
       {!back && <><h2 className="sec-t">Ou siga uma sugestão</h2><Suggestion /></>}
-      {!back && focus && <QualityCard />}
+      {!back && pillars.includes("consigo") && <QualityCard />}
       {!back && <CheckinCard />}
       {!back && <MoodButton />}
       <p className="principle" style={{ margin: "26px 0 8px" }}>{content.principle}</p>

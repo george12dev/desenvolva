@@ -2,13 +2,14 @@
 /* Folhas (modais) de detalhe e formulários. */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { activityDoneToday, asksWatch, TAGLINE, CHALLENGE_AIM, focusOptions, isChallenge, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PriorityId, type SkillId } from "@desenvolva/shared";
+import { activityDoneToday, asksWatch, TAGLINE, CHALLENGE_AIM, focusOptions, isChallenge, initialName, NEW_MODULES, skillLevel, skillPoints, SKILL_STEP, regionsOpen, type Activity, type PillarId, type PriorityId, type SkillId } from "@desenvolva/shared";
 import { act, api } from "@/lib/api";
 import { useApp } from "./app-context";
 import { ago, Bar, DIFF, Diff, Feed, Icon, SkillChips, SkillIcon } from "./ui";
 import { NewExperiment } from "./lab";
 import { StepSkill } from "./skill-hint";
 import { WatchScale } from "./watch";
+import { PillarChoice, usePillars } from "./focus";
 
 
 export const MODULES: Record<string, string> = { A: "Atenção externa", B: "Mindfulness", C: "TCC e experimentos", D: "Autoestima", E: "Confiança e espontaneidade", F: "Autonomia e estoicismo", ...NEW_MODULES };
@@ -266,9 +267,12 @@ export function Onboarding() {
   const [prio, setPrio] = useState<PriorityId[]>(state.profile.priorities);
   // Já vem com o nome da conta (Google), mas nunca por cima de um nome salvo.
   const [name, setName] = useState(initialName(state.profile.name, accountName));
+  const [savedPillars] = usePillars();
+  // só salva os pilares se a pessoa mexer: sem escolha, o app segue o padrão (docs/specs/pilares-escolhidos.md)
+  const [pillars, setPillars] = useState<PillarId[] | null>(null);
   const toggle = (id: PriorityId) => setPrio(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
   const done = async (tour: boolean) => {
-    await savePrefs({ name: name.trim(), priorities: prio, onboarded: true });
+    await savePrefs({ name: name.trim(), priorities: prio, ...(pillars ? { pillars } : {}), onboarded: true });
     closeSheet();
     if (tour) startTour();
   };
@@ -280,7 +284,8 @@ export function Onboarding() {
       <p className="principle" style={{ marginBottom: 18 }}>{content.principle}</p>
       <div className="stack">
         <label className="f">Como quer ser chamado? (opcional)<input type="text" value={name} onChange={e => setName(e.target.value)} maxLength={40} autoComplete="off" /></label>
-        <div><p className="sm mut" style={{ marginBottom: 8 }}>O que quer desenvolver? Marque quantas quiser, até todas.</p>
+        <PillarChoice value={pillars ?? savedPillars} onChange={setPillars} />
+        <div><p className="sm mut" style={{ marginBottom: 8 }}>Áreas em destaque (opcional). Marque quantas quiser.</p>
           <div className="chips">{focusOptions(content.skills).map(s => <button key={s.id} type="button" className={`chip ${prio.includes(s.id) ? "sel" : ""}`} onClick={() => toggle(s.id)} aria-pressed={prio.includes(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div>
           <p className="xs dim" style={{ marginTop: 6 }}>Todas as áreas ficam abertas, marcadas ou não. Marcar só dá um empurrão nas sugestões.</p></div>
         <div className="row wrap"><button className="btn pri" onClick={() => done(true)}>Fazer o tour</button><button className="btn" onClick={() => done(false)}>Pular e começar</button></div>

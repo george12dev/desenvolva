@@ -162,6 +162,23 @@ export const MORE_ACTIVITIES: Activity[] = [
     "Escrever um bilhete curto para você ler antes de uma situação difícil.",
     "Deixar pronto um apoio na sua própria voz.",
     ["Pense numa situação que vem por aí.", "Escreva três frases que você gostaria de ouvir naquela hora.", "Guarde num lugar fácil e leia antes."]),
+  // Confiança realista (docs/specs/pilares-escolhidos.md): agir sem depender de aprovação nem de se sentir pronto.
+  T({ id: "d14", module: "D", name: "Decidir sem pedir confirmação", skills: ["estima", "autonomia"], type: "pratica", period: "semanal", diff: 2, dur: 5, ctx: "social", safety: true, challenge: true },
+    "Fazer uma escolha pequena sem perguntar a ninguém se está bom.",
+    "Perceber que dá para decidir sem a aprovação de alguém.",
+    ["Escolha algo pequeno: o pedido no restaurante, a roupa, a resposta de uma mensagem.", "Decida e siga, sem perguntar “tá bom assim?”.", "Se vier a vontade de confirmar, só note e espere passar.", "Depois, repare no que aconteceu de fato."]),
+  T({ id: "d15", module: "D", name: "Responder sem explicar demais", skills: ["estima", "confianca"], type: "pratica", period: "semanal", diff: 1, dur: 2, ctx: "social", safety: true, challenge: true },
+    "Dar uma resposta ou um “não” curto, sem justificar além do necessário.",
+    "Ver que uma resposta curta basta e não precisa de defesa.",
+    ["Na próxima resposta ou recusa, diga só o essencial: “hoje não consigo”.", "Pare aí, sem a lista de motivos.", "Se a outra pessoa perguntar, responda o que ela perguntou.", "Repare no que aconteceu."]),
+  T({ id: "d16", module: "D", name: "Deixar um detalhe imperfeito à vista", skills: ["estima", "coragem"], type: "pratica", period: "semanal", diff: 2, dur: 5, ctx: "rua", safety: true, challenge: true },
+    "Sair ou ficar com um detalhe pequeno fora do lugar, sem consertar.",
+    "Soltar o controle da imagem num ponto que quase ninguém nota.",
+    ["Escolha um detalhe pequeno: o cabelo como está, uma camiseta amassada, a unha sem fazer.", "Saia ou siga a rotina assim.", "Se vier a vontade de checar ou arrumar, só note.", "No fim, veja o que aconteceu de fato."]),
+  T({ id: "d17", module: "D", name: "Agir inseguro, sem compensar", skills: ["estima", "coragem"], type: "pratica", period: "semanal", diff: 2, dur: 5, ctx: "social", safety: true, challenge: true },
+    "Fazer algo que deixa você inseguro sem tentar compensar: sem piada para disfarçar, sem pedir desculpa, sem ensaiar.",
+    "Mostrar para si que dá para agir com a insegurança junto.",
+    ["Escolha uma ação pequena que deixa você inseguro.", "Faça do jeito que sair, com a insegurança junto.", "Se notar a compensação (falar rápido, se desculpar, fazer piada), solte e siga.", "Depois, anote o que aconteceu de fato."]),
 
   // Módulo E — Confiança e espontaneidade
   T({ id: "e10", module: "E", name: "Cumprimentar primeiro", skills: ["coragem", "confianca"], type: "pratica", period: "diaria", diff: 1, dur: 1, ctx: "trabalho", challenge: true },
@@ -289,7 +306,7 @@ export const MORE_ACTIVITY_SKILL: Record<string, string> = {
   a7: "cronista", a8: "cronista", a9: "foco", a10: "foco", a11: "foco", a12: "escuta", a13: "foco", a14: "escudo", a15: "cronista", a16: "escuta", a17: "foco", a18: "cronista", a19: "cronista", a20: "foco",
   b1: "ancora", b2: "rotular", b3: "varredura", b4: "rotular", b5: "ancora", b6: "onda", b7: "varredura", b8: "foco",
   c2: "previsao", c3: "experimento", c4: "previsao", c5: "experimento",
-  d4: "inventario", d5: "compaixao", d6: "inventario", d7: "compaixao", d8: "compaixao", d9: "inventario", d10: "imperfeicao", d11: "imperfeicao", d12: "inventario", d13: "compaixao",
+  d4: "inventario", d5: "compaixao", d6: "inventario", d7: "compaixao", d8: "compaixao", d9: "inventario", d10: "imperfeicao", d11: "imperfeicao", d12: "inventario", d13: "compaixao", d14: "semensaio", d15: "semensaio", d16: "imperfeicao", d17: "imperfeicao",
   e10: "assunto", e11: "assunto", e12: "pergunta", e13: "semensaio", e14: "pergunta", e15: "revelacao", e16: "revelacao", e17: "revelacao", e18: "semensaio",
   e19: "assunto", e20: "semensaio", e21: "semensaio", e22: "revelacao", e23: "pergunta", e24: "onda", e25: "imperfeicao", e26: "imperfeicao",
   f3: "dicotomia", f4: "cima", f5: "premeditatio", f6: "dicotomia", f7: "dicotomia", f8: "onda", f9: "dicotomia", f10: "compaixao", f11: "rotular", f12: "noite", f13: "dicotomia", f14: "cima"

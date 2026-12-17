@@ -6,7 +6,7 @@ import { contentSchemas } from "../src/schemas";
 
 describe("tarefas a mais", () => {
   it("são 65 (60 + a17, spec dentro-fora-habito-cartao, + a18, spec escada-de-desafios, + a19, a20, e26, spec lugares-reais-e-participar), com ids únicos e válidas para o admin", () => {
-    expect(MORE_ACTIVITIES).toHaveLength(65);
+    expect(MORE_ACTIVITIES).toHaveLength(69);
     const ids = SEED.ACTIVITIES.map(a => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const a of MORE_ACTIVITIES) expect(contentSchemas.activity.safeParse(a).success, a.id).toBe(true);

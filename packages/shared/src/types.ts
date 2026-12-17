@@ -60,6 +60,8 @@ export interface Profile {
   reminder: Reminder;
   /** Esconde a camada de jogo (classe, níveis de RPG) e deixa só a prática. */
   rpgHidden: boolean;
+  /** Pilares escolhidos (docs/specs/pilares-escolhidos.md). Vazio ou ausente = ainda não escolheu. */
+  pillars?: ("liberdade" | "confianca" | "consigo")[] | null;
   /** Aceite do uso de dados sensíveis (ms) e versão do texto aceito. Vazio = ainda não aceitou. */
   consentAt?: number | null; consentVersion?: number | null;
 }

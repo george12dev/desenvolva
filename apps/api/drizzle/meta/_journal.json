@@ -169,6 +169,13 @@
       "when": 1797532011658,
       "tag": "0023_experimento_do_desafio",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797533674115,
+      "tag": "0024_pilares_escolhidos",
+      "breakpoints": true
     }
   ]
 }

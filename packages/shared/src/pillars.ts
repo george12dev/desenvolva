@@ -1,7 +1,7 @@
 /* Os três pilares do Desenvolva (docs/specs/tres-pilares.md). São a forma única de organizar o app:
    cada tarefa, lição e trilha pertence a um pilar ou é "apoio" (serve aos três).
    O experimento não é pilar: é o motor que roda nos três. Só código, nada no banco. */
-import type { ModuleId } from "./types";
+import type { Content, ModuleId } from "./types";
 
 export type PillarId = "liberdade" | "confianca" | "consigo";
 
@@ -49,3 +49,40 @@ export const pillarOfActivity = (a: { module: ModuleId }): PillarId | null => pi
 export const pillarOfLesson = (id: string): PillarId | null => LESSON_PILLAR[id] ?? null;
 export const pillarOfTrail = (id: string): PillarId | null => TRAIL_PILLAR[id] ?? null;
 export const pillarById = (id: PillarId): Pillar => PILLARS.find(p => p.id === id)!;
+
+/* ---------- pilares escolhidos (docs/specs/pilares-escolhidos.md) ---------- */
+
+/** Frase da confiança realista: agir não espera a sensação chegar. */
+export const ACT_LINE = "Você não precisa se sentir confiante para agir.";
+export const PILLAR_IDS: PillarId[] = PILLARS.map(p => p.id);
+/** Quem ainda não escolheu: o mesmo que o antigo "Meu foco" ligado (autoestima e confiança). */
+export const DEFAULT_PILLARS: PillarId[] = ["confianca", "consigo"];
+/** Apoio que entra nas sugestões com qualquer pilar: atenção plena, experimentos e estoicismo.
+    Corpo e sono (H) e valores (J) ficam em Praticar, como já era no "Meu foco". */
+export const SUGGEST_SUPPORT: ModuleId[] = ["B", "C", "F"];
+
+/** Os pilares valendo: os salvos; sem escolha, os de antes ("Meu foco" desligado neste aparelho = os três). */
+export function chosenPillars(saved: readonly string[] | null | undefined, focusOff = false): PillarId[] {
+  const ok = (saved ?? []).filter((x): x is PillarId => (PILLAR_IDS as string[]).includes(x));
+  if (ok.length) return PILLAR_IDS.filter(p => ok.includes(p));
+  return focusOff ? [...PILLAR_IDS] : [...DEFAULT_PILLARS];
+}
+
+/** O conteúdo que o Hoje sugere: tarefas e lições dos pilares escolhidos mais o apoio.
+    `keep` mantém ids fora disso (ex.: o desafio escolhido hoje na escada). Praticar continua mostrando tudo. */
+export function pillarContent(content: Content, pillars: readonly PillarId[], keep: string[] = []): Content {
+  const inPillar = (p: PillarId | null) => p !== null && pillars.includes(p);
+  return {
+    ...content,
+    activities: content.activities.filter(a => inPillar(pillarOfModule(a.module)) || SUGGEST_SUPPORT.includes(a.module) || keep.includes(a.id)),
+    lessons: content.lessons.filter(l => { const p = pillarOfLesson(l.id); return p === null || inPillar(p); })
+  };
+}
+
+/** Ordem das trilhas: "Olhar livre em 4 semanas" primeiro (decisão de George em 17/12: o olhar se trabalha na trilha),
+    depois as dos pilares escolhidos, depois as outras (cada grupo na ordem original). */
+export const trailRank = (id: string, pillars: readonly PillarId[]): number => {
+  if (id === "olhar-livre") return 0;
+  const p = pillarOfTrail(id);
+  return p && pillars.includes(p) ? 1 : 2;
+};

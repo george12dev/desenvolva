@@ -1,12 +1,12 @@
 "use client";
 /* Trilhas guiadas (docs/specs/trilhas.md): o cartão do Mapa e o botão de cada passo.
    As regras estão em packages/shared/src/trails.ts; o conteúdo em packages/shared/src/trilhas/. */
-import { activeTrail, FOCUS_TRAILS, MENTOR_BY_ID, TRAIL_KEY, TRAILS, trailStatus, trailSteps, type Trail, type TrailCond, type UserState } from "@desenvolva/shared";
+import { activeTrail, MENTOR_BY_ID, trailRank, TRAIL_KEY, TRAILS, trailStatus, trailSteps, type Trail, type TrailCond, type UserState } from "@desenvolva/shared";
 import { api } from "@/lib/api";
 import { track } from "@/lib/usage";
 import { unlockSound } from "@/lib/voice";
 import { useApp } from "./app-context";
-import { useFocus } from "./focus";
+import { usePillars } from "./focus";
 import { ThoughtSheet } from "./bestiary";
 import { NewExperiment } from "./lab";
 import { MindPlayer } from "./mind";
@@ -118,9 +118,9 @@ function TrailList({ active }: { active: Trail | null }) {
     track("trilha:comecar");
     run(api(`/trails/${t.id}`, { method: "POST" }), active ? `Trilha ${t.name} ativa. ${active.name} ficou pausada, sem perder nada.` : `Trilha ${t.name} começou. O primeiro passo já está aqui.`);
   };
-  const [focus] = useFocus();
-  // com o Meu foco ligado, as trilhas do foco vêm primeiro (as outras continuam na lista)
-  const rank = (t: Trail) => (focus && FOCUS_TRAILS.includes(t.id) ? FOCUS_TRAILS.indexOf(t.id) : FOCUS_TRAILS.length);
+  const [pillars] = usePillars();
+  // as trilhas dos pilares escolhidos vêm primeiro (as outras continuam na lista)
+  const rank = (t: Trail) => trailRank(t.id, pillars);
   const list = TRAILS.filter(t => t !== active).sort((a, b) => rank(a) - rank(b));
   if (!list.length) return null;
   return (

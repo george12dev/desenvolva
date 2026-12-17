@@ -4,14 +4,12 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useApp } from "./app-context";
 
 const STEPS: { sel?: string; title: string; text: string }[] = [
-  { title: "Boas-vindas", text: "Um tour rápido, em 8 passos. Você pode pular quando quiser." },
-  { sel: "[data-tour=mission]", title: "Meta de hoje", text: "Uma lista curta para hoje, nesta ordem, que se marca sozinha. Cada item feito já conta, e dá para parar quando quiser." },
-  { sel: "[data-tour=level]", title: "Personagem e níveis", text: "Cada prática dá XP para o seu nível de base e para o da sua classe. Você ganha XP por participar e refletir, nunca por sentir menos ansiedade. Dias sem prática não tiram nada." },
-  { sel: "[data-tour=nav-trilhas]", title: "Trilhas", text: "Caminhos guiados para um objetivo real, um passo de cada vez. Mais abaixo ficam o mapa, os mentores e os chefes." },
-  { sel: "[data-tour=nav-treinar]", title: "Praticar", text: "Para fazer por conta própria: tarefas, atenção plena, autoestima e o Laboratório." },
-  { sel: "[data-tour=nav-jornada]", title: "Personagem", text: "Sua ficha e três abas: Mochila, Kit de bolso e Bestiário." },
-  { sel: "[data-tour=notices]", title: "Notificações", text: "O sino junta numa lista só o que está esperando por você: a meta de hoje, um mentor, um item novo. Ganha um pontinho quando há algo." },
-  { sel: "[data-tour=profile]", title: "Perfil", text: "Prioridades, lembretes, seus dados e este tour de novo, se quiser." }
+  { title: "Boas-vindas", text: "Um tour rápido, em 6 passos. Você pode pular quando quiser." },
+  { sel: "[data-tour=nav-inicio]", title: "Hoje", text: "Uma pergunta: o que você quer fazer agora? Três portas e uma sugestão. Dá para parar quando quiser." },
+  { sel: "[data-tour=nav-experimentos]", title: "Experimentos", text: "O coração do app: o que você acha que vai acontecer, o que faz para se proteger, e o que aconteceu de fato." },
+  { sel: "[data-tour=nav-treinar]", title: "Praticar", text: "Para fazer por conta própria: tarefas, trilhas, atenção plena e autoestima." },
+  { sel: "[data-tour=nav-voce]", title: "Você", text: "Sua evolução, o personagem e os ajustes. Você ganha XP por agir na vida real, nunca por sentir menos ansiedade." },
+  { sel: "[data-tour=notices]", title: "Notificações", text: "O sino junta numa lista só o que está esperando por você. Ganha um pontinho quando há algo." }
 ];
 
 export function Tour() {

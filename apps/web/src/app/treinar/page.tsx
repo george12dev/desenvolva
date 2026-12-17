@@ -29,7 +29,7 @@ function Missions() {
     <>
       {/* as duas ações do Laboratório mais usadas, à vista (docs/specs/trilhas-a-vista.md) */}
       <div className="card flat" data-testid="practice-quick" style={{ marginBottom: 22 }}>
-        <p className="xs mut">Do Laboratório</p>
+        <p className="xs mut">De Experimentos</p>
         <div className="row wrap" style={{ marginTop: 8 }}>
           <button className="btn" onClick={() => sheet(<ThoughtSheet />)}><Icon n="pen" />Registrar pensamento</button>
           <button className="btn" onClick={() => sheet(<NewExperiment />)}><Icon n="flask" />Novo experimento</button>

@@ -19,7 +19,7 @@ test("Hoje: uma pergunta, 3 portas, uma sugestão e as abas", async ({ page }) =
   await page.locator(".next").getByText("Por que esta?").click();
   await expect(page.getByTestId("next-why")).not.toBeEmpty();
   const nav = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link");
-  await expect(nav).toHaveText(["Hoje", "Trilhas", "Praticar", "Personagem"]);
+  await expect(nav).toHaveText(["Hoje", "Experimentos", "Praticar", "Você"]); // docs/specs/abas-novas.md
   await expect(page.getByRole("navigation", { name: "Janelas do personagem" })).toHaveCount(0);
 });
 
@@ -112,7 +112,7 @@ test("ao concluir, pergunta se algum monstrinho apareceu e abre o registro dele"
 test("dá para marcar todas as áreas em destaque", async ({ page }) => {
   await enter(page);
   await page.goto("/perfil/");
-  const chips = page.locator(".chips").first().getByRole("button");
+  const chips = page.getByTestId("priorities").getByRole("button");
   await expect(chips).toHaveCount(10); // 6 habilidades + 4 áreas novas
   const n = 10;
   for (let i = 0; i < n; i++) if ((await chips.nth(i).getAttribute("aria-pressed")) !== "true") await chips.nth(i).click();
@@ -291,7 +291,7 @@ test("chefe: escolher uma situação real e enfrentar o primeiro degrau; trilhas
   await expect(page.getByRole("heading", { name: "Escolha de classe" })).toBeVisible();
 });
 
-test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Trilhas na barra", async ({ page }) => {
+test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Trilhas em Praticar", async ({ page }) => {
   await enter(page);
   await (await suggestedMission(page)).click();
   await page.getByRole("dialog").getByRole("button", { name: /Concluir/ }).click();
@@ -300,7 +300,9 @@ test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Trilhas na
   // a pergunta dos monstrinhos pode aparecer depois de concluir: um toque pula
   const none = page.getByRole("button", { name: "Nenhum", exact: true });
   if (await none.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await none.click();
-  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Personagem/ }).click();
+  // Você › Personagem (docs/specs/abas-novas.md)
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Você/ }).click();
+  await page.getByRole("navigation", { name: "Partes de Você" }).getByRole("link", { name: "Personagem" }).click();
   await expect(page.getByRole("tab", { name: "Kit de bolso", selected: true })).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(2);
   await expect(page.getByRole("tab", { name: "Mochila" })).toHaveCount(0);
@@ -313,7 +315,8 @@ test("personagem: duas abas (Kit de bolso e Bestiário), sem Mochila; Trilhas na
   await expect(page.getByTestId("pocket-kit")).toBeVisible();
   await page.getByRole("tab", { name: "Bestiário" }).click();
   await expect(page.getByRole("button", { name: "Registrar um pensamento" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Trilhas/ }).click();
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Praticar/ }).click();
+  await page.getByRole("navigation", { name: "Partes de Praticar" }).getByRole("link", { name: "Trilhas" }).click();
   await expect(page.getByRole("heading", { name: "Mentores" })).toBeVisible();
   await page.goto("/jornada/?tab=ficha&win=equipamento"); // endereço antigo de Equipar: vai para o Personagem
   await expect(page).toHaveURL(/\/jornada\/$/);
@@ -339,7 +342,8 @@ test("guia pelos NPCs: a Nina fica em Trilhas, oferece a missão e o diário mos
   await focusOff(page);
   await enter(page);
   await expect(page.locator(".giver, .daylist")).toHaveCount(0); // o Hoje não leva NPC
-  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Trilhas/ }).click();
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /Praticar/ }).click();
+  await page.getByRole("navigation", { name: "Partes de Praticar" }).getByRole("link", { name: "Trilhas" }).click();
   const card = page.getByTestId("guide-card");
   await expect(card).toContainText("Instrutora Nina");
   await card.getByRole("button", { name: "Falar" }).click();

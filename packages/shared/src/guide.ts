@@ -79,7 +79,7 @@ export function taskAction(c: QuestCond): { action: GuideAction; label: string }
   switch (c.k) {
     case "act": return c.ids?.length ? { action: { k: "activity", id: c.ids[0] }, label: "Ver a missão" } : { action: { k: "today" }, label: "Ver a meta de hoje" };
     case "mind": return { action: { k: "go", href: "/treinar/?tab=mindfulness" }, label: "Ir para atenção plena" };
-    case "expPlanned": case "expDone": return { action: { k: "go", href: "/laboratorio/" }, label: "Abrir o Laboratório" };
+    case "expPlanned": case "expDone": return { action: { k: "go", href: "/laboratorio/" }, label: "Abrir Experimentos" };
     case "read": return { action: { k: "read", id: c.id }, label: "Abrir o texto" };
     case "thought": return { action: { k: "thought" }, label: "Registrar um pensamento" };
     case "journal": case "inv": return { action: { k: "go", href: "/treinar/?tab=autoestima" }, label: "Abrir autoestima" };
@@ -116,8 +116,8 @@ export const INTROS: Intro[] = [
     action: { k: "win", win: "habilidades" }, label: "Abrir o Kit de bolso", pointer: "conhecer o Kit de bolso", done: () => false, when: s => s.completions.length + s.mindfulness.length > 0 },
   { id: "estima", npc: "seneca", lines: ["Aqui a gente cuida do jardim com atenção, não com cobrança.", "No diário de autoestima você anota algo que fez ou valoriza, sem julgamento."],
     action: { k: "go", href: "/treinar/?tab=autoestima" }, label: "Abrir autoestima", pointer: "conhecer o diário de autoestima", done: s => s.journal.length + s.inventory.length > 0 },
-  { id: "laboratorio", npc: "rui", lines: ["O medo diz o que vai acontecer. Dá para testar se ele acerta.", "No Laboratório você escolhe uma situação, anota o que acha que vai acontecer e depois vê o que aconteceu de verdade."],
-    action: { k: "go", href: "/laboratorio/" }, label: "Abrir o Laboratório", pointer: "conhecer o Laboratório", done: s => s.experiments.length > 0 },
+  { id: "laboratorio", npc: "rui", lines: ["O medo diz o que vai acontecer. Dá para testar se ele acerta.", "Em Experimentos você escolhe uma situação, anota o que acha que vai acontecer e depois vê o que aconteceu de verdade."],
+    action: { k: "go", href: "/laboratorio/" }, label: "Abrir Experimentos", pointer: "conhecer Experimentos", done: s => s.experiments.length > 0 },
   { id: "classe", npc: "guia", lines: ["Você terminou o tempo de Aprendiz. Hora de escolher um caminho.", "Toda classe pode praticar tudo; a classe muda a história e o visual. Dá para refazer a escolha uma vez em 7 dias."],
     action: { k: "class" }, label: "Escolher minha classe", pointer: "escolher sua classe", done: s => charInfo(s).cls.tier > 0, when: s => charInfo(s).canAdvance },
   { id: "chefe", npc: "marco", lines: ["Vista do alto, a maior parte do que nos aflige fica pequena.", "Quando se sentir pronto, escolha uma situação real que você evita e divida em degraus. Sem pressa, e dá para deixar de lado quando quiser."],

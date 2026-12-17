@@ -69,7 +69,7 @@ export const MENTORS: Mentor[] = [
   { id: "rui", name: "Guia Rui", region: "montanhas", role: "Guia das Montanhas da Coragem", reward: "botas-guia",
     intro: "Ninguém sobe a montanha de uma vez. A gente escolhe a próxima pedra, testa e segue. Coração acelerado faz parte da trilha.",
     quests: [
-      { title: "Escolher a trilha", text: "Planeje um experimento no Laboratório.", cond: { k: "expPlanned", n: 1 } },
+      { title: "Escolher a trilha", text: "Planeje um experimento na aba Experimentos.", cond: { k: "expPlanned", n: 1 } },
       { title: "Primeira subida", text: "Conclua um experimento e registre o que aconteceu.", cond: { k: "expDone", n: 1 } },
       { title: "Pedra solta", text: "Faça um desafio de confiança ou espontaneidade.", cond: { k: "act", n: 1, ids: ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"] } }
     ],
@@ -141,7 +141,7 @@ export const MENTORS: Mentor[] = [
   { id: "otto", kind: "classe", classId: "alquimista", name: "Otto", region: "montanhas", role: "Mestre dos Alquimistas", reward: "frasco",
     intro: "Toda previsão ansiosa é uma hipótese. E hipótese a gente testa, não obedece.",
     quests: [
-      { title: "Escrever a fórmula", text: "Planeje um experimento no Laboratório.", cond: { k: "expPlanned", n: 1 } },
+      { title: "Escrever a fórmula", text: "Planeje um experimento na aba Experimentos.", cond: { k: "expPlanned", n: 1 } },
       { title: "Duas reações", text: "Conclua dois experimentos e registre o que aconteceu.", cond: { k: "expDone", n: 2 } },
       { title: "O vidente errou", text: "Registre um pensamento do Vidente do Desastre.", cond: { k: "thought", n: 1, ids: ["vidente"] } }
     ],

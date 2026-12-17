@@ -23,11 +23,12 @@ test("começar a trilha Puxar conversa e fazer o primeiro passo", async ({ page 
   await expect(sec.locator('[data-trail-item="puxar-conversa"]').getByText(/Pausada no passo 2/)).toBeVisible();
 });
 
-/* docs/specs/trilhas-a-vista.md: a aba Trilhas aparece sempre, e a trilha começada hoje já aparece no Hoje. */
-test("trilha começada hoje aparece no Hoje, e a aba Trilhas fica com o RPG discreto", async ({ page }) => {
+/* docs/specs/abas-novas.md: Trilhas fica em Praticar, também com o RPG discreto; a trilha começada hoje aparece no Hoje. */
+test("trilha começada hoje aparece no Hoje, e Trilhas fica em Praticar com o RPG discreto", async ({ page }) => {
   await enter(page);
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
-  await nav.getByRole("link", { name: "Trilhas" }).click();
+  await nav.getByRole("link", { name: "Praticar" }).click();
+  await page.getByRole("navigation", { name: "Partes de Praticar" }).getByRole("link", { name: "Trilhas" }).click();
   await expect(page).toHaveURL(/\/mapa\/$/);
   await page.locator('[data-trail-item="sair-da-cabeca"]').getByRole("button", { name: "Começar" }).click();
   await expect(page.locator('#trilhas [data-trail="sair-da-cabeca"]')).toBeVisible();
@@ -39,7 +40,13 @@ test("trilha começada hoje aparece no Hoje, e a aba Trilhas fica com o RPG disc
   await page.goto("/perfil/");
   await page.getByRole("switch", { name: "RPG discreto" }).click();
   await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "true");
-  await expect(nav.getByRole("link")).toHaveText(["Hoje", "Trilhas", "Praticar", "Jornada"]);
+  await expect(nav.getByRole("link")).toHaveText(["Hoje", "Experimentos", "Praticar", "Você"]);
+  await page.goto("/mapa/");
+  await expect(nav.getByRole("link", { name: "Praticar" })).toHaveAttribute("aria-current", "page");
+  await page.goto("/jornada/");
+  await expect(nav.getByRole("link", { name: "Você" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Partes de Você" }).getByRole("link", { name: "Jornada" })).toBeVisible();
+  await page.goto("/perfil/");
   await page.getByRole("switch", { name: "RPG discreto" }).click();
   await expect(page.getByRole("switch", { name: "RPG discreto" })).toHaveAttribute("aria-checked", "false");
 });

@@ -16,6 +16,7 @@ import { useGameMode } from "@/lib/game-mode";
 import { ContactSheet } from "@/components/contact";
 import { useMyPlaces } from "@/lib/places";
 import { PillarChoice, usePillars } from "@/components/focus";
+import { YouNav } from "@/components/practice-nav";
 
 function Profile() {
   const { state, content, savePrefs, sheet, closeSheet, toast, startTour, accountName } = useApp();
@@ -48,7 +49,8 @@ function Profile() {
 
   return (
     <>
-      <PageHead title="Perfil e ajustes" sub="Personalize a jornada e cuide dos seus dados." />
+      <PageHead title="Você" sub="Perfil e ajustes: personalize a jornada e cuide dos seus dados." />
+      <YouNav current="perfil" rpgHidden={p.rpgHidden} />
       <h2 className="sr-only">Ajustes</h2>
       <div className="grid2" style={{ alignItems: "start" }}>
         <div className="card stack">
@@ -58,7 +60,7 @@ function Profile() {
           </form>
           {p.email && <p className="xs mut">Conta: {p.email}</p>}
           <PillarChoice value={pillars} onChange={setPillars} />
-          <div><p className="sm mut" style={{ marginBottom: 8 }}>Áreas em destaque (quantas quiser)</p>
+          <div data-testid="priorities"><p className="sm mut" style={{ marginBottom: 8 }}>Áreas em destaque (quantas quiser)</p>
             <div className="chips">{focusOptions(content.skills).map(s => <button key={s.id} type="button" className={`chip ${p.priorities.includes(s.id) ? "sel" : ""}`} onClick={() => togglePrio(s.id)} aria-pressed={p.priorities.includes(s.id)}><span className="dot" style={{ background: s.color }} />{s.short}</button>)}</div>
             <p className="xs dim" style={{ marginTop: 6 }}>Você pode praticar todas as áreas, sempre. Marcar só dá um empurrão nas sugestões.</p></div>
           <div id="lugares" data-testid="my-places"><p className="sm mut" style={{ marginBottom: 8 }}>Seus lugares (opcional)</p>

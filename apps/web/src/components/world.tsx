@@ -171,7 +171,7 @@ export function StepSheet({ boss, index }: { boss: Boss; index: number }) {
         <label className="f">O que você aprendeu? (opcional)<textarea value={learning} onChange={e => setLearning(e.target.value)} maxLength={2000} /></label>
         <label className="row sm" style={{ gap: 8, alignItems: "center" }}><input type="checkbox" checked={safetyDropped} onChange={e => setSafety(e.target.checked)} />Deixei de lado um comportamento de segurança</label>
         <button className="btn pri full" disabled={busy || !prediction.trim()} onClick={save}>{busy ? "Salvando…" : "Registrar o degrau"}</button>
-        <p className="xs dim">Vira um experimento concluído no Laboratório, com o XP de sempre.</p>
+        <p className="xs dim">Vira um experimento concluído em Experimentos, com o XP de sempre.</p>
       </div>
     </>
   );

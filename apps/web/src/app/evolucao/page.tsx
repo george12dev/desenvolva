@@ -5,6 +5,7 @@ import { isWin } from "@/components/windows";
 import { Shell } from "@/components/shell";
 import { PredictionChart, RatingsChart } from "@/components/charts";
 import { HAPPENED } from "@/components/lab";
+import { YouNav } from "@/components/practice-nav";
 import { ago, Empty, fmtD, Icon, localKey, PageHead, startOfDay } from "@/components/ui";
 import { useEffect } from "react";
 import { CheckinHistory } from "@/components/checkin";
@@ -108,13 +109,15 @@ function journeyUrl(win: string | null): string {
   return isWin(win) ? `/jornada/?win=${win}` : "/jornada/";
 }
 function Evolution() {
+  const { state } = useApp();
   useEffect(() => {
     const q = new URLSearchParams(location.search), t = q.get("tab");
     if (t === "personagem" || t === "jornada") location.replace(journeyUrl(q.get("win")));
   }, []);
   return (
     <>
-      <PageHead title="Evolução" sub="Um retrato do que você tem praticado e do caminho até aqui." />
+      <PageHead title="Você" sub="Evolução: um retrato do que você tem praticado e do caminho até aqui." />
+      <YouNav current="evolucao" rpgHidden={state.profile.rpgHidden} />
       <h2 className="sr-only">Resumo</h2>
       <Summary />
     </>

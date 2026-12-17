@@ -307,13 +307,13 @@ export const EXPERIENCES: readonly Experience[] = [
     pillar: 'relacao',
     level: 'leve',
     duration: '1 minuto',
-    where: 'quando alguém te elogiar',
+    where: 'na hora em que alguém te elogiar',
     purpose: 'Deixar o elogio chegar em vez de devolver na hora.',
     steps: [
       'Quando receber um elogio, responda só "obrigado".',
       'Segure a vontade de explicar ou diminuir.',
     ],
-    cue: 'Só "obrigado".',
+    cue: 'Só um obrigado.',
     goals: ['gostar-de-mim'],
   },
   {

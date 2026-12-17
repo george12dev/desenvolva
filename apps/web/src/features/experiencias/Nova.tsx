@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LIMITS, PILLARS, PILLAR_NAMES, type Experiment, type Pillar } from '@desenvolva/core';
-import { api } from '@/lib/api';
+import { save as saveOrQueue } from '@/lib/queue';
 import { newId } from '@/lib/useLoad';
 import { Button } from '@/ui/Button';
 import { Choice } from '@/ui/Choice';
@@ -22,18 +22,26 @@ export function Nova() {
   const [antes, setAntes] = useState<AntesValue>({ prediction: '', protection: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
   async function save() {
     setBusy(true);
     setError(null);
     try {
-      await api<Experiment>('POST', '/v1/experiments', {
+      const saved = await saveOrQueue<Experiment>('POST', '/v1/experiments', {
         id: newId(),
         source: 'propria',
         title,
         pillar,
         ...antes,
       });
+      if (!saved) {
+        setInfo(
+          'Sem internet agora. Ficou guardado no aparelho e vai sozinho quando a conexão voltar.',
+        );
+        setBusy(false);
+        return;
+      }
       router.push('/hoje/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Algo deu errado.');
@@ -77,6 +85,11 @@ export function Nova() {
       </fieldset>
       <Antes value={antes} onChange={setAntes} />
       {error ? <ErrorNotice message={error} /> : null}
+      {info ? (
+        <p className={styles.small} role="status">
+          {info}
+        </p>
+      ) : null}
       <Button block busy={busy} disabled={title.trim() === ''} onClick={() => void save()}>
         Vou tentar
       </Button>

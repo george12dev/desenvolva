@@ -2,6 +2,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@/ui/globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { RegisterSW } from '@/ui/RegisterSW';
 
 export const metadata: Metadata = {
   title: 'Desenvolva',
@@ -19,7 +20,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        {children}
+        <RegisterSW />
+      </body>
     </html>
   );
 }

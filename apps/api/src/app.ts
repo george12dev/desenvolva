@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
 import { routePath } from 'hono/route';
 import { AppError, errorResponse } from './http/errors';
 import { requireUser } from './http/auth';
@@ -42,6 +43,10 @@ export function createApp(options: AppOptions) {
 
   app.onError((err, c) => {
     if (err instanceof AppError) return errorResponse(c, err.code, err.message);
+    // Corpo ausente ou JSON malformado.
+    if (err instanceof HTTPException && err.status === 400) {
+      return errorResponse(c, 'validation', 'Dados inválidos.');
+    }
     // Log sem conteúdo do usuário: só rota e tipo do erro.
     console.error(JSON.stringify({ level: 'error', path: routePath(c, -1), kind: err.name }));
     return errorResponse(c, 'internal', 'Algo deu errado. Tente de novo em instantes.');

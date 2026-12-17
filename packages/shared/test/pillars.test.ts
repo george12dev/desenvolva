@@ -48,9 +48,10 @@ describe("pilares escolhidos (docs/specs/pilares-escolhidos.md)", () => {
       expect(isChallenge(content, id)).toBe(true);
     }
   });
-  it("trilhas dos pilares escolhidos vêm primeiro", () => {
-    expect(trailRank("puxar-conversa", ["confianca"])).toBe(0);
-    expect(trailRank("olhar-livre", ["confianca"])).toBe(1);
+  it("Olhar livre primeiro, depois as trilhas dos pilares escolhidos", () => {
+    expect(trailRank("olhar-livre", ["confianca"])).toBe(0);
+    expect(trailRank("puxar-conversa", ["confianca"])).toBe(1);
+    expect(trailRank("sair-da-cabeca", ["confianca"])).toBe(2);
   });
 });
 

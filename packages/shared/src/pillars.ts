@@ -79,8 +79,10 @@ export function pillarContent(content: Content, pillars: readonly PillarId[], ke
   };
 }
 
-/** Ordem das trilhas: as dos pilares escolhidos primeiro, depois as outras (cada grupo na ordem original). */
+/** Ordem das trilhas: "Olhar livre em 4 semanas" primeiro (decisão de George em 17/12: o olhar se trabalha na trilha),
+    depois as dos pilares escolhidos, depois as outras (cada grupo na ordem original). */
 export const trailRank = (id: string, pillars: readonly PillarId[]): number => {
+  if (id === "olhar-livre") return 0;
   const p = pillarOfTrail(id);
-  return p && pillars.includes(p) ? 0 : 1;
+  return p && pillars.includes(p) ? 1 : 2;
 };

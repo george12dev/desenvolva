@@ -12,7 +12,7 @@ todo, mas ajudá-lo a não depender de uma sensação constante de confiança pa
 - **"O que você quer desenvolver?"** nas boas-vindas e no Perfil (no lugar do interruptor "Meu foco"):
   os 3 pilares, marque 1, 2 ou 3. "Áreas em destaque" continuam como estão (os temas).
 - As sugestões do Hoje (tarefa e ideia do dia) vêm dos pilares escolhidos mais o apoio
-  (atenção plena, experimentos, estoicismo). As trilhas dos pilares escolhidos aparecem primeiro em Trilhas.
+  (atenção plena, experimentos, estoicismo). Em Trilhas, "Olhar livre em 4 semanas" continua primeiro (decisão de 17/12) e depois vêm as dos pilares escolhidos.
 - "Uma qualidade sua" aparece no Hoje quando o pilar 3 (Relação consigo mesmo) está escolhido.
 - A frase **"Você não precisa se sentir confiante para agir."** aparece nas boas-vindas, na escolha de pilares
   e no fim do experimento.
